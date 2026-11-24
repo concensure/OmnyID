@@ -4865,3 +4865,27 @@ in-range guest-seat links and only the permitted ID/display-label/geometry field
 It has no save authority. `VITE_WEDDING_3D_PREVIEW_ENABLED` is strictly false by
 default; a later UI and renderer must load on explicit request and continue to use
 the existing revision-protected AFP seating projection as the sole write path.
+
+## 2026-11-24 — Invitation websites are presentation over the existing RSVP ledger (WED-413)
+
+An invitation website adds one revisioned `wedding_rsvp_invitation_site` AFP object
+for ordered blocks, theme, bindings and publication state. It does not add a guest
+list, response table or alternate status authority. The public renderer mounts the
+existing capability-scoped RSVP experience, and Home, Guests, meals, seating,
+reminders and final count continue to project the same append-only response ledger.
+
+The guest browser encrypts a complete response envelope to the couple's Wedding RSVP
+key. The server receives only the ciphertext plus a documented minimum operational
+index needed for deterministic attendance, meal, seating and workflow projections;
+free text, contact plaintext, dietary/allergy detail and accessibility detail are
+never indexes. Broad publication is blocked until the existing browser-local key has
+an account-scoped wrapped recovery path that preserves partner authority and old-key
+decryption without exposing an unwrapped private key to the server.
+
+Generic invitation URLs grant no RSVP authority. Personalised URLs retain the
+existing bearer-in-fragment capability; an optional `g` query selector is non-secret
+and cannot expand scope. The first-party vanilla renderer owns an immutable OmnyID
+Wedding footer outside editable blocks. FormKit Drag and Drop may provide the Solid
+reorder adapter after pinned dependency/licence review, but button and keyboard
+commands remain the authoritative accessible path. Oracle is the release target;
+this project is not published to GitHub.

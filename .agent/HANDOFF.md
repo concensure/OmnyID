@@ -13029,3 +13029,27 @@ The task branch was briefly pushed while following the repository's generic PR
 protocol, but the owner clarified that this project must not be uploaded to GitHub.
 The exact remote branch `origin/agent/codex/WED-412` was deleted and verified absent;
 the Oracle deployment and local worktree were not changed.
+
+## WED-413 RSVP invitation website specification (2026-11-24)
+
+Worktree `C:/temp/wt/omnyid-wed413`, local branch `agent/codex/WED-413`, based on
+WED-412 documentation SHA `358da80dad95966bfee0acc6b6806276d5e8d081`.
+
+The current WED-303/WED-386 implementation was audited before designing the new
+capability. It already has household-scoped fragment capabilities, browser encryption
+of sensitive answers, append-only response revisions, edit-later, rate/expiry/revoke
+controls and shared Home/Guest/meal/seating/reminder projections. The missing piece
+is an editable published invitation-site document and renderer, not another RSVP
+engine.
+
+Added `Documents/design/wedding planner/RSVP/rsvp-invitation-website-builder-spec.md`
+and the matching dependency-ordered task plan. They define three typed block-list
+templates, accessible drag/button/keyboard reordering, a sanitised first-party public
+renderer, an immutable OmnyID Wedding footer, generic and fragment-protected sharing,
+a complete client-encrypted response envelope with explicit minimum operational
+indexes, recoverable couple keys and convergence through the existing AFP ledger.
+
+WED-413 is registered as ready, not implemented. No package, application, migration,
+database, Caddy, Oracle runtime or feature flag changed in this documentation
+checkpoint. The local branch must not be pushed to GitHub; Oracle remains the only
+deployment target.

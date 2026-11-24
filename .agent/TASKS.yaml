@@ -15,6 +15,22 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-413
+    title: Build an account-scoped RSVP invitation website editor and public guest experience
+    status: ready
+    owner: codex
+    reviewer: claude
+    branch: agent/codex/WED-413
+    worktree: C:/temp/wt/omnyid-wed413
+    base_sha: 358da80dad95966bfee0acc6b6806276d5e8d081
+    depends_on: [WED-412, WED-386, WED-303, WED-307]
+    files: [solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/lib/weddingRsvpCapabilityApi.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, src/server/wedding_rsvp_invitation_site_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/wedding_rsvp_response_routes.rs, Documents/design/wedding planner/RSVP/**, .agent/**]
+    acceptance: [extend the existing RSVP capability response guest and projection authorities without a parallel store, provide three starter block-list templates and a Solid editor with button keyboard and drag reorder paths, publish one sanitised revisioned invitation-site document per Wedding plan through a small first-party public renderer, keep the OmnyID Wedding footer outside editable content, encrypt a complete response envelope to the couple key in the guest browser while disclosing only explicitly documented minimum operational indexes needed for deterministic projections, make attendance meal guest seating reminder and final-count views converge from the same account-scoped AFP response ledger, create generic and household-personalised fragment-token links with copy native-share WhatsApp SMS and email actions, preserve capability expiry revocation idempotency lock and edit-later behaviour, pass cross-tenant privacy CSP accessibility mobile performance exact-SHA and Oracle rollout gates]
+    progress:
+      - audited the WED-303 and WED-386 implementation on the exact WED-412 release-record lineage; capability-scoped public RSVP, browser encryption of private answers, append-only revisions and shared Guest Home Seating projections already exist and must be reused
+      - confirmed the current gap is the editable published invitation-site document and renderer, not RSVP response collection; no FormKit dependency or invitation-site authority currently exists
+      - wrote the repository-specific specification and dependency-ordered task plan in the RSVP design folder; no implementation or Oracle mutation is part of this documentation checkpoint
+
   - id: WED-412
     title: Add seat-level Wedding assignments and begin the private 3D seating preview
     status: done
