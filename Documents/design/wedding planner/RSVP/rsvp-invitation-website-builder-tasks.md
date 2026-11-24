@@ -123,18 +123,18 @@ Depends on: Phase 1, Phase 3 draft routes
   top-level application.
 - [x] Add template choice with responsive preview and truthful template-switch
   impact before applying it.
-- [-] Keep the accessible palettes and first-party font pairs fixed to the three
+- [x] Keep the accessible palettes and first-party font pairs fixed to the three
   starters for this release; reject
   arbitrary CSS, remote fonts and contrast-breaking combinations.
 - [x] Add inline content, alt text, binding/override and safe-link editing.
 - [x] Add block Add, Duplicate, Remove, Move up and Move down commands through one
   pure block-list reducer.
-- [-] Evaluate `@formkit/drag-and-drop`; native HTML drag plus the shared accessible
+- [x] Evaluate `@formkit/drag-and-drop`; native HTML drag plus the shared accessible
   Move commands met this bounded editor's needs, so no dependency was added.
 - [x] Add keyboard-equivalent reorder controls and live status announcements.
 - [x] Add account-scoped photo selection/publication with metadata removal,
   responsive preview and explicit decorative-alt choice.
-- [-] Add unsaved/saved/conflict/publishing/published states and section-only refresh
+- [x] Add unsaved/saved/conflict/publishing/published states and section-only refresh
   after save; session Undo is deferred because stale-revision refusal and reload are
   the safe collaboration recovery path in this first release.
 - [x] Add Preview, Save draft, Publish and Unpublish as distinct actions.
