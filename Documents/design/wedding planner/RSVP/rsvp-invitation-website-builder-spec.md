@@ -6,6 +6,8 @@ Baseline: `358da80dad95966bfee0acc6b6806276d5e8d081`
 Extends: WED-303 and WED-386; it does not replace their guest, capability,
 response, reminder or projection authorities  
 Task plan: `rsvp-invitation-website-builder-tasks.md`
+Research input: `RSVP website style research.md` (design evidence, not an
+implementation authority)
 
 ## 1. Outcome
 
@@ -24,6 +26,12 @@ or browser-authoritative RSVP store is introduced.
 Every rendered site has a first-party OmnyID Wedding logo and attribution footer.
 The footer is owned by the renderer, sits outside editable blocks and cannot be
 removed, hidden, covered or recoloured below accessible contrast.
+
+The guest experience is mobile-first and bespoke-feeling without becoming a page
+builder. Essential date, venue and invitation guidance is visible before or beside
+the RSVP action, and an invited guest can reach the response form within two taps.
+Late and off-channel replies continue into the existing Guest Operations and
+reminder projections instead of creating a website-only inbox.
 
 ## 2. Existing implementation to extend
 
@@ -69,6 +77,12 @@ and RSVP form must be reused rather than copied into a second application.
    projection and sharing require no model call.
 10. **Oracle is the deployment target.** Repository publication to GitHub is not a
     release step for this project.
+11. **Beauty must not slow the answer.** Bounded palette, typography, photo and
+    wording choices create a polished invitation while the response path stays
+    obvious, one-handed and free of guest account creation.
+12. **One reply history, however it arrives.** Website, couple-entered, imported and
+    approved provider responses retain their channel provenance but converge on the
+    same guest, household and reminder projections.
 
 ## 4. Architecture
 
@@ -122,12 +136,12 @@ shown as recoverable editor errors.
 | Block | Supported content and rules |
 | --- | --- |
 | Hero | Heading, short introduction, one published image and meaningful alt text |
-| Details | Date, time, venue and address using canonical bindings or labelled overrides |
+| Details | Date, time, venue, address, dress guidance, transport/parking and bounded accommodation links using canonical bindings or labelled overrides |
 | Schedule | Ordered public event rows sourced from entitled Wedding events; private events are excluded |
 | Map | Venue/address text and a safe external directions link; no third-party embed by default |
 | RSVP | Heading, deadline/help copy and the existing capability-scoped RSVP mount |
 | Photo | One published image, alt text and optional caption |
-| Text | Plain paragraphs and a constrained safe-link list; no raw HTML or Markdown HTML passthrough |
+| Text | Plain paragraphs, an optional concise FAQ presentation and a constrained safe-link list; no raw HTML or Markdown HTML passthrough |
 
 There is exactly one RSVP block while RSVP collection is enabled. It can be moved
 and its surrounding copy edited, but cannot be deleted until the couple explicitly
@@ -145,10 +159,21 @@ override; it never silently overwrites custom copy.
 Templates are seed block lists plus CSS theme tokens, not separate components or
 data models.
 
-1. **Eucalyptus** — soft photographic hero, concise details, schedule, map, RSVP.
-2. **Editorial** — typographic hero, split details, text-led schedule, RSVP, photo.
-3. **Intimate** — compact small-wedding introduction, one photo, essential details,
-   RSVP and a short personal note.
+1. **Eucalyptus / modern classic garden** — warm ivory, deep eucalyptus green or
+   dusty-blue accent, elegant serif display type, clean sans-serif labels, optional
+   subtle first-party botanical line art, photographic hero, concise details,
+   schedule, map and RSVP.
+2. **Editorial / modern minimal** — generous white space, large typographic hero,
+   one bounded accent colour, split details, text-led schedule, RSVP and one strong
+   couple photograph. Personal wording and names carry the character, not ornament.
+3. **Intimate / soft romantic** — compact small-wedding introduction, warm ivory,
+   restrained blush/champagne/sage tokens, airy spacing, one photo, essential
+   details, RSVP and a short personal note.
+
+These are three treatments of the research-supported “soft modern” direction, not
+three separate products. Couples may choose from tested palette pairs, display/body
+font pairings served first-party, photos and wording. Free-form CSS, remote fonts and
+contrast-breaking colour combinations are never accepted.
 
 Choosing a template creates a draft. Switching after edits shows a preview of which
 layout and theme tokens change and preserves compatible block content. It never
@@ -163,6 +188,7 @@ Its output must feed the same pure reorder command as the non-drag controls.
 The editor provides:
 
 - a three-template chooser with phone and desktop previews;
+- bounded palette and first-party font-pair choices with live contrast validation;
 - Add section, Duplicate, Remove, Move up and Move down;
 - drag handles on pointer-capable devices;
 - keyboard reorder and screen-reader announcements;
@@ -174,6 +200,10 @@ The editor provides:
 - Save draft, Preview and Publish as distinct actions;
 - unsaved, saved, publishing and published states;
 - no full Workspace reload after block edits.
+
+The preview calls out the guest's shortest response path and warns when block order
+pushes the RSVP action behind avoidable content on a typical phone. This is guidance,
+not an automatic rewrite of the couple's chosen order.
 
 Dragging is never required to add, edit, remove or reorder content.
 
@@ -220,6 +250,8 @@ The couple-facing sharing sheet offers:
 - WhatsApp through an encoded `https://wa.me/?text=...` URL;
 - SMS through a platform-safe `sms:` URL;
 - email through `mailto:`;
+- a downloadable/printable first-party QR image for the generic or selected
+  protected link, with the exact destination labelled before export;
 - recipient and link preview before leaving OmnyID.
 
 These actions prepare content only. OmnyID records “link copied/prepared” separately
@@ -271,6 +303,12 @@ The same projector updates:
 - late-change/lock exceptions;
 - approved minimum-necessary vendor briefs.
 
+Response provenance records website, couple-entered, imported or approved-provider
+channel without changing the answer's authority. A later answer never silently
+overwrites a conflicting revision: the existing stale/conflict path identifies the
+guest and facts needing review. Non-responder and deadline views consume this same
+projection; the invitation-site feature does not maintain its own response status.
+
 The invitation-site editor reads these projections but cannot write them directly.
 Changing a block never changes an RSVP. A guest response must become visible after
 the normal account-scoped ledger refresh without page-local count overrides or a
@@ -299,11 +337,35 @@ Controls include:
 - idempotent publish and response commands;
 - expiry, revocation and response-lock enforcement unchanged from WED-303.
 
+### 13.1 Threat model frozen before implementation
+
+| Boundary | Failure to prevent | Required control |
+| --- | --- | --- |
+| Public ID | Guessing, enumeration or identity leakage | Server-generated random identifier, no names/slugs, bounded rate limit and constant-shape unavailable response |
+| Fragment capability | Bearer reaches logs, referrers, public JSON or another household | Fragment-only transport, existing digest/open exchange, redaction tests, expiry/revocation and exact household/event scope |
+| Public asset | Private library enumeration, metadata leakage or cross-Wedding access | Explicit publication receipt, metadata removal, scoped opaque asset ID, derivative bounds and public allowlist |
+| Block content | Script, markup, CSS, URL or footer-overlap injection | Typed blocks, plain text, fixed theme registry, safe URL schemes, no raw HTML/style, immutable footer and CSP |
+| Sharing | Wrong recipient/scope, accidental send or false delivery evidence | Exact destination/recipient preview, generic/protected label, prepare-only actions and separate copied/prepared/sent receipts |
+| RSVP command | Replay, stale edit, forged indexes or ciphertext substitution | Existing capability proof, expected revision, idempotency, bounded enums and ciphertext/index binding in one append-only object |
+| Couple key | Single-browser loss, server-held plaintext key or rotation data loss | Wrapped account recovery, authorised-partner policy, recovery proof before publish, stable key IDs and old-key retention |
+| Response projection | Private text leaks into counts or different views disagree | Frozen minimum index below, shared deterministic projector and cross-view replay tests |
+
+The minimum plaintext operational index is frozen to the capability-authorised opaque
+invitation/person/event IDs, attendance enum, controlled meal option ID when chosen,
+completion/private-answer-present flags, expected revision and idempotency key. It
+must not grow through an editor or renderer change. Contact values, messages,
+dietary/allergy text, accessibility text and custom answers remain only inside the
+versioned ciphertext envelope.
+
 ## 14. Accessibility, mobile and performance
 
 - no horizontal scrolling at 320 CSS pixels or 200% text zoom;
 - semantic landmarks and one visible `h1`;
 - 44 CSS pixel minimum interactive targets;
+- a visible RSVP jump action reaches the capability-scoped form within two taps from
+  the first screen without requiring an account or mandatory phone number;
+- progressive questions show only fields allowed by the invitation and attendance
+  choice, while date, location and essential logistics remain easy to revisit;
 - template colour tokens meet WCAG AA contrast;
 - meaningful photo alt text required or an explicit decorative choice;
 - drag has button and keyboard equivalents with live announcements;
@@ -329,6 +391,7 @@ this specification.
 | `undangan`, `hazir`, `sakeenah-wedding/template` | Behavioural inspiration only unless an exact compatible licence is independently verified |
 | `rampatra/wedding-website` | Design observation only; no GPL code, CSS or assets |
 | Puck | Not selected because it would add a React island and a second UI framework |
+| `RSVP website style research.md` | Local audience and workflow evidence used to tune the three original templates, mobile response path, logistics, hybrid sharing and follow-up priorities; its product suggestions do not override privacy, approval or shared-ledger constraints |
 
 The implementation must retain third-party notices for any dependency actually
 added and must not copy templates, images, wording or culturally specific content.
@@ -375,6 +438,15 @@ Publication is refused when the active couple key exists only in one unrecoverab
 browser. After the couple completes the existing encrypted account recovery flow,
 another authorised device can decrypt a test envelope and publication can proceed.
 
+### G. Hybrid invitation and non-responder follow-up
+
+The couple exports a QR for a printed invitation and shares a protected WhatsApp
+link with another household. Both responses append through the same capability
+command. A verbal response entered by the couple carries manual provenance in that
+same guest history. Responded households leave the existing reminder candidate list;
+unanswered households remain available for an approval-gated reminder with no
+website-only count to reconcile.
+
 ## 17. Rollout
 
 1. Land schema, projectors and key recovery with public site flag off.
@@ -405,7 +477,11 @@ another authorised device can decrypt a test envelope and publication can procee
 - median time from template choice to a valid preview and publish;
 - percentage of edits completed without leaving the editor;
 - share action completion by copy/native/WhatsApp/SMS/email;
+- protected-link/QR opens that reach the RSVP form within two taps on tested mobile
+  layouts, without treating an open as a response;
 - response completion and edit-later success;
+- overdue household count, approved reminder completion and conflicting-channel
+  review rate from the existing projections;
 - exact agreement across RSVP, Home, Guests, meal, seating and reminder projections;
 - publication failures caused by missing/recoverable keys;
 - cross-tenant or cross-household disclosure incidents: zero;

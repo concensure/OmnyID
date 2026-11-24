@@ -1,6 +1,6 @@
 # RSVP invitation website builder tasks
 
-Status: ready for implementation  
+Status: implementation in progress
 Work item: WED-413  
 Specification: `rsvp-invitation-website-builder-spec.md`  
 Baseline: `358da80dad95966bfee0acc6b6806276d5e8d081`  
@@ -25,6 +25,9 @@ deferred.
 - Each phase adds focused tests. No public activation precedes the exact-SHA,
   privacy, accessibility, key-recovery and rollback gates.
 - Oracle is the release target. Do not push this project or task branch to GitHub.
+- Apply `RSVP website style research.md` as audience/workflow evidence only: retain
+  three starters, tune them to the soft-modern direction, and reuse Guest Operations
+  for non-responders and multi-channel response provenance.
 
 ## Phase 0 — freeze current authority and dependency boundary
 
@@ -33,9 +36,12 @@ deferred.
 - [x] Confirm that FormKit Drag and Drop is not currently installed and that the
   invitation-site object/renderer does not already exist.
 - [x] Record compatible-reference and no-code-reuse licence boundaries in the spec.
-- [ ] Produce an implementation threat model covering public IDs, fragment tokens,
+- [x] Reconcile the supplied style research into the three-template, mobile,
+  logistics, hybrid-sharing and follow-up requirements without adding a parallel
+  RSVP dashboard or autonomous messaging.
+- [x] Produce an implementation threat model covering public IDs, fragment tokens,
   public assets, CSS/URL injection, share links, ciphertext and key recovery.
-- [ ] Freeze the minimum operational index needed by Home, Guests, meals, seating,
+- [x] Freeze the minimum operational index needed by Home, Guests, meals, seating,
   reminders and final count; prohibit all other response plaintext.
 - [ ] Capture current Oracle flags/routes and a rollback baseline before code rollout.
 
@@ -46,18 +52,19 @@ that a referenced open-source project is already part of OmnyID.
 
 Depends on: Phase 0
 
-- [ ] Add typed `wedding_rsvp_invitation_site.v1` draft/published/unpublished states,
+- [x] Add typed `wedding_rsvp_invitation_site.v1` draft/published/unpublished states,
   stable logical IDs, revisions, source references and publication receipts.
-- [ ] Add a pure parser/normaliser with strict block/text/URL/asset bounds and
+- [x] Add a pure parser/normaliser with strict block/text/URL/asset bounds and
   forward-safe handling of unknown types.
-- [ ] Add the seven block types: Hero, Details, Schedule, Map, RSVP, Photo and Text.
-- [ ] Add the Eucalyptus, Editorial and Intimate seed block lists and theme tokens.
-- [ ] Enforce one RSVP block while collection is enabled and an immutable renderer
+- [x] Add the seven block types: Hero, Details, Schedule, Map, RSVP, Photo and Text.
+- [x] Add the Eucalyptus modern-classic-garden, Editorial modern-minimal and Intimate
+  soft-romantic seed block lists and accessible bounded theme tokens.
+- [x] Enforce one RSVP block while collection is enabled and an immutable renderer
   footer contract outside blocks.
-- [ ] Add canonical bindings and visible override/review state for date, time, venue,
+- [x] Add canonical bindings and visible override/review state for date, time, venue,
   address, events and RSVP deadline.
-- [ ] Add deterministic draft, preview and sanitised-public projectors.
-- [ ] Add AFP serialization, references, fingerprints and revision conflict tests.
+- [x] Add deterministic draft, preview and sanitised-public projectors.
+- [x] Add AFP serialization, references, fingerprints and revision conflict tests.
 
 Acceptance: all three templates normalise into one schema; no template creates a new
 guest, invitation, capability or response object.
@@ -116,6 +123,8 @@ Depends on: Phase 1, Phase 3 draft routes
   top-level application.
 - [ ] Add template choice with mobile/desktop preview and truthful template-switch
   impact before applying it.
+- [ ] Add bounded accessible palette and first-party font-pair choices; reject
+  arbitrary CSS, remote fonts and contrast-breaking combinations.
 - [ ] Add inline content, alt text, binding/override and safe-link editing.
 - [ ] Add block Add, Duplicate, Remove, Move up and Move down commands through one
   pure block-list reducer.
@@ -140,6 +149,10 @@ Depends on: Phase 1, Phase 3
 - [ ] Implement all three themes from the same public JSON schema.
 - [ ] Render bound public details, schedule and safe directions/calendar actions only
   when validated source facts exist.
+- [ ] Keep date, venue, dress/plus-one guidance, parking/transport, accommodation and
+  concise FAQ content easy to find without adding a second logistics authority.
+- [ ] Provide a visible RSVP jump path that reaches the form within two taps on
+  tested mobile layouts; do not require a guest account or mandatory phone field.
 - [ ] Mount the existing RSVP experience inside the RSVP block; do not fork its
   question, validation, review, receipt or edit-later logic.
 - [ ] Append the non-editable OmnyID Wedding logo/text/privacy footer after blocks.
@@ -163,6 +176,8 @@ Depends on: Phase 3, Phase 5, existing capability service
   scope.
 - [ ] Add Copy website, Copy protected link, native share, WhatsApp, SMS and email
   actions with exact recipient/link preview.
+- [ ] Add downloadable/printable QR output for the selected link, visibly label
+  generic versus protected scope and keep bearer values out of filenames/telemetry.
 - [ ] Keep all actions prepare-only unless they enter an existing approved provider
   send flow.
 - [ ] Add clear expiry and revoke/regenerate controls around personalised links.
@@ -189,6 +204,10 @@ Depends on: Phase 2, Phase 5
   of content-light server projections.
 - [ ] Surface unknown, incomplete, stale and post-lock changes explicitly.
 - [ ] Preserve couple-manual and imported response provenance.
+- [ ] Reconcile website, couple-entered, imported and approved-provider channels by
+  revision/provenance; surface conflicts instead of silently choosing a source.
+- [ ] Verify responded households leave and unanswered households remain in the
+  existing approval-gated reminder candidate projection; add no site-only chase list.
 - [ ] Add projection-replay and cross-view agreement tests.
 
 Acceptance: the couple never manually reconciles the invitation site with the
@@ -200,6 +219,8 @@ Depends on: Phases 1–7
 
 - [ ] Test editor and public pages at 320/375/390/1280 px, 200% zoom, keyboard,
   screen reader names, forced colours and reduced motion.
+- [ ] Measure the first-screen-to-RSVP path at no more than two taps on each tested
+  mobile theme, with one-handed target sizes and progressive questions.
 - [ ] Run Axe with no serious/critical findings across all three themes and RSVP
   answer/review/receipt/edit states.
 - [ ] Test slow/offline retry, interrupted publish, partial household response,
@@ -254,6 +275,8 @@ runtime and static assets.
 | Canonical venue change | Bound block updates; custom override is flagged, not replaced |
 | Key loss/rotation | Publication gate, recovery proof and old-ciphertext readability |
 | Cross-tenant attack | No site, asset, guest, response or capability disclosure |
+| Printed QR and protected share | Exact labelled destination; both converge through the existing capability and response ledger |
+| Off-channel reply | Provenance retained; conflict reviewed; shared reminder/count projections reconcile without a second inbox |
 
 ## Explicitly deferred
 

@@ -4889,3 +4889,11 @@ Wedding footer outside editable blocks. FormKit Drag and Drop may provide the So
 reorder adapter after pinned dependency/licence review, but button and keyboard
 commands remain the authoritative accessible path. Oracle is the release target;
 this project is not published to GitHub.
+
+The supplied Sydney style research is product evidence, not a new authority. The
+three required starters remain one schema and renderer: Eucalyptus is modern-classic
+garden, Editorial is modern-minimal/personalised, and Intimate is soft romantic.
+Bounded palette/font tokens, a two-tap mobile RSVP path, essential logistics and QR
+sharing may extend presentation. Non-responder chasing and off-channel answers must
+reuse existing Guest Operations, provenance, reminder candidates and approval gates;
+there is no invitation-site inbox or autonomous provider send.

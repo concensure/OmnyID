@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-413
     title: Build an account-scoped RSVP invitation website editor and public guest experience
-    status: ready
+    status: in_progress
     owner: codex
     reviewer: claude
     branch: agent/codex/WED-413
@@ -30,6 +30,8 @@ tasks:
       - audited the WED-303 and WED-386 implementation on the exact WED-412 release-record lineage; capability-scoped public RSVP, browser encryption of private answers, append-only revisions and shared Guest Home Seating projections already exist and must be reused
       - confirmed the current gap is the editable published invitation-site document and renderer, not RSVP response collection; no FormKit dependency or invitation-site authority currently exists
       - wrote the repository-specific specification and dependency-ordered task plan in the RSVP design folder; no implementation or Oracle mutation is part of this documentation checkpoint
+      - reconciled the supplied Sydney RSVP style research as product evidence: the three starters now cover modern-classic garden, personalised editorial/minimal and soft-romantic intimate treatments, while two-tap mobile RSVP, essential logistics, hybrid QR sharing and existing-ledger non-responder follow-up remain shared requirements rather than a parallel dashboard
+      - completed the pure Phase 1 foundation: one typed invitation-site contract, seven bounded blocks, three soft-modern seed templates, fixed theme registry, canonical bindings, forward-safe normalization, immutable-footer preview/public projections, block reorder commands, AFP round-trip/fingerprint and stale-revision refusal; focused tests, TypeScript and both line budgets pass
 
   - id: WED-412
     title: Add seat-level Wedding assignments and begin the private 3D seating preview

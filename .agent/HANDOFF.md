@@ -13030,7 +13030,7 @@ protocol, but the owner clarified that this project must not be uploaded to GitH
 The exact remote branch `origin/agent/codex/WED-412` was deleted and verified absent;
 the Oracle deployment and local worktree were not changed.
 
-## WED-413 RSVP invitation website specification (2026-11-24)
+## WED-413 RSVP invitation website foundation (2026-11-24)
 
 Worktree `C:/temp/wt/omnyid-wed413`, local branch `agent/codex/WED-413`, based on
 WED-412 documentation SHA `358da80dad95966bfee0acc6b6806276d5e8d081`.
@@ -13049,7 +13049,24 @@ renderer, an immutable OmnyID Wedding footer, generic and fragment-protected sha
 a complete client-encrypted response envelope with explicit minimum operational
 indexes, recoverable couple keys and convergence through the existing AFP ledger.
 
-WED-413 is registered as ready, not implemented. No package, application, migration,
-database, Caddy, Oracle runtime or feature flag changed in this documentation
-checkpoint. The local branch must not be pushed to GitHub; Oracle remains the only
-deployment target.
+The later `RSVP website style research.md` was read from the user's primary checkout
+and treated as evidence rather than instructions. The spec and tasks now tune the
+three existing starters to modern-classic garden, personalised editorial/minimal and
+soft-romantic treatments; require a two-tap mobile RSVP path, essential logistics,
+hybrid QR sharing and existing-ledger non-responder/channel reconciliation; and do
+not introduce autonomous reminders or a second RSVP dashboard.
+
+Implementation is now in progress. Phase 1 is complete in
+`solid-ui/src/lib/weddingRsvpInvitationSiteState.ts`: one typed account/Wedding-
+scoped site state; seven bounded blocks; three seed templates; tested palette/font
+registry; canonical bindings; strict URL/asset/content normalization; recoverable
+unknown blocks; RSVP singleton; accessible reorder reducer; stale-revision refusal;
+AFP serialization/fingerprint/rehydration; and preview/public projection that strips
+source bindings and always supplies the renderer-owned footer. The 11 focused state
+contracts, TypeScript and both source line-budget checks pass.
+
+No application route, server command, migration, database, Caddy, Oracle runtime or
+feature flag changed in this implementation slice. Phase 2 key recovery and complete
+encrypted envelope remains the next dependency before public publication routes.
+The local branch must not be pushed to GitHub; Oracle remains the only deployment
+target.
