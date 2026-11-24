@@ -13166,3 +13166,42 @@ WED-414 is ready for Terra. Create a fresh `agent/terra/WED-414` worktree from t
 final documentation commit on `agent/codex/WED-413`; do not use the primary checkout
 or an older seating worktree. Full evidence is in
 `Documents/verification/WED-413-rsvp-invitation-site-release.md`.
+## WED-416 Wedding mobile viewport and inline date release (2026-11-25)
+
+Worktree `C:/temp/wt/omnyid-wed416`, branch `agent/codex/WED-416`, based on the
+final WED-413 continuation SHA `8d93cb46b62cb2804dce2c5c041f808932c530d7`.
+Exact implementation and deployed static SHA:
+`b214f56570de8fe848179e1cabfaf919838b419b`; clean release worktree:
+`C:/temp/release/omnyid-wed416-b214f565`.
+
+The phone Wedding planner is now rooted directly to the visual viewport instead of
+being a 100dvh child below the general Workspace shell. This removes the unused top
+strip and keeps the existing decision actions above the fixed five-tab navigation
+and safe area. Desktop remains in the existing document flow. The inline native
+date field, its label and setup surface now explicitly allow width shrinkage and
+stay within the card at 320, 375 and 390 pixels. No decision content, recommendation,
+save authority, approval boundary or date projection changed.
+
+Clean exact-SHA proof passed TypeScript, both line budgets, the three focused mobile
+browser cases and the 1,874-module production build. The implementation worktree
+also passed all 2,433 Wedding tests. The focused browser fixture now waits for the
+DOM contract rather than external network idleness, removing a font/network timing
+flake without weakening any rendered assertion.
+
+This was an additive Workspace-volume release only. Candidate archive SHA-256 is
+`f78689de05840d13bb3f6b12e15fd6fd383b0fa98a8cb87312540a507373be79`.
+Oracle serves `assets/main-BBSu--2r.js` with SHA-256
+`6a8a0fbe1e4c13f07f3e5293fe9d366b088d331eb737afb4a4ac96f0a1a563ac`
+and `assets/WeddingResponseWorkspaceView-DA6dbFO4.js` with SHA-256
+`663d79387bd957116cfaa0c4ca9068e622aaf38f846dea6530b18ea9b0ed4f11`,
+both byte-identical to the clean candidate. `/wedding/` and
+`/wedding/invite/` return 200. The authenticated Wedding monitor reports pass for
+all eight checks; Caddy validates and both Caddy and homeserver retain zero restarts.
+No backend image, migration, database row, Caddy route or public Wedding content was
+changed. Root usage is 79% with about 9.4 GiB free.
+
+Rollback is retained at
+`/home/ubuntu/omnyid-candidates/wed416-b214f56570de8fe848179e1cabfaf919838b419b/rollback/workspace-before.tar.gz`
+with SHA-256
+`940a0cf240dc9e2f712254be75b2c1cf30f4929fa7c6697ea0fcc7b7413247cd`.
+No repository, branch or artifact was uploaded to GitHub.

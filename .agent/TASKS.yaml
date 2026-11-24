@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-416
     title: Repair Wedding mobile viewport use, decision action clearance and inline date sizing
-    status: review
+    status: done
     owner: codex
     reviewer: claude
     branch: agent/codex/WED-416
@@ -32,6 +32,9 @@ tasks:
       - moved only the phone Wedding page into a viewport-rooted portal while retaining the existing desktop in-flow layout, canonical decision content and approval behavior
       - bounded the inline native date control and its decision surface with explicit min/max width and border-box rules; browser proof passes at 320, 375 and 390 pixels with the actions fully above the tab bar and no horizontal overflow
       - local TypeScript, line-budget, 2433 Wedding tests and the three focused mobile browser cases pass; exact-SHA build and Oracle static-release gates remain before completion
+      - exact implementation SHA b214f56570de8fe848179e1cabfaf919838b419b passed clean TypeScript line-budget focused browser and production-build gates in C:/temp/release/omnyid-wed416-b214f565
+      - Oracle serves byte-identical main and Wedding workspace bundles from the additive Workspace archive f78689de05840d13bb3f6b12e15fd6fd383b0fa98a8cb87312540a507373be79; public Wedding and invitation shell return 200, the authenticated eight-check monitor passes and Caddy plus homeserver retained zero restarts
+      - rollback is retained at /home/ubuntu/omnyid-candidates/wed416-b214f56570de8fe848179e1cabfaf919838b419b/rollback/workspace-before.tar.gz with SHA-256 940a0cf240dc9e2f712254be75b2c1cf30f4929fa7c6697ea0fcc7b7413247cd
 
   - id: WED-413
     title: Build an account-scoped RSVP invitation website editor and public guest experience
