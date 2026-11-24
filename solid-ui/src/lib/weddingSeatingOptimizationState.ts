@@ -55,6 +55,17 @@ export type WeddingSeatingTableLayout = {
   rotation: number;
 };
 
+export type WeddingSeatingFloorFeature = {
+  id: string;
+  label: string;
+  kind: "dance_floor";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+};
+
 export type WeddingSeatingOptimizationHardViolation = {
   type: "table_capacity" | "conflict_same_table" | "accessibility_table_required" | "child_without_guardian";
   personId?: string | null;
@@ -75,6 +86,7 @@ export type WeddingSeatingOptimizationAssignment = {
   personLabel: string;
   tableId: string;
   tableLabel: string;
+  seatId?: string | null;
   score: number;
   reasonLabels: string[];
 };
@@ -82,6 +94,7 @@ export type WeddingSeatingOptimizationAssignment = {
 export type WeddingSeatingOptimizationResult = {
   assignments: WeddingSeatingOptimizationAssignment[];
   tableLayout?: WeddingSeatingTableLayout[];
+  floorFeatures?: WeddingSeatingFloorFeature[];
   totalScore: number;
   hardViolations: WeddingSeatingOptimizationHardViolation[];
   softSignals: WeddingSeatingOptimizationSoftSignal[];
@@ -326,14 +339,18 @@ export function buildWeddingSeatingOptimizationResult(input: {
   };
 }
 
-export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout">>): string {
+export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures">>): string {
   const assignmentPart = input.assignments
-    .map((assignment) => `${assignment.personId}:${assignment.tableId}`)
+    .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}`)
     .join("|");
   const layoutPart = (input.tableLayout ?? [])
     .map((table) => `${table.tableId}:${table.shape}:${table.capacity}:${table.x}:${table.y}:${table.rotation}`)
     .join("|");
-  return layoutPart ? `${assignmentPart}#${layoutPart}` : assignmentPart;
+  const floorPart = (input.floorFeatures ?? [])
+    .map((floor) => `${floor.id}:${floor.x}:${floor.y}:${floor.width}:${floor.height}:${floor.rotation}`)
+    .join("|");
+  const geometryPart = [layoutPart, floorPart].filter(Boolean).join("#");
+  return geometryPart ? `${assignmentPart}#${geometryPart}` : assignmentPart;
 }
 
 export function compactWeddingSeatingOptimizationResults(
@@ -448,6 +465,7 @@ function assignmentFromValue(value: unknown): WeddingSeatingOptimizationAssignme
     personLabel: clean(record.personLabel) || personId,
     tableId,
     tableLabel: clean(record.tableLabel) || tableId,
+    seatId: clean(record.seatId ?? record.seat_id) || null,
     score: numeric(record.score),
     reasonLabels: stringArray(record.reasonLabels),
   };
@@ -479,6 +497,24 @@ function tableLayoutFromValue(value: unknown): WeddingSeatingTableLayout | null 
     x: boundedNumber(record.x, 0, 82, 8),
     y: boundedNumber(record.y, 0, 76, 9),
     rotation,
+  };
+}
+
+function floorFeatureFromValue(value: unknown): WeddingSeatingFloorFeature | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const id = clean(record.id);
+  const kind = clean(record.kind);
+  if (!id || kind !== "dance_floor") return null;
+  return {
+    id,
+    label: clean(record.label).slice(0, 80) || "Dance floor",
+    kind: "dance_floor",
+    x: boundedNumber(record.x, 0, 88, 45),
+    y: boundedNumber(record.y, 0, 84, 45),
+    width: boundedNumber(record.width, 8, 60, 24),
+    height: boundedNumber(record.height, 8, 60, 20),
+    rotation: ((Math.round(boundedNumber(record.rotation, -360, 360, 0) / 45) * 45) % 360 + 360) % 360,
   };
 }
 
@@ -529,6 +565,7 @@ function assignmentsFromReferences(message: AfpMessage): WeddingSeatingOptimizat
         personLabel: clean(reference.metadata?.person_label) || personId,
         tableId,
         tableLabel: clean(reference.metadata?.table_label) || tableId,
+        seatId: clean(reference.metadata?.seat_id) || null,
         score: 0,
         reasonLabels: [],
       } satisfies WeddingSeatingOptimizationAssignment;
@@ -633,6 +670,7 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       table_id: assignment.tableId,
       table_label: assignment.tableLabel,
       person_label: assignment.personLabel,
+      ...(assignment.seatId ? { seat_id: assignment.seatId } : {}),
     })),
   ].filter((item): item is AfpReference => item !== null);
 
@@ -660,6 +698,7 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       assignment_count: input.result.assignments.length,
       assignments: input.result.assignments,
       table_layout: input.result.tableLayout ?? [],
+      floor_features: input.result.floorFeatures ?? [],
       total_score: input.result.totalScore,
       hard_violations: input.result.hardViolations,
       soft_signals: input.result.softSignals,
@@ -688,6 +727,7 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       hard_violation_count: input.result.hardViolations.length,
       assignment_count: input.result.assignments.length,
       table_layout_count: input.result.tableLayout?.length ?? 0,
+      floor_feature_count: input.result.floorFeatures?.length ?? 0,
       e2ee_required: true,
       searchable_terms: uniqueStrings([
         "wedding seating",
@@ -755,6 +795,9 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
   const tableLayout = Array.isArray(content.table_layout)
     ? content.table_layout.map(tableLayoutFromValue).filter((item): item is WeddingSeatingTableLayout => item !== null).slice(0, 80)
     : [];
+  const floorFeatures = Array.isArray(content.floor_features)
+    ? content.floor_features.map(floorFeatureFromValue).filter((item): item is WeddingSeatingFloorFeature => item !== null).slice(0, 8)
+    : [];
   const hardViolations = Array.isArray(content.hard_violations)
     ? content.hard_violations.map(violationFromValue).filter((item): item is WeddingSeatingOptimizationHardViolation => item !== null)
     : [];
@@ -769,6 +812,7 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
   return {
     assignments,
     tableLayout,
+    floorFeatures,
     totalScore: numeric(content.total_score) || assignments.reduce((total, assignment) => total + assignment.score, 0),
     hardViolations,
     softSignals,

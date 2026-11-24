@@ -193,6 +193,9 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
     y: 38.25,
     rotation: 90,
   }];
+  result.floorFeatures = [{ id: "dance-floor", label: "Dance floor", kind: "dance_floor", x: 32, y: 44, width: 24, height: 18, rotation: 45 }];
+  const grandmaAssignment = result.assignments.find((assignment) => assignment.personId === "grandma-chen");
+  if (grandmaAssignment) grandmaAssignment.seatId = `${grandmaAssignment.tableId}:seat:2`;
   const message = weddingSeatingOptimizationResultToAfpMessage({
     result,
     metadata: {
@@ -208,6 +211,7 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.ok(message.supertags?.includes("topology:wedding_guest_graph"));
   assert.ok(message.supertags?.includes("decisionos:wedding_seating"));
   assert.ok(message.references?.some((reference) => reference.type === "seats_person_at_table" && reference.target === "grandma-chen"));
+  assert.ok(message.references?.some((reference) => reference.target === "grandma-chen" && reference.metadata?.seat_id === grandmaAssignment?.seatId));
   assert.equal(message.metadata?.e2ee_required, true);
   assert.equal(message.metadata?.semantic_kind, "wedding_comparison");
   assert.equal(message.content.semantic_object.kind, "wedding_comparison");
@@ -218,11 +222,14 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.equal(Array.isArray(message.content.assignments), true);
   assert.equal(message.content.table_layout[0].shape, "head");
   assert.equal(message.metadata?.table_layout_count, 1);
+  assert.equal(message.metadata?.floor_feature_count, 1);
   const restored = weddingSeatingOptimizationResultFromAfpMessage(message);
   assert.equal(restored?.assignments.length, result.assignments.length);
   assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.personLabel, "Grandma Chen");
+  assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.seatId, grandmaAssignment?.seatId);
   assert.deepEqual(restored?.explanationLabels, result.explanationLabels);
   assert.equal(restored?.semanticKind, "wedding_comparison");
   assert.equal(restored?.semanticObject?.comparison?.columns[0]?.label, "Table");
   assert.deepEqual(restored?.tableLayout, result.tableLayout);
+  assert.deepEqual(restored?.floorFeatures, result.floorFeatures);
 });

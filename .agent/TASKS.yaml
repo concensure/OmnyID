@@ -15,6 +15,28 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-412
+    title: Add seat-level Wedding assignments and begin the private 3D seating preview
+    status: in_progress
+    owner: codex
+    reviewer: claude
+    branch: agent/codex/WED-412
+    worktree: C:/temp/wt/omnyid-wed412
+    base_sha: 0363d879bca1ac2178b16e7427f81041e30cdd01
+    depends_on: [WED-411, WED-399, WED-345]
+    files: [solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeating3DPreview.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingSeatAssignmentState.ts, solid-ui/src/lib/weddingSeating3DProjectionState.ts, solid-ui/src/lib/weddingSeatingOptimizationState.ts, solid-ui/tests/wedding-seating-*.test.ts, Documents/design/wedding planner/seating plan/**, .agent/**]
+    acceptance: [preserve the WED-411 canvas and canonical revision-protected AFP projection, table drops assign each dragged guest to one available stable chair while exact-chair drops assign or move that guest to that chair, occupied-chair moves have an explicit deterministic rule and never duplicate or lose a guest, existing table-only assignments remain visibly unresolved until the couple chooses a chair, seat ids persist with assignments and remain stable through table translation and rotation, write a repository-specific 3D spec and phased task plan from the supplied requirements, begin a private lazy read-only 3D projection behind a default-off feature flag without a parallel store backend or write path, preserve mobile tap and keyboard equivalents and pass focused tests typecheck line budgets and production build before any release]
+    progress:
+      - registered from the exact WED-411 release-record lineage; the supplied requirements were audited as proposed capability rather than current product truth
+      - current audit found a real Three dependency but no functional renderer or camera controls; seating is revision-protected and account scoped but assignments are table-level and the existing visual chair positions are not persisted identities
+      - completed the stable-chair slice: optional AFP seat ids, capacity-derived chair transforms, random free-chair table drops, exact-chair placement and moves, valid-source swaps, explicit unresolved legacy or duplicate records, and capacity-shrink protection all use one pure command path
+      - began the 3D foundation with a privacy-minimised read-only projection that excludes invalid and duplicate links plus a strictly default-off VITE_WEDDING_3D_PREVIEW_ENABLED build and Oracle profile flag; no renderer entry, API call or new write path exists yet
+      - 25 focused seating contracts, TypeScript, the source line budgets, all 2,414 Wedding tests and the 1,864-module production frontend build pass in the implementation worktree; the public suite remains for the later release gate
+      - completed the lazy read-only P0 preview with fixed cameras, equivalent DOM controls, explicit-play Miniature Reveal, reduced-motion final state, revision rebuild, context-loss fallback and complete Three resource disposal; the preview has no save or network authority
+      - added explicit canonical dance-floor geometry plus separately false-default Guest Constellations and Dance Floor Ripple P1 flags; constellation projection exposes opaque edges rather than saved group labels
+      - targeted Playwright passes 3 of 3 at 390 and 1280 pixels with Axe and context-loss proof; warm repeat open measured 173.2 and 210.7 ms, the 40-guest fixture measured 60 fps and the 120-guest fixture rendered on Chromium 153 on the recorded Acer laptop
+      - implementation-worktree gates pass TypeScript, line budgets, all 2,418 Wedding tests, the 95-page public/security suite and the 1,871-module flag-on production build; full Playwright inventory has 63 passes and 14 unrelated pre-existing fixture failures while every WED-412 browser case passes
+
   - id: WED-411
     title: Extend the existing Wedding seating canvas with persistent table layouts and direct guest placement
     status: done

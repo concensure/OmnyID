@@ -12989,3 +12989,31 @@ Caddy validates, Caddy and homeserver retain zero restarts, and disk use is 79%.
 Rollback is retained at
 `/home/ubuntu/omnyid-candidates/wed411-d9b6afb8c0d996a64be03386a395444ab2657ce8/rollback`.
 No backend image, migration, Caddy route, database row or container lifecycle changed.
+
+## WED-412 seat-level assignment slice and 3D foundation (2026-11-24)
+
+Worktree `C:/temp/wt/omnyid-wed412`, branch `agent/codex/WED-412`, based on the
+WED-411 release-record SHA `0363d879bca1ac2178b16e7427f81041e30cdd01`.
+
+The supplied 3D requirements were preserved beside a new repository-specific spec
+and phased task plan. Phase 1 is implemented: the canonical assignment carries an
+optional stable chair ID; the existing canvas renders capacity-derived empty and
+occupied chairs; table drops select a random free chair; exact-chair drops move or
+swap through one pure state command; malformed, duplicate and old table-only links
+stay visibly unresolved. Capacity cannot be reduced through an occupied ordinal.
+The AFP content, typed references and fingerprint round-trip the chair ID without a
+migration or alternate store.
+
+Phase 2 has started with a privacy-minimised pure 3D projection and a strictly
+default-off build/Oracle flag. The projection excludes dietary, accessibility and
+relationship fields as well as invalid or duplicate links. No 3D UI, renderer,
+network request or write path has been added yet. Remaining work is the lazy
+read-only entry and equivalent DOM controls, the one-table Three primitive spike,
+Miniature Reveal, lifecycle/reduced-motion verification and later optional P1
+effects.
+
+Focused seating contracts (25), TypeScript, line budgets, all 2,414 Wedding tests
+and the production Vite build (1,864 modules) pass. The first TypeScript process hit a non-deterministic
+compiler internal error and the immediate clean rerun passed; retain the normal
+clean-SHA gate before any release. The public suite and Oracle deployment were not
+run because this is an in-progress implementation slice, not a release.

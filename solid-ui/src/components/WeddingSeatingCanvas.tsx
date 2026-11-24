@@ -1,21 +1,32 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { WeddingInlineHelpNote } from "@/components/WeddingInlineHelpNote";
 import {
   buildWeddingSeatingCanvasTables,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
-  weddingSeatingSeatPosition,
   weddingSeatingTableLayout,
   type WeddingSeatingCanvasTable,
 } from "@/lib/weddingSeatingCanvasLayoutState";
 import { weddingAccountScopedStorageKey } from "@/lib/weddingLocalAccountScope";
+import { buildWeddingSeating3DProjection } from "@/lib/weddingSeating3DProjectionState";
+import { weddingSeating3DPreviewEnabled } from "@/lib/weddingSeating3DPreviewFlagState";
+import {
+  applyWeddingSeatingSeatDrop,
+  buildWeddingSeatingChairNodes,
+  weddingSeatingAssignmentHasResolvedSeat,
+  weddingSeatingHighestOccupiedSeatOrdinal,
+} from "@/lib/weddingSeatingSeatAssignmentState";
 import type {
   WeddingSeatingOptimizationAssignment,
+  WeddingSeatingFloorFeature,
   WeddingSeatingOptimizationResult,
   WeddingSeatingPersonNode,
   WeddingSeatingTableLayout,
   WeddingSeatingTableNode,
 } from "@/lib/weddingSeatingOptimizationState";
+import { weddingSeatingOptimizationFingerprint } from "@/lib/weddingSeatingOptimizationState";
+
+const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3DPreview"));
 
 const GUEST_DRAG_TYPE = "application/x-omnyid-wedding-guests";
 
@@ -46,19 +57,22 @@ export function WeddingSeatingCanvas(props: {
   onApply: (result: WeddingSeatingOptimizationResult) => void;
 }) {
   const [tables, setTables] = createSignal<WeddingSeatingCanvasTable[]>([]);
+  const [floorFeatures, setFloorFeatures] = createSignal<WeddingSeatingFloorFeature[]>([]);
   const [assignments, setAssignments] = createSignal<WeddingSeatingOptimizationAssignment[]>([]);
   const [selectedPersonIds, setSelectedPersonIds] = createSignal<string[]>([]);
   const [hoveredPersonId, setHoveredPersonId] = createSignal<string | null>(null);
   const [draggedPersonIds, setDraggedPersonIds] = createSignal<string[]>([]);
-  const [seatDropTarget, setSeatDropTarget] = createSignal<{ tableId: string; personId: string | null } | null>(null);
+  const [seatDropTarget, setSeatDropTarget] = createSignal<{ tableId: string; seatId: string | null } | null>(null);
   const [draggingTableId, setDraggingTableId] = createSignal<string | null>(null);
   const [zoom, setZoom] = createSignal(1);
   const [pan, setPan] = createSignal({ x: 0, y: 0 });
   const [panMode, setPanMode] = createSignal(false);
   const [fullscreen, setFullscreen] = createSignal(false);
+  const [show3D, setShow3D] = createSignal(false);
   const [showGuide, setShowGuide] = createSignal(true);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
   let viewport: HTMLDivElement | undefined;
+  let previewTrigger: HTMLButtonElement | undefined;
   let initializedFor = "";
   let panStart: { clientX: number; clientY: number; x: number; y: number } | null = null;
 
@@ -69,12 +83,28 @@ export function WeddingSeatingCanvas(props: {
     initializedFor = fingerprint;
     setTables(buildWeddingSeatingCanvasTables(props.tables, props.result));
     setAssignments(props.result?.assignments ?? []);
+    setFloorFeatures(props.result?.floorFeatures ?? []);
   });
 
   const assignedIds = createMemo(() => new Set(assignments().map((assignment) => assignment.personId)));
   const unassigned = createMemo(() => props.people.filter((person) => !assignedIds().has(person.id)));
   const hovered = createMemo(() => props.people.find((person) => person.id === hoveredPersonId()) ?? null);
   const peopleAt = (tableId: string) => assignments().filter((assignment) => assignment.tableId === tableId);
+  const previewEnabled = weddingSeating3DPreviewEnabled(import.meta.env);
+  const previewProjection = createMemo(() => {
+    const result = {
+      assignments: assignments(),
+      tableLayout: weddingSeatingTableLayout(tables()),
+      floorFeatures: floorFeatures(),
+    };
+    return buildWeddingSeating3DProjection({
+      assignments: result.assignments,
+      people: props.people,
+      tables: tables(),
+      floorFeatures: result.floorFeatures,
+      fingerprint: weddingSeatingOptimizationFingerprint(result),
+    });
+  });
 
   const fitCanvas = () => {
     if (!viewport) return;
@@ -115,38 +145,62 @@ export function WeddingSeatingCanvas(props: {
     setTables((current) => current.map((table) => table.id === tableId ? update(table) : table));
   }
 
-  function assignMany(personIds: readonly string[], tableId: string, beforePersonId: string | null = null): void {
+  function randomUnit(): number {
+    if (globalThis.crypto?.getRandomValues) {
+      const value = new Uint32Array(1);
+      globalThis.crypto.getRandomValues(value);
+      return value[0]! / 0x1_0000_0000;
+    }
+    return Math.random();
+  }
+
+  function addDanceFloor(): void {
+    if (floorFeatures().some((floor) => floor.kind === "dance_floor")) {
+      setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
+      return;
+    }
+    setFloorFeatures([{
+      id: `dance-floor-${Date.now()}`,
+      label: "Dance floor",
+      kind: "dance_floor",
+      x: 38,
+      y: 34,
+      width: 25,
+      height: 20,
+      rotation: 0,
+    }]);
+    setCanvasNotice("Dance floor added. Drag it into place before saving.");
+  }
+
+  function assignMany(personIds: readonly string[], tableId: string, seatId: string | null = null): void {
     const table = tables().find((item) => item.id === tableId);
     if (!table) return;
-    const uniqueIds = [...new Set(personIds)].filter((id) => props.people.some((person) => person.id === id));
-    const alreadyAtTarget = peopleAt(tableId).filter((item) => !uniqueIds.includes(item.personId)).length;
-    const accepted = uniqueIds.slice(0, Math.max(0, table.capacity - alreadyAtTarget));
-    setAssignments((current) => {
-      const retained = current.filter((item) => !accepted.includes(item.personId));
-      const inserted = accepted.flatMap((personId) => {
-        const person = props.people.find((item) => item.id === personId);
-        return person ? [{
-          personId,
-          personLabel: person.label,
-          tableId,
-          tableLabel: table.label,
-          score: 0,
-          reasonLabels: ["Placed by the couple on the seating canvas."],
-        }] : [];
-      });
-      const targetIndex = beforePersonId
-        ? retained.findIndex((item) => item.tableId === tableId && item.personId === beforePersonId)
-        : -1;
-      return targetIndex < 0
-        ? [...retained, ...inserted]
-        : [...retained.slice(0, targetIndex), ...inserted, ...retained.slice(targetIndex)];
+    const result = applyWeddingSeatingSeatDrop({
+      assignments: assignments(),
+      people: props.people,
+      tables: tables(),
+      personIds,
+      targetTableId: tableId,
+      targetSeatId: seatId,
+      random: randomUnit,
     });
+    setAssignments(result.assignments);
     setSeatDropTarget(null);
     setDraggedPersonIds([]);
-    setSelectedPersonIds([]);
-    setCanvasNotice(accepted.length > 0
-      ? `${accepted.length} guest${accepted.length === 1 ? "" : "s"} placed at ${table.label}.`
-      : `${table.label} is full. Increase its seats, move a guest, or choose another table.`);
+    if (result.acceptedPersonIds.length > 0) setSelectedPersonIds([]);
+    if (result.swappedPersonId) {
+      const swappedLabel = props.people.find((person) => person.id === result.swappedPersonId)?.label ?? "the seated guest";
+      setCanvasNotice(`Seats swapped at ${table.label}; ${swappedLabel} moved to the released chair.`);
+    } else if (result.status === "occupied") {
+      setCanvasNotice("That chair is occupied. Move a guest who already has a chair there to swap them, or choose an empty chair.");
+    } else if (result.status === "invalid" && seatId) {
+      setCanvasNotice("Choose one guest for a particular chair. Drop multiple selected guests on the table instead.");
+    } else if (result.acceptedPersonIds.length > 0) {
+      const chairLabel = seatId ? "the chosen chair" : "available chairs";
+      setCanvasNotice(`${result.acceptedPersonIds.length} guest${result.acceptedPersonIds.length === 1 ? "" : "s"} placed in ${chairLabel} at ${table.label}.`);
+    } else {
+      setCanvasNotice(`${table.label} is full. Increase its seats, move a guest, or choose another table.`);
+    }
   }
 
   function unseatSelected(): void {
@@ -206,6 +260,35 @@ export function WeddingSeatingCanvas(props: {
     target.addEventListener("pointercancel", onUp);
   }
 
+  function moveFloor(event: PointerEvent, floorId: string): void {
+    if (!viewport || panMode() || event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const floor = floorFeatures().find((item) => item.id === floorId);
+    if (!floor) return;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    const onMove = (move: PointerEvent) => {
+      const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
+      const dy = (move.clientY - startY) / Math.max(zoom(), 0.1) / 620 * 100;
+      setFloorFeatures((current) => current.map((item) => item.id === floorId ? {
+        ...item,
+        x: Math.max(0, Math.min(88, floor.x + dx)),
+        y: Math.max(0, Math.min(84, floor.y + dy)),
+      } : item));
+    };
+    const onUp = () => {
+      target.removeEventListener("pointermove", onMove);
+      target.removeEventListener("pointerup", onUp);
+      target.removeEventListener("pointercancel", onUp);
+    };
+    target.addEventListener("pointermove", onMove);
+    target.addEventListener("pointerup", onUp);
+    target.addEventListener("pointercancel", onUp);
+  }
+
   function startGuestDrag(event: DragEvent, person: WeddingSeatingPersonNode, selected: boolean): void {
     event.stopPropagation();
     const ids = selected ? selectedPersonIds() : [person.id];
@@ -216,27 +299,15 @@ export function WeddingSeatingCanvas(props: {
     event.dataTransfer.setData("text/plain", ids.join(","));
   }
 
-  function guestButton(person: WeddingSeatingPersonNode, compact = false, tableId: string | null = null) {
+  function guestButton(person: WeddingSeatingPersonNode, compact = false, unresolved = false) {
     const selected = () => selectedPersonIds().includes(person.id);
     return <button
       type="button"
       draggable={true}
-      aria-label={`${person.label}. Drag to a table or select for tap placement.`}
+      aria-label={`${person.label}${unresolved ? ", chair not assigned" : ""}. Drag to a table or chair, or select for tap placement.`}
       aria-pressed={selected()}
       onPointerDown={(event) => event.stopPropagation()}
       onDragStart={(event) => startGuestDrag(event, person, selected())}
-      onDragOver={(event) => {
-        if (!tableId) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setSeatDropTarget({ tableId, personId: person.id });
-      }}
-      onDrop={(event) => {
-        if (!tableId) return;
-        event.preventDefault();
-        event.stopPropagation();
-        assignMany(draggedGuestIds(event, draggedPersonIds()), tableId, person.id);
-      }}
       onDragEnd={() => { setDraggedPersonIds([]); setSeatDropTarget(null); }}
       onMouseEnter={() => setHoveredPersonId(person.id)}
       onMouseLeave={() => setHoveredPersonId(null)}
@@ -248,8 +319,8 @@ export function WeddingSeatingCanvas(props: {
           ? current.filter((id) => id !== person.id)
           : [...current, person.id]);
       }}
-      class={`${compact ? "max-w-28 px-2 py-1 text-[11px] shadow-sm" : "min-h-10 w-full px-3 py-2 text-left text-xs"} cursor-grab break-words rounded-lg border font-semibold active:cursor-grabbing ${seatDropTarget()?.personId === person.id ? "ring-4 ring-emerald-300" : ""} ${selected() ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border bg-white text-wedding-ink"}`}
-    >{person.label}</button>;
+      class={`${compact ? "max-w-32 px-2 py-1 text-[11px] shadow-sm" : "min-h-10 w-full px-3 py-2 text-left text-xs"} cursor-grab break-words rounded-lg border font-semibold active:cursor-grabbing ${selected() ? "border-wedding-primary bg-wedding-primary text-white" : unresolved ? "border-amber-400 bg-amber-50 text-amber-950" : "border-wedding-border bg-white text-wedding-ink"}`}
+    >{person.label}<Show when={unresolved}><span class="block text-[9px] font-medium">Chair not assigned</span></Show></button>;
   }
 
   function rotateTable(table: WeddingSeatingCanvasTable, direction: -1 | 1): void {
@@ -259,6 +330,15 @@ export function WeddingSeatingCanvas(props: {
   }
 
   function changeCapacity(table: WeddingSeatingCanvasTable, change: -1 | 1): void {
+    const minimumCapacity = Math.max(
+      1,
+      peopleAt(table.id).length,
+      weddingSeatingHighestOccupiedSeatOrdinal(assignments(), table.id),
+    );
+    if (change < 0 && table.capacity <= minimumCapacity) {
+      setCanvasNotice(`Move guests from ${table.label} before removing that chair.`);
+      return;
+    }
     const resized = resizeWeddingSeatingCanvasTable(table, change);
     updateTable(table.id, () => resized);
     setCanvasNotice(`${table.label} now has ${resized.capacity} seats.`);
@@ -269,6 +349,7 @@ export function WeddingSeatingCanvas(props: {
     props.onApply({
       assignments: assignments(),
       tableLayout: weddingSeatingTableLayout(tables()),
+      floorFeatures: floorFeatures(),
       totalScore: base?.totalScore ?? 0,
       hardViolations: base?.hardViolations ?? [],
       softSignals: base?.softSignals ?? [],
@@ -283,7 +364,12 @@ export function WeddingSeatingCanvas(props: {
     });
   }
 
-  return <section
+  return <Show when={!show3D()} fallback={<Suspense fallback={<div class="rounded-xl border border-wedding-border bg-wedding-card p-6 text-sm" role="status">Loading the private 3D preview…</div>}>
+    <WeddingSeating3DPreview projection={previewProjection()} onBack={() => {
+      setShow3D(false);
+      requestAnimationFrame(() => previewTrigger?.focus());
+    }} />
+  </Suspense>}><section
     class={`${fullscreen() ? "fixed inset-0 z-[6000] overflow-auto bg-white p-4" : "mt-3 rounded-xl border border-wedding-border bg-wedding-card p-3"}`}
     aria-labelledby="seating-canvas-title"
   >
@@ -296,6 +382,8 @@ export function WeddingSeatingCanvas(props: {
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("round")}>+ Round</button>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("rectangle")}>+ Rectangle</button>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("head")}>+ Head table</button>
+        <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={addDanceFloor}>+ Dance floor</button>
+        <Show when={previewEnabled}><button ref={previewTrigger} type="button" class="min-h-10 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-950" onClick={() => setShow3D(true)}>3D preview</button></Show>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setFullscreen((value) => !value)}>{fullscreen() ? "Exit full screen" : "Full screen"}</button>
       </div>
     </div>
@@ -324,7 +412,7 @@ export function WeddingSeatingCanvas(props: {
     <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)]">
       <aside class="max-h-[34rem] overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3">
         <div class="flex items-center justify-between gap-2">
-          <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/60">Drag a name onto a table.</p></div>
+          <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/60">Drop on a table for any free chair, or directly on a chair.</p></div>
           <span class="text-[11px] text-wedding-ink/60">{selectedPersonIds().length} selected</span>
         </div>
         <div class="mt-2 grid gap-2"><For each={unassigned()}>{(person) => guestButton(person)}</For></div>
@@ -360,6 +448,21 @@ export function WeddingSeatingCanvas(props: {
           onPointerCancel={() => { panStart = null; }}
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
+            <For each={floorFeatures()}>{(floor) => <div
+              role="group"
+              aria-label={`${floor.label}, ${Math.round(floor.width)} by ${Math.round(floor.height)}, rotated ${floor.rotation} degrees`}
+              class="absolute z-0 flex touch-none items-center justify-center rounded-xl border-2 border-dashed border-violet-400 bg-violet-100/75 text-center text-xs font-bold text-violet-950 shadow-inner"
+              style={{ left: `${floor.x}%`, top: `${floor.y}%`, width: `${floor.width * 4.5}px`, height: `${floor.height * 3.4}px`, transform: `rotate(${floor.rotation}deg)` }}
+              onPointerDown={(event) => moveFloor(event, floor.id)}
+            >
+              <span>{floor.label}</span>
+              <div class="absolute right-1 top-1 flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
+                <button type="button" aria-label={`Make ${floor.label} smaller`} disabled={floor.width <= 10 || floor.height <= 10} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.max(8, item.width - 2), height: Math.max(8, item.height - 2) } : item))}>Size −</button>
+                <button type="button" aria-label={`Make ${floor.label} larger`} disabled={floor.width >= 58 || floor.height >= 58} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.min(60, item.width + 2), height: Math.min(60, item.height + 2) } : item))}>Size +</button>
+                <button type="button" aria-label={`Rotate ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, rotation: (item.rotation + 45) % 360 } : item))}>Rotate</button>
+                <button type="button" aria-label={`Remove ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => setFloorFeatures((current) => current.filter((item) => item.id !== floor.id))}>Remove</button>
+              </div>
+            </div>}</For>
             <For each={tables()}>{(table) => {
               const seated = () => peopleAt(table.id);
               return <div
@@ -368,7 +471,7 @@ export function WeddingSeatingCanvas(props: {
                 aria-label={`${table.label}, ${seated().length} of ${table.capacity} seats filled${table.shape === "round" ? "" : `, rotated ${table.rotation} degrees`}`}
                 class="absolute h-56 w-80"
                 style={{ left: `${table.x}%`, top: `${table.y}%`, "will-change": draggingTableId() === table.id ? "left, top" : "auto" }}
-                onDragOver={(event) => { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = "move"; setSeatDropTarget({ tableId: table.id, personId: null }); }}
+                onDragOver={(event) => { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = "move"; setSeatDropTarget({ tableId: table.id, seatId: null }); }}
                 onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSeatDropTarget(null); }}
                 onDrop={(event) => { event.preventDefault(); event.stopPropagation(); assignMany(draggedGuestIds(event, draggedPersonIds()), table.id); }}
                 onClick={() => { if (selectedPersonIds().length) assignMany(selectedPersonIds(), table.id); }}
@@ -397,7 +500,7 @@ export function WeddingSeatingCanvas(props: {
                   <p class="mt-1 text-[11px] font-semibold text-wedding-ink/65">{seated().length}/{table.capacity} seats</p>
                 </div>
                 <div class="absolute right-0 top-0 z-20 flex items-center gap-1 rounded-lg border border-wedding-border bg-white p-1 shadow-sm" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-                  <button type="button" aria-label={`Remove one seat from ${table.label}`} disabled={table.capacity <= Math.max(1, seated().length)} class="h-9 min-w-9 rounded-md border text-sm font-bold disabled:opacity-35" onClick={() => changeCapacity(table, -1)}>−</button>
+                  <button type="button" aria-label={`Remove one seat from ${table.label}`} disabled={table.capacity <= Math.max(1, seated().length, weddingSeatingHighestOccupiedSeatOrdinal(assignments(), table.id))} class="h-9 min-w-9 rounded-md border text-sm font-bold disabled:opacity-35" onClick={() => changeCapacity(table, -1)}>−</button>
                   <span class="min-w-12 text-center text-[11px] font-semibold">{table.capacity} seats</span>
                   <button type="button" aria-label={`Add one seat to ${table.label}`} disabled={table.capacity >= 40} class="h-9 min-w-9 rounded-md border text-sm font-bold disabled:opacity-35" onClick={() => changeCapacity(table, 1)}>+</button>
                 </div>
@@ -407,16 +510,46 @@ export function WeddingSeatingCanvas(props: {
                     <button type="button" aria-label={`Rotate ${table.label} right 45 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table, 1)}>Rotate ↷</button>
                   </div>
                 </Show>
-                <For each={seated()}>{(assignment, seatIndex) => {
-                  const person = props.people.find((item) => item.id === assignment.personId);
-                  const position = () => weddingSeatingSeatPosition({
-                    shape: table.shape,
-                    rotation: table.rotation,
-                    seatIndex: seatIndex(),
-                    seatCount: seated().length,
-                  });
-                  return person ? <div class="absolute left-1/2 top-1/2 z-20" style={{ transform: `translate(calc(-50% + ${position().x}px), calc(-50% + ${position().y}px))` }}>{guestButton(person, true, table.id)}</div> : null;
+                <For each={buildWeddingSeatingChairNodes(table)}>{(chair) => {
+                  const assignment = () => seated().find((item) => (
+                    item.seatId === chair.id
+                    && weddingSeatingAssignmentHasResolvedSeat(item, assignments(), tables())
+                  ));
+                  const person = () => props.people.find((item) => item.id === assignment()?.personId);
+                  const selected = () => person() ? selectedPersonIds().includes(person()!.id) : false;
+                  return <button
+                    type="button"
+                    draggable={Boolean(person())}
+                    aria-label={person()
+                      ? `${person()!.label}, ${table.label} chair ${chair.ordinal}. Drag to move, or select.`
+                      : `${table.label} empty chair ${chair.ordinal}. Drop or select a guest here.`}
+                    aria-pressed={selected()}
+                    class={`absolute left-1/2 top-1/2 z-30 flex min-h-11 min-w-11 max-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border px-2 text-[10px] font-semibold shadow-sm ${seatDropTarget()?.seatId === chair.id ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/55"}`}
+                    style={{ transform: `translate(calc(-50% + ${chair.x}px), calc(-50% + ${chair.y}px))` }}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onDragStart={(event) => { const value = person(); if (value) startGuestDrag(event, value, selected()); }}
+                    onDragEnd={() => { setDraggedPersonIds([]); setSeatDropTarget(null); }}
+                    onDragOver={(event) => { event.preventDefault(); event.stopPropagation(); if (event.dataTransfer) event.dataTransfer.dropEffect = "move"; setSeatDropTarget({ tableId: table.id, seatId: chair.id }); }}
+                    onDrop={(event) => { event.preventDefault(); event.stopPropagation(); assignMany(draggedGuestIds(event, draggedPersonIds()), table.id, chair.id); }}
+                    onMouseEnter={() => setHoveredPersonId(person()?.id ?? null)}
+                    onMouseLeave={() => setHoveredPersonId(null)}
+                    onFocus={() => setHoveredPersonId(person()?.id ?? null)}
+                    onBlur={() => setHoveredPersonId(null)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (selectedPersonIds().length > 0) assignMany(selectedPersonIds(), table.id, chair.id);
+                      else if (person()) setSelectedPersonIds([person()!.id]);
+                    }}
+                  >{person()?.label ?? chair.ordinal}</button>;
                 }}</For>
+                <Show when={seated().some((assignment) => !weddingSeatingAssignmentHasResolvedSeat(assignment, assignments(), tables()))}>
+                  <div class="absolute bottom-10 left-1/2 z-30 flex w-64 -translate-x-1/2 flex-wrap justify-center gap-1" aria-label={`${table.label} guests whose chair is not assigned`}>
+                    <For each={seated().filter((assignment) => !weddingSeatingAssignmentHasResolvedSeat(assignment, assignments(), tables()))}>{(assignment) => {
+                      const person = props.people.find((item) => item.id === assignment.personId);
+                      return person ? guestButton(person, true, true) : null;
+                    }}</For>
+                  </div>
+                </Show>
               </div>;
             }}</For>
           </div>
@@ -434,5 +567,5 @@ export function WeddingSeatingCanvas(props: {
       ].filter(Boolean).join(" · ") || "No additional guest notes recorded."}</p>
     </div>}</Show>
     <button type="button" disabled={props.saving || assignments().length === 0} class="mt-3 min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
-  </section>;
+  </section></Show>;
 }

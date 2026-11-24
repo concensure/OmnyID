@@ -4849,3 +4849,19 @@ UTC date so recipients do not have to infer it from delivery time. A hidden cele
 listing may receive an operator-only private availability capability for verification
 or testing, but this does not make the listing discoverable, active or priority
 eligible.
+
+## 2026-11-24 — Stable chairs precede private 3D projection (WED-412)
+
+Chair identity is an optional extension of the existing Wedding seating assignment,
+not a second seating model. IDs use `<table-id>:seat:<one-based ordinal>` and survive
+table rename, translation and rotation. Old table-only records remain valid but are
+visibly unresolved until the couple chooses a chair. A table drop chooses and saves
+one free chair; an exact-chair drop targets that chair. An occupied chair swaps only
+when the moving guest has one unique valid source chair, so unresolved or malformed
+records cannot silently displace another guest.
+
+The 3D surface is downstream and read-only. Its pure projection admits only unique,
+in-range guest-seat links and only the permitted ID/display-label/geometry fields.
+It has no save authority. `VITE_WEDDING_3D_PREVIEW_ENABLED` is strictly false by
+default; a later UI and renderer must load on explicit request and continue to use
+the existing revision-protected AFP seating projection as the sole write path.
