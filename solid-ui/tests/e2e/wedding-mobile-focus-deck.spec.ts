@@ -17,7 +17,7 @@ async function verticalSwipe(page: Page, direction: "up" | "down") {
 
 test("mobile vertical swipes perform the action they advertise", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html", { waitUntil: "networkidle" });
+  await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("How should your wedding party travel?", { exact: true })).toBeVisible();
   await expect(page.getByText(/Who needs a lift, between which locations/)).toBeVisible();
   await expect(page.getByText(/saved evidence|hard constraints|ready to review/i)).toHaveCount(0);
@@ -29,7 +29,7 @@ test("mobile vertical swipes perform the action they advertise", async ({ page }
   await expect(page.getByRole("status")).toHaveText("Opened Confirm who needs transport by swipe");
   await expect(page.getByText("Swipe up for later, swipe down to approve", { exact: true })).toHaveCount(0);
 
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "domcontentloaded" });
   await verticalSwipe(page, "up");
   await expect(page.getByRole("status")).toContainText("Deferred Book limousine or wedding transport and pickup schedule by swipe");
   await expect(page.getByText("Confirm catering", { exact: true })).toBeVisible();
@@ -38,7 +38,7 @@ test("mobile vertical swipes perform the action they advertise", async ({ page }
 test("mobile card keeps actions visible and allows an explicit reminder date", async ({ page }) => {
   for (const width of [320, 375, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html", { waitUntil: "networkidle" });
+    await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html", { waitUntil: "domcontentloaded" });
     const scrollRoot = page.locator("[data-wedding-mobile-scroll-root]");
     const tabBar = page.getByRole("navigation", { name: "Wedding planner" });
     const remind = page.getByRole("button", { name: "Remind me 15 September 2028" });
@@ -71,7 +71,7 @@ test("mobile card keeps actions visible and allows an explicit reminder date", a
 test("inline wedding date calendar stays inside the mobile decision surface", async ({ page }) => {
   for (const width of [320, 375, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html?mode=date", { waitUntil: "networkidle" });
+    await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html?mode=date", { waitUntil: "domcontentloaded" });
     const scrollRoot = page.locator("[data-wedding-mobile-scroll-root]");
     const dateSurface = page.getByRole("region", { name: "Set your wedding date" });
     const dateInput = page.getByLabel("Pick from calendar");
