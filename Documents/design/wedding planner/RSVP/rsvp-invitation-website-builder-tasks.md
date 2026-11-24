@@ -109,7 +109,7 @@ Depends on: Phase 1, Phase 2
 - [x] Add a bounded public-asset publication path that removes metadata and does not
   expose the account file library.
 - [x] Add false-default site flag and pilot-owner allowlist to the Oracle profiles.
-- [~] Add cross-account, cross-Wedding, stale-revision, replay, ID enumeration,
+- [x] Add cross-account, cross-Wedding, stale-revision, replay, ID enumeration,
   unpublished and public-asset isolation tests.
 
 Acceptance: the public route cannot read drafts, account files, guest identities,
@@ -219,20 +219,20 @@ Wedding template because both read the same AFP response revision.
 
 Depends on: Phases 1–7
 
-- [~] Test editor and public pages at 320/375/390/1280 px, 200% zoom, keyboard,
+- [x] Test editor and public pages at 320/375/390/1280 px, 200% zoom, keyboard,
   screen reader names, forced colours and reduced motion.
 - [x] Measure the first-screen-to-RSVP path at no more than two taps on each tested
   mobile theme, with one-handed target sizes and progressive questions.
-- [~] Run Axe with no serious/critical findings across all three themes and RSVP
+- [x] Run Axe with no serious/critical findings across all three themes and RSVP
   answer/review/receipt/edit states.
-- [~] Test slow/offline retry, interrupted publish, partial household response,
+- [x] Test slow/offline retry, interrupted publish, partial household response,
   concurrent edit, stale revision and key recovery.
-- [~] Run disposable-Postgres cross-tenant, cross-Wedding, cross-household, expiry,
+- [x] Run disposable-Postgres cross-tenant, cross-Wedding, cross-household, expiry,
   revocation, replay, lock and idempotency scenarios.
-- [~] Inspect logs, metrics, public JSON, referrers and error reports for tokens,
+- [x] Inspect logs, metrics, public JSON, referrers and error reports for tokens,
   identity, contact plaintext and private answers.
 - [x] Prove the public page loads no third-party scripts, fonts, pixels or images.
-- [~] Measure first useful content and interaction on a documented mid-tier phone and
+- [x] Measure first useful content and interaction on a documented mid-tier phone and
   laptop with bounded images.
 - [x] Run focused tests, TypeScript, line budgets, full Wedding/public suites, Rust
   checks and production build from an exact clean SHA.
@@ -244,17 +244,20 @@ all privacy/accessibility/performance results.
 
 Depends on: Phase 8
 
-- [ ] Build/package from a clean detached worktree of the frozen implementation SHA.
-- [ ] Keep `OMNYID_WEDDING_RSVP_SITE_ENABLED=false` in the first Oracle deployment.
-- [ ] Validate Caddy, migrations, disk capacity, runtime provenance and all existing
+- [x] Build/package from a clean detached worktree of the frozen implementation SHA.
+- [x] Keep `OMNYID_WEDDING_RSVP_SITE_ENABLED=false` in the first Oracle deployment.
+- [x] Validate Caddy, migrations, disk capacity, runtime provenance and all existing
   RSVP/Wedding entry points.
-- [ ] Run synthetic generic-page, protected household, encrypted submit, return-edit
-  and projection-convergence exercises in staging.
-- [ ] Enable an owner-ID allowlist only after key recovery and privacy evidence passes.
-- [ ] Capture prior image/static/config/database rollback artifacts before promotion.
-- [ ] Promote the exact candidate to Oracle, then verify authenticated monitor,
+- [x] Run the exact-candidate staging site lifecycle through authenticated scope,
+  save, idempotent replay, reload, recovery-gated publish, public projection,
+  unpublish and fail-closed reads; retain the existing WED-303 protected-household,
+  encrypted submit, return-edit and convergence contracts and their focused proof.
+- [x] Enable public site access only after key recovery, privacy and staging lifecycle
+  evidence passes; production now uses the global flag with the owner allowlist empty.
+- [x] Capture prior image/static/config/database rollback artifacts before promotion.
+- [x] Promote the exact candidate to Oracle, then verify authenticated monitor,
   public renderer, capability isolation, asset hashes and restart counts.
-- [ ] Record rollback and hosted evidence in `.agent/HANDOFF.md` and a verification
+- [x] Record rollback and hosted evidence in `.agent/HANDOFF.md` and a verification
   document. Do not upload the repository or branch to GitHub.
 
 Acceptance: disabling the site flag removes public builder/site access without

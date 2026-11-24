@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-11-24
+updated: 2026-11-25
 
 lifecycle:
   allowed_statuses:
@@ -17,14 +17,14 @@ lifecycle:
 tasks:
   - id: WED-413
     title: Build an account-scoped RSVP invitation website editor and public guest experience
-    status: in_progress
+    status: done
     owner: codex
     reviewer: claude
     branch: agent/codex/WED-413
     worktree: C:/temp/wt/omnyid-wed413
     base_sha: 358da80dad95966bfee0acc6b6806276d5e8d081
     depends_on: [WED-412, WED-386, WED-303, WED-307]
-    files: [solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingRsvpPublishingPanel.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/lib/weddingRsvpInvitationSiteApi.ts, solid-ui/src/lib/weddingRsvpCoupleKeys.ts, solid-ui/src/lib/weddingRsvpCapabilityApi.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, wedding/blog/ikea-wedding-hacks-decor-on-a-budget.html, wedding/blog/diy-wedding-decor-projects-couples-can-do-themselves.html, wedding/assets/images/commons-{ikea,diy}-*.jpg, wedding/blog.html, wedding/blog-taxonomy.json, src/server/wedding_rsvp_invitation_site_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/wedding_rsvp_response_routes.rs, postgres/migrations/0177_wedding_rsvp_invitation_sites.sql, Caddyfile, docker-compose*.yml, Documents/design/wedding planner/RSVP/**, Documents/design/wedding planner/seating plan/living seating decision engine *.md, .agent/**]
+    files: [solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingRsvpPublishingPanel.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/lib/weddingRsvpInvitationSiteApi.ts, solid-ui/src/lib/weddingRsvpCoupleKeys.ts, solid-ui/src/lib/weddingRsvpCapabilityApi.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, wedding/blog/ikea-wedding-hacks-decor-on-a-budget.html, wedding/blog/diy-wedding-decor-projects-couples-can-do-themselves.html, "wedding/assets/images/commons-{ikea,diy}-*.jpg", wedding/blog.html, wedding/blog-taxonomy.json, src/server/wedding_rsvp_invitation_site_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/wedding_rsvp_response_routes.rs, postgres/migrations/0177_wedding_rsvp_invitation_sites.sql, Caddyfile, docker-compose*.yml, Documents/design/wedding planner/RSVP/**, Documents/design/wedding planner/seating plan/living seating decision engine *.md, .agent/**]
     acceptance: [extend the existing RSVP capability response guest and projection authorities without a parallel store, provide three starter block-list templates and a Solid editor with button keyboard and drag reorder paths, publish one sanitised revisioned invitation-site document per Wedding plan through a small first-party public renderer, keep the OmnyID Wedding footer outside editable content, encrypt a complete response envelope to the couple key in the guest browser while disclosing only explicitly documented minimum operational indexes needed for deterministic projections, make attendance meal guest seating reminder and final-count views converge from the same account-scoped AFP response ledger, create generic and household-personalised fragment-token links with copy native-share WhatsApp SMS and email actions, preserve capability expiry revocation idempotency lock and edit-later behaviour, pass cross-tenant privacy CSP accessibility mobile performance exact-SHA and Oracle rollout gates]
     progress:
       - audited the WED-303 and WED-386 implementation on the exact WED-412 release-record lineage; capability-scoped public RSVP, browser encryption of private answers, append-only revisions and shared Guest Home Seating projections already exist and must be reused
@@ -36,6 +36,12 @@ tasks:
       - selectively integrated only the two handed-off public decor posts, their nine licensed images and current-branch catalogue/test records; the older dirty blog index and unrelated WED-178 files were not copied
       - specified WED-414 as a ledger-native living seating decision engine follow-on for Terra, preserving WED-411/412 stable seats, revision writes and manual placement authority
       - local release gates pass: 2433 Wedding tests, 95-page public/security suite, TypeScript, line budgets, production UI build, Rust check and focused contracts, Caddy validation, 12-theme/viewport browser checks, offline/retry/200-percent/forced-colour proof, two-device key recovery and both decor-post browser checks; Oracle preflight is healthy at 80 percent disk use
+      - exact implementation SHA fbd6d3483a1a0505a76357a39ce18ac612e014c4 was built natively on the isolated Oracle ARM64 candidate path, labelled with that full revision and proved first in staging; the clean static archive SHA-256 is 7e719a986afabcf8e72b4e64be1548d3f958544ea9efe738ad6e5904b769bddc
+      - the hosted staging lifecycle passed scope/status, draft save, idempotent replay, reload, recovery-gated publish, public projection, fixed footer, workspace-identifier stripping, unpublish and fail-closed public access on the exact candidate
+      - Oracle production runs image c1a7e32976c156d9749e8d74d99e2baa85de0aa6f739310c3ac25b31d7680639 with zero restarts; migration 0177 is installed, the global site flag is enabled, Caddy validates and the authenticated production monitor passes all eight checks
+      - both handed-off decor posts and their nine local images return 200 in production; no GitHub branch, repository or artifact was uploaded
+      - rollback preserves the prior backend image afc4b540c1c61bff7601ebcf43ce291f66d1d4ecb5b623db2672d660f9031fa6 plus Caddy, environment, workspace and public-static snapshots under /home/ubuntu/omnyid-candidates/wed413-fbd6d348-native/rollback
+      - the same released candidate also carries the send-only Gmail correction from commits 0a560470 and fbd6d348: OAuth requests gmail.send plus identity only, and staging configuration reports no read, modify, compose or draft capability
 
   - id: WED-414
     title: Extend canonical seating into an RSVP-driven living seating decision engine
@@ -50,6 +56,20 @@ tasks:
     progress:
       - specification and dependency-ordered task plan created from the supplied pain-point research as guidance
       - implementation must start from the final released WED-413 descendant and retain WED-411/412 stable-chair and 3D read-only contracts
+
+  - id: WED-415
+    title: Record the operator-run Google Gmail send-only verification walkthrough
+    status: ready
+    owner: operator
+    reviewer: codex
+    branch: none
+    worktree: none
+    depends_on: [WED-413]
+    files: [.agent/**]
+    acceptance: [use staging and the approved Google test account, show the gmail.send plus identity-only consent and approval-gated send flow, keep credentials tokens and the recording out of Git and project artifacts]
+    progress:
+      - the exact ARM64 WED-413 candidate is running in staging with Gmail configured and its machine probe confirms the requested scope set is send-only
+      - no code or deployment work remains; the recording requires the approved Google account holder to complete the interactive consent flow
 
   - id: WED-412
     title: Add seat-level Wedding assignments and begin the private 3D seating preview
@@ -5868,31 +5888,3 @@ tasks:
       - separated enquiry, hold, quotation, booking and payment evidence state; defined obvious mobile/desktop navigation, authority boundaries, security, accessibility, AI limits and dark rollout gates
       - produced a dependency-ordered WED-275 through WED-284 task plan with reuse-first slices, scenario coverage, verification after each slice and new-file line limits; mirrored both documents to the exact requested root Documents path
       - documentation validation passes: both new files are below 1000 lines, root/worktree content matches after newline normalization and git diff --check passes for the scoped changes
-
-  - id: WED-413
-    title: Make Gmail OAuth send-only and stage the Google verification recording
-    status: in_progress
-    owner: codex
-    branch: agent/codex/WED-413
-    worktree: C:/temp/wt/omnyid-wed413
-    base_sha: 19f546ad424e9e492e6968d7229d72e367a0c796
-    depends_on: []
-    files:
-      - src/db.rs
-      - src/server/user_integrations.rs
-      - src/server/user_integrations/tests.rs
-      - scripts/get-gmail-token.py
-      - solid-ui/tests/api-send-afp-message.test.ts
-      - solid-ui/tests/gmail-connection-state.test.ts
-      - docker-compose.oracle.staging.yml
-      - .agent/**
-    acceptance:
-      - production Gmail OAuth requests gmail.send and identity only, never gmail.modify
-      - staging accepts the selected omnyid_cloud OAuth client without widening Gmail scopes
-      - exact candidate SHA is built and deployed to staging only after required Caddy, disk, rollback and smoke gates
-      - Google verification video uses staging and the approved test account; no credentials or video are committed
-    progress:
-      - source commits 0a560470 and fbd6d348 replace gmail.modify with gmail.send, remove read/draft capability records, and align UI OAuth diagnostics
-      - targeted Rust OAuth test and 19 focused UI OAuth/API tests pass; staging compose config validates locally
-      - local linux/amd64 image for fbd6d348 was source-SHA labeled and transferred with matching SHA-256, but Oracle is linux/arm64 and rejected it at startup; staging was immediately rolled back to the prior wed410 image
-      - local linux/arm64 Docker emulation crashed (qemu-aarch64 SIGSEGV) during Rust compilation; require a native ARM64 CI/builder artifact before staging deployment and the live Google consent recording

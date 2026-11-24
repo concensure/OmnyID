@@ -13125,3 +13125,44 @@ image, Caddy route, or database was changed.
 Next action: create the exact `fbd6d348...` image on a native ARM64 CI/builder,
 then stage only `staging-homeserver`, verify its send-only config, and record the
 real Google consent flow with `Casper.wu01@gmail.com`. No video exists yet.
+
+## WED-413 final RSVP invitation-site Oracle release (2026-11-25)
+
+The native-ARM blocker above is resolved. The frozen application SHA is
+`fbd6d3483a1a0505a76357a39ce18ac612e014c4`; its isolated native Oracle build is
+image `sha256:c1a7e32976c156d9749e8d74d99e2baa85de0aa6f739310c3ac25b31d7680639`
+with matching full-SHA OCI labels. The clean release worktree is
+`C:/temp/wt/omnyid-wed413-release-fbd6d348`; production and staging both run this
+image with zero restarts. The exact Workspace archive is SHA-256
+`7e719a986afabcf8e72b4e64be1548d3f958544ea9efe738ad6e5904b769bddc`.
+
+Staging passed the authenticated platform probe and a complete site lifecycle using
+only the synthetic seed account: Wedding scope/status, draft save, idempotent replay,
+reload, recovery-gated publish, opaque anonymous public read, fixed OmnyID footer,
+private workspace-ID stripping, unpublish and fail-closed 404. Production migration
+`0177_wedding_rsvp_invitation_sites` is installed and the site flag is globally
+enabled after that proof. Caddy validates; the invitation shell is no-store/noindex
+with a restrictive CSP; invalid IDs return 404. The authenticated production monitor
+passes all eight checks. Both new decor blog posts return 200.
+
+The initial deploy wrapper stayed idle after its restore-drill container cleaned up
+and was stopped locally after exceeding its documented timeout; Oracle remained
+healthy. The standalone read-only production proof passed immediately afterward with
+restore repetition explicitly skipped, and wrote evidence under
+`C:/temp/wt/wed413-oracle-deploy-proof/postdeploy`.
+
+Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed413-fbd6d348-native/rollback`, including the
+prior image `afc4b540c1c61bff7601ebcf43ce291f66d1d4ecb5b623db2672d660f9031fa6`,
+Caddy, environment, Workspace and public-static snapshots. Root use was 78% with
+about 11 GiB free and all ten expected containers up. No GitHub upload occurred.
+
+The duplicate WED-413 task entry was reconciled. Gmail send-only code is part of the
+same released candidate; staging reports the send-only scope set. Only the external,
+interactive Google consent recording remains and is tracked as operator task
+WED-415, with no code or deployment dependency.
+
+WED-414 is ready for Terra. Create a fresh `agent/terra/WED-414` worktree from the
+final documentation commit on `agent/codex/WED-413`; do not use the primary checkout
+or an older seating worktree. Full evidence is in
+`Documents/verification/WED-413-rsvp-invitation-site-release.md`.
