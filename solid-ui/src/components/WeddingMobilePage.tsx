@@ -1,4 +1,4 @@
-import { Show, type JSX } from "solid-js";
+import { createSignal, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import WeddingMobileAppBar from "@/components/WeddingMobileAppBar";
 import { WeddingMobileTabBar } from "@/components/WeddingMobileTabBar";
@@ -17,8 +17,20 @@ export function WeddingMobilePage(props: {
   children: JSX.Element;
 }) {
   let scrollRoot: HTMLDivElement | undefined;
-  return (
-    <div ref={scrollRoot} data-wedding-mobile-scroll-root class="min-w-0 bg-wedding-page phone:h-[100dvh] phone:overflow-y-auto phone:overscroll-y-contain sm:contents">
+  const [mobileViewport, setMobileViewport] = createSignal(
+    typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
+  );
+
+  onMount(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setMobileViewport(query.matches);
+    update();
+    query.addEventListener("change", update);
+    onCleanup(() => query.removeEventListener("change", update));
+  });
+
+  const page = () => (
+    <div ref={scrollRoot} data-wedding-mobile-scroll-root class="min-w-0 bg-wedding-page phone:fixed phone:inset-0 phone:z-20 phone:h-[100dvh] phone:overflow-y-auto phone:overscroll-y-contain sm:contents">
       <Show when={props.title || props.back || props.appBarTrailing}>
         <WeddingMobileAppBar
           title={props.title}
@@ -46,5 +58,17 @@ export function WeddingMobilePage(props: {
         /></Portal>
       </Show>
     </div>
+  );
+
+  // The general workspace shell has its own desktop spacing and transformed
+  // glass surfaces. On a phone those ancestors otherwise become the containing
+  // block for a 100dvh wedding page, leaving an empty strip above it and
+  // pushing its actions underneath the fixed wedding tab bar. Portalling the
+  // mobile planner makes the viewport, rather than the desktop shell, its
+  // sizing reference. Desktop keeps the existing in-flow layout.
+  return (
+    <Show when={mobileViewport()} fallback={page()}>
+      <Portal>{page()}</Portal>
+    </Show>
   );
 }

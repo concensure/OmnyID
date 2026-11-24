@@ -930,7 +930,7 @@ export function WeddingDecisionFocusCard(props: {
                       </div>
                     </section>
                   </Show>
-                  <Show when={expandedSetupItemId() === item.id && item.actionMetadata?.wedding_setup_decision === "date"}><section class="rounded-xl border border-pink-200 bg-white p-3 text-pink-950" aria-label="Set your wedding date"><p class="text-sm font-semibold">Choose the date here</p><p class="mt-1 text-xs leading-5 text-pink-950/75">This updates the date used by your countdown, supplier timing and RSVP deadlines. Nothing is sent to a vendor.</p><div class="mt-3"><WeddingDateEntryControl startOpen hideTrigger compact onSave={saveWeddingDateInPlace} /></div></section></Show>
+                  <Show when={expandedSetupItemId() === item.id && item.actionMetadata?.wedding_setup_decision === "date"}><section class="min-w-0 max-w-full overflow-hidden rounded-xl border border-pink-200 bg-white p-3 text-pink-950" aria-label="Set your wedding date"><p class="text-sm font-semibold">Choose the date here</p><p class="mt-1 text-xs leading-5 text-pink-950/75">This updates the date used by your countdown, supplier timing and RSVP deadlines. Nothing is sent to a vendor.</p><div class="mt-3 min-w-0 max-w-full"><WeddingDateEntryControl startOpen hideTrigger compact onSave={saveWeddingDateInPlace} /></div></section></Show>
                   <Show when={expandedSeatingItemId() === item.id}>
                     <section class="overflow-hidden rounded-xl border border-pink-200 bg-white p-2 sm:p-3" aria-label="Seating assignment canvas">
                       <div class="mb-2 flex items-center justify-between gap-2">

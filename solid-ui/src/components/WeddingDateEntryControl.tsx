@@ -39,7 +39,7 @@ export function WeddingDateEntryControl(props: {
   }
 
   return (
-    <div class="min-w-0">
+    <div class="w-full min-w-0 max-w-full overflow-hidden">
       <Show when={!props.hideTrigger}><button
         type="button"
         class="min-h-11 shrink-0 rounded-lg bg-wedding-primary px-4 py-2 text-sm font-semibold text-wedding-page transition hover:bg-wedding-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary focus-visible:ring-offset-2"
@@ -49,14 +49,14 @@ export function WeddingDateEntryControl(props: {
         {props.actionLabel ?? "Add wedding date"}
       </button></Show>
       <Show when={open()}>
-        <div class={`mt-3 rounded-xl border border-wedding-border bg-wedding-card p-3 shadow-wedding-card ${props.compact ? "max-w-md" : "max-w-xl"}`}>
-          <label class="block min-w-0 text-xs font-semibold text-wedding-ink/75">
+        <div class={`mt-3 w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-wedding-border bg-wedding-card p-3 shadow-wedding-card ${props.compact ? "sm:max-w-md" : "sm:max-w-xl"}`}>
+          <label class="block w-full min-w-0 max-w-full text-xs font-semibold text-wedding-ink/75">
             Pick from calendar
             <input
               type="date"
               value={calendarDate()}
               onInput={(event) => setCalendarDate(event.currentTarget.value)}
-              class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3 text-sm text-wedding-ink outline-none transition focus:border-wedding-primary focus:ring-2 focus:ring-wedding-primary/15"
+              class="mt-1 block min-h-11 w-full min-w-0 max-w-full box-border rounded-lg border border-wedding-border bg-white px-3 text-sm text-wedding-ink outline-none transition focus:border-wedding-primary focus:ring-2 focus:ring-wedding-primary/15"
             />
           </label>
           <div class="mt-3 flex flex-wrap items-center gap-2">

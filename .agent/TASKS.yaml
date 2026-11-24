@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-416
+    title: Repair Wedding mobile viewport use, decision action clearance and inline date sizing
+    status: review
+    owner: codex
+    reviewer: claude
+    branch: agent/codex/WED-416
+    worktree: C:/temp/wt/omnyid-wed416
+    base_sha: 8d93cb46b62cb2804dce2c5c041f808932c530d7
+    depends_on: [WED-410, WED-413]
+    files: [solid-ui/src/components/MobileFocusDeck.tsx, solid-ui/src/components/WeddingDateEntryControl.tsx, solid-ui/src/components/WeddingMobileFocusHome.tsx, solid-ui/src/components/WeddingMobilePage.tsx, solid-ui/src/components/WeddingResponseWorkspaceView.tsx, solid-ui/src/App.tsx, solid-ui/src/index.css, solid-ui/tests/wedding-mobile-*.test.ts, solid-ui/tests/e2e/wedding-mobile-*.spec.ts, .agent/**]
+    acceptance: [use the released WED-413 descendant without changing decision-card content or authority, remove unused application space above the mobile Wedding surface, keep every decision action scrollable above the five-tab fixed navigation and browser safe area, constrain native date inputs and inline setup cards to the viewport at 320 375 and 390 pixels, retain desktop layout and canonical date save behavior, pass focused browser accessibility typecheck line-budget build and Oracle static-release gates]
+    progress:
+      - registered from final WED-413 continuation SHA after inspecting the supplied iPhone screenshots; the images are evidence of viewport and sizing defects rather than a request to copy a design
+      - traced the defect to a 100dvh wedding page inheriting the general workspace shell offset, which pushed the bottom of the page underneath the fixed five-tab navigation
+      - moved only the phone Wedding page into a viewport-rooted portal while retaining the existing desktop in-flow layout, canonical decision content and approval behavior
+      - bounded the inline native date control and its decision surface with explicit min/max width and border-box rules; browser proof passes at 320, 375 and 390 pixels with the actions fully above the tab bar and no horizontal overflow
+      - local TypeScript, line-budget, 2433 Wedding tests and the three focused mobile browser cases pass; exact-SHA build and Oracle static-release gates remain before completion
+
   - id: WED-413
     title: Build an account-scoped RSVP invitation website editor and public guest experience
     status: done

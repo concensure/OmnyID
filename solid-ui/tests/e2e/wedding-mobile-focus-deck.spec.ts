@@ -36,11 +36,22 @@ test("mobile vertical swipes perform the action they advertise", async ({ page }
 });
 
 test("mobile card keeps actions visible and allows an explicit reminder date", async ({ page }) => {
-  for (const width of [320, 390, 430]) {
+  for (const width of [320, 375, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Remind me 15 September 2028" })).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Confirm who needs transport" })).toBeInViewport();
+    const scrollRoot = page.locator("[data-wedding-mobile-scroll-root]");
+    const tabBar = page.getByRole("navigation", { name: "Wedding planner" });
+    const remind = page.getByRole("button", { name: "Remind me 15 September 2028" });
+    const confirm = page.getByRole("button", { name: "Confirm who needs transport" });
+    await expect(remind).toBeInViewport();
+    await expect(confirm).toBeInViewport();
+    const [rootBox, tabBox, remindBox, confirmBox] = await Promise.all([
+      scrollRoot.boundingBox(), tabBar.boundingBox(), remind.boundingBox(), confirm.boundingBox(),
+    ]);
+    expect(rootBox?.y).toBe(0);
+    expect(Math.round(rootBox?.height ?? 0)).toBe(844);
+    expect((remindBox?.y ?? Infinity) + (remindBox?.height ?? 0)).toBeLessThanOrEqual(tabBox?.y ?? 0);
+    expect((confirmBox?.y ?? Infinity) + (confirmBox?.height ?? 0)).toBeLessThanOrEqual(tabBox?.y ?? 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 
@@ -55,4 +66,22 @@ test("mobile card keeps actions visible and allows an explicit reminder date", a
   await page.getByLabel("Reminder date").fill("2028-09-20");
   await page.getByRole("button", { name: "Set reminder" }).click();
   await expect(page.getByRole("status")).toContainText("until 2028-09-20");
+});
+
+test("inline wedding date calendar stays inside the mobile decision surface", async ({ page }) => {
+  for (const width of [320, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/workspace/e2e/wedding-mobile-focus-deck.html?mode=date", { waitUntil: "networkidle" });
+    const scrollRoot = page.locator("[data-wedding-mobile-scroll-root]");
+    const dateSurface = page.getByRole("region", { name: "Set your wedding date" });
+    const dateInput = page.getByLabel("Pick from calendar");
+    await expect(dateInput).toBeVisible();
+    const [rootBox, surfaceBox, inputBox] = await Promise.all([
+      scrollRoot.boundingBox(), dateSurface.boundingBox(), dateInput.boundingBox(),
+    ]);
+    expect(rootBox?.y).toBe(0);
+    expect((inputBox?.x ?? 0) + (inputBox?.width ?? Infinity)).toBeLessThanOrEqual((surfaceBox?.x ?? 0) + (surfaceBox?.width ?? 0));
+    expect((inputBox?.x ?? 0) + (inputBox?.width ?? Infinity)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
 });
