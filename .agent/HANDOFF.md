@@ -13025,7 +13025,7 @@ No backend image, migration, database row, Caddy route or container lifecycle wa
 changed. Full evidence is in
 `Documents/verification/WED-412-seat-level-3d-release.md`.
 
-The task branch was pushed to `origin/agent/codex/WED-412`. GitHub PR creation was
-attempted but rejected because this task lineage has no history in common with
-`main`; no review boundary can be created until the repository histories are
-reconciled.
+The task branch was briefly pushed while following the repository's generic PR
+protocol, but the owner clarified that this project must not be uploaded to GitHub.
+The exact remote branch `origin/agent/codex/WED-412` was deleted and verified absent;
+the Oracle deployment and local worktree were not changed.
