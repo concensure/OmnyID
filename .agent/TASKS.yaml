@@ -5878,9 +5878,12 @@ tasks:
     base_sha: 19f546ad424e9e492e6968d7229d72e367a0c796
     depends_on: []
     files:
+      - src/db.rs
       - src/server/user_integrations.rs
       - src/server/user_integrations/tests.rs
       - scripts/get-gmail-token.py
+      - solid-ui/tests/api-send-afp-message.test.ts
+      - solid-ui/tests/gmail-connection-state.test.ts
       - docker-compose.oracle.staging.yml
       - .agent/**
     acceptance:
@@ -5888,3 +5891,8 @@ tasks:
       - staging accepts the selected omnyid_cloud OAuth client without widening Gmail scopes
       - exact candidate SHA is built and deployed to staging only after required Caddy, disk, rollback and smoke gates
       - Google verification video uses staging and the approved test account; no credentials or video are committed
+    progress:
+      - source commits 0a560470 and fbd6d348 replace gmail.modify with gmail.send, remove read/draft capability records, and align UI OAuth diagnostics
+      - targeted Rust OAuth test and 19 focused UI OAuth/API tests pass; staging compose config validates locally
+      - local linux/amd64 image for fbd6d348 was source-SHA labeled and transferred with matching SHA-256, but Oracle is linux/arm64 and rejected it at startup; staging was immediately rolled back to the prior wed410 image
+      - local linux/arm64 Docker emulation crashed (qemu-aarch64 SIGSEGV) during Rust compilation; require a native ARM64 CI/builder artifact before staging deployment and the live Google consent recording

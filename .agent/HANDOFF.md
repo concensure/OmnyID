@@ -13097,3 +13097,31 @@ is to commit, rebuild from a clean detached exact SHA, stage the false-default
 backend/migration/Caddy/static candidate, run hosted pilot proof, then enable and
 record rollback/runtime evidence. Do not build from this dirty implementation
 worktree and do not upload it to GitHub.
+
+## WED-413 Gmail send-only OAuth / Google verification recording (2026-11-25)
+
+Worktree `C:/temp/wt/omnyid-wed413`, branch `agent/codex/WED-413`, clean source
+candidate `fbd6d3483a1a0505a76357a39ce18ac612e014c4` (following
+`0a5604700c789f2da8f6e5abbbd27ee8f67952a3`). Gmail OAuth now requests only
+`gmail.send` and `userinfo.email`; connected-capability records expose only the
+approval-gated `gmail.send` capability, never Gmail read or draft operations.
+Focused Rust OAuth configuration and 19 focused UI OAuth/API tests pass.
+
+Staging Basic Auth was rotated under the user's authorization, with its plaintext
+stored only in the ignored local `.secrets/staging_basic_auth_password`. Caddy was
+validated, backed up and hot-reloaded only; production `/wedding/` and `/docs/`
+returned 200 afterward. The selected `omnyid_cloud` OAuth client and ignored secret
+file were staged without recording their values here.
+
+The local linux/amd64 image was labeled with the exact source SHA and transferred to
+Oracle with a matching SHA-256. Oracle is linux/arm64, so the candidate failed at
+startup with `exec format error`; staging was rolled back immediately to the prior
+`omnyid-homeserver:wed410-dd19bdc0917b83867ccf5fb322f1315a83bb4ce0` image. Rollback
+inputs are retained under `/home/ubuntu/omnyid/.rollback/` with timestamp
+`20261124T134502Z`. A local linux/arm64 build was attempted but Docker Desktop QEMU
+crashed during Rust compilation (`qemu-aarch64 SIGSEGV`). No production application
+image, Caddy route, or database was changed.
+
+Next action: create the exact `fbd6d348...` image on a native ARM64 CI/builder,
+then stage only `staging-homeserver`, verify its send-only config, and record the
+real Google consent flow with `Casper.wu01@gmail.com`. No video exists yet.
