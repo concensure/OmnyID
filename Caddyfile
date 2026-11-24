@@ -371,6 +371,10 @@
         import omnyid_proxy
     }
 
+    handle /wedding/rsvp/sites* {
+        import omnyid_proxy
+    }
+
     # Authenticated two-account Wedding collaboration and selectively shared
     # contacts. Keep these routes ahead of the static /wedding/* handler so
     # membership and exact-scope checks are always enforced by the homeserver.
@@ -465,6 +469,15 @@
     # Preserve old/shared doubled Wedding links without publishing duplicate content.
     handle /wedding/wedding/compare-wedding-venue-quotes.html {
         redir * /wedding/compare-wedding-venue-quotes.html 308
+    }
+
+    handle /wedding/invite/* {
+        root * /srv/wedding
+        rewrite * /invite/index.html
+        file_server
+        header Cache-Control "no-store"
+        header X-Robots-Tag "noindex, nofollow"
+        header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.omnyid.com; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
     }
 
     handle /wedding/* {

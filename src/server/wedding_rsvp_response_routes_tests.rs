@@ -45,6 +45,10 @@ fn request() -> RecordResponseRequest {
         answers: Default::default(),
         private_answer_question_ids: vec![],
         private_answers_ciphertext: Some("encrypted:v1:opaque-envelope".into()),
+        encrypted_response_envelope: None,
+        envelope_contract_version: None,
+        complete: false,
+        has_private_answers: false,
         contact_details: None,
         contact_details_authorized: false,
     }
@@ -70,6 +74,50 @@ fn authority() -> InvitationAuthority {
 #[test]
 fn accepts_a_bounded_opaque_private_answer_envelope() {
     assert!(validate_request(&request()).is_ok());
+}
+
+#[test]
+fn accepts_one_complete_encrypted_envelope_with_only_operational_indexes() {
+    let mut complete = request();
+    complete.private_answers_ciphertext = None;
+    complete.encrypted_response_envelope = Some("encrypted:v1:complete-opaque-envelope".into());
+    complete.envelope_contract_version = Some(1);
+    complete.complete = true;
+    complete.has_private_answers = true;
+    complete.contact_details_authorized = true;
+    complete
+        .answers
+        .insert("meal_choice".into(), "Vegetarian".into());
+
+    assert!(validate_request(&complete).is_ok());
+    assert!(validate_controlled_answers(&complete, &controlled_setup()).is_ok());
+}
+
+#[test]
+fn complete_envelope_rejects_legacy_or_plaintext_companion_fields() {
+    let mut complete = request();
+    complete.private_answers_ciphertext = None;
+    complete.encrypted_response_envelope = Some("encrypted:v1:complete-opaque-envelope".into());
+    complete.envelope_contract_version = Some(1);
+    complete.complete = true;
+
+    let mut legacy = complete.clone();
+    legacy.private_answers_ciphertext = Some("encrypted:v1:legacy-envelope".into());
+    assert_eq!(
+        validate_request(&legacy).unwrap_err().0,
+        StatusCode::BAD_REQUEST
+    );
+
+    let mut private_plaintext = complete;
+    private_plaintext
+        .answers
+        .insert("dietary_requirements".into(), "Nut allergy".into());
+    assert_eq!(
+        validate_controlled_answers(&private_plaintext, &controlled_setup())
+            .unwrap_err()
+            .0,
+        StatusCode::BAD_REQUEST
+    );
 }
 
 #[test]

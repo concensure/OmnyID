@@ -24,7 +24,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed413
     base_sha: 358da80dad95966bfee0acc6b6806276d5e8d081
     depends_on: [WED-412, WED-386, WED-303, WED-307]
-    files: [solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/lib/weddingRsvpCapabilityApi.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, src/server/wedding_rsvp_invitation_site_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/wedding_rsvp_response_routes.rs, Documents/design/wedding planner/RSVP/**, .agent/**]
+    files: [solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingRsvpPublishingPanel.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/lib/weddingRsvpInvitationSiteApi.ts, solid-ui/src/lib/weddingRsvpCoupleKeys.ts, solid-ui/src/lib/weddingRsvpCapabilityApi.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, wedding/blog/ikea-wedding-hacks-decor-on-a-budget.html, wedding/blog/diy-wedding-decor-projects-couples-can-do-themselves.html, wedding/assets/images/commons-{ikea,diy}-*.jpg, wedding/blog.html, wedding/blog-taxonomy.json, src/server/wedding_rsvp_invitation_site_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/wedding_rsvp_response_routes.rs, postgres/migrations/0177_wedding_rsvp_invitation_sites.sql, Caddyfile, docker-compose*.yml, Documents/design/wedding planner/RSVP/**, Documents/design/wedding planner/seating plan/living seating decision engine *.md, .agent/**]
     acceptance: [extend the existing RSVP capability response guest and projection authorities without a parallel store, provide three starter block-list templates and a Solid editor with button keyboard and drag reorder paths, publish one sanitised revisioned invitation-site document per Wedding plan through a small first-party public renderer, keep the OmnyID Wedding footer outside editable content, encrypt a complete response envelope to the couple key in the guest browser while disclosing only explicitly documented minimum operational indexes needed for deterministic projections, make attendance meal guest seating reminder and final-count views converge from the same account-scoped AFP response ledger, create generic and household-personalised fragment-token links with copy native-share WhatsApp SMS and email actions, preserve capability expiry revocation idempotency lock and edit-later behaviour, pass cross-tenant privacy CSP accessibility mobile performance exact-SHA and Oracle rollout gates]
     progress:
       - audited the WED-303 and WED-386 implementation on the exact WED-412 release-record lineage; capability-scoped public RSVP, browser encryption of private answers, append-only revisions and shared Guest Home Seating projections already exist and must be reused
@@ -32,6 +32,24 @@ tasks:
       - wrote the repository-specific specification and dependency-ordered task plan in the RSVP design folder; no implementation or Oracle mutation is part of this documentation checkpoint
       - reconciled the supplied Sydney RSVP style research as product evidence: the three starters now cover modern-classic garden, personalised editorial/minimal and soft-romantic intimate treatments, while two-tap mobile RSVP, essential logistics, hybrid QR sharing and existing-ledger non-responder follow-up remain shared requirements rather than a parallel dashboard
       - completed the pure Phase 1 foundation: one typed invitation-site contract, seven bounded blocks, three soft-modern seed templates, fixed theme registry, canonical bindings, forward-safe normalization, immutable-footer preview/public projections, block reorder commands, AFP round-trip/fingerprint and stale-revision refusal; focused tests, TypeScript and both line budgets pass
+      - implemented the recoverable X25519 RSVP key lifecycle, complete browser-encrypted response envelope with attendance/meal-only operational indexes, authenticated draft/publish/unpublish and photo commands, fixed-schema public renderer, Solid block editor and generic/protected sharing over the existing capability and AFP response authorities
+      - selectively integrated only the two handed-off public decor posts, their nine licensed images and current-branch catalogue/test records; the older dirty blog index and unrelated WED-178 files were not copied
+      - specified WED-414 as a ledger-native living seating decision engine follow-on for Terra, preserving WED-411/412 stable seats, revision writes and manual placement authority
+      - local release gates pass: 2433 Wedding tests, 95-page public/security suite, TypeScript, line budgets, production UI build, Rust check and focused contracts, Caddy validation, 12-theme/viewport browser checks, offline/retry/200-percent/forced-colour proof, two-device key recovery and both decor-post browser checks; Oracle preflight is healthy at 80 percent disk use
+
+  - id: WED-414
+    title: Extend canonical seating into an RSVP-driven living seating decision engine
+    status: ready
+    owner: terra
+    reviewer: codex
+    branch: agent/terra/WED-414
+    worktree: TBD
+    depends_on: [WED-411, WED-412, WED-413]
+    files: [solid-ui/src/components/WeddingSeating*.tsx, solid-ui/src/lib/weddingSeating*.ts, src/server/wedding_seating_projection_routes.rs, solid-ui/tests/wedding-seating-*.test.ts, Documents/design/wedding planner/seating plan/living seating decision engine *.md, .agent/**]
+    acceptance: [extend the existing account-scoped AFP guest RSVP and seating projections without a parallel store, surface deterministic revision-bound RSVP seating changes without silently moving guests, support explicit private relationship and practical constraints with no sensitive inference, preserve manual placements unless the couple approves an exact move, write approved suggestions only through existing expected-revision idempotent seating commands, produce minimum-necessary venue caterer and couple outputs from one seating revision, pass replay cross-tenant mobile accessibility privacy and Oracle flag gates]
+    progress:
+      - specification and dependency-ordered task plan created from the supplied pain-point research as guidance
+      - implementation must start from the final released WED-413 descendant and retain WED-411/412 stable-chair and 3D read-only contracts
 
   - id: WED-412
     title: Add seat-level Wedding assignments and begin the private 3D seating preview

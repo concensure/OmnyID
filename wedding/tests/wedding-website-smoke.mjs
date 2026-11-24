@@ -47,6 +47,8 @@ const expectedPages = [
   'blog/personalised-wedding-favour-ideas.html',
   'blog/fake-wedding-exit-is-it-worth-it.html',
   'blog/fake-wedding-exit-what-can-go-wrong.html',
+  'blog/ikea-wedding-hacks-decor-on-a-budget.html',
+  'blog/diy-wedding-decor-projects-couples-can-do-themselves.html',
   'blog/couples-barely-know-each-other.html',
   'blog/australian-wedding-trends-2027.html',
   'blog/venue-tour-questions-australian-couples.html',
@@ -164,7 +166,8 @@ const listiclePages = [
   'wedding-planning-relationship-stress/index.html',
   'wedding-planning-without-decision-overload/index.html',
 ];
-const standalonePages = new Set(['newsletter-unsubscribe.html', ...listiclePages]);
+const runtimeShellPages = new Set(['invite/index.html']);
+const standalonePages = new Set(['newsletter-unsubscribe.html', 'invite/index.html', ...listiclePages]);
 const failures = [];
 if (!privacyPreferences.includes('omnyid.public.privacy.v1') || !privacyPreferences.includes('data-omnyid-consent="analytics"')) {
   failures.push('privacy-preferences.js: versioned optional analytics control is missing');
@@ -209,19 +212,21 @@ for (const file of pages) {
   }
   const canonical = expectedCanonical(name);
   if (!html.includes('<html lang="en-AU">')) failures.push(`${name}: language must be en-AU`);
-  if (!html.includes(`<link rel="canonical" href="${canonical}">`)) failures.push(`${name}: self-referencing canonical is missing`);
-  for (const requiredMeta of ['og:type', 'og:locale', 'og:url', 'og:title', 'og:description', 'og:image']) {
-    if (!html.includes(`property="${requiredMeta}"`)) failures.push(`${name}: ${requiredMeta} is missing`);
+  if (!runtimeShellPages.has(name)) {
+    if (!html.includes(`<link rel="canonical" href="${canonical}">`)) failures.push(`${name}: self-referencing canonical is missing`);
+    for (const requiredMeta of ['og:type', 'og:locale', 'og:url', 'og:title', 'og:description', 'og:image']) {
+      if (!html.includes(`property="${requiredMeta}"`)) failures.push(`${name}: ${requiredMeta} is missing`);
+    }
   }
   const schemas = Array.from(html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi));
-  if (!schemas.length) failures.push(`${name}: structured data is missing`);
+  if (!schemas.length && !runtimeShellPages.has(name)) failures.push(`${name}: structured data is missing`);
   const schemaValues = [];
   for (const schema of schemas) {
     try { schemaValues.push(JSON.parse(schema[1])); }
     catch { failures.push(`${name}: structured data is not valid JSON`); }
   }
   const schemaText = JSON.stringify(schemaValues);
-  if (!schemaText.includes('OmnyID Pty Ltd') || !schemaText.includes('SoftwareApplication')) {
+  if (!runtimeShellPages.has(name) && (!schemaText.includes('OmnyID Pty Ltd') || !schemaText.includes('SoftwareApplication'))) {
     failures.push(`${name}: Organization or SoftwareApplication schema is missing`);
   }
   if (name.startsWith('blog/')) {

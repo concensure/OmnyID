@@ -4897,3 +4897,11 @@ Bounded palette/font tokens, a two-tap mobile RSVP path, essential logistics and
 sharing may extend presentation. Non-responder chasing and off-channel answers must
 reuse existing Guest Operations, provenance, reminder candidates and approval gates;
 there is no invitation-site inbox or autonomous provider send.
+
+The invitation-site rollout has two independent gates. The global
+`OMNYID_WEDDING_RSVP_SITE_ENABLED` flag enables every owner only after hosted
+proof. While it is false, `OMNYID_WEDDING_RSVP_SITE_OWNER_ALLOWLIST` may name exact
+canonical owner IDs for a bounded pilot. The public site and public-asset routes
+recheck the published row's owner against the same gate, so an allowlisted editor
+cannot accidentally make another owner's draft public. Email addresses, wildcard
+values and partial ID matches are not accepted as rollout authority.

@@ -1,4 +1,6 @@
 {
+  "diy-wedding-decor-projects-couples-can-do-themselves": { "stakeholders": ["couples", "venues", "florists"], "stage": "Details & invites", "locations": [], "emotions": ["creativity", "confidence"] },
+  "ikea-wedding-hacks-decor-on-a-budget": { "stakeholders": ["couples", "venues", "stylists"], "stage": "Details & invites", "locations": ["Australia"], "emotions": ["creativity", "cost confidence"] },
   "australian-legal-checklist": { "stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["confidence", "peace of mind"] },
   "before-you-accept-that-wedding-quote": { "stakeholders": ["couples", "venues", "vendors"], "stage": "Plan & budget", "locations": [], "emotions": ["cost anxiety", "clarity"] },
   "beyond-the-checklist-decision-fatigue": { "stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": [], "emotions": ["overwhelm", "relief"] },

@@ -3,6 +3,7 @@ import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import type { SendAfpMessageInput } from "@/lib/api";
 
 import { WeddingRsvpPublishingPanel } from "@/components/WeddingRsvpPublishingPanel";
+import { WeddingRsvpInvitationSiteEditor } from "@/components/WeddingRsvpInvitationSiteEditor";
 import type { WeddingGuestTrackingState } from "@/lib/weddingGuestTrackingState";
 import { ensureWeddingRsvpCoupleKey } from "@/lib/weddingRsvpCoupleKeys";
 import {
@@ -425,6 +426,18 @@ export function WeddingRsvpSetupPanel(props: {
         </div>
       </Show>
       <Show when={localSetup()}>{(setup) => <WeddingRsvpPublishingPanel setup={setup()} guestTracking={props.guestTracking} metadata={metadata} saveProjection={props.saveProjection} />}</Show>
+      <Show when={localSetup()}>{(setup) => <WeddingRsvpInvitationSiteEditor
+        setup={setup()}
+        weddingPlanId={metadata.weddingPlanId}
+        responseWorkspaceId={metadata.responseWorkspaceId}
+        saveProjection={props.saveProjection}
+        onUseEncryptionKey={async (key) => {
+          if (!props.onSave) throw new Error("Reconnect the Wedding workspace before updating RSVP encryption.");
+          const updated = { ...setup(), revision: setup().revision + 1, encryptionKeyId: key.keyId, encryptionPublicKeyHex: key.publicKeyHex, updatedAt: new Date().toISOString() };
+          await props.onSave(updated);
+          setLocalSetup(updated);
+        }}
+      />}</Show>
     </section>
   );
 }

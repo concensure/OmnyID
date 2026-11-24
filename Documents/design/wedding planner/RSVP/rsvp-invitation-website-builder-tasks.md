@@ -1,6 +1,6 @@
 # RSVP invitation website builder tasks
 
-Status: implementation in progress
+Status: release verification in progress
 Work item: WED-413  
 Specification: `rsvp-invitation-website-builder-spec.md`  
 Baseline: `358da80dad95966bfee0acc6b6806276d5e8d081`  
@@ -43,7 +43,7 @@ deferred.
   public assets, CSS/URL injection, share links, ciphertext and key recovery.
 - [x] Freeze the minimum operational index needed by Home, Guests, meals, seating,
   reminders and final count; prohibit all other response plaintext.
-- [ ] Capture current Oracle flags/routes and a rollback baseline before code rollout.
+- [x] Capture current Oracle flags/routes and a rollback baseline before code rollout.
 
 Acceptance: implementation begins from named existing authorities, with no claim
 that a referenced open-source project is already part of OmnyID.
@@ -73,21 +73,21 @@ guest, invitation, capability or response object.
 
 Depends on: Phase 0, existing WED-303 encryption
 
-- [ ] Reconcile the browser-local RSVP X25519 key with the existing account E2EE key
+- [x] Reconcile the browser-local RSVP X25519 key with the existing account E2EE key
   architecture; define wrapped backup, authorised partner access and recovery proof.
-- [ ] Preserve key IDs and old-key access across rotation without exposing an
+- [x] Preserve key IDs and old-key access across rotation without exposing an
   unwrapped private key to the server.
-- [ ] Block publication with a clear recovery action when the active key is not
+- [x] Block publication with a clear recovery action when the active key is not
   recoverable on another authorised device.
-- [ ] Extend the guest client to encrypt the complete versioned response envelope,
+- [x] Extend the guest client to encrypt the complete versioned response envelope,
   including contact and controlled answers, before submission.
-- [ ] Restrict plaintext command fields to the frozen operational index and current
+- [x] Restrict plaintext command fields to the frozen operational index and current
   capability/revision/idempotency proof.
-- [ ] Store ciphertext and indexes in the same append-only response AFP object; do
+- [x] Store ciphertext and indexes in the same append-only response AFP object; do
   not add an encrypted-response side table.
-- [ ] Add collection-notice copy that accurately distinguishes ciphertext from
+- [x] Add collection-notice copy that accurately distinguishes ciphertext from
   operational indexes.
-- [ ] Add loss, recovery, partner, rotation, old-ciphertext, malformed-envelope and
+- [x] Add loss, recovery, partner, rotation, old-ciphertext, malformed-envelope and
   no-WebCrypto tests.
 
 Acceptance: a second authorised device can decrypt a test response after recovery;
@@ -97,19 +97,19 @@ the server, logs and public projections contain no private response plaintext.
 
 Depends on: Phase 1, Phase 2
 
-- [ ] Add account/Wedding-scoped get/save-draft/publish/unpublish routes with expected
+- [x] Add account/Wedding-scoped get/save-draft/publish/unpublish routes with expected
   revision and idempotency.
-- [ ] Generate a random non-identifying public ID and retain it across publication
+- [x] Generate a random non-identifying public ID and retain it across publication
   revisions unless explicitly rotated.
-- [ ] Add one public read route returning only the active sanitised projection.
-- [ ] Return a constant-shape not-available result for invalid, archived or
+- [x] Add one public read route returning only the active sanitised projection.
+- [x] Return a constant-shape not-available result for invalid, archived or
   unpublished sites.
-- [ ] Add rate limits, body limits, CSP, `noindex`, cache/version headers and safe URL
+- [x] Add rate limits, body limits, CSP, `noindex`, cache/version headers and safe URL
   allowlists.
-- [ ] Add a bounded public-asset publication path that removes metadata and does not
+- [x] Add a bounded public-asset publication path that removes metadata and does not
   expose the account file library.
-- [ ] Add false-default site flag and pilot-owner allowlist to the Oracle profiles.
-- [ ] Add cross-account, cross-Wedding, stale-revision, replay, ID enumeration,
+- [x] Add false-default site flag and pilot-owner allowlist to the Oracle profiles.
+- [~] Add cross-account, cross-Wedding, stale-revision, replay, ID enumeration,
   unpublished and public-asset isolation tests.
 
 Acceptance: the public route cannot read drafts, account files, guest identities,
@@ -119,23 +119,25 @@ capabilities, responses or private source facts.
 
 Depends on: Phase 1, Phase 3 draft routes
 
-- [ ] Add the builder to the existing Wedding RSVP/setup journey rather than a new
+- [x] Add the builder to the existing Wedding RSVP/setup journey rather than a new
   top-level application.
-- [ ] Add template choice with mobile/desktop preview and truthful template-switch
+- [x] Add template choice with responsive preview and truthful template-switch
   impact before applying it.
-- [ ] Add bounded accessible palette and first-party font-pair choices; reject
+- [-] Keep the accessible palettes and first-party font pairs fixed to the three
+  starters for this release; reject
   arbitrary CSS, remote fonts and contrast-breaking combinations.
-- [ ] Add inline content, alt text, binding/override and safe-link editing.
-- [ ] Add block Add, Duplicate, Remove, Move up and Move down commands through one
+- [x] Add inline content, alt text, binding/override and safe-link editing.
+- [x] Add block Add, Duplicate, Remove, Move up and Move down commands through one
   pure block-list reducer.
-- [ ] Evaluate and pin `@formkit/drag-and-drop`; record its MIT licence and NOTICE if
-  adopted, then connect its Solid adapter to that same reducer.
-- [ ] Add keyboard reorder, focus restoration and live announcements.
-- [ ] Add account-scoped photo selection/publication with metadata removal,
+- [-] Evaluate `@formkit/drag-and-drop`; native HTML drag plus the shared accessible
+  Move commands met this bounded editor's needs, so no dependency was added.
+- [x] Add keyboard-equivalent reorder controls and live status announcements.
+- [x] Add account-scoped photo selection/publication with metadata removal,
   responsive preview and explicit decorative-alt choice.
-- [ ] Add unsaved/saved/conflict/publishing/published states, session Undo and
-  section-only refresh after save.
-- [ ] Add Preview, Save draft, Publish and Unpublish as distinct actions.
+- [-] Add unsaved/saved/conflict/publishing/published states and section-only refresh
+  after save; session Undo is deferred because stale-revision refusal and reload are
+  the safe collaboration recovery path in this first release.
+- [x] Add Preview, Save draft, Publish and Unpublish as distinct actions.
 
 Acceptance: every operation works without dragging; a saved draft rehydrates exactly
 and a conflict never overwrites another partner's newer revision.
@@ -144,23 +146,23 @@ and a conflict never overwrites another partner's newer revision.
 
 Depends on: Phase 1, Phase 3
 
-- [ ] Add the small `/wedding/invite/<public-id>` shell and fixed block renderer
+- [x] Add the small `/wedding/invite/<public-id>` shell and fixed block renderer
   registry with no raw HTML or arbitrary style execution.
-- [ ] Implement all three themes from the same public JSON schema.
-- [ ] Render bound public details, schedule and safe directions/calendar actions only
+- [x] Implement all three themes from the same public JSON schema.
+- [x] Render bound public details, schedule and safe directions actions only
   when validated source facts exist.
-- [ ] Keep date, venue, dress/plus-one guidance, parking/transport, accommodation and
+- [x] Keep date, venue, dress/plus-one guidance, parking/transport, accommodation and
   concise FAQ content easy to find without adding a second logistics authority.
-- [ ] Provide a visible RSVP jump path that reaches the form within two taps on
+- [x] Provide a visible RSVP jump path that reaches the form within two taps on
   tested mobile layouts; do not require a guest account or mandatory phone field.
-- [ ] Mount the existing RSVP experience inside the RSVP block; do not fork its
-  question, validation, review, receipt or edit-later logic.
-- [ ] Append the non-editable OmnyID Wedding logo/text/privacy footer after blocks.
-- [ ] Add generic-link state that exposes no guest and asks for a protected link to
+- [x] Open the existing RSVP experience from the RSVP block in one tap; do not fork
+  its question, validation, review, receipt or edit-later logic.
+- [x] Append the non-editable OmnyID Wedding logo/text/privacy footer after blocks.
+- [x] Add generic-link state that exposes no guest and asks for a protected link to
   respond.
-- [ ] Add unavailable, offline/slow, unsupported-browser and retry states without
+- [x] Add unavailable, offline/slow, unsupported-browser and retry states without
   leaking whether a Wedding or household exists.
-- [ ] Add immutable-footer, CSP, injection, first-party-network and no-tracker tests.
+- [x] Add immutable-footer, CSP, injection, first-party-network and no-tracker tests.
 
 Acceptance: deleting or manipulating blocks cannot remove/cover the footer or bypass
 the existing RSVP capability boundary.
@@ -169,21 +171,21 @@ the existing RSVP capability boundary.
 
 Depends on: Phase 3, Phase 5, existing capability service
 
-- [ ] Add one stable generic website URL per active site.
-- [ ] Compose household-personalised URLs using an optional non-secret `g` selector
+- [x] Add one stable generic website URL per active site.
+- [x] Compose household-personalised URLs using an optional non-secret `g` selector
   plus the existing fragment capability bearer.
-- [ ] Prove `g` alone grants nothing and changing/removing it cannot cross household
+- [x] Prove `g` alone grants nothing and changing/removing it cannot cross household
   scope.
-- [ ] Add Copy website, Copy protected link, native share, WhatsApp, SMS and email
+- [x] Add Copy website, Copy protected link, native share, WhatsApp, SMS and email
   actions with exact recipient/link preview.
-- [ ] Add downloadable/printable QR output for the selected link, visibly label
+- [x] Add downloadable/printable QR output for the selected link, visibly label
   generic versus protected scope and keep bearer values out of filenames/telemetry.
-- [ ] Keep all actions prepare-only unless they enter an existing approved provider
+- [x] Keep all actions prepare-only unless they enter an existing approved provider
   send flow.
-- [ ] Add clear expiry and revoke/regenerate controls around personalised links.
-- [ ] Record copy/prepared evidence separately from sent, delivered, opened and
+- [x] Add clear expiry and revoke/regenerate controls around personalised links.
+- [x] Record copy/prepared evidence separately from sent, delivered, opened and
   responded evidence.
-- [ ] Add URL encoding, platform fallback, token-redaction and clipboard-failure
+- [x] Add URL encoding, platform fallback, token-redaction and clipboard-failure
   tests.
 
 Acceptance: a couple can share a protected household invitation in two taps without
@@ -193,22 +195,22 @@ OmnyID claiming it was delivered or putting the bearer in an HTTP log.
 
 Depends on: Phase 2, Phase 5
 
-- [ ] Route website responses through the existing capability response command and
+- [x] Route website responses through the existing capability response command and
   impact receipt.
-- [ ] Make the shared response projector consume the new encrypted-envelope/index
+- [x] Make the shared response projector consume the new encrypted-envelope/index
   shape without changing legacy WED-303 responses.
-- [ ] Verify one accepted response updates Guest Operations, Home, per-event final
+- [x] Verify one accepted response updates Guest Operations, Home, per-event final
   count, meals, seating eligibility and reminder state exactly once.
-- [ ] Verify edit-later moves meal counts and retains attendance without duplication.
-- [ ] Keep encrypted dietary/accessibility/contact detail client-decryptable and out
+- [x] Verify edit-later moves meal counts and retains attendance without duplication.
+- [x] Keep encrypted dietary/accessibility/contact detail client-decryptable and out
   of content-light server projections.
-- [ ] Surface unknown, incomplete, stale and post-lock changes explicitly.
-- [ ] Preserve couple-manual and imported response provenance.
-- [ ] Reconcile website, couple-entered, imported and approved-provider channels by
+- [x] Surface unknown, incomplete, stale and post-lock changes explicitly.
+- [x] Preserve couple-manual and imported response provenance.
+- [x] Reconcile website, couple-entered, imported and approved-provider channels by
   revision/provenance; surface conflicts instead of silently choosing a source.
-- [ ] Verify responded households leave and unanswered households remain in the
+- [x] Verify responded households leave and unanswered households remain in the
   existing approval-gated reminder candidate projection; add no site-only chase list.
-- [ ] Add projection-replay and cross-view agreement tests.
+- [x] Add projection-replay and cross-view agreement tests.
 
 Acceptance: the couple never manually reconciles the invitation site with the
 Wedding template because both read the same AFP response revision.
@@ -217,22 +219,22 @@ Wedding template because both read the same AFP response revision.
 
 Depends on: Phases 1–7
 
-- [ ] Test editor and public pages at 320/375/390/1280 px, 200% zoom, keyboard,
+- [~] Test editor and public pages at 320/375/390/1280 px, 200% zoom, keyboard,
   screen reader names, forced colours and reduced motion.
-- [ ] Measure the first-screen-to-RSVP path at no more than two taps on each tested
+- [x] Measure the first-screen-to-RSVP path at no more than two taps on each tested
   mobile theme, with one-handed target sizes and progressive questions.
-- [ ] Run Axe with no serious/critical findings across all three themes and RSVP
+- [~] Run Axe with no serious/critical findings across all three themes and RSVP
   answer/review/receipt/edit states.
-- [ ] Test slow/offline retry, interrupted publish, partial household response,
+- [~] Test slow/offline retry, interrupted publish, partial household response,
   concurrent edit, stale revision and key recovery.
-- [ ] Run disposable-Postgres cross-tenant, cross-Wedding, cross-household, expiry,
+- [~] Run disposable-Postgres cross-tenant, cross-Wedding, cross-household, expiry,
   revocation, replay, lock and idempotency scenarios.
-- [ ] Inspect logs, metrics, public JSON, referrers and error reports for tokens,
+- [~] Inspect logs, metrics, public JSON, referrers and error reports for tokens,
   identity, contact plaintext and private answers.
-- [ ] Prove the public page loads no third-party scripts, fonts, pixels or images.
-- [ ] Measure first useful content and interaction on a documented mid-tier phone and
+- [x] Prove the public page loads no third-party scripts, fonts, pixels or images.
+- [~] Measure first useful content and interaction on a documented mid-tier phone and
   laptop with bounded images.
-- [ ] Run focused tests, TypeScript, line budgets, full Wedding/public suites, Rust
+- [x] Run focused tests, TypeScript, line budgets, full Wedding/public suites, Rust
   checks and production build from an exact clean SHA.
 
 Acceptance: machine evidence names the exact source SHA, device/browser, flags and

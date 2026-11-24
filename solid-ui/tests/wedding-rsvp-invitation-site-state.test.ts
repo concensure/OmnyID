@@ -207,6 +207,14 @@ test("one pure command path supports button, keyboard and drag reorder without w
   });
   assert.equal(duplicateRsvp.changed, false);
   assert.match(duplicateRsvp.notice ?? "", /only one RSVP/i);
+  const textBlock = {
+    id: `${site.siteId}:block:text:new`, type: "text" as const, enabled: true,
+    content: { heading: "Travel note", paragraphs: ["Allow extra time."], presentation: "paragraphs" as const, links: [] },
+    bindings: [], presentation: { align: "left" as const, tone: "plain" as const },
+  };
+  const added = applyWeddingRsvpInvitationSiteCommand(site, { type: "add", block: textBlock, afterBlockId: hero.id });
+  assert.equal(added.changed, true);
+  assert.equal(added.site.blocks[1]?.id, textBlock.id);
 });
 
 test("public projection is revisioned, sanitised and always appends the immutable footer contract", () => {
@@ -222,7 +230,7 @@ test("public projection is revisioned, sanitised and always appends the immutabl
   assert.equal(result.projection?.revision, site.publishedRevision);
   assert.deepEqual(result.projection?.footer, weddingRsvpInvitationFooterContract);
   assert.equal(result.projection?.footer.label, "Made with OmnyID Weddings");
-  assert.match(result.projection?.footer.logoAsset ?? "", /eucalyptus-wreath-icon\.svg$/);
+  assert.equal(result.projection?.footer.logoAsset, "/wedding/assets/logo/omnyid-logo.png");
   assert.doesNotMatch(JSON.stringify(result.projection), /wedding_plan_id|response_workspace_id|publicationReceipt/i);
   assert.doesNotMatch(JSON.stringify(result.projection), /wedding_rsvp_setup:test:ceremony/i);
   assert.ok(result.projection?.blocks.every((block) => block.bindings.length === 0));

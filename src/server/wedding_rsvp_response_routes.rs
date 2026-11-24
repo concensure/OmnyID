@@ -24,6 +24,7 @@ use ulid::Ulid;
 const RESPONSE_KIND: &str = "wedding_rsvp_response";
 const RECEIPT_KIND: &str = "wedding_rsvp_impact_receipt";
 const MAX_PRIVATE_ENVELOPE_BYTES: usize = 32 * 1024;
+const COMPLETE_ENVELOPE_VERSION: i64 = 1;
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/rsvp/responses", post(record_response_http))
@@ -63,6 +64,14 @@ pub(crate) struct RecordResponseRequest {
     #[serde(default)]
     pub private_answer_question_ids: Vec<String>,
     pub private_answers_ciphertext: Option<String>,
+    #[serde(default)]
+    pub encrypted_response_envelope: Option<String>,
+    #[serde(default)]
+    pub envelope_contract_version: Option<i64>,
+    #[serde(default)]
+    pub complete: bool,
+    #[serde(default)]
+    pub has_private_answers: bool,
     #[serde(default)]
     pub contact_details: Option<GuestContactDetails>,
     #[serde(skip)]
@@ -202,12 +211,42 @@ pub(crate) fn validate_request(
     {
         return Err(bad_request("The private RSVP answer envelope is invalid."));
     }
+    if request
+        .encrypted_response_envelope
+        .as_ref()
+        .is_some_and(|value| {
+            !value.starts_with("encrypted:v1:")
+                || value.len() <= "encrypted:v1:".len()
+                || value.len() > MAX_PRIVATE_ENVELOPE_BYTES
+                || value.chars().any(char::is_whitespace)
+        })
+    {
+        return Err(bad_request("The complete RSVP envelope is invalid."));
+    }
+    let complete_envelope = request.encrypted_response_envelope.is_some();
+    if complete_envelope {
+        if request.envelope_contract_version != Some(COMPLETE_ENVELOPE_VERSION)
+            || !request.complete
+            || request.private_answers_ciphertext.is_some()
+            || !request.private_answer_question_ids.is_empty()
+            || request.contact_details.is_some()
+        {
+            return Err(bad_request(
+                "The complete encrypted RSVP envelope has incompatible fields.",
+            ));
+        }
+    } else if request.envelope_contract_version.is_some() || request.has_private_answers {
+        return Err(bad_request("The RSVP encryption metadata is incomplete."));
+    }
     if request.contact_details.is_some() && !request.contact_details_authorized {
         return Err(bad_request(
             "This RSVP link did not request contact details.",
         ));
     }
-    if request.contact_details_authorized && request.contact_details.is_none() {
+    if request.contact_details_authorized
+        && request.contact_details.is_none()
+        && !complete_envelope
+    {
         return Err(bad_request(
             "Add the requested contact details before submitting.",
         ));
@@ -290,6 +329,7 @@ pub(crate) fn validate_controlled_answers(
     request: &RecordResponseRequest,
     setup: &Value,
 ) -> Result<(), (StatusCode, String)> {
+    let complete_envelope = request.encrypted_response_envelope.is_some();
     let questions = setup
         .get("questions")
         .and_then(Value::as_array)
@@ -321,8 +361,9 @@ pub(crate) fn validate_controlled_answers(
     }
     if request.attendance == Attendance::NotAttending {
         if !request.answers.is_empty()
-            || !request.private_answer_question_ids.is_empty()
-            || request.private_answers_ciphertext.is_some()
+            || (!complete_envelope
+                && (!request.private_answer_question_ids.is_empty()
+                    || request.private_answers_ciphertext.is_some()))
         {
             return Err(bad_request(
                 "Declined guests should not submit attendee-only answers.",
@@ -337,7 +378,7 @@ pub(crate) fn validate_controlled_answers(
         let Some((sensitive, _, options)) = enabled.get(key.as_str()) else {
             return Err(bad_request("That RSVP question is not enabled."));
         };
-        if *sensitive || key == "attendance" {
+        if *sensitive || key == "attendance" || (complete_envelope && key != "meal_choice") {
             return Err(bad_request("Private RSVP answers must stay encrypted."));
         }
         if key == "meal_choice"
@@ -361,7 +402,9 @@ pub(crate) fn validate_controlled_answers(
             return Err(bad_request("That private RSVP question is not enabled."));
         }
     }
-    if private_ids.is_empty() != request.private_answers_ciphertext.is_none() {
+    if !complete_envelope
+        && private_ids.is_empty() != request.private_answers_ciphertext.is_none()
+    {
         return Err(bad_request(
             "Private RSVP answers require one encrypted envelope.",
         ));
@@ -370,7 +413,9 @@ pub(crate) fn validate_controlled_answers(
         if id == &"attendance" || !required {
             continue;
         }
-        let present = if *sensitive {
+        let present = if complete_envelope {
+            true
+        } else if *sensitive {
             private_ids.contains(id)
         } else {
             request.answers.contains_key(*id)
@@ -439,6 +484,10 @@ fn request_fingerprint(request: &RecordResponseRequest) -> String {
         "answers": request.answers,
         "private_answer_question_ids": request.private_answer_question_ids,
         "private_answers_ciphertext": request.private_answers_ciphertext,
+        "encrypted_response_envelope": request.encrypted_response_envelope,
+        "envelope_contract_version": request.envelope_contract_version,
+        "complete": request.complete,
+        "has_private_answers": request.has_private_answers,
         "contact_details": request.contact_details,
     });
     hex::encode(Sha256::digest(canonical.to_string().as_bytes()))
@@ -890,8 +939,11 @@ async fn record_response_for_user_with_source(
         "name_pending": authority.name_pending,
         "seat_requirement": authority.seat_requirement,
         "meal_requirement": authority.meal_requirement,
-        "has_private_answers": request.private_answers_ciphertext.is_some(),
+        "complete": request.complete || request.encrypted_response_envelope.is_some(),
+        "has_private_answers": request.has_private_answers || request.private_answers_ciphertext.is_some(),
         "encrypted_private_payload": request.private_answers_ciphertext,
+        "encrypted_response_envelope": request.encrypted_response_envelope,
+        "envelope_contract_version": request.envelope_contract_version,
         "request_fingerprint": request_fingerprint(&request),
     });
     let contact_details_updated =
@@ -928,8 +980,8 @@ async fn record_response_for_user_with_source(
         "ownerUserId": owner_user_id,
         "actorUserId": actor_user_id,
         "model_calls": 0,
-        "e2ee_required": request.private_answers_ciphertext.is_some(),
-        "private_fields": if request.private_answers_ciphertext.is_some() { vec!["encrypted_private_payload"] } else { Vec::<&str>::new() },
+        "e2ee_required": request.private_answers_ciphertext.is_some() || request.encrypted_response_envelope.is_some(),
+        "private_fields": if request.encrypted_response_envelope.is_some() { vec!["encrypted_response_envelope"] } else if request.private_answers_ciphertext.is_some() { vec!["encrypted_private_payload"] } else { Vec::<&str>::new() },
     });
     let references = json!([
         {"type":"wedding_plan","target":request.wedding_plan_id,"label":"Wedding plan"},

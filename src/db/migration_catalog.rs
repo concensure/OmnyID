@@ -899,4 +899,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Acting member attribution for canonical shared Wedding task delivery",
         include_str!("../../postgres/migrations/0176_wedding_task_assignment_actor.sql"),
     ),
+    (
+        "0177_wedding_rsvp_invitation_sites",
+        "Opaque public projection and idempotent command receipts for AFP-backed Wedding RSVP invitation sites",
+        include_str!("../../postgres/migrations/0177_wedding_rsvp_invitation_sites.sql"),
+    ),
 ];

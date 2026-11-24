@@ -10,8 +10,11 @@ import {
   loadWeddingRsvpCapabilityStatus,
   revokeWeddingRsvpCapability,
   weddingRsvpProtectedLink,
+  weddingRsvpInvitationProtectedLink,
   type WeddingRsvpCapabilityGrant,
 } from "@/lib/weddingRsvpCapabilityApi";
+import { loadWeddingRsvpInvitationSite } from "@/lib/weddingRsvpInvitationSiteApi";
+import QRCode from "qrcode";
 import {
   buildWeddingRsvpInvitationPreviews,
   type WeddingRsvpSetupState,
@@ -60,6 +63,8 @@ export function WeddingRsvpPublishingPanel(props: {
   const [createdRecipients, setCreatedRecipients] = createSignal<Array<{ displayName: string; email: string }>>([]);
   const [createdContactRequest, setCreatedContactRequest] = createSignal(false);
   const [createdLoomUrl, setCreatedLoomUrl] = createSignal("");
+  const [publishedSiteId, setPublishedSiteId] = createSignal<string | null>(null);
+  const [createdQr, setCreatedQr] = createSignal("");
   const priorLoomUrls = createMemo(() => [...new Set(grants().flatMap((grant) => grant.loom_video_url ? [grant.loom_video_url] : []))]);
   const testPreview = createMemo(() => previews().find((preview) => preview.householdLabel === previewHousehold()) ?? null);
   const previewExperience = createMemo(() => testPreview() ? buildWeddingRsvpHouseholdExperience(props.setup, testPreview()!, "preview") : null);
@@ -104,12 +109,14 @@ export function WeddingRsvpPublishingPanel(props: {
   onMount(async () => {
     void weddingRsvpTestDeliveryProviderStatus().then(setTestProvider).catch(() => setTestProvider({ enabled: false, ready: false, provider: "disabled", reason: "unavailable" }));
     try {
-      const [status, current] = await Promise.all([
+      const [status, current, invitationSite] = await Promise.all([
         loadWeddingRsvpCapabilityStatus(metadata.weddingPlanId, metadata.responseWorkspaceId),
         listWeddingRsvpCapabilities(metadata.weddingPlanId, metadata.responseWorkspaceId),
+        loadWeddingRsvpInvitationSite(metadata.weddingPlanId, metadata.responseWorkspaceId).catch(() => null),
       ]);
       setEnabled(status.enabled);
       setGrants(current);
+      setPublishedSiteId(invitationSite?.publication_status === "published" ? invitationSite.public_id : null);
     } catch (error) {
       setNotice(friendlyErrorText(error, "Protected RSVP links could not be checked."));
     } finally {
@@ -143,8 +150,15 @@ export function WeddingRsvpPublishingPanel(props: {
         requestContactDetails: requestContactDetails(),
         loomVideoUrl: loomUrl(),
       });
+      const invitationSite = await loadWeddingRsvpInvitationSite(metadata.weddingPlanId, metadata.responseWorkspaceId).catch(() => null);
+      const publicId = invitationSite?.publication_status === "published" ? invitationSite.public_id : publishedSiteId();
+      setPublishedSiteId(publicId);
       setGrants((current) => [created.grant, ...current]);
-      setCreatedLink(weddingRsvpProtectedLink(created.token));
+      const link = publicId
+        ? weddingRsvpInvitationProtectedLink(publicId, created.token, created.grant.household_id)
+        : weddingRsvpProtectedLink(created.token);
+      setCreatedLink(link);
+      setCreatedQr(await QRCode.toDataURL(link, { width: 512, margin: 2, errorCorrectionLevel: "M" }));
       setCreatedRecipients(household.recipients.flatMap((recipient) => {
         const email = contactEmailForInvitation(recipient.invitationId);
         return email ? [{ displayName: recipient.displayName, email }] : [];
@@ -185,6 +199,13 @@ export function WeddingRsvpPublishingPanel(props: {
     if (!createdLink()) return;
     await navigator.clipboard.writeText(createdLink());
     setNotice("Protected link copied. Review the recipient before sending it yourself.");
+  }
+
+  async function nativeShareCreatedLink() {
+    if (!createdLink()) return;
+    if (!navigator.share) { await copyCreatedLink(); return; }
+    try { await navigator.share({ title: `RSVP for ${props.setup.eventLabel}`, text: "Please use your protected invitation link to RSVP.", url: createdLink() }); setNotice("Share sheet opened. Sending remains under your control."); }
+    catch { setNotice("Sharing was cancelled. The protected link was not sent."); }
   }
 
   function emailHref(recipient: { displayName: string; email: string }): string {
@@ -247,7 +268,7 @@ export function WeddingRsvpPublishingPanel(props: {
         <div class="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" class="min-h-11 rounded-lg border border-teal-200 bg-white font-semibold text-teal-950" onClick={() => { setSelectedHousehold(null); setConfirmed(false); setRequestContactDetails(false); }}>Cancel</button><button type="button" disabled={!confirmed() || busy()} class="min-h-11 rounded-lg bg-teal-800 font-semibold text-white disabled:bg-teal-300" onClick={() => void createLink()}>{busy() ? "Creating…" : "Confirm and create link"}</button></div>
       </div>
     </Show>
-    <Show when={createdLink()}><div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs font-semibold text-emerald-950">Send or copy this link now. OmnyID stores only its digest.</p><p class="mt-1 break-all text-xs text-emerald-900">{createdLink()}</p><div class="mt-2 grid gap-2 sm:grid-cols-2"><For each={createdRecipients()}>{(recipient) => <a class="flex min-h-11 items-center justify-center rounded-lg bg-emerald-800 px-3 text-center text-sm font-semibold text-white" href={emailHref(recipient)}>Email {recipient.displayName}</a>}</For><button type="button" class="min-h-11 rounded-lg border border-emerald-700 bg-white px-3 text-sm font-semibold text-emerald-950" onClick={() => void copyCreatedLink()}>Copy protected link</button></div><Show when={createdRecipients().length === 0}><p class="mt-2 text-xs leading-5 text-emerald-950/75">Add the guest's email to their contact first, then recreate the link to open a ready-to-send email.</p></Show></div></Show>
+    <Show when={createdLink()}><div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs font-semibold text-emerald-950">Send or copy this link now. OmnyID stores only its digest.</p><p class="mt-1 break-all text-xs text-emerald-900">{createdLink()}</p><Show when={createdQr()}>{(qr) => <a href={qr()} download="omnyid-wedding-rsvp-qr.png" class="mt-2 inline-flex flex-col rounded-lg border border-emerald-200 bg-white p-2 text-center text-xs font-semibold"><img src={qr()} alt="QR code for this protected RSVP link" width="144" height="144" />Download protected-link QR</a>}</Show><div class="mt-2 grid gap-2 sm:grid-cols-2"><For each={createdRecipients()}>{(recipient) => <a class="flex min-h-11 items-center justify-center rounded-lg bg-emerald-800 px-3 text-center text-sm font-semibold text-white" href={emailHref(recipient)}>Email {recipient.displayName}</a>}</For><button type="button" class="min-h-11 rounded-lg border border-emerald-700 bg-white px-3 text-sm font-semibold text-emerald-950" onClick={() => void copyCreatedLink()}>Copy protected link</button><button type="button" class="min-h-11 rounded-lg border border-emerald-700 bg-white px-3 text-sm font-semibold text-emerald-950" onClick={() => void nativeShareCreatedLink()}>Share…</button><a class="flex min-h-11 items-center justify-center rounded-lg border border-emerald-700 bg-white px-3 text-sm font-semibold text-emerald-950" href={`https://wa.me/?text=${encodeURIComponent(createdLink())}`} target="_blank" rel="noreferrer">WhatsApp</a><a class="flex min-h-11 items-center justify-center rounded-lg border border-emerald-700 bg-white px-3 text-sm font-semibold text-emerald-950" href={`sms:?&body=${encodeURIComponent(createdLink())}`}>SMS</a></div><Show when={createdRecipients().length === 0}><p class="mt-2 text-xs leading-5 text-emerald-950/75">Add the guest's email to their contact first, then recreate the link to open a ready-to-send email.</p></Show></div></Show>
     <Show when={notice()}><p role="status" class="mt-3 text-xs leading-5 text-teal-950">{notice()}</p></Show>
   </section>;
 }

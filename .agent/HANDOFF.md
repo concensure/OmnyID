@@ -13070,3 +13070,30 @@ feature flag changed in this implementation slice. Phase 2 key recovery and comp
 encrypted envelope remains the next dependency before public publication routes.
 The local branch must not be pushed to GitHub; Oracle remains the only deployment
 target.
+
+The implementation slice is now release-candidate complete in the same worktree.
+It adds the recoverable X25519 key backup, complete encrypted guest envelope,
+minimum attendance/meal operational index, authenticated revision/idempotency site
+commands, sanitised opaque-ID projection, metadata-stripped public assets, three
+starter editor, vanilla renderer, fixed footer, generic/protected sharing and QR
+over the existing capability and AFP response authorities. The false-default
+global flag now has an exact owner-ID pilot allowlist, enforced again by public
+site and asset reads.
+
+The two WED-178 public decor posts and exactly their nine Wikimedia images were
+selectively integrated into the current 75-post catalogue; no other dirty primary
+checkout work was copied. Local public smoke and 390/1280 browser checks load every
+article image. WED-414's `living seating decision engine spec.md` and matching task
+plan are ready for Terra and explicitly extend WED-411/412/413 rather than adding a
+guest, RSVP or seating store.
+
+Current local evidence: 2,433/2,433 Wedding tests, 95-page public/security suite,
+TypeScript, both line budgets, production UI build, Rust check, migration-catalogue
+test, invitation route/complete-envelope unit contracts, 12/12 invitation-theme
+browser checks, offline/retry/200%-zoom/forced-colour/reduced-motion proof, and a
+two-browser key recovery/rotation proof all pass. Oracle preflight passed at 80%
+disk use. Caddy validates with the production placeholders supplied. The next step
+is to commit, rebuild from a clean detached exact SHA, stage the false-default
+backend/migration/Caddy/static candidate, run hosted pilot proof, then enable and
+record rollback/runtime evidence. Do not build from this dirty implementation
+worktree and do not upload it to GitHub.

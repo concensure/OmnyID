@@ -444,6 +444,14 @@ struct PublicResponseRequest {
     #[serde(default)]
     private_answer_question_ids: Vec<String>,
     private_answers_ciphertext: Option<String>,
+    #[serde(default)]
+    encrypted_response_envelope: Option<String>,
+    #[serde(default)]
+    envelope_contract_version: Option<i64>,
+    #[serde(default)]
+    complete: bool,
+    #[serde(default)]
+    has_private_answers: bool,
     contact_details: Option<GuestContactDetails>,
 }
 
@@ -495,6 +503,10 @@ async fn respond_http(
         answers: request.answers,
         private_answer_question_ids: request.private_answer_question_ids,
         private_answers_ciphertext: request.private_answers_ciphertext,
+        encrypted_response_envelope: request.encrypted_response_envelope,
+        envelope_contract_version: request.envelope_contract_version,
+        complete: request.complete,
+        has_private_answers: request.has_private_answers,
         contact_details: request.contact_details.map(|details| {
             super::wedding_rsvp_response_routes::GuestContactDetails {
                 display_name: details.display_name,

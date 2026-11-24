@@ -173,6 +173,7 @@ export type WeddingRsvpInvitationPublicProjection = {
 };
 
 export type WeddingRsvpInvitationSiteCommand =
+  | { type: "add"; block: WeddingRsvpInvitationBlock; afterBlockId?: string | null }
   | { type: "move"; blockId: string; direction: "up" | "down" }
   | { type: "reorder"; blockIds: string[] }
   | { type: "remove"; blockId: string }
@@ -193,10 +194,10 @@ export type WeddingRsvpInvitationSiteRevisionResult = {
 };
 
 export const weddingRsvpInvitationFooterContract = Object.freeze({
-  logoAsset: "/Documents/images/characters/omnyid-wedding-eucalyptus-wreath-icon.svg",
+  logoAsset: "/wedding/assets/logo/omnyid-logo.png",
   label: "Made with OmnyID Weddings",
   href: "/wedding/",
-  privacyHref: "/privacy",
+  privacyHref: "/wedding/privacy.html",
 });
 
 const THEME_TOKENS: Record<WeddingRsvpInvitationPaletteId, WeddingRsvpInvitationThemeTokens> = {
@@ -522,6 +523,14 @@ export function applyWeddingRsvpInvitationSiteCommand(
   if (command.type === "set_theme") {
     if (!weddingRsvpInvitationThemeTokens(command.theme)) return { site, changed: false, notice: "Choose one of the tested invitation styles." };
     return { site: { ...site, theme: { ...command.theme } }, changed: JSON.stringify(site.theme) !== JSON.stringify(command.theme), notice: null };
+  }
+  if (command.type === "add") {
+    if (site.blocks.length >= WEDDING_RSVP_INVITATION_SITE_MAX_BLOCKS) return { site, changed: false, notice: "An invitation can have up to 30 sections." };
+    if (site.blocks.some((item) => item.id === command.block.id)) return { site, changed: false, notice: "Choose a unique section ID." };
+    if (command.block.type === "rsvp" && site.blocks.some((item) => item.type === "rsvp")) return { site, changed: false, notice: "An invitation can have only one RSVP section." };
+    const after = command.afterBlockId ? site.blocks.findIndex((item) => item.id === command.afterBlockId) : site.blocks.length - 1;
+    const position = Math.max(0, after + 1);
+    return { site: { ...site, blocks: [...site.blocks.slice(0, position), cloneBlock(command.block), ...site.blocks.slice(position)] }, changed: true, notice: null };
   }
   const index = "blockId" in command ? site.blocks.findIndex((block) => block.id === command.blockId) : -1;
   if (command.type !== "reorder" && index < 0) return { site, changed: false, notice: "That section is no longer in this draft." };

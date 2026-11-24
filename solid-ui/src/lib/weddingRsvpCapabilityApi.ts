@@ -146,6 +146,19 @@ export function weddingRsvpProtectedLink(token: string, origin = window.location
   return `${origin}/workspace/rsvp.html#${token}`;
 }
 
+export function weddingRsvpInvitationProtectedLink(
+  publicId: string,
+  token: string,
+  guestSelector?: string | null,
+  origin = window.location.origin,
+): string {
+  const id = publicId.trim();
+  if (!/^[a-z0-9_-]{24,128}$/i.test(id)) return weddingRsvpProtectedLink(token, origin);
+  const selector = guestSelector?.trim();
+  const query = selector && /^[a-z0-9:_-]{1,120}$/i.test(selector) ? `?g=${encodeURIComponent(selector)}` : "";
+  return `${origin}/wedding/invite/${encodeURIComponent(id)}${query}#${token}`;
+}
+
 export function submitWeddingRsvpCapabilityResponse(input: {
   token: string;
   invitationId: string;
@@ -157,6 +170,10 @@ export function submitWeddingRsvpCapabilityResponse(input: {
   answers: Record<string, string>;
   privateAnswerQuestionIds: string[];
   privateAnswersCiphertext?: string | null;
+  encryptedResponseEnvelope?: string | null;
+  envelopeContractVersion?: number | null;
+  complete?: boolean;
+  hasPrivateAnswers?: boolean;
   contactDetails?: {
     displayName: string;
     email: string;
@@ -175,6 +192,10 @@ export function submitWeddingRsvpCapabilityResponse(input: {
     answers: input.answers,
     private_answer_question_ids: input.privateAnswerQuestionIds,
     private_answers_ciphertext: input.privateAnswersCiphertext ?? null,
+    encrypted_response_envelope: input.encryptedResponseEnvelope ?? null,
+    envelope_contract_version: input.envelopeContractVersion ?? null,
+    complete: input.complete === true,
+    has_private_answers: input.hasPrivateAnswers === true,
     contact_details: input.contactDetails ? {
       display_name: input.contactDetails.displayName,
       email: input.contactDetails.email,
