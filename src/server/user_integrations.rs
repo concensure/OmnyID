@@ -19,7 +19,7 @@ use calendar::{
 const GMAIL_OAUTH_STATE_TTL_SECS: i64 = 600;
 const GMAIL_TOKEN_EXPIRY_WARNING_WINDOW_HOURS: i64 = 24;
 const GMAIL_OAUTH_SCOPES: &str =
-    "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/userinfo.email";
+    "https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email";
 const LOCAL_CACHE_KEY_CONNECTED_APPS: &str = "connected_apps_storage";
 
 fn integration_user_facing_text(

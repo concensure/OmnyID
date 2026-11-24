@@ -112,7 +112,9 @@ services:
       OMNYID_MAIL_PROVIDER: disabled
       # The production policy requires a Gmail OAuth client whenever a homeserver URL is
       # set. These are inert placeholders: no refresh token exists and the provider is off.
-      OMNYID_GMAIL_CLIENT_ID: staging-placeholder.apps.googleusercontent.com
+      # The application owns the send-only scope policy. This input only selects
+      # the staging OAuth client used for the verification recording.
+      OMNYID_GMAIL_CLIENT_ID: ${OMNYID_STAGING_GMAIL_CLIENT_ID:-staging-placeholder.apps.googleusercontent.com}
       OMNYID_GMAIL_CLIENT_SECRET_FILE: /run/secrets/omnyid_gmail_client_secret
       OMNYID_EMAIL_ADDRESS: staging@omnyid.com
       FROM_ADDRESS: staging@omnyid.com

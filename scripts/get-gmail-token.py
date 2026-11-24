@@ -30,7 +30,6 @@ CLIENT_ID     = os.environ.get("OMNYID_GMAIL_CLIENT_ID",
 CLIENT_SECRET = os.environ.get("OMNYID_GMAIL_CLIENT_SECRET", "")
 REDIRECT_URI  = "http://localhost:3000/oauth2callback"
 SCOPES        = " ".join([
-    "https://www.googleapis.com/auth/gmail.modify",
     "https://www.googleapis.com/auth/gmail.send",
     "openid",
     "email",

@@ -315,8 +315,9 @@ fn gmail_oauth_config_payload_returns_redacted_diagnostics() {
             .as_array()
             .is_some_and(|items| items.iter().any(|item| item
                 .as_str()
-                .is_some_and(|scope| scope.contains("gmail.modify"))))
+                .is_some_and(|scope| scope == "https://www.googleapis.com/auth/gmail.send")))
     );
+    assert!(!payload.to_string().contains("gmail.modify"));
     assert!(!payload.to_string().contains("gmail-client-secret"));
     assert!(!payload.to_string().contains("session-secret"));
 

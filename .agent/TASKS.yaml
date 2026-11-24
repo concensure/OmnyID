@@ -5868,3 +5868,23 @@ tasks:
       - separated enquiry, hold, quotation, booking and payment evidence state; defined obvious mobile/desktop navigation, authority boundaries, security, accessibility, AI limits and dark rollout gates
       - produced a dependency-ordered WED-275 through WED-284 task plan with reuse-first slices, scenario coverage, verification after each slice and new-file line limits; mirrored both documents to the exact requested root Documents path
       - documentation validation passes: both new files are below 1000 lines, root/worktree content matches after newline normalization and git diff --check passes for the scoped changes
+
+  - id: WED-413
+    title: Make Gmail OAuth send-only and stage the Google verification recording
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-413
+    worktree: C:/temp/wt/omnyid-wed413
+    base_sha: 19f546ad424e9e492e6968d7229d72e367a0c796
+    depends_on: []
+    files:
+      - src/server/user_integrations.rs
+      - src/server/user_integrations/tests.rs
+      - scripts/get-gmail-token.py
+      - docker-compose.oracle.staging.yml
+      - .agent/**
+    acceptance:
+      - production Gmail OAuth requests gmail.send and identity only, never gmail.modify
+      - staging accepts the selected omnyid_cloud OAuth client without widening Gmail scopes
+      - exact candidate SHA is built and deployed to staging only after required Caddy, disk, rollback and smoke gates
+      - Google verification video uses staging and the approved test account; no credentials or video are committed
