@@ -2910,71 +2910,29 @@ impl Db {
         let last_checked_at = Some(chrono::Utc::now().to_rfc3339());
         let secret_ref = Some(format!("user_gmail_tokens:{user_id}"));
 
-        for record in [
-            UserConnectedCapabilityRecord {
-                id: String::new(),
-                user_id: user_id.to_string(),
-                provider: "gmail".to_string(),
-                account_ref: gmail_email.to_string(),
-                capability_family: "communications".to_string(),
-                capability_id: "gmail.read".to_string(),
-                transport: "rest".to_string(),
-                granted_scopes: vec![
-                    "https://www.googleapis.com/auth/gmail.modify".to_string(),
-                    "https://www.googleapis.com/auth/userinfo.email".to_string(),
-                ],
-                approval_mode: "autonomous".to_string(),
-                secret_ref: secret_ref.clone(),
-                health_state: "healthy".to_string(),
-                last_checked_at: last_checked_at.clone(),
-                connected_at: chrono::Utc::now().to_rfc3339(),
-                revoked_at: None,
-                metadata_json: json!({
-                    "provider_label": "Gmail",
-                    "operation": "read_mailbox"
-                }),
-            },
-            UserConnectedCapabilityRecord {
-                id: String::new(),
-                user_id: user_id.to_string(),
-                provider: "gmail".to_string(),
-                account_ref: gmail_email.to_string(),
-                capability_family: "communications".to_string(),
-                capability_id: "gmail.draft".to_string(),
-                transport: "rest".to_string(),
-                granted_scopes: vec!["https://www.googleapis.com/auth/gmail.modify".to_string()],
-                approval_mode: "suggest_only".to_string(),
-                secret_ref: secret_ref.clone(),
-                health_state: "healthy".to_string(),
-                last_checked_at: last_checked_at.clone(),
-                connected_at: chrono::Utc::now().to_rfc3339(),
-                revoked_at: None,
-                metadata_json: json!({
-                    "provider_label": "Gmail",
-                    "operation": "create_draft"
-                }),
-            },
-            UserConnectedCapabilityRecord {
-                id: String::new(),
-                user_id: user_id.to_string(),
-                provider: "gmail".to_string(),
-                account_ref: gmail_email.to_string(),
-                capability_family: "communications".to_string(),
-                capability_id: "gmail.send".to_string(),
-                transport: "rest".to_string(),
-                granted_scopes: vec!["https://www.googleapis.com/auth/gmail.modify".to_string()],
-                approval_mode: "human_approval_required".to_string(),
-                secret_ref: secret_ref.clone(),
-                health_state: "healthy".to_string(),
-                last_checked_at: last_checked_at.clone(),
-                connected_at: chrono::Utc::now().to_rfc3339(),
-                revoked_at: None,
-                metadata_json: json!({
-                    "provider_label": "Gmail",
-                    "operation": "send_message"
-                }),
-            },
-        ] {
+        for record in [UserConnectedCapabilityRecord {
+            id: String::new(),
+            user_id: user_id.to_string(),
+            provider: "gmail".to_string(),
+            account_ref: gmail_email.to_string(),
+            capability_family: "communications".to_string(),
+            capability_id: "gmail.send".to_string(),
+            transport: "rest".to_string(),
+            granted_scopes: vec![
+                "https://www.googleapis.com/auth/gmail.send".to_string(),
+                "https://www.googleapis.com/auth/userinfo.email".to_string(),
+            ],
+            approval_mode: "human_approval_required".to_string(),
+            secret_ref: secret_ref.clone(),
+            health_state: "healthy".to_string(),
+            last_checked_at: last_checked_at.clone(),
+            connected_at: chrono::Utc::now().to_rfc3339(),
+            revoked_at: None,
+            metadata_json: json!({
+                "provider_label": "Gmail",
+                "operation": "send_message"
+            }),
+        }] {
             self.upsert_user_connected_capability(&record).await?;
         }
 

@@ -80,13 +80,13 @@ test("normalizeGmailOAuthConfig accepts redacted OAuth diagnostics", () => {
     redirect_uri: "https://api.omnyid.com/gmail/callback",
     required_authorized_redirect_uri: "https://api.omnyid.com/gmail/callback",
     oauth_client_source: "google_fallback",
-    required_scopes: ["https://www.googleapis.com/auth/gmail.modify"],
+    required_scopes: ["https://www.googleapis.com/auth/gmail.send"],
   });
 
   assert.equal(config.configured, true);
   assert.equal(config.requiredAuthorizedRedirectUri, "https://api.omnyid.com/gmail/callback");
   assert.equal(config.oauthClientSource, "google_fallback");
-  assert.deepEqual(config.requiredScopes, ["https://www.googleapis.com/auth/gmail.modify"]);
+  assert.deepEqual(config.requiredScopes, ["https://www.googleapis.com/auth/gmail.send"]);
 });
 
 test("gmailOAuthConfigFailureMessage names missing config or required redirect URI", () => {

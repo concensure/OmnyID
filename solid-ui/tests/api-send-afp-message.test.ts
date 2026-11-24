@@ -270,7 +270,7 @@ test("Gmail integration API helpers use integration-scoped setup routes", async 
         csrf_secret_configured: true,
         homeserver_url_configured: true,
         required_authorized_redirect_uri: "https://api.omnyid.com/gmail/callback",
-        required_scopes: ["https://www.googleapis.com/auth/gmail.modify"],
+        required_scopes: ["https://www.googleapis.com/auth/gmail.send"],
       });
     }
     return jsonResponse({ error: "unexpected" });
