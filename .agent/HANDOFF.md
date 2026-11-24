@@ -12995,25 +12995,32 @@ No backend image, migration, Caddy route, database row or container lifecycle ch
 Worktree `C:/temp/wt/omnyid-wed412`, branch `agent/codex/WED-412`, based on the
 WED-411 release-record SHA `0363d879bca1ac2178b16e7427f81041e30cdd01`.
 
-The supplied 3D requirements were preserved beside a new repository-specific spec
-and phased task plan. Phase 1 is implemented: the canonical assignment carries an
-optional stable chair ID; the existing canvas renders capacity-derived empty and
-occupied chairs; table drops select a random free chair; exact-chair drops move or
-swap through one pure state command; malformed, duplicate and old table-only links
-stay visibly unresolved. Capacity cannot be reduced through an occupied ordinal.
-The AFP content, typed references and fingerprint round-trip the chair ID without a
-migration or alternate store.
+All task phases are complete. The canonical assignment now carries an optional stable
+chair ID; table drops choose a random free chair; exact-chair drops move or swap;
+legacy, duplicate and invalid links remain visibly unresolved. Chair identity is
+stable through table movement, rotation and rename, and capacity cannot shrink
+through an occupied ordinal. Explicit dance-floor geometry extends the same AFP
+record without a migration or alternate store.
 
-Phase 2 has started with a privacy-minimised pure 3D projection and a strictly
-default-off build/Oracle flag. The projection excludes dietary, accessibility and
-relationship fields as well as invalid or duplicate links. No 3D UI, renderer,
-network request or write path has been added yet. Remaining work is the lazy
-read-only entry and equivalent DOM controls, the one-table Three primitive spike,
-Miniature Reveal, lifecycle/reduced-motion verification and later optional P1
-effects.
+The private 3D view is lazy, read-only and privacy-minimised. It has fixed cameras,
+Back/Escape, an equivalent DOM list, explicit Miniature Reveal controls, reduced
+motion, context-loss fallback, revision rebuild and complete Three cleanup. It has no
+save callback, API authority or external asset request. Guest Constellations and
+Dance Floor Ripple are installed behind separate false-default P1 flags.
 
-Focused seating contracts (25), TypeScript, line budgets, all 2,414 Wedding tests
-and the production Vite build (1,864 modules) pass. The first TypeScript process hit a non-deterministic
-compiler internal error and the immediate clean rerun passed; retain the normal
-clean-SHA gate before any release. The public suite and Oracle deployment were not
-run because this is an in-progress implementation slice, not a release.
+Exact implementation and deployed static SHA is
+`dbbb5509990ac522c845c45644201ba9666ea541`; the clean release worktree is
+`C:/temp/wt/omnyid-wed412-release-dbbb5509`. TypeScript, both line budgets, 29
+focused clean-candidate contracts, all 2,418 Wedding tests, the 95-page public and
+security suite, 3/3 targeted Playwright cases and the 1,871-module P0-only production
+build pass. The wider browser inventory has 63 passes and 14 unrelated pre-existing
+fixture failures; every WED-412 browser case passes.
+
+Oracle serves byte-identical index, main, preview and lazy Three bundles. Public
+entry points return 200, the authenticated monitor passes 8/8, Caddy validates, and
+both Caddy and homeserver have zero restarts. P0 is enabled; both P1 effects remain
+disabled. Rollback is retained at
+`/home/ubuntu/omnyid-candidates/wed412-dbbb5509990ac522c845c45644201ba9666ea541/rollback/workspace-before.tar.gz`.
+No backend image, migration, database row, Caddy route or container lifecycle was
+changed. Full evidence is in
+`Documents/verification/WED-412-seat-level-3d-release.md`.

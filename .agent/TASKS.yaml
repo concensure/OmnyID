@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-412
     title: Add seat-level Wedding assignments and begin the private 3D seating preview
-    status: in_progress
+    status: done
     owner: codex
     reviewer: claude
     branch: agent/codex/WED-412
@@ -34,8 +34,11 @@ tasks:
       - 25 focused seating contracts, TypeScript, the source line budgets, all 2,414 Wedding tests and the 1,864-module production frontend build pass in the implementation worktree; the public suite remains for the later release gate
       - completed the lazy read-only P0 preview with fixed cameras, equivalent DOM controls, explicit-play Miniature Reveal, reduced-motion final state, revision rebuild, context-loss fallback and complete Three resource disposal; the preview has no save or network authority
       - added explicit canonical dance-floor geometry plus separately false-default Guest Constellations and Dance Floor Ripple P1 flags; constellation projection exposes opaque edges rather than saved group labels
-      - targeted Playwright passes 3 of 3 at 390 and 1280 pixels with Axe and context-loss proof; warm repeat open measured 173.2 and 210.7 ms, the 40-guest fixture measured 60 fps and the 120-guest fixture rendered on Chromium 153 on the recorded Acer laptop
+      - targeted Playwright passes 3 of 3 at 390 and 1280 pixels with Axe and context-loss proof; the exact clean candidate's warm repeat open measured 162.3 and 191.3 ms, the 40-guest fixture measured 60 fps and the 120-guest fixture rendered on Chromium 153 on the recorded Acer laptop
       - implementation-worktree gates pass TypeScript, line budgets, all 2,418 Wedding tests, the 95-page public/security suite and the 1,871-module flag-on production build; full Playwright inventory has 63 passes and 14 unrelated pre-existing fixture failures while every WED-412 browser case passes
+      - frozen implementation SHA dbbb5509990ac522c845c45644201ba9666ea541 passed the exact clean release gate; the production build enables only the private P0 preview while both optional P1 effects remain false
+      - Oracle serves byte-identical index, main, preview and lazy Three chunks from the frozen candidate; all public entry points return 200, the authenticated monitor passes 8 of 8, Caddy validates, and homeserver and Caddy remain at zero restarts
+      - rollback is retained at /home/ubuntu/omnyid-candidates/wed412-dbbb5509990ac522c845c45644201ba9666ea541/rollback/workspace-before.tar.gz; no backend image, migration, Caddy route, database row or container lifecycle changed
 
   - id: WED-411
     title: Extend the existing Wedding seating canvas with persistent table layouts and direct guest placement

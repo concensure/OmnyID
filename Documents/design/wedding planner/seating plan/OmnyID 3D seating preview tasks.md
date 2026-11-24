@@ -71,14 +71,15 @@ Status key: `[x]` complete, `[~]` in progress, `[ ]` not started, `[-]` deferred
 
 ## Phase 6 — verification and release
 
-- [~] Pass focused seat/projection/lifecycle tests, TypeScript, line budgets, full
+- [x] Pass focused seat/projection/lifecycle tests, TypeScript, line budgets, full
   Wedding/public suites and production build from an exact clean SHA.
 - [x] Test keyboard, touch, screen-reader naming, narrow mobile, reduced motion,
   renderer absence, interrupted load and context loss while 2D remains functional.
 - [x] Measure repeat-open time and frame rate for fictional 40/120 guest fixtures on
   agreed mid-tier phone and laptop; document actual device, browser and trade-offs.
-- [~] Keep the preview flag false until P0 evidence is accepted. Release with rollback
-  archive and hosted proof only when separately requested.
+- [x] Keep the preview flag false until P0 evidence is accepted. Release P0 only with
+  a rollback archive and hosted proof when separately requested; keep both optional
+  P1 effects false until their own rollout decision.
 
 ## Explicitly out of scope
 
