@@ -90,6 +90,8 @@ phone test.
   `ae466f54ae69d0c7f957151a5e42cec93265f7a4cdf06ec822896a872461b6f6`.
 - The rollout changed only the Workspace static volume. It did not change a backend
   image, migration, database row, Caddy route or container lifecycle.
+- The task branch is pushed to `origin/agent/codex/WED-412`. GitHub rejected PR
+  creation because this release lineage has no history in common with `main`.
 
 ## Rollback
 
