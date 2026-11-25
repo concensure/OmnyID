@@ -1,6 +1,6 @@
 # OmnyID Wedding living seating decision engine specification
 
-Status: WED-414 released; bounded WED-417 planning-aid continuation in progress
+Status: WED-414 and bounded WED-417 continuation released to Oracle
 Implementation work items: WED-414, WED-417
 Research inputs: `seating plan painpoint research.md` and
 `lovelyseating research.md`

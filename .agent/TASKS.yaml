@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-417
     title: Continue seating planning aids and bound the Beta admin growth experience
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-417
@@ -32,6 +32,8 @@ tasks:
       - implemented optional deterministic table snap/alignment and uncalibrated close-table planning aids through the existing seating revision authority; manual placement stable chairs undo redo restore and 3D remain intact
       - implemented bounded admin vendor category tags fuzzy search and 10 20 50 paging; separate operator-only weekly user/vendor record charts with vendor-category filtering; and an in-form Beta notice with Google tester email-password and approval-gated action fallbacks
       - pre-commit Rust unit/integration/check TypeScript line-budget public Wedding production-build focused state tests and nine responsive/accessibility browser journeys pass; exact-SHA release and Oracle evidence remain
+      - released implementation SHA 6c4e97a541e454a5807b8746e65f8f760018b865 from clean detached worktree C:/temp/wt/omnyid-wed417-release-6c4e97a; native ARM64 image sha256:6b02687b289b6279345db89c932302e1d0fbb0bb8e20d932187ca6d5c6846235 and all deployed Workspace bundle hashes match the candidate
+      - isolated staging authenticated operator proof, protected production route, hosted mobile Beta render, eight-check authenticated monitor, Caddy validation, backup verification and Oracle production proof pass; ten expected containers run with zero homeserver/Caddy restarts and 83 percent root use
 
   - id: WED-416
     title: Repair Wedding mobile viewport use, decision action clearance and inline date sizing

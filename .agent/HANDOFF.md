@@ -13263,3 +13263,38 @@ prior Workspace archive SHA-256 is
 No migration or Caddy change was made. Known later gaps and full evidence are in
 `Documents/verification/WED-414-living-seating-release.md`. No GitHub upload
 occurred.
+
+## WED-417 admin growth, Beta and seating-aids Oracle release (2026-11-25)
+
+Worktree `C:/temp/wt/omnyid-wed417`, branch `agent/codex/WED-417`, was created
+from the WED-414 release-record SHA. Frozen implementation SHA is
+`6c4e97a541e454a5807b8746e65f8f760018b865`; clean release worktree is
+`C:/temp/wt/omnyid-wed417-release-6c4e97a`.
+
+The existing seating canvas now has optional deterministic table snap/alignment and
+explicitly uncalibrated close-table planning aids through the same seating revision.
+The admin vendor directory renders category tags and bounded 10/20/50 pages while
+preserving fuzzy search, claim, edit and calendar-link actions. Growth has separate
+weekly user/vendor record charts and a vendor-category filter behind the existing
+feature flag and operator authority. The sign-in dialog names Beta tester, connected-
+Google and approval-gated external-action limits with an email/password fallback.
+
+Clean exact-SHA proof passes TypeScript, line budgets, all 95 public/security pages,
+all 2,459 Wedding tests, the 1,881-module production build, `cargo check`, four route
+unit tests, the disposable-PostgreSQL integration test and nine responsive/Axe browser
+journeys. Isolated staging authenticated operator proof and production anonymous
+denial pass. Hosted Chromium at 320 px mounts cleanly with the Beta notice visible.
+
+Oracle runs ARM64 image
+`sha256:6b02687b289b6279345db89c932302e1d0fbb0bb8e20d932187ca6d5c6846235`;
+both OCI labels and all three recorded Workspace hashes match the exact candidate.
+Caddy and homeserver have zero restarts. The authenticated monitor passes all eight
+checks, Caddy validates, backup verification and production proof pass, all ten
+expected containers run, and root use is 83% with about 7.6 GiB free.
+
+Rollback is retained at
+`/home/ubuntu/omnyid-candidates/wed417-6c4e97a541e454a5807b8746e65f8f760018b865/rollback`;
+the preceding image tag is `omnyid-homeserver:rollback-wed417-4fb14378`. Full
+evidence and deferred boundaries are in
+`Documents/verification/WED-417-admin-growth-beta-and-seating-aids-release.md`.
+No migration or Caddy change was made, and nothing was uploaded to GitHub.
