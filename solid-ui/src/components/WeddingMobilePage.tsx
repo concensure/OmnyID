@@ -30,7 +30,7 @@ export function WeddingMobilePage(props: {
   });
 
   const page = () => (
-    <div ref={scrollRoot} data-wedding-mobile-scroll-root class="min-w-0 bg-wedding-page phone:fixed phone:inset-0 phone:z-20 phone:h-[100dvh] phone:overflow-y-auto phone:overscroll-y-contain sm:contents">
+    <div ref={scrollRoot} data-wedding-mobile-scroll-root class={`min-w-0 bg-wedding-page ${mobileViewport() ? "fixed inset-0 z-20 h-[100dvh] w-full overflow-y-auto overscroll-y-contain" : "contents"}`}>
       <Show when={props.title || props.back || props.appBarTrailing}>
         <WeddingMobileAppBar
           title={props.title}
@@ -40,7 +40,7 @@ export function WeddingMobilePage(props: {
         />
       </Show>
       <Show when={props.activeMenu ?? props.title} keyed>{(_menu) => (
-        <section class={`wedding-mobile-content wedding-mobile-tab-content min-w-0 px-0 sm:contents ${props.activeMenu === "home" && !props.title ? "phone:h-full phone:pb-0" : "pb-[calc(3.5rem+env(safe-area-inset-bottom))]"}`}>
+        <section class={`wedding-mobile-content wedding-mobile-tab-content min-w-0 px-0 ${mobileViewport() && props.activeMenu === "home" && !props.title ? "h-full pb-0" : mobileViewport() ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "contents"}`}>
           <Show when={props.title || props.subtitle}>
             <div class="mb-4 mt-1 sm:hidden">
               <Show when={props.title}><h1 data-wedding-mobile-large-title class="break-words font-display text-wed-large font-semibold text-wedding-ink">{props.title}</h1></Show>

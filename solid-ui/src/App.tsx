@@ -438,6 +438,10 @@ import {
 import { setWeddingLocalAccountScope } from "@/lib/weddingLocalAccountScope";
 import { hasSavedWorkspaceLens, loadWorkspaceLens, nextWorkspaceLens, saveWorkspaceLens, type WorkspaceLens } from "@/lib/workspaceLensState";
 import {
+  initialWorkspaceLensForWeddingEntry,
+  shouldRecoverWeddingEntryFromAccountProfile,
+} from "@/lib/weddingInitialPresentationState";
+import {
   applyPrimaryUseCaseTheme,
   applyWeddingPresentationTheme,
   completeCurrentPrimaryUseCase,
@@ -1204,6 +1208,7 @@ function App() {
     sessionStorage: window.sessionStorage,
     preserveWeddingQuizHandoff: new URLSearchParams(window.location.search).get("source") === "wedding_quiz"
       || new URLSearchParams(window.location.search).get("from") === "quiz",
+    preserveWeddingProposalHandoff: new URLSearchParams(window.location.search).get("source") === "proposal_yes",
   });
   const [session, setSession] = createSignal(initialSession);
   let partnerInviteClaimStarted = false;
@@ -1342,19 +1347,31 @@ function App() {
   const initialAdminAccount = readSession()?.user?.operator === true;
   const initialAdminWorkspaceRoute = initialAdminAccount
     || accountPrefersGeneralAdminWorkspace(readSession()?.user?.email);
-  const initialWeddingLens = !initialAdminWorkspaceRoute && (
-    ["wedding", "marketing", "wedding_quiz"].includes(new URLSearchParams(window.location.search).get("source") ?? "")
-    || Boolean(loadWeddingEntrySource(initUserId))
-  );
+  const initialAuthSource = new URLSearchParams(window.location.search).get("source");
+  const initialHasSavedWorkspaceLens = hasSavedWorkspaceLens(initUserId);
+  const initialSavedWorkspaceLens = loadWorkspaceLens(initUserId, "general");
+  const initialWorkspaceLens = initialWorkspaceLensForWeddingEntry({
+    operator: initialAdminAccount,
+    adminWorkspaceRoute: initialAdminWorkspaceRoute,
+    authSource: initialAuthSource,
+    hasSavedLens: initialHasSavedWorkspaceLens,
+    savedLens: initialSavedWorkspaceLens,
+    weddingEntrySource: loadWeddingEntrySource(initUserId),
+  });
+  const initialWeddingLens = initialWorkspaceLens === "wedding";
   const initialActiveView =
     gmailRedirectStatus
       ? "email"
       : calendarRedirectStatus
         ? "calendar"
+        : initialWeddingLens && ["wedding", "marketing", "wedding_quiz", "proposal_yes"].includes(initialAuthSource ?? "")
+          ? "response_queue"
         : initialHistoryView
           ? initialHistoryView
         : initialAdminAccount
           ? "admin_dashboard"
+        : initialWeddingLens
+          ? "response_queue"
         : initialPreferredView === "para" && !initialParaViewEnabled
           ? "home"
           : initialPreferredView;
@@ -1419,7 +1436,7 @@ function App() {
   const [advanced, setAdvanced] = createSignal(loadAdvancedNavEnabled(initUserId));
   const [studyLensEnabled, setStudyLensEnabled] = createSignal(loadStudyLensEnabled());
   const [workspaceLens, setWorkspaceLens] = createSignal<WorkspaceLens>(
-    loadWorkspaceLens(initUserId, initialWeddingLens ? "wedding" : "general"),
+    initialWorkspaceLens,
   );
   const weddingLensEnabled = createMemo(() => workspaceLens() === "wedding");
   const [savedStudyReportArtifacts, setSavedStudyReportArtifacts] = createSignal<StudyReportArtifact[]>([]);
@@ -1457,7 +1474,7 @@ function App() {
     window.location.assign(vendorPortalUrlFromDeepLink());
   };
   const shouldLaunchWeddingTemplateFromDeepLink = () =>
-    pendingAuthSource === "wedding" || pendingAuthSource === "marketing" || pendingAuthSource === "wedding_quiz";
+    pendingAuthSource === "wedding" || pendingAuthSource === "marketing" || pendingAuthSource === "wedding_quiz" || pendingAuthSource === "proposal_yes";
   function launchWeddingTemplateFromDeepLink() {
     const currentSession = readSession();
     if (currentSession?.user?.operator === true || accountPrefersGeneralAdminWorkspace(currentSession?.user?.email)) {
@@ -1488,6 +1505,8 @@ function App() {
     // launch when the chunk resolved. That projected the selected account data
     // against the starter plan ID and made valid AFP rows appear empty.
     const launch = buildWeddingTemplateDeepLinkLaunch();
+    if (launch.intent) saveWeddingNavigationIntent(launch.intent);
+    selectView(launch.viewTarget);
     dispatchWeddingTemplateDeepLinkLaunch(launch);
     // The navigation bridge persists the intent before it selects the view. The
     // mounted planner can therefore consume the intended wedding surface.
@@ -1514,12 +1533,28 @@ function App() {
   const [primaryUseCasePromptVisible, setPrimaryUseCasePromptVisible] = createSignal(false);
   const [primaryUseCaseSaving, setPrimaryUseCaseSaving] = createSignal(false);
   const [primaryUseCaseError, setPrimaryUseCaseError] = createSignal<string | null>(null);
+  const [weddingProfileEntryAppliedAccountId, setWeddingProfileEntryAppliedAccountId] = createSignal("");
   createEffect(() => {
     const accountId = userId() || initUserId;
-    if (!accountId || initialAdminWorkspaceRoute || hasSavedWorkspaceLens(accountId)) return;
-    if (primaryUseCaseProfile()?.kind === "wedding_planning" && primaryUseCaseProfile()?.status === "active") {
-      setWorkspaceLens(saveWorkspaceLens(accountId, "wedding"));
-    }
+    const profile = primaryUseCaseProfile();
+    if (!accountId || !shouldRecoverWeddingEntryFromAccountProfile({
+      operator: session()?.user?.operator === true,
+      adminWorkspaceRoute: initialAdminWorkspaceRoute,
+      hasSavedLens: hasSavedWorkspaceLens(accountId),
+      hasExplicitView: initialHistoryView !== null,
+      profileKind: profile?.kind,
+      profileStatus: profile?.status,
+    })) return;
+    setWorkspaceLens(saveWorkspaceLens(accountId, "wedding"));
+    if (!session()?.token || weddingProfileEntryAppliedAccountId() === accountId) return;
+    setWeddingProfileEntryAppliedAccountId(accountId);
+    saveWeddingEntrySource("generic", accountId);
+    applyWeddingPresentationTheme();
+    setShowTour(false); setShowOnboarding(false); setShowProfilingConsent(false);
+    const launch = buildWeddingTemplateDeepLinkLaunch();
+    if (launch.intent) saveWeddingNavigationIntent(launch.intent);
+    selectView(launch.viewTarget);
+    dispatchWeddingTemplateDeepLinkLaunch(launch);
   });
   const [searchBusy, setSearchBusy] = createSignal(false);
   const [searchFeedback, setSearchFeedback] = createSignal("");

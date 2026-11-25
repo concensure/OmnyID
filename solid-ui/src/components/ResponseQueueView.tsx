@@ -185,6 +185,7 @@ import {
   readWeddingAnimalQuizHandoff,
   weddingAnimalQuizHandoffToOnboardingSeed,
 } from "@/lib/weddingAnimalQuizImportState";
+import { importWeddingProposalHandoff } from "@/lib/weddingProposalHandoffState";
 import { requestWeddingLeadMagnetImport } from "@/lib/weddingLeadMagnetImportRunnerState";
 import { buildWeddingNeedToKnowExtractionState } from "@/lib/weddingNeedToKnowExtractionState";
 import { buildWeddingTemplateFollowUpState } from "@/lib/weddingTemplateFollowUpState";
@@ -206,7 +207,7 @@ import {
   WEDDING_VENDOR_SMOKE_TEST_VENDOR_EMAIL,
 } from "@/lib/weddingVendorSmokeFixtureState";
 import {
-  loadWeddingWorkspaceRefreshState,
+  loadWeddingWorkspaceRefreshStateWithRecovery,
   weddingWorkspaceRefreshScopeMatches,
   type WeddingWorkspaceRefreshState,
 } from "@/lib/weddingWorkspaceRefreshState";
@@ -388,6 +389,7 @@ export function ResponseQueueView(props: {
   const [weddingExtractionNotice, setWeddingExtractionNotice] = createSignal("");
   const [weddingImportNotice, setWeddingImportNotice] = createSignal("");
   const [weddingImportRunning, setWeddingImportRunning] = createSignal(false);
+  let weddingProposalHandoffImportStarted = false;
 
   onMount(() => {
     const userId = weddingStorageUserId();
@@ -1195,6 +1197,26 @@ export function ResponseQueueView(props: {
     const intent = consumeWeddingNavigationIntent();
     if (intent?.view === "response_queue") {
       setWeddingNavigationIntent(intent);
+      if (weddingSignedIn() && !weddingProposalHandoffImportStarted) {
+        weddingProposalHandoffImportStarted = true;
+        const metadata = normalizeWeddingPlanningMetadata({
+          weddingPlanId: intent.weddingPlanId,
+          responseWorkspaceId: intent.responseWorkspaceId,
+          sourceResponseId: intent.sourceResponseId,
+          supertags: ["wedding", "wedding_plan"],
+        });
+        void importWeddingProposalHandoff({
+          storage: localStorage,
+          metadata,
+          saveProjection: saveWeddingWorkspaceProjection,
+        }).then((status) => {
+          if (status === "imported") void refreshWeddingWorkspaceMessages(intent);
+        }).catch(() => {
+          // Keep the one-time handoff for a later authenticated retry. It is
+          // removed only after the current account's AFP ledger accepts it.
+          weddingProposalHandoffImportStarted = false;
+        });
+      }
       const quizHandoff = readWeddingAnimalQuizHandoff(localStorage);
       if (quizHandoff) {
         const quizSeed = weddingAnimalQuizHandoffToOnboardingSeed(quizHandoff);
@@ -1315,7 +1337,7 @@ export function ResponseQueueView(props: {
     }
     setWeddingRefreshRunning(true);
     try {
-      const state = await loadWeddingWorkspaceRefreshState({
+      const state = await loadWeddingWorkspaceRefreshStateWithRecovery({
         signedIn: weddingSignedIn(),
         weddingPlanId: intent.weddingPlanId,
         responseWorkspaceId: intent.responseWorkspaceId,

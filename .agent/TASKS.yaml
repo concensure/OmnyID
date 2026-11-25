@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-422
+    title: Restore fresh-account Wedding entry bootstrap and interactive planner shell
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-422
+    worktree: C:/temp/wt/omnyid-wed422
+    base_sha: e3949f99e961287bd1ceb7a56a0fafcf19b0581b
+    depends_on: [WED-420, WED-421]
+    files: [solid-ui/src/App.tsx, solid-ui/src/components/Wedding*.tsx, solid-ui/src/components/MobileFocusHome.tsx, solid-ui/src/lib/account*.ts, solid-ui/src/lib/wedding*.ts, solid-ui/tests/account-*.test.ts, solid-ui/tests/wedding-*.test.ts, solid-ui/tests/e2e/wedding-*.spec.ts, wedding/engagement/index.html, wedding/tests/proposal-plan-smoke.mjs, Documents/verification/WED-422-*.md, .agent/**]
+    acceptance: [start from the exact WED-421 release-record lineage, route a non-admin account entering from the Wedding sign-in journey to the Wedding template by default while preserving deliberate general-workspace and admin entry, make the initial Wedding status/bootstrap path resilient to a transient refresh without treating failure as proof of a new account or requiring a manual retry, always mount an interactive Today projection or truthful onboarding/recovery state rather than an empty planner shell, keep navigation actions responsive when optional vendor APIs fail and prevent stale or partial projections from blanking decision and overview content, transfer only the redacted engagement answer to the chosen signed-in or newly created account ledger and never adopt proposal notes ring budget names or contacts, pin the mobile planner to the viewport keep decision actions above the tab bar and focus a card revealed by a decision action, add regression coverage for fresh account transient failure recovery empty and partial bootstrap payloads navigation account isolation mobile geometry and focus, pass focused full Wedding typecheck line-budget production-build clean-SHA staging and Oracle release gates]
+    progress:
+      - created from exact WED-421 release-record SHA e3949f99e961287bd1ceb7a56a0fafcf19b0581b, whose direct parent is requested feature SHA 3862c186c8daff55aaa4eca581b9c37361dc0b8c; stale primary checkout is not used
+      - reproduced the first-load fallback and Vendors-tab crash in a 390x844 OAuth-style browser test; route selection refresh recovery viewport geometry optional proposal API isolation and revealed-card focus are covered in the same regression
+      - engagement Yes handoff remains deliberately redacted and is consumed only after the selected authenticated account accepts its private AFP projection
+      - TypeScript, both line budgets, the 97-page public/security suite, all 2486 Wedding tests, the 1894-module production build and five responsive OAuth/mobile Playwright cases pass in the development worktree
+
   - id: WED-421
     title: Private Proposal Plan and engagement acquisition landing page
     status: done

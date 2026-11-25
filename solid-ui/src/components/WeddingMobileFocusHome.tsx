@@ -25,6 +25,7 @@ import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
 import {
   hiddenAttentionCount,
   installMobileFocusViewportListener,
+  loadMobileFocusMode,
   loadMobileFocusTriageMemory,
   mobileDecisionResearchEligibleIds,
   mobileFocusMode,
@@ -97,6 +98,24 @@ export function WeddingMobileFocusHome(props: {
   const [fundedResearch, setFundedResearch] = createSignal<Record<string, WeddingDecisionResearchState>>({});
   const [fundedResearchStatus, setFundedResearchStatus] = createSignal<Record<string, "loading" | "failed">>({});
   const [researchRetryRevision, setResearchRetryRevision] = createSignal(0);
+  let loadedFocusScope = "";
+  createEffect(() => {
+    const scope = `${props.userId?.trim() || "guest"}:${props.state.workspace.metadata.responseWorkspaceId}`;
+    if (loadedFocusScope === scope) return;
+    loadedFocusScope = scope;
+    loadMobileFocusMode(props.userId);
+    setMobileFocusSingleCardSectionId(null);
+    setPosition(0);
+  });
+  createEffect(() => {
+    const sectionId = mobileFocusSingleCardSectionId();
+    if (!sectionId) return;
+    queueMicrotask(() => window.requestAnimationFrame(() => {
+      const opened = document.querySelector<HTMLElement>(`[data-wedding-mobile-opened-card="${CSS.escape(sectionId)}"]`);
+      opened?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      opened?.focus({ preventScroll: true });
+    }));
+  });
   const fundedResearchAttempts = new Set<string>();
   const vendorPrefetchAttempts = new Set<string>();
   const persistedTriage = createMemo(() => buildDecisionTriageProjectionState(props.state.afpMessages));
@@ -453,7 +472,7 @@ export function WeddingMobileFocusHome(props: {
 
   function requestApproval(item: FocusDeckItem, method: InputMethod) {
     if (item.kind.startsWith("vendor_")) {
-      setMobileFocusMode("overview");
+      setMobileFocusMode("overview", props.userId);
       setMobileFocusSingleCardSectionId(item.kind === "vendor_draft" || item.kind === "vendor_receipt" ? "quote_replies" : "vendor_search");
       return;
     }
@@ -542,7 +561,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function openAgentDraft() {
-    setMobileFocusMode("overview");
+    setMobileFocusMode("overview", props.userId);
     setMobileFocusSingleCardSectionId("quote_replies");
   }
 
@@ -554,7 +573,7 @@ export function WeddingMobileFocusHome(props: {
       const launch = saveWeddingVendorSearchLaunch(query, { source: "wedding_home" });
       if (launch) dispatchWeddingVendorSearchLaunch(launch);
     }
-    setMobileFocusMode("overview");
+    setMobileFocusMode("overview", props.userId);
     setMobileFocusSingleCardSectionId("vendor_search");
     return true;
   }
@@ -567,7 +586,7 @@ export function WeddingMobileFocusHome(props: {
       itemId: item.id,
       surface: research ? "research" : /pending RSVP/i.test(title) ? "rsvp" : "task",
     });
-    setMobileFocusMode("overview");
+    setMobileFocusMode("overview", props.userId);
     setMobileFocusSingleCardSectionId("decision_focus");
   }
 
@@ -721,8 +740,8 @@ export function WeddingMobileFocusHome(props: {
                     onPrimary={() => props.onSelectMenu?.("plan")}
                     onDiary={() => props.onSelectMenu?.("timeline")}
                     onBringBack={bringBackLaterItem}
-                    onReviewDecisions={() => { setMobileFocusMode("decisions"); setPosition(0); }}
-                    onReviewResponses={() => { setMobileFocusMode("responses"); setPosition(0); }}
+                    onReviewDecisions={() => { setMobileFocusMode("decisions", props.userId); setPosition(0); }}
+                    onReviewResponses={() => { setMobileFocusMode("responses", props.userId); setPosition(0); }}
                   />
                 )}
               />
@@ -739,7 +758,7 @@ export function WeddingMobileFocusHome(props: {
               <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7" /></svg>
               Home
             </button>
-            <div class="min-h-0 min-w-0 flex-1 overflow-auto pb-3">{section().render()}</div>
+            <div data-wedding-mobile-opened-card={section().id} tabIndex={-1} class="min-h-0 min-w-0 flex-1 overflow-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] outline-none">{section().render()}</div>
           </div>
         )}
       </Show>

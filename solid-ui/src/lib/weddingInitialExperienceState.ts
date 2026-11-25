@@ -33,9 +33,11 @@ export function weddingInitialExperienceMode(
   }
 
   // An empty fallback after a failed account refresh is not evidence of a new
-  // account. Do not show onboarding until saved-plan absence is authoritative.
+  // account. Open the safe starter workspace instead of onboarding or a
+  // blocking retry screen; the refresh banner keeps the failure visible and
+  // lets the couple retry without losing access to Today and the planner.
   if (input.workspaceRefreshStatus === "error" && intakeEligible) {
-    return "retry";
+    return "workspace";
   }
 
   if (intakeEligible) {

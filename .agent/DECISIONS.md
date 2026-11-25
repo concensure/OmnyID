@@ -1,3 +1,24 @@
+# 2026-11-26: Wedding entry degrades to a usable scoped planner, never a blocking shell
+
+A non-admin Wedding-origin sign-in and an account whose active primary use case
+is Wedding planning select the existing Wedding lens and planner directly. A
+transient projection failure receives bounded automatic retries; a persistent
+failure opens the starter planner with a truthful refresh warning rather than
+inferring first-run onboarding or requiring a blocking retry. Optional vendor
+features return their own empty/retryable state and may not collapse the shared
+planner navigation.
+
+The Proposal Plan's **They said yes** handoff crosses authentication only when
+the visitor explicitly chooses its sign-in or registration links. It contains
+the existing redacted fields only and is written through the selected account's
+private Wedding AFP ledger before browser consumption. The proposal budget,
+names, notes and contacts never cross that boundary.
+
+On phones, the Wedding surface is fixed directly to the visual viewport and
+its focus deck is height-constrained above the tab bar. When a decision action
+reveals an inline card, that card receives programmatic focus and scroll
+alignment. These are shell/accessibility contracts, not a decision-card redesign.
+
 # 2026-11-25: Wedding assistant actions are typed surface commands, not model writes
 
 Sprout and the Master Agent may translate explicit current-user requests into a

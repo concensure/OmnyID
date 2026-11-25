@@ -88,7 +88,13 @@ export function WeddingInviteProposalsPanel(props: {
   const [notice, setNotice] = createSignal<string | null>(null);
   const [publishedId, setPublishedId] = createSignal<string | null>(null);
   const [shareUrl, setShareUrl] = createSignal<string | null>(null);
-  const [opportunities, { refetch }] = createResource(loadWeddingProposalOpportunities);
+  const [opportunities, { refetch }] = createResource(async () => {
+    try { return await loadWeddingProposalOpportunities(); }
+    catch {
+      setNotice("Saved proposals could not be checked just now. You can keep editing this draft and retry before publishing.");
+      return [];
+    }
+  });
   let previousBriefId = "";
   const locationSuggestions = createMemo(() => factEditor() === "location"
     ? australianWeddingLocationSuggestions(factValue(), props.workspace.weddingVendorDirectory ?? [])

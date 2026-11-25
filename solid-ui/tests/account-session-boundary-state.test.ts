@@ -68,6 +68,21 @@ test("first authenticated load drops legacy caches without deleting a quiz hando
   assert.equal(local.getItem(AUTHENTICATED_ACCOUNT_BOUNDARY_KEY), "user-one");
 });
 
+test("proposal answer crosses only the explicit account handoff and private proposal notes do not", () => {
+  const local = new MemoryStorage();
+  local.setItem("omnyid.proposal-plan.v1", "private proposal notes");
+  local.setItem("omnyid.proposal-handoff.v1", "redacted answer");
+
+  enforceAuthenticatedAccountBoundary({
+    userId: "chosen-account",
+    localStorage: local,
+    preserveWeddingProposalHandoff: true,
+  });
+
+  assert.equal(local.getItem("omnyid.proposal-plan.v1"), null);
+  assert.equal(local.getItem("omnyid.proposal-handoff.v1"), "redacted answer");
+});
+
 test("first login is adopted in place while a live account replacement reloads", () => {
   assert.equal(shouldReloadForAuthenticatedAccountReplacement({ accountChanged: true, hadAuthenticatedSession: false }), false);
   assert.equal(shouldReloadForAuthenticatedAccountReplacement({ accountChanged: true, hadAuthenticatedSession: true }), true);

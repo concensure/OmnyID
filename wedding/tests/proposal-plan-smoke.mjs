@@ -16,6 +16,7 @@ if (!/localStorage\.setItem\(storageKey/.test(script)) failures.push('plan is no
 if (!/localStorage\.setItem\(handoffKey/.test(script)) failures.push('yes handoff is not prepared');
 if (!/omits the ring\/proposal budget, names, notes and contact list/.test(script)) failures.push('yes handoff redaction is not documented in code');
 if (!/source=proposal_yes/.test(page)) failures.push('yes flow does not use a distinct onboarding source');
+if (!/auth=register&amp;source=proposal_yes/.test(page) || !/auth=signin&amp;source=proposal_yes/.test(page)) failures.push('yes handoff is not available to both account creation and sign in');
 if (/proposal (?:tools?|plan) (?:cost|price)|paywall/i.test(page)) failures.push('proposal page presents a charge or paywall');
 
 if (failures.length) {

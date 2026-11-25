@@ -14,8 +14,10 @@ const ACCOUNT_SENSITIVE_PREFIXES = [
   "omnyid.ledger.salt",
   "omnyid.ck",
   "omnyid.soul",
+  "omnyid.proposal",
   "omnyid.wedding",
   "omnyid:wedding",
+  "omnyid.proposal",
 ] as const;
 
 const WEDDING_QUIZ_HANDOFF_KEYS = new Set([
@@ -23,6 +25,10 @@ const WEDDING_QUIZ_HANDOFF_KEYS = new Set([
   "omnyid.wedding.quizResult.v2",
   "omnyid.wedding.couple_brief",
   "omnyid.wedding.coupleBrief.v1",
+]);
+
+const WEDDING_PROPOSAL_HANDOFF_KEYS = new Set([
+  "omnyid.proposal-handoff.v1",
 ]);
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
@@ -80,6 +86,7 @@ export function enforceAuthenticatedAccountBoundary(input: {
   localStorage: StorageLike;
   sessionStorage?: StorageLike | null;
   preserveWeddingQuizHandoff?: boolean;
+  preserveWeddingProposalHandoff?: boolean;
 }): AccountSessionBoundaryResult {
   const userId = clean(input.userId);
   const previousUserId = clean(input.localStorage.getItem(AUTHENTICATED_ACCOUNT_BOUNDARY_KEY));
@@ -91,7 +98,8 @@ export function enforceAuthenticatedAccountBoundary(input: {
   const removedLocalKeys: string[] = [];
   for (const key of storageKeys(input.localStorage)) {
     const preservedHandoff = input.preserveWeddingQuizHandoff === true && WEDDING_QUIZ_HANDOFF_KEYS.has(key);
-    if (!preservedHandoff && sensitiveUnscopedKey(key, [previousUserId, userId])) {
+    const preservedProposal = input.preserveWeddingProposalHandoff === true && WEDDING_PROPOSAL_HANDOFF_KEYS.has(key);
+    if (!preservedHandoff && !preservedProposal && sensitiveUnscopedKey(key, [previousUserId, userId])) {
       input.localStorage.removeItem(key);
       removedLocalKeys.push(key);
     }

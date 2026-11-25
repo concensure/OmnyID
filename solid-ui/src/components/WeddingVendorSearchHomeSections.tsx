@@ -214,7 +214,12 @@ export function WeddingVendorSearchHomeSection(props: {
   const [selectedChoiceIds, setSelectedChoiceIds] = createSignal<string[]>([]);
   type VendorHomeFilter = WeddingVendorLifecycleFilter | "proposals";
   const [lifecycleFilter, setLifecycleFilter] = createSignal<VendorHomeFilter>("all");
-  const [proposalOpportunities] = createResource(loadWeddingProposalOpportunities);
+  // Proposal opportunities are an enhancement to the vendor workspace. A
+  // temporary API failure must not take down Vendors or the mobile tab bar.
+  const [proposalOpportunities] = createResource(async () => {
+    try { return await loadWeddingProposalOpportunities(); }
+    catch { return []; }
+  });
   const [expandedLifecycleVendorKey, setExpandedLifecycleVendorKey] = createSignal<string | null>(null);
   const [selectedVendorCategory, setSelectedVendorCategory] = createSignal<string | null>(null);
   const [vendorMode, setVendorMode] = createSignal<"find" | "invite" | "specials">("find");

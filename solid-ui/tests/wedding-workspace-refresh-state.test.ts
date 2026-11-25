@@ -5,6 +5,7 @@ import type { AfpMessage, SupertagMessagesResponse } from "@/lib/api";
 import { weddingNeedToKnowContextToAfpMessage } from "@/lib/weddingNeedToKnowAfpProjectionState";
 import {
   loadWeddingWorkspaceRefreshState,
+  loadWeddingWorkspaceRefreshStateWithRecovery,
   weddingWorkspaceRefreshScopeMatches,
 } from "@/lib/weddingWorkspaceRefreshState";
 import { normalizeWeddingPlanningMetadata } from "@/lib/weddingPlanningTemplateState";
@@ -103,6 +104,46 @@ test("loadWeddingWorkspaceRefreshState surfaces bounded partial refresh state", 
   assert.equal(state.pagination.nextOffset, 96);
   assert.equal(state.pagination.readiness, "needs_more_backend_proof");
   assert.match(state.detail, /more saved context is available/);
+});
+
+test("workspace refresh recovers automatically from a transient first failure", async () => {
+  let attempts = 0;
+  const waits: number[] = [];
+  const state = await loadWeddingWorkspaceRefreshStateWithRecovery({
+    signedIn: true,
+    weddingPlanId: metadata.weddingPlanId,
+    responseWorkspaceId: metadata.responseWorkspaceId,
+    retryDelaysMs: [25, 50],
+    wait: async (delayMs) => { waits.push(delayMs); },
+    loadMessages: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("transient gateway failure");
+      return { tags: ["event:wedding"], match: "all", count: 1, messages: [contextMessage] };
+    },
+  });
+
+  assert.equal(state.status, "loaded");
+  assert.equal(attempts, 2);
+  assert.deepEqual(waits, [25]);
+  assert.equal(state.persisted.contextItems[0]?.planningContext.location, "Melbourne VIC");
+});
+
+test("workspace refresh remains fail-closed after bounded automatic attempts", async () => {
+  let attempts = 0;
+  const state = await loadWeddingWorkspaceRefreshStateWithRecovery({
+    signedIn: true,
+    weddingPlanId: metadata.weddingPlanId,
+    responseWorkspaceId: metadata.responseWorkspaceId,
+    retryDelaysMs: [0, 0],
+    wait: async () => undefined,
+    loadMessages: async () => {
+      attempts += 1;
+      throw new Error("persistent failure");
+    },
+  });
+
+  assert.equal(state.status, "error");
+  assert.equal(attempts, 3);
 });
 
 test("loadWeddingWorkspaceRefreshState merges canonical budget messages without duplicating the owner's copy", async () => {

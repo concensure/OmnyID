@@ -131,16 +131,16 @@ export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceView
   const showTechnicalDetails = () => activeMenu() === "advanced";
   const compactMode = () => Boolean(props.compact);
   const contextOnlyMenu = () => !["home", "documents", "advanced", "response_queue"].includes(activeMenu());
+  const mobileFocusHomeActive = () => isMobileFocusViewport() && activeMenu() === "home";
   const rootClass = () => {
     const spacing = compactMode() ? "gap-3" : "gap-4";
-    return contextOnlyMenu() ? `grid min-w-0 ${spacing}` : `grid min-w-0 ${spacing} xl:grid-cols-2`;
+    return mobileFocusHomeActive() ? "grid h-full min-h-0 min-w-0 overflow-hidden" : contextOnlyMenu() ? `grid min-w-0 ${spacing}` : `grid min-w-0 ${spacing} xl:grid-cols-2`;
   };
   const primaryColumnClass = () => {
     const spacing = compactMode() ? "space-y-3" : "space-y-4";
     if (contextOnlyMenu()) return "hidden";
-    return activeMenu() === "home" || activeMenu() === "documents" || activeMenu() === "response_queue"
-      ? `min-w-0 ${spacing} xl:col-span-2`
-      : `min-w-0 ${spacing}`;
+    if (mobileFocusHomeActive()) return "h-full min-h-0 min-w-0 overflow-hidden";
+    return activeMenu() === "home" || activeMenu() === "documents" || activeMenu() === "response_queue" ? `min-w-0 ${spacing} xl:col-span-2` : `min-w-0 ${spacing}`;
   };
   const sidebarClass = () => {
     const spacing = compactMode() ? "space-y-3" : "space-y-4";

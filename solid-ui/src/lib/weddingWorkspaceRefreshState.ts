@@ -181,3 +181,20 @@ export async function loadWeddingWorkspaceRefreshState(input: {
     };
   }
 }
+
+export async function loadWeddingWorkspaceRefreshStateWithRecovery(input: Parameters<typeof loadWeddingWorkspaceRefreshState>[0] & {
+  retryDelaysMs?: readonly number[];
+  wait?: (delayMs: number) => Promise<void>;
+}): Promise<WeddingWorkspaceRefreshState> {
+  const retryDelaysMs = input.retryDelaysMs ?? [150, 500];
+  const wait = input.wait ?? ((delayMs: number) => new Promise<void>((resolve) => {
+    globalThis.setTimeout(resolve, delayMs);
+  }));
+  let state = await loadWeddingWorkspaceRefreshState(input);
+  for (const delayMs of retryDelaysMs) {
+    if (state.status !== "error") return state;
+    await wait(Math.max(0, delayMs));
+    state = await loadWeddingWorkspaceRefreshState(input);
+  }
+  return state;
+}

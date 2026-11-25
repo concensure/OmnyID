@@ -37,7 +37,7 @@ test("a genuinely new Wedding account opens intake after both account checks res
   }), "intake");
 });
 
-test("a failed empty refresh never misclassifies a returning account as new", () => {
+test("a failed empty refresh opens the starter workspace without misclassifying a returning account", () => {
   assert.equal(weddingInitialExperienceMode({
     signedIn: true,
     hasTemplateLaunch: true,
@@ -46,7 +46,7 @@ test("a failed empty refresh never misclassifies a returning account as new", ()
     onboardingResolved: true,
     workspaceRefreshStatus: "error",
     intakeVariantResolved: true,
-  }), "retry");
+  }), "workspace");
 });
 
 test("a guest launch can show intake without waiting for account state", () => {

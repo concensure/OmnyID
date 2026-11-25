@@ -1,4 +1,32 @@
 
+## WED-422 fresh-account Wedding recovery and mobile shell (in progress, 2026-11-26)
+
+Development is on `agent/codex/WED-422` in `C:/temp/wt/omnyid-wed422`, based
+exactly on release-record SHA `e3949f99e961287bd1ceb7a56a0fafcf19b0581b`
+(direct parent feature SHA `3862c186c8daff55aaa4eca581b9c37361dc0b8c`).
+
+The app now routes Wedding-origin and recovered active-Wedding accounts directly
+to the Wedding planner, persists the navigation intent before dispatch, retries
+transient first refresh failures, and opens a safe starter planner after a
+persistent refresh failure instead of a blocking Retry screen. Mobile focus mode
+is reloaded per account/workspace. A reproduced optional invite-proposals API
+failure no longer tears down Vendors or the tab bar.
+
+The engagement Yes flow offers both registration and sign-in. Only the existing
+redacted handoff is preserved through authentication, written to the chosen
+account's private AFP Wedding ledger and removed after a successful save; the
+proposal draft, budget, names, notes and contacts do not cross. The mobile planner
+is fixed to the viewport, its deck is constrained above the tab bar, and an inline
+card opened from a decision action is scrolled and focused.
+
+Focused TypeScript and 27 unit tests pass. The 390x844 OAuth regression now proves
+the planner route, nonblocking persistent-refresh fallback, visible decision
+actions above navigation, Vendors/Today interaction under failed optional APIs,
+and focus transfer. Both line budgets, the 97-page public/security suite, all
+2,486 Wedding tests, the 1,894-module production build and five responsive
+OAuth/mobile Playwright cases also pass. The exact-SHA clean-worktree build and
+Oracle release are the next gate; no production change has yet been made by WED-422.
+
 ## WED-421 private Proposal Plan Oracle release (2026-11-25)
 
 Implementation commit `3862c186c8daff55aaa4eca581b9c37361dc0b8c` on
