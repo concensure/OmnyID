@@ -15,6 +15,37 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-421
+    title: Private Proposal Plan and engagement acquisition landing page
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-421
+    worktree: C:/temp/wt/omnyid-wed421
+    base_sha: 024dab4406683c13058ca0bf00a6983cb925d125
+    depends_on: [WED-420]
+    files:
+      - wedding/engagement/**
+      - wedding/assets/css/proposal-plan.css
+      - wedding/assets/js/proposal-plan.js
+      - wedding/blog.html
+      - wedding/blog/proposal-plan-checklist-australia.html
+      - wedding/blog-taxonomy.json
+      - wedding/tests/**
+      - docs/sitemap.xml
+      - Documents/marketing/wedding planning/posts/blog/blog-publication-catalogue.csv
+      - .agent/**
+    acceptance:
+      - a free, private-by-default proposal planner is independently addressed to the proposer rather than existing couple-focused Wedding copy
+      - the plan records a budget, date window, location shortlist, photographer, backup plan and who-to-tell list locally, without sending or publishing data
+      - a clear They said yes action exports only non-sensitive plan data into the existing Wedding sign-in/onboarding path and never contacts the partner
+      - no price or paywall is presented for proposal tools
+      - supporting Australian proposal-planning post, publication catalogue, taxonomy, sitemap and generated public metadata are complete
+      - focused functional and public metadata smoke tests pass before an exact-SHA static release to Oracle
+    progress:
+      - created from clean WED-420 Oracle release record 024dab4406683c13058ca0bf00a6983cb925d125
+      - scoped from the 2026-11-25 engagement proposal evaluation: one useful, secret pre-engagement planning flow; no marketplace, announcement hub, referral claims or paid proposal tier
+
   - id: WED-420
     title: Extend Wedding coworking activity and scoped agent actions
     status: done
