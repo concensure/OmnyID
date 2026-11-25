@@ -1,3 +1,31 @@
+## WED-419 connected Wedding plan Oracle release (2026-11-25)
+
+Frozen implementation SHA `b126d18ed2d65be7d648c696b29e0d1641607963`
+on `agent/codex/WED-419`; development worktree
+`C:/temp/wt/omnyid-wed419`; clean release worktree
+`C:/temp/wt/omnyid-wed419-release-b126d18e`.
+
+The Wedding home now projects one read-only **What changed elsewhere** summary from
+the existing RSVP/guest, seating, budget, timeline and collaboration state. It
+explains downstream effects and returns the couple to the canonical source view; it
+does not create a parallel checklist or write path. Partial legacy payloads normalise
+missing arrays/counts fail-safe, preventing that summary from blanking the home.
+
+Clean proof passed TypeScript, both line budgets, 2,472 Wedding tests, all 95 public
+pages, the production build and 320/390/1280 px overflow plus Axe checks. The exact
+bundle is live in Oracle staging and production. Caddy validates, all ten services
+run, Caddy and homeserver have zero restarts, and the authenticated eight-check
+monitor passes. No backend, migration, database, Caddy or environment change was
+made.
+
+Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed419-b126d18ed2d65be7d648c696b29e0d1641607963/rollback`.
+Use `workspace-pre-wed419.tar.gz` (SHA-256
+`eaf072a62166c5fee7d75c1b0a2a9a58042bfe7d529b6e26b08a694ff418939d`)
+to return to the preceding WED-418 Workspace. Full evidence:
+`Documents/verification/WED-419-connected-wedding-plan-release.md`. Nothing was
+uploaded to GitHub.
+
 ## WED-403 desktop vendor claim, admin route and Wedding CTA release (2026-11-23)
 
 Worktree `C:/temp/wt/omnyid-wed403`, branch `agent/codex/WED-403`, based on

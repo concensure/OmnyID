@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-419
     title: Harden cross-view Wedding planning convergence and recovery
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-419
@@ -32,6 +32,8 @@ tasks:
       - added a read-only connected-plan projection and Wedding home card for empty/pending guest state, catering exposure, missing meals, unseated attendees, budget target/unknown/overrun state, timeline risks and expired partner invitations
       - focused convergence tests, TypeScript, both line budgets, all 2471 Wedding tests, all 95 public/security pages and the 1888-module production Workspace build pass in the development worktree
       - responsive fixture review found and fixed a partial-legacy-payload blank-home risk; absent newer arrays/counts now normalize fail-safe, and 320/390/1280 px overflow plus serious/critical Axe checks pass
+      - frozen SHA b126d18ed2d65be7d648c696b29e0d1641607963 passed the full clean release suite; its hash-verified Workspace bundle is live in staging and production with all ten services up, zero Caddy/homeserver restarts, valid Caddy, and the authenticated eight-check monitor passing
+      - no backend image migration environment route or database mutation was needed; pre-WED-419 and immediate prior static rollback archives are retained in the final Oracle candidate directory
 
   - id: WED-418
     title: Complete privacy-bounded seating plan imports guest access safety checks and collaborator roles
