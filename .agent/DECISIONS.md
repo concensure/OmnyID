@@ -1,3 +1,19 @@
+# 2026-11-25: Wedding assistant actions are typed surface commands, not model writes
+
+Sprout and the Master Agent may translate explicit current-user requests into a
+small typed Wedding command envelope. Navigation and Today-card ordering reuse
+the existing account-scoped presentation controls. Adding a photo opens the
+native file picker. A seating command resolves guest/table hints only inside the
+already-authorised Wedding projection and modifies the unsaved canvas; the
+existing revision-protected confirmation remains the sole durable write path.
+Model text never names an arbitrary route, record or mutation handler, and
+external actions retain their existing approval boundary.
+
+Shared catch-up is a projection of already-authorised AFP messages, not a new
+activity store. Only allowlisted event types with exact plan/workspace,
+canonical-owner and actor metadata yield content-light rows. The per-account
+read cursor changes only presentation; it cannot alter shared event truth.
+
 # 2026-11-23: Shared Seating stays in the canonical AFP ledger
 
 Partner seating does not gain a separate collaborative store. The existing

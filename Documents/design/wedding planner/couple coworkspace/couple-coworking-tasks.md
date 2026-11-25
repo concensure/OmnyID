@@ -301,10 +301,18 @@ read, sharer provenance, omitted-field redaction and sharer-only revocation.
 
 ### COW-09 — Shared activity and catch-up (P1)
 
-- Project content-light shared activity with actor and object references.
-- Generate "Since you were last here" only from authorised Wedding events.
-- Add per-account read cursor without changing shared event truth.
+- [x] Project content-light shared activity with actor and object references.
+- [x] Generate "Since you were last here" only from authorised Wedding events.
+- [x] Add per-account read cursor without changing shared event truth.
 - Depends on COW-07.
+
+Implementation evidence: WED-420 projects only an allowlist of AFP Wedding
+events carrying the exact active plan/workspace plus canonical-owner and actor
+metadata. Rows contain no message body, guest/vendor text or private note. The
+read cursor is account-scoped local presentation state; the shared event stream
+is untouched. This completes COW-09 for already-authorised refresh events.
+Permission-filtered push/live replay remains COW-12 rather than being inferred
+from this catch-up card.
 
 ## Phase 3 — AI and publication boundary
 
@@ -323,6 +331,20 @@ read, sharer provenance, omitted-field redaction and sharer-only revocation.
   guidance, unknowns and checks still needed.
 - Full COW-10 remains open for search, embeddings, documents, agent memory,
   cache-revision invalidation and adversarial retrieval coverage.
+
+#### COW-10B — Typed current-account Wedding actions (WED-420)
+
+- [x] Keep model output non-authoritative and execute only deterministic typed
+  commands for the authenticated current account.
+- [x] Reuse existing navigation, Today ordering, photo-picker and seating-canvas
+  controls instead of adding a generic database mutation route.
+- [x] Resolve guest/table hints only inside the already-authorised Wedding
+  projection and keep the seating result unsaved until the existing
+  revision-protected confirmation.
+- [x] Keep external messages, commitments and unsupported writes behind their
+  existing approval or manual domain controls.
+- Full COW-10 remains open for Wedding-scoped search, documents, embeddings,
+  agent memory and membership-revision cache invalidation.
 
 ### COW-11 — Private-to-shared proposal (P1)
 

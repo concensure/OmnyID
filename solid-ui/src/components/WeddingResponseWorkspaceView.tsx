@@ -25,6 +25,7 @@ import { approveWeddingApprovalRequestState, type WeddingApprovalRequestState } 
 import type { WeddingApprovalExecutionState } from "@/lib/weddingApprovalExecutionState";
 import type { WeddingExportManifestEntry } from "@/lib/weddingExportState";
 import { normalizeWeddingHomeSectionOrder, shouldShowWeddingHomeSection, WEDDING_HOME_SECTION_IDS, type WeddingHomeSectionId } from "@/lib/weddingHomeSectionPolicyState";
+import { loadWeddingHomeSectionOrder, saveWeddingHomeSectionOrder } from "@/lib/weddingHomeLayoutState";
 import type { WeddingWorkspaceSidebarAction } from "@/lib/weddingWorkspaceActionState";
 import { buildWeddingResearchPromptAction } from "@/lib/weddingRecommendationGenerationActionState";
 import { buildWeddingSelectedVendorFollowUpCtaState } from "@/lib/weddingSelectedVendorFollowUpCtaState";
@@ -52,24 +53,10 @@ import { useWeddingPreferenceFeedbackOwner } from "@/lib/useWeddingPreferenceFee
 import { installMobileFocusViewportListener, isMobileFocusViewport } from "@/lib/mobileFocusHomeState";
 import { useWeddingApprovalExecution } from "@/lib/useWeddingApprovalExecution";
 import { buildWeddingHomeSections, WeddingHomeSectionRegistry } from "@/lib/weddingHomeSectionRegistry";
-import { weddingAccountScopedStorageKey } from "@/lib/weddingLocalAccountScope";
-function weddingHomeLayoutStorageKey(scope: string): string { return weddingAccountScopedStorageKey(`omnyid:wedding_home_card_order:${scope}`); }
-function loadWeddingHomeSectionOrder(scope: string): WeddingHomeSectionId[] {
-  if (typeof localStorage === "undefined") return [...WEDDING_HOME_SECTION_IDS];
-  try {
-    return normalizeWeddingHomeSectionOrder(JSON.parse(localStorage.getItem(weddingHomeLayoutStorageKey(scope)) ?? "[]"));
-  } catch {
-    return [...WEDDING_HOME_SECTION_IDS];
-  }
-}
-function saveWeddingHomeSectionOrder(scope: string, order: readonly WeddingHomeSectionId[]): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(weddingHomeLayoutStorageKey(scope), JSON.stringify(normalizeWeddingHomeSectionOrder(order)));
-  } catch {
-    // Layout remains usable for the current page even when storage is unavailable.
-  }
-}
+import {
+  WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT,
+} from "@/lib/weddingAssistantWorkspaceCommandState";
+import { applyStagedWeddingAssistantHomeCommand } from "@/lib/weddingAssistantHomeCommandController";
 export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceViewProps) {
   onMount(() => installMobileFocusViewportListener());
   const state = () => props.state;
@@ -209,6 +196,9 @@ export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceView
     };
     window.addEventListener(A2UI_CARD_STATS_REQUEST_EVENT, provideCardStats);
     onCleanup(() => window.removeEventListener(A2UI_CARD_STATS_REQUEST_EVENT, provideCardStats));
+    const applyCommand = () => applyStagedHomeCommand();
+    window.addEventListener(WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT, applyCommand);
+    onCleanup(() => window.removeEventListener(WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT, applyCommand));
   });
   onCleanup(() => {
     if (homeControlsHideTimer !== undefined) window.clearTimeout(homeControlsHideTimer);
@@ -373,6 +363,23 @@ export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceView
       });
     });
   }
+
+  function applyStagedHomeCommand() {
+    applyStagedWeddingAssistantHomeCommand({
+      active: activeMenu() === "home",
+      sectionIds: orderedHomeSections().map((section) => section.id),
+      moveSection: moveHomeSectionToIndex,
+      showControls: showHomeSectionControls,
+      setNotice: setExportNotice,
+    });
+  }
+
+  createEffect(() => {
+    if (activeMenu() !== "home") return;
+    // The command is staged before navigation. Consume it only after Home is
+    // active so a hidden source surface cannot steal it.
+    window.queueMicrotask(() => applyStagedHomeCommand());
+  });
 
   function dropHomeSection(targetId: WeddingHomeSectionId) {
     const sourceId = draggingHomeSectionId();

@@ -26,6 +26,7 @@ import {
 } from "@/lib/personaSwitcherState";
 import { personaReloadBlocked, personaSwitcherBusy } from "@/lib/personaSwitcherViewState";
 import { askWeddingAssistant, type WeddingAssistantResponse } from "@/lib/weddingAssistantApi";
+import { dispatchWeddingAssistantWorkspaceCommand } from "@/lib/weddingAssistantWorkspaceCommandState";
 import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
 import { saveWeddingAssistantStagedUpdate } from "@/lib/weddingAssistantStagedUpdateState";
 
@@ -256,6 +257,13 @@ export function AgentPersonaFAB(props: {
     }
   }
 
+  function runWeddingAssistantAction(action: NonNullable<WeddingAssistantResponse["suggestedAction"]>) {
+    saveWeddingAssistantStagedUpdate(action);
+    dispatchWeddingAssistantWorkspaceCommand(action);
+    props.onWeddingNavigate?.(action.target);
+    closeSwitcher();
+  }
+
   function closeSwitcher() {
     if (switchingId() || installingTemplateId()) return;
     setShowSwitcher(false);
@@ -482,9 +490,9 @@ export function AgentPersonaFAB(props: {
                 <Show when={weddingAnswer()}>{(answer) => (
                   <div class="rounded-2xl border border-primary/15 bg-primary/5 px-3 py-3">
                     <p class="whitespace-pre-wrap text-sm leading-6 text-on-surface">{answer().answer}</p>
-                    <Show when={answer().suggestedAction}>{(action) => <button type="button" class="mt-3 rounded-xl border border-primary/30 bg-white px-3 py-2 text-xs font-semibold text-primary" onClick={() => { saveWeddingAssistantStagedUpdate(action()); props.onWeddingNavigate?.(action().target); closeSwitcher(); }}>{action().kind === "stage_update" ? `Review in ${action().label.replace(/^Open /, "")}` : action().label}</button>}</Show>
+                    <Show when={answer().suggestedAction}>{(action) => <button type="button" class="mt-3 rounded-xl border border-primary/30 bg-white px-3 py-2 text-xs font-semibold text-primary" onClick={() => runWeddingAssistantAction(action())}>{action().kind === "stage_update" ? `Review in ${action().label.replace(/^Open /, "")}` : action().label}</button>}</Show>
                     <Show when={answer().links.length > 0}><div class="mt-3 flex flex-wrap gap-2"><For each={answer().links}>{(link) => <a class="rounded-full border border-primary/20 bg-white px-3 py-1.5 text-xs font-semibold text-primary" href={link.url}>{link.title}</a>}</For></div></Show>
-                    <p class="mt-2 text-[0.625em] text-on-surface-variant">Sprout opens the relevant view; it never saves or sends without your review.</p>
+                    <p class="mt-2 text-[0.625em] text-on-surface-variant">Sprout uses the same controls you can use in this account. Durable saves and external sends still need the normal review or approval.</p>
                   </div>
                 )}</Show>
               </form>

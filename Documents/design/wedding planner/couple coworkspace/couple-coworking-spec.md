@@ -3,7 +3,7 @@
 Status: implemented foundation; incremental enforcement and coworking UX continue
 Date: 23 November 2026
 Tasks: WED-365, WED-391, WED-392, WED-394, WED-395, WED-396, WED-397,
-WED-398, WED-399
+WED-398, WED-399, WED-419, WED-420
 Source guidance: `couple coworking.md`
 
 ## Outcome
@@ -106,10 +106,29 @@ seating store. This closes the scoped Seating projection and conflict slice,
 not the remaining Guests, Vendors/Quotes, Documents or live-update domains.
 
 Still not claimed complete: systematic `WeddingScope` enforcement across
-every Wedding domain, shared activity/catch-up, scoped AI retrieval,
-private-to-shared AI publication and permission-filtered live delivery. Those
+every Wedding domain, broad scoped AI retrieval, private-to-shared AI
+publication and permission-filtered live delivery. Those
 remain dependency-ordered below and must not be represented as production
 proof merely because their UI concepts exist.
+
+WED-420 completes the bounded shared-activity presentation contract. The
+authenticated workspace projects only allowlisted shared Wedding event types
+that already carry exact plan/workspace plus canonical-owner and acting-member
+metadata. The feed exposes actor relation, object class and time; it never
+copies message content, guest names, vendor text or private notes. “Since you
+were last here” uses a per-account browser cursor, so marking activity caught
+up changes only that member's read presentation and never changes or deletes
+shared AFP truth.
+
+The same slice makes Sprout and the Master Agent useful without treating a
+model response as write authority. Deterministic current-account commands can
+navigate to a Wedding surface or card, reorder Today presentation, open the
+photo picker, and prepare a guest-to-table/chair seating preview. The mounted
+surface resolves names against its already-authorised projection. AFP writes,
+expected revisions, confirmation dialogs and external-send approvals remain
+the existing domain handlers. This is a bounded COW-10 tool-execution slice;
+document/search/embedding retrieval and server-side membership-revision cache
+invalidation remain open.
 
 ## Existing foundation and gaps
 
@@ -310,3 +329,18 @@ Recovery buttons open the existing domain surface. Money, seating and other
 protected mutations continue through their expected-revision conflict handling.
 This presentation does not close the remaining Vendors/Quotes, Documents,
 wedding-scoped retrieval, live-update or catch-up work.
+
+## WED-420 activity and scoped action boundary
+
+Shared activity is derived only after the normal Wedding refresh has returned
+messages authorised for the active member. Its allowlist requires exact
+Wedding plan, response workspace, canonical owner and actor metadata. Unknown,
+actorless and mismatched-scope messages are absent. The read cursor is account
+scoped presentation state and cannot mutate the canonical event stream.
+
+Assistant commands are a typed allowlist, not a generic query or mutation
+language. Navigation and layout changes are reversible presentation actions.
+Image addition opens the user's file picker. Seating resolves one named guest
+and table in the current projection, updates the unsaved canvas and requires
+the existing revision-protected save confirmation. Unsupported or ambiguous
+targets stay unchanged and return the user to the manual control.

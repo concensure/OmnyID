@@ -20,6 +20,7 @@ import { WeddingSeatingCollaboratorWorkspace, type WeddingSeatingCollaboratorCla
 import { MasterAgentConversationResponse } from "@/components/MasterAgentConversationResponse";
 import { askWeddingAssistant } from "@/lib/weddingAssistantApi";
 import { saveWeddingAssistantStagedUpdate } from "@/lib/weddingAssistantStagedUpdateState";
+import { dispatchWeddingAssistantWorkspaceCommand } from "@/lib/weddingAssistantWorkspaceCommandState";
 import { weddingAssistantToUiCommandResponse } from "@/lib/weddingAssistantMasterAgentState";
 import { WeddingReturnBanner } from "@/components/WeddingReturnBanner";
 import { ActiveTasksDecisionView } from "@/components/ActiveTasksDecisionView";
@@ -2587,7 +2588,10 @@ function App() {
           question: query,
           currentView: "Master Agent",
         });
-        if (weddingResponse.suggestedAction) saveWeddingAssistantStagedUpdate(weddingResponse.suggestedAction);
+        if (weddingResponse.suggestedAction) {
+          saveWeddingAssistantStagedUpdate(weddingResponse.suggestedAction);
+          dispatchWeddingAssistantWorkspaceCommand(weddingResponse.suggestedAction);
+        }
         setObjectSearchResult(null);
         objectSearchRouterPreview.clear();
         workspaceSearchRouterPreview.clear();

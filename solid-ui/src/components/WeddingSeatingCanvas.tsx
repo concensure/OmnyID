@@ -34,6 +34,10 @@ import {
   type WeddingSeatingSnapResult,
 } from "@/lib/weddingSeatingPlanningAidState";
 import { buildWeddingSeatingCalibratedPlanningChecks, validWeddingSeatingVenuePlan } from "@/lib/weddingSeatingVenuePlanState";
+import {
+  consumeWeddingAssistantWorkspaceCommand,
+  WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT,
+} from "@/lib/weddingAssistantWorkspaceCommandState";
 
 const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3DPreview"));
 
@@ -205,7 +209,13 @@ export function WeddingSeatingCanvas(props: {
     fitCanvas();
     const observer = new ResizeObserver(fitCanvas);
     if (viewport) observer.observe(viewport);
-    onCleanup(() => observer.disconnect());
+    const applyCommand = () => applyStagedSeatingCommand();
+    window.addEventListener(WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT, applyCommand);
+    window.queueMicrotask(applyCommand);
+    onCleanup(() => {
+      observer.disconnect();
+      window.removeEventListener(WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT, applyCommand);
+    });
   });
   createEffect(() => { if (fullscreen()) requestAnimationFrame(fitCanvas); });
 
@@ -289,6 +299,49 @@ export function WeddingSeatingCanvas(props: {
     } else {
       setCanvasNotice(`${table.label} is full. Increase its seats, move a guest, or choose another table.`);
     }
+  }
+
+  function normalizedHint(value: string): string {
+    return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function uniqueHintMatch<T>(values: readonly T[], hint: string, label: (value: T) => string): T | null {
+    const normalized = normalizedHint(hint);
+    const exact = values.filter((value) => normalizedHint(label(value)) === normalized);
+    if (exact.length === 1) return exact[0]!;
+    const partial = values.filter((value) => normalizedHint(label(value)).includes(normalized));
+    return partial.length === 1 ? partial[0]! : null;
+  }
+
+  function applyStagedSeatingCommand(): void {
+    const envelope = consumeWeddingAssistantWorkspaceCommand("seating", ["prepare_seating_assignment"]);
+    if (!envelope || envelope.command.kind !== "prepare_seating_assignment") return;
+    const command = envelope.command;
+    const person = uniqueHintMatch(props.people, command.guestLabel, (value) => value.label);
+    const table = uniqueHintMatch(tables(), command.tableLabel, (value) => `${value.label} ${value.id}`);
+    if (!person) {
+      setCanvasNotice(`Sprout could not uniquely match “${command.guestLabel}”. Choose the guest from To seat.`);
+      return;
+    }
+    if (!table) {
+      setCanvasNotice(`Sprout could not uniquely match “${command.tableLabel}”. Choose the table on the plan.`);
+      setSelectedPersonIds([person.id]);
+      return;
+    }
+    let seatId: string | null = null;
+    if (command.seatLabel) {
+      const ordinal = Number.parseInt(command.seatLabel.replace(/\D/g, ""), 10);
+      const chair = buildWeddingSeatingChairNodes(table).find((candidate) => candidate.ordinal === ordinal);
+      if (!chair) {
+        setSelectedPersonIds([person.id]);
+        setCanvasNotice(`${table.label} has no ${command.seatLabel}. Choose an available chair; no assignment changed.`);
+        return;
+      }
+      seatId = chair.id;
+    }
+    assignMany([person.id], table.id, seatId);
+    setCanvasNotice(`${person.label} is previewed at ${table.label}${seatId ? `, chair ${seatId.split(":").at(-1)}` : ""}. This is unsaved; review the plan and choose Save visual seating plan to confirm it.`);
+    viewport?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function unseatSelected(): void {

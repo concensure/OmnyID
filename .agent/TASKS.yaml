@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-420
+    title: Extend Wedding coworking activity and scoped agent actions
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-420
+    worktree: C:/temp/wt/omnyid-wed420
+    base_sha: 35feca5bb68b28470a973843e7d05b36e3855cb3
+    depends_on: [WED-391, WED-395, WED-399, WED-402, WED-419]
+    files: [solid-ui/src/components/Wedding*.tsx, solid-ui/src/components/*Sprout*.tsx, solid-ui/src/lib/wedding*.ts, solid-ui/src/lib/*assistant*.ts, solid-ui/tests/wedding-*.test.ts, src/server/wedding_*.rs, tests/wedding_*.rs, Documents/design/wedding planner/couple coworkspace/*.md, Documents/verification/WED-420-*.md, .agent/**]
+    acceptance: [audit existing Master Agent and Sprout command contracts plus unfinished coworking phases before changing authority, reuse exact WeddingScope AFP projections expected revisions approvals and existing UI commands rather than add a generic mutation channel, let the authenticated current-account assistant navigate to Wedding views and source cards reorganise allowed Today cards add account-scoped image cards and prepare seating placements through canonical handlers, require explicit confirmation for durable or consequential changes and retain external-send approval, deny unsupported guessed cross-account admin secret and revoked-member operations, project content-light authorised shared activity and per-account catch-up state without copying Wedding event truth, preserve mobile accessibility and current RSVP seating budget timeline behaviour, pass focused full Wedding typecheck line-budget production-build exact-SHA staging and Oracle release gates]
+    progress:
+      - registered from the WED-419 Oracle release-record SHA; the stale primary checkout is not used
+      - audited the existing bounded assistant, account-local Today ordering, photo cards and revision-protected seating canvas; added orchestration over those authorities rather than a generic mutation API
+      - deterministic current-account commands navigate Wedding surfaces and cards, reorder Today, open the image picker and prepare a named guest-to-table or chair move as an unsaved seating preview
+      - added a metadata-only shared activity and catch-up projection with exact plan/workspace and owner/actor requirements plus an account-scoped read cursor; message bodies and private object content never enter the feed
+      - focused command activity seating and isolation tests, TypeScript, both line budgets, all 2478 Wedding tests, the 1893-module production build and three Rust assistant route tests pass in the development worktree
+
   - id: WED-419
     title: Harden cross-view Wedding planning convergence and recovery
     status: done

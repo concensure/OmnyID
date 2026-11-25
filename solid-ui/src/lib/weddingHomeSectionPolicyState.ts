@@ -12,6 +12,7 @@ export const WEDDING_HOME_SECTION_IDS = [
   "threads",
   "resilience",
   "approval",
+  "activity",
   "photos",
 ] as const;
 
@@ -25,6 +26,7 @@ const WEDDING_HOME_VISIBLE_SECTION_SET = new Set<WeddingHomeSectionId>([
   "vendor_follow_up",
   "decision_focus",
   "overview",
+  "activity",
   "photos",
 ]);
 

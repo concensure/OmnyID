@@ -22,6 +22,8 @@ export function weddingAssistantToUiCommandResponse(response: WeddingAssistantRe
       persisted: false,
       approval_required_for_external_actions: true,
     },
-    bullets: ["Wedding workspace changes remain drafts until you review and save them."],
+    bullets: [action?.kind === "workspace_command"
+      ? "Sprout will use the same current-account Wedding control; durable changes still require its normal review or save step."
+      : "Wedding workspace changes remain drafts until you review and save them."],
   };
 }

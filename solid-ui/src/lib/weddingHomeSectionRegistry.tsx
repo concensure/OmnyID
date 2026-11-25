@@ -13,6 +13,7 @@ import { WeddingResilienceCardList } from "@/components/WeddingResilienceCardLis
 import { WeddingVendorFollowUpPanel } from "@/components/WeddingVendorFollowUpPanel";
 import { WeddingVendorQuoteReplyCard } from "@/components/WeddingVendorQuoteReplyCard";
 import { WeddingHomePhotoCards } from "@/components/WeddingHomePhotoCards";
+import { WeddingSharedActivityCard } from "@/components/WeddingSharedActivityCard";
 import type { WeddingResponseWorkspaceViewProps } from "@/components/WeddingResponseWorkspaceViewTypes";
 import type { useWeddingVendorOutreachOwner } from "@/lib/useWeddingVendorOutreachOwner";
 import type { useWeddingPreferenceFeedbackOwner } from "@/lib/useWeddingPreferenceFeedbackOwner";
@@ -140,6 +141,18 @@ export function buildWeddingHomeSections(input: WeddingHomeSectionRegistryInput)
       render: () => <WeddingProjectionApprovalCard state={state().projectionQueue} save={workspace.saveProjection} storage={workspace.projectionStorage} onDispatched={workspace.onProjectionDispatched} onReviewBlocked={workspace.onReviewBlockedOutputs} />,
     },
     {
+      id: "activity",
+      title: "Shared activity",
+      visible: state().collaboration.invites.some((invite) => invite.status === "accepted"),
+      render: () => <WeddingSharedActivityCard
+        messages={state().afpMessages}
+        weddingPlanId={state().workspace.metadata.weddingPlanId}
+        responseWorkspaceId={state().workspace.metadata.responseWorkspaceId}
+        currentUserId={workspace.contactUserId}
+        onSelectMenu={workspace.onSelectMenu}
+      />,
+    },
+    {
       id: "photos",
       title: "Wedding photos",
       visible: true,
@@ -163,6 +176,7 @@ export function WeddingHomeSectionRegistry(props: {
     <For each={props.sections}>
       {(section, index) => (
         <div
+          tabindex="-1"
           class="rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none sm:rounded-[24px] sm:border sm:border-white/55 sm:bg-white/45 sm:p-2 sm:shadow-sm sm:backdrop-blur"
           data-wedding-home-section={section.id}
           onDragOver={(event) => event.preventDefault()}

@@ -1,14 +1,19 @@
 import { apiFetch } from "@/lib/api";
+import {
+  weddingAssistantWorkspaceCommand,
+  type WeddingAssistantWorkspaceCommand,
+} from "@/lib/weddingAssistantWorkspaceCommandState";
 import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
 
 export type WeddingAssistantAction = {
-  kind: "open_view" | "stage_update";
+  kind: "open_view" | "stage_update" | "workspace_command";
   target: WeddingWorkspaceMenuId;
   label: string;
   draftFields: {
     budgetTargetAud?: number;
     inviteProposal?: { dateOrSeason?: string; guestCount?: number; requestText?: string; category?: string };
   } | null;
+  command?: WeddingAssistantWorkspaceCommand | null;
 };
 
 export type WeddingAssistantResponse = {
@@ -66,6 +71,21 @@ export async function askWeddingAssistant(input: {
   weddingPlanId?: string | null;
   currentView?: string | null;
 }): Promise<WeddingAssistantResponse> {
+  const workspaceCommand = weddingAssistantWorkspaceCommand(input.question);
+  if (workspaceCommand) return {
+    answer: workspaceCommand.answer,
+    suggestedAction: {
+      kind: "workspace_command",
+      target: workspaceCommand.target,
+      label: workspaceCommand.label,
+      draftFields: null,
+      command: workspaceCommand.command,
+    },
+    links: [],
+    model: "wedding-workspace-command",
+  };
+  const direct = weddingAssistantDirectWorkspaceAction(input.question);
+  if (direct) return { answer: direct.answer, suggestedAction: direct.action, links: [], model: "wedding-workspace-command" };
   const response = await apiFetch<unknown>("/wedding/assistant", {
     method: "POST",
     bodyJson: {
@@ -75,14 +95,32 @@ export async function askWeddingAssistant(input: {
     },
   });
   const normalized = normalizeWeddingAssistantResponse(response);
-  const direct = weddingAssistantDirectWorkspaceAction(input.question);
-  return direct ? { ...normalized, answer: direct.answer, suggestedAction: direct.action } : normalized;
+  return normalized;
 }
 
 /** Bounded account-local commands that should prepare work instead of returning instructions. */
 export function weddingAssistantDirectWorkspaceAction(question: string, now = new Date()): { answer: string; action: WeddingAssistantAction } | null {
   const text = question.trim();
-  if (!/\b(open|prepare|fill|draft|help me)\b/i.test(text) || !/\b(invite|proposal)\b/i.test(text)) return null;
+  if (!/\b(open|prepare|fill|draft|help me)\b/i.test(text) || !/\b(invite|proposal)\b/i.test(text)) {
+    if (!/\b(open|show|find|go to|take me to|where is|where's|cannot find|can't find)\b/i.test(text)) return null;
+    const lower = text.toLowerCase();
+    const target: WeddingWorkspaceMenuId | null = /\bseat(?:ing)?\b/.test(lower) ? "seating"
+      : /\bguest|rsvp|people\b/.test(lower) ? "guests"
+        : /\bbudget|quote|cost\b/.test(lower) ? "budget"
+          : /\bvendor|venue|celebrant|photograph|florist|cater/.test(lower) ? "response_queue"
+            : /\b(document|file)\b/.test(lower) ? "documents"
+              : /\b(timeline|gantt|calendar)\b/.test(lower) ? "timeline"
+                : /\b(task|plan)\b/.test(lower) ? "tasks"
+                  : /\binspiration|mood ?board\b/.test(lower) ? "inspiration"
+                    : /\bhelper|collaborat|partner\b/.test(lower) ? "helpers"
+                      : /\bvision|preference\b/.test(lower) ? "vision"
+                        : null;
+    if (!target) return null;
+    return {
+      answer: "I’ll open the matching Wedding section for this account.",
+      action: { kind: "open_view", target, label: `Open ${target === "response_queue" ? "Vendors" : target[0]!.toUpperCase() + target.slice(1)}`, draftFields: null },
+    };
+  }
   const guestMatch = text.match(/\b(\d{1,4})\s+guests?\b/i);
   const guestCount = guestMatch ? Number.parseInt(guestMatch[1], 10) : undefined;
   const monthMatch = text.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i);
