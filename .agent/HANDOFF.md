@@ -1,5 +1,5 @@
 
-## WED-422 fresh-account Wedding recovery and mobile shell (in progress, 2026-11-26)
+## WED-422 fresh-account Wedding recovery and mobile shell release (2026-11-26)
 
 Development is on `agent/codex/WED-422` in `C:/temp/wt/omnyid-wed422`, based
 exactly on release-record SHA `e3949f99e961287bd1ceb7a56a0fafcf19b0581b`
@@ -24,8 +24,17 @@ the planner route, nonblocking persistent-refresh fallback, visible decision
 actions above navigation, Vendors/Today interaction under failed optional APIs,
 and focus transfer. Both line budgets, the 97-page public/security suite, all
 2,486 Wedding tests, the 1,894-module production build and five responsive
-OAuth/mobile Playwright cases also pass. The exact-SHA clean-worktree build and
-Oracle release are the next gate; no production change has yet been made by WED-422.
+OAuth/mobile Playwright cases also pass. Frozen implementation SHA
+`0a040e58cb7bcccfab20cf754c779aa18fad7ff0` repeated the complete gate and build in
+clean detached worktree `C:/temp/wt/omnyid-wed422-release-0a040e58`.
+
+That exact static candidate is live in Oracle staging and production. Workspace index,
+Wedding chunk and proposal-page hashes match the clean candidate; public routes return
+200 and a fresh authenticated monitor passes 8/8. All ten containers remain up with
+zero production homeserver, staging homeserver and Caddy restarts. No backend image,
+migration, database, cache, environment or Caddy route changed. Rollback is retained
+under `/home/ubuntu/omnyid-candidates/wed422-0a040e58/rollback`. Full proof is in
+`Documents/verification/WED-422-wedding-entry-mobile-recovery-release.md`.
 
 ## WED-421 private Proposal Plan Oracle release (2026-11-25)
 

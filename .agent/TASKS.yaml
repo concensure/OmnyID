@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-11-25
+updated: 2026-11-26
 
 lifecycle:
   allowed_statuses:
@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-422
     title: Restore fresh-account Wedding entry bootstrap and interactive planner shell
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-422
@@ -31,6 +31,8 @@ tasks:
       - reproduced the first-load fallback and Vendors-tab crash in a 390x844 OAuth-style browser test; route selection refresh recovery viewport geometry optional proposal API isolation and revealed-card focus are covered in the same regression
       - engagement Yes handoff remains deliberately redacted and is consumed only after the selected authenticated account accepts its private AFP projection
       - TypeScript, both line budgets, the 97-page public/security suite, all 2486 Wedding tests, the 1894-module production build and five responsive OAuth/mobile Playwright cases pass in the development worktree
+      - frozen implementation SHA 0a040e58cb7bcccfab20cf754c779aa18fad7ff0 repeated the complete Wedding gate and production build in clean detached worktree C:/temp/wt/omnyid-wed422-release-0a040e58
+      - exact candidate hashes match staging production and Caddy; public handoff routes return 200; authenticated monitor and independent production proof pass; all ten containers remain up with zero relevant restarts and retained rollback archives
 
   - id: WED-421
     title: Private Proposal Plan and engagement acquisition landing page
