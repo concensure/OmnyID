@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-417
+    title: Continue seating planning aids and bound the Beta admin growth experience
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-417
+    worktree: C:/temp/wt/omnyid-wed417
+    base_sha: d46e5998c6f07141a33a5870437621c0bd3332ff
+    depends_on: [WED-405, WED-408, WED-414]
+    files: [solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/lib/weddingSeating*.ts, solid-ui/src/components/UsageAdminWeddingVendorsPanel.tsx, solid-ui/src/lib/adminWeddingVendorDirectoryState.ts, solid-ui/src/components/GrowthAnalyticsPanel.tsx, solid-ui/src/lib/growthAnalyticsState.ts, solid-ui/src/App.tsx, solid-ui/tests/**, src/server/growth_dashboard_routes.rs, Documents/design/wedding planner/seating plan/living seating decision engine *.md, Documents/verification/WED-417-*.md, .agent/**]
+    acceptance: [extend the released seating canvas with optional deterministic snap alignment and walkway planning aids without a parallel plan or compliance claim, render category tags and only one bounded 10 20 or 50 vendor page with accessible previous and next controls while preserving fuzzy search edit claim and calendar-link actions, add separate operator-only weekly user-account and vendor-record growth graphs with vendor category filtering and honest zero-week/category semantics, explain Google testing restrictions and two or three concrete Beta limitations inside the sign-in form without exposing internal project or security information, pass focused frontend Rust typecheck line-budget Wedding build security staging and Oracle release gates]
+    progress:
+      - registered from the exact WED-414 release-record SHA; the primary checkout remains stale and dirty and is not used for implementation or deployment
+      - calibrated floor-plan upload public seat lookup broad document parsing and new collaborator roles remain outside this bounded continuation because their privacy and capability contracts are not defined
+      - implemented optional deterministic table snap/alignment and uncalibrated close-table planning aids through the existing seating revision authority; manual placement stable chairs undo redo restore and 3D remain intact
+      - implemented bounded admin vendor category tags fuzzy search and 10 20 50 paging; separate operator-only weekly user/vendor record charts with vendor-category filtering; and an in-form Beta notice with Google tester email-password and approval-gated action fallbacks
+      - pre-commit Rust unit/integration/check TypeScript line-budget public Wedding production-build focused state tests and nine responsive/accessibility browser journeys pass; exact-SHA release and Oracle evidence remain
+
   - id: WED-416
     title: Repair Wedding mobile viewport use, decision action clearance and inline date sizing
     status: done

@@ -59,6 +59,18 @@ export type GrowthCohort = {
   paid_within_30d: number;
 };
 
+export type GrowthWeeklyPoint = {
+  week_start: string;
+  count: number;
+};
+
+export type GrowthWeekly = {
+  meta: GrowthMeta;
+  users: GrowthWeeklyPoint[];
+  vendors: GrowthWeeklyPoint[];
+  vendor_categories: string[];
+};
+
 export type GrowthQuality = {
   latest_public_event_at: string | null;
   latest_spend_import_at: string | null;
@@ -190,6 +202,11 @@ function normalizeCohort(value: unknown): GrowthCohort {
   };
 }
 
+function normalizeWeeklyPoint(value: unknown): GrowthWeeklyPoint {
+  const source = record(value);
+  return { week_start: text(source.week_start), count: numberValue(source.count) };
+}
+
 function normalizeBenchmark(value: unknown): GrowthBenchmark {
   const source = record(value);
   return {
@@ -218,6 +235,24 @@ export const fetchGrowthCohorts = (from: string, through: string) =>
     const source = record(value);
     return { meta: meta(source.meta), items: Array.isArray(source.items) ? source.items.map(normalizeCohort) : [] } satisfies GrowthList<GrowthCohort>;
   });
+
+export function normalizeGrowthWeekly(value: unknown): GrowthWeekly {
+  const source = record(value);
+  return {
+    meta: meta(source.meta),
+    users: Array.isArray(source.users) ? source.users.map(normalizeWeeklyPoint) : [],
+    vendors: Array.isArray(source.vendors) ? source.vendors.map(normalizeWeeklyPoint) : [],
+    vendor_categories: Array.isArray(source.vendor_categories)
+      ? [...new Set(source.vendor_categories.map((item) => text(item).trim()).filter(Boolean))]
+      : [],
+  };
+}
+
+export const fetchGrowthWeekly = (from: string, through: string, vendorCategory = "") => {
+  const params = new URLSearchParams({ from, through, attribution_model: "first_touch" });
+  if (vendorCategory.trim()) params.set("vendor_category", vendorCategory.trim());
+  return apiFetch<unknown>(`/admin/growth/weekly?${params.toString()}`).then(normalizeGrowthWeekly);
+};
 
 export const fetchGrowthBenchmarks = (from: string, through: string) =>
   apiFetch<unknown>(`/admin/growth/benchmarks?${query(from, through)}`).then((value) => {

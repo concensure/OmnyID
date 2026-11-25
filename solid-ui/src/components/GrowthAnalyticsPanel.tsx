@@ -5,6 +5,7 @@ import {
   fetchGrowthCohorts,
   fetchGrowthOverview,
   fetchGrowthQuality,
+  fetchGrowthWeekly,
   downloadGrowthCampaignCsv,
   growthDateRange,
   growthKpiDetail,
@@ -14,6 +15,7 @@ import {
   type GrowthKpiResult,
   type GrowthSnapshot,
   type GrowthTab,
+  type GrowthWeeklyPoint,
 } from "@/lib/growthAnalyticsState";
 
 const TABS: Array<{ id: GrowthTab; label: string }> = [
@@ -67,6 +69,43 @@ function KpiCard(props: { label: string; description: string; current: GrowthKpi
   );
 }
 
+function weeklyLabel(value: string): string {
+  const parsed = Date.parse(`${value}T00:00:00`);
+  return Number.isFinite(parsed)
+    ? new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short" }).format(parsed)
+    : value;
+}
+
+function WeeklyGrowthChart(props: { title: string; detail: string; points: GrowthWeeklyPoint[] }) {
+  const maximum = () => Math.max(1, ...props.points.map((point) => point.count));
+  const summary = () => props.points.map((point) => `${weeklyLabel(point.week_start)}: ${point.count}`).join(", ");
+  return (
+    <article class="min-w-0 rounded-2xl border border-white/55 bg-white/75 p-4 shadow-card">
+      <h3 class="font-semibold text-on-surface">{props.title}</h3>
+      <p class="mt-1 text-xs leading-5 text-on-surface-variant">{props.detail}</p>
+      <div
+        class="mt-4 flex h-44 items-end gap-2 overflow-x-auto border-b border-l border-outline-variant/40 px-2 pt-2"
+        role="img"
+        aria-label={`${props.title}. ${summary() || "No weekly records in this range."}`}
+      >
+        <For each={props.points} fallback={<p class="self-center text-sm text-on-surface-variant">No weekly records in this range.</p>}>
+          {(point) => (
+            <div class="flex h-full min-w-12 flex-1 flex-col items-center justify-end" title={`${weeklyLabel(point.week_start)}: ${point.count}`}>
+              <span class="mb-1 text-[10px] font-semibold tabular-nums text-on-surface">{point.count}</span>
+              <div
+                class="w-full max-w-12 rounded-t-md bg-emerald-700"
+                style={{ height: point.count === 0 ? "2px" : `${Math.max(8, point.count / maximum() * 100)}%` }}
+                aria-hidden="true"
+              />
+              <span class="mt-1 pb-1 text-[9px] text-on-surface-variant">{weeklyLabel(point.week_start)}</span>
+            </div>
+          )}
+        </For>
+      </div>
+    </article>
+  );
+}
+
 export function GrowthAnalyticsPanel() {
   const initial = growthDateRange();
   const [activeTab, setActiveTab] = createSignal<GrowthTab>("executive");
@@ -79,6 +118,7 @@ export function GrowthAnalyticsPanel() {
   const [benchmarkNotice, setBenchmarkNotice] = createSignal<string | null>(null);
   const [exportBusy, setExportBusy] = createSignal(false);
   const [exportNotice, setExportNotice] = createSignal<string | null>(null);
+  const [vendorGrowthCategory, setVendorGrowthCategory] = createSignal("");
   const [range, setRange] = createSignal(initial);
   const rangeKey = () => `${range().from}|${range().through}`;
   const [overview, { refetch: refetchOverview }] = createResource(rangeKey, async (key) => {
@@ -101,6 +141,13 @@ export function GrowthAnalyticsPanel() {
     const [from, through] = key.split("|");
     return fetchGrowthQuality(from, through);
   });
+  const weeklyKey = () => overview() && activeTab() === "executive"
+    ? `${rangeKey()}|${vendorGrowthCategory()}`
+    : undefined;
+  const [weekly, { refetch: refetchWeekly }] = createResource(weeklyKey, async (key) => {
+    const [from, through, vendorCategory = ""] = key.split("|");
+    return fetchGrowthWeekly(from, through, vendorCategory);
+  });
   const unavailable = createMemo(() => {
     const message = overview.error instanceof Error ? overview.error.message.toLowerCase() : "";
     return message.includes("operator access required") || message.includes("growth analytics is disabled");
@@ -116,6 +163,7 @@ export function GrowthAnalyticsPanel() {
     if (activeTab() === "cohorts") void refetchCohorts();
     if (activeTab() === "benchmarks") void refetchBenchmarks();
     if (activeTab() === "quality") void refetchQuality();
+    if (activeTab() === "executive") void refetchWeekly();
   };
   const applyRange = (event: Event) => {
     event.preventDefault();
@@ -217,6 +265,33 @@ export function GrowthAnalyticsPanel() {
         </Show>
 
         <Show when={activeTab() === "executive" && overview()}>
+          <div class="mt-5 rounded-2xl border border-white/55 bg-white/65 p-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 class="font-semibold text-on-surface">Weekly account and vendor growth</h3>
+                <p class="mt-1 text-xs leading-5 text-on-surface-variant">Content-free counts of records created in the selected Sydney-time range. Deleted records can change historical counts.</p>
+              </div>
+              <label class="text-xs font-semibold text-on-surface-variant">
+                Vendor category
+                <select
+                  class="mt-1 min-h-11 w-full min-w-48 rounded-xl border border-outline-variant/40 bg-white px-3 text-sm text-on-surface"
+                  value={vendorGrowthCategory()}
+                  onChange={(event) => setVendorGrowthCategory(event.currentTarget.value)}
+                >
+                  <option value="">All vendor categories</option>
+                  <For each={weekly()?.vendor_categories ?? []}>{(category) => <option value={category}>{category}</option>}</For>
+                </select>
+              </label>
+            </div>
+            <Show when={weekly.loading}><p class="mt-4 text-sm text-on-surface-variant" role="status">Loading weekly growth…</p></Show>
+            <Show when={weekly.error}><p class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900" role="alert">Weekly growth could not load. {weekly.error instanceof Error ? weekly.error.message : "Retry this panel."}</p></Show>
+            <Show when={weekly()}>{(data) => (
+              <div class="mt-4 grid gap-3 xl:grid-cols-2">
+                <WeeklyGrowthChart title="User growth by week" detail="New OmnyID user accounts." points={data().users} />
+                <WeeklyGrowthChart title="Vendor growth by week" detail={vendorGrowthCategory() ? `New ${vendorGrowthCategory()} vendor records.` : "New vendor records across all categories."} points={data().vendors} />
+              </div>
+            )}</Show>
+          </div>
           <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <For each={KPI_CARDS}>{(card) => {
               const current = () => overview()!.comparison.current[card.key as keyof GrowthSnapshot] as GrowthKpiResult;

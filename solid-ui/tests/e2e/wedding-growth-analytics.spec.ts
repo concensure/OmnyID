@@ -7,6 +7,10 @@ test("Growth panel keeps typed states and usable tabs at 375px", async ({ page }
   await expect(page.getByRole("heading", { name: "Campaign analytics" })).toBeVisible();
   await expect(page.getByText("Provisional", { exact: true })).toBeVisible();
   await expect(page.getByText("Not available", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "User growth by week" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vendor growth by week" })).toBeVisible();
+  await page.getByLabel("Vendor category").selectOption("Venue");
+  await expect(page.getByText("New Venue vendor records.")).toBeVisible();
   await page.getByRole("tab", { name: "Campaigns" }).click();
   await expect(page.getByRole("heading", { name: "spring" })).toBeVisible();
   await expect(page.getByRole("article").getByText("First-party visits")).toBeVisible();

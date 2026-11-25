@@ -9,10 +9,16 @@ const people = [
   { id: "alex", label: "Alex", householdId: "household-one" },
   { id: "billie", label: "Billie", householdId: "household-one" },
 ];
-const tables = [{ id: "table-1", label: "Table 1", capacity: 2 }];
+const tables = [
+  { id: "table-1", label: "Table 1", capacity: 2 },
+  { id: "table-2", label: "Table 2", capacity: 2 },
+];
 const result: WeddingSeatingOptimizationResult = {
   assignments: [],
-  tableLayout: [{ tableId: "table-1", label: "Table 1", shape: "round", capacity: 2, x: 30, y: 25, rotation: 0 }],
+  tableLayout: [
+    { tableId: "table-1", label: "Table 1", shape: "round", capacity: 2, x: 30, y: 25, rotation: 0 },
+    { tableId: "table-2", label: "Table 2", shape: "round", capacity: 2, x: 48, y: 25, rotation: 0 },
+  ],
   floorFeatures: [], totalScore: 0, hardViolations: [], softSignals: [],
   explanationLabels: [], proactiveIssueLabels: [], applyLabel: "Apply", alternativeLabel: "Alternative",
   fingerprint: "living-canvas-fixture",

@@ -5,6 +5,7 @@ import {
   growthKpiDetail,
   growthKpiLabel,
   normalizeGrowthOverview,
+  normalizeGrowthWeekly,
 } from "../src/lib/growthAnalyticsState.ts";
 
 test("Growth KPI presentation preserves unavailable and provisional states", () => {
@@ -20,6 +21,18 @@ test("Growth KPI presentation preserves unavailable and provisional states", () 
     growthKpiLabel({ state: "available", numerator: 20_000, denominator: 100, value: 200, unit: "aud_minor_per_unit" }),
     "$2.00",
   );
+});
+
+test("weekly growth normalisation keeps separate user and vendor series and cleans categories", () => {
+  const result = normalizeGrowthWeekly({
+    meta: { from: "2026-11-01", through: "2026-11-25" },
+    users: [{ week_start: "2026-11-02", count: 4 }],
+    vendors: [{ week_start: "2026-11-02", count: 2 }],
+    vendor_categories: [" Venue ", "Venue", "Celebrant", null],
+  });
+  assert.deepEqual(result.users, [{ week_start: "2026-11-02", count: 4 }]);
+  assert.deepEqual(result.vendors, [{ week_start: "2026-11-02", count: 2 }]);
+  assert.deepEqual(result.vendor_categories, ["Venue", "Celebrant"]);
 });
 
 test("Growth overview normalisation keeps server definitions and does not invent values", () => {

@@ -8,10 +8,11 @@ use axum::{
     response::IntoResponse,
     routing::get,
 };
-use chrono::{Days, NaiveDate, Utc};
+use chrono::{Datelike, Days, NaiveDate, Utc};
 use chrono_tz::Australia::Sydney;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sqlx::Row;
 
 use crate::growth_analytics::{
     KPI_DEFINITION_VERSION, compare_growth_kpis, formula_safe_cell, trailing_sydney_window,
@@ -35,6 +36,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
             get(benchmarks_http).post(create_benchmark_http),
         )
         .route("/admin/growth/quality", get(quality_http))
+        .route("/admin/growth/weekly", get(weekly_growth_http))
         .route("/admin/growth/export.csv", get(export_http))
 }
 
@@ -46,6 +48,7 @@ struct GrowthQuery {
     attribution_model: Option<String>,
     page: Option<u32>,
     page_size: Option<u16>,
+    vendor_category: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -56,6 +59,7 @@ struct ResolvedQuery {
     attribution_model: String,
     page: u32,
     page_size: u16,
+    vendor_category: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -134,6 +138,19 @@ fn resolved_query(query: GrowthQuery) -> Result<ResolvedQuery, (StatusCode, Stri
         .source
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty() && value.len() <= 80);
+    let vendor_category = query
+        .vendor_category
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+    if vendor_category
+        .as_ref()
+        .is_some_and(|value| value.len() > 100)
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "vendor category is too long".into(),
+        ));
+    }
     Ok(ResolvedQuery {
         from,
         through,
@@ -141,6 +158,7 @@ fn resolved_query(query: GrowthQuery) -> Result<ResolvedQuery, (StatusCode, Stri
         attribution_model,
         page: query.page.unwrap_or(1).clamp(1, 10_000),
         page_size: query.page_size.unwrap_or(25).clamp(1, MAX_PAGE_SIZE),
+        vendor_category,
     })
 }
 
@@ -152,11 +170,114 @@ fn metadata(query: &ResolvedQuery) -> Value {
         "from": query.from,
         "through": query.through,
         "source": query.source,
+        "vendor_category": query.vendor_category,
         "completeness": {
             "raw_attribution_retention_days": 30,
             "historic_source_coverage_may_be_unavailable": true
         }
     })
+}
+
+fn monday_for(date: NaiveDate) -> NaiveDate {
+    date.checked_sub_days(Days::new(u64::from(date.weekday().num_days_from_monday())))
+        .unwrap_or(date)
+}
+
+fn weekly_series(from: NaiveDate, through: NaiveDate, rows: Vec<(NaiveDate, i64)>) -> Vec<Value> {
+    let counts = rows
+        .into_iter()
+        .collect::<std::collections::HashMap<_, _>>();
+    let mut week = monday_for(from);
+    let final_week = monday_for(through);
+    let mut series = Vec::new();
+    while week <= final_week {
+        series.push(json!({
+            "week_start": week,
+            "count": counts.get(&week).copied().unwrap_or(0),
+        }));
+        let Some(next) = week.checked_add_days(Days::new(7)) else {
+            break;
+        };
+        week = next;
+    }
+    series
+}
+
+async fn weekly_growth_http(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<GrowthQuery>,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    operator(&state, &headers).await?;
+    let query = resolved_query(query)?;
+    let user_rows = sqlx::query(
+        r#"
+        SELECT date_trunc('week', created_at AT TIME ZONE 'Australia/Sydney')::date AS week_start,
+               COUNT(*)::bigint AS record_count
+        FROM users
+        WHERE created_at >= (($1::date)::timestamp AT TIME ZONE 'Australia/Sydney')
+          AND created_at < ((($2::date + 1))::timestamp AT TIME ZONE 'Australia/Sydney')
+        GROUP BY 1
+        ORDER BY 1
+        "#,
+    )
+    .bind(query.from)
+    .bind(query.through)
+    .fetch_all(&state.db.pool)
+    .await
+    .map_err(readiness_error_to_http)?;
+    let vendor_rows = sqlx::query(
+        r#"
+        SELECT date_trunc('week', created_at AT TIME ZONE 'Australia/Sydney')::date AS week_start,
+               COUNT(*)::bigint AS record_count
+        FROM wedding_vendors
+        WHERE created_at >= (($1::date)::timestamp AT TIME ZONE 'Australia/Sydney')
+          AND created_at < ((($2::date + 1))::timestamp AT TIME ZONE 'Australia/Sydney')
+          AND ($3::text IS NULL OR lower(trim(category)) = lower($3))
+        GROUP BY 1
+        ORDER BY 1
+        "#,
+    )
+    .bind(query.from)
+    .bind(query.through)
+    .bind(query.vendor_category.as_deref())
+    .fetch_all(&state.db.pool)
+    .await
+    .map_err(readiness_error_to_http)?;
+    let category_rows = sqlx::query(
+        "SELECT DISTINCT trim(category) AS category FROM wedding_vendors WHERE trim(category) <> '' ORDER BY category",
+    )
+    .fetch_all(&state.db.pool)
+    .await
+    .map_err(readiness_error_to_http)?;
+    let users = user_rows
+        .into_iter()
+        .map(|row| {
+            (
+                row.get::<NaiveDate, _>("week_start"),
+                row.get::<i64, _>("record_count"),
+            )
+        })
+        .collect();
+    let vendors = vendor_rows
+        .into_iter()
+        .map(|row| {
+            (
+                row.get::<NaiveDate, _>("week_start"),
+                row.get::<i64, _>("record_count"),
+            )
+        })
+        .collect();
+    let categories = category_rows
+        .into_iter()
+        .map(|row| row.get::<String, _>("category"))
+        .collect::<Vec<_>>();
+    Ok(Json(json!({
+        "meta": metadata(&query),
+        "users": weekly_series(query.from, query.through, users),
+        "vendors": weekly_series(query.from, query.through, vendors),
+        "vendor_categories": categories,
+    })))
 }
 
 async fn overview_http(
@@ -464,6 +585,7 @@ mod tests {
             attribution_model: None,
             page: None,
             page_size: None,
+            vendor_category: None,
         };
         assert!(resolved_query(too_long).is_err());
         let unknown = GrowthQuery {
@@ -473,8 +595,25 @@ mod tests {
             attribution_model: Some("last_click".into()),
             page: None,
             page_size: None,
+            vendor_category: None,
         };
         assert!(resolved_query(unknown).is_err());
+    }
+
+    #[test]
+    fn weekly_series_fills_missing_weeks_without_inventing_counts() {
+        let from = NaiveDate::from_ymd_opt(2026, 11, 4).unwrap();
+        let through = NaiveDate::from_ymd_opt(2026, 11, 25).unwrap();
+        let series = weekly_series(
+            from,
+            through,
+            vec![(NaiveDate::from_ymd_opt(2026, 11, 9).unwrap(), 3)],
+        );
+        assert_eq!(series.len(), 4);
+        assert_eq!(series[0]["week_start"], "2026-11-02");
+        assert_eq!(series[0]["count"], 0);
+        assert_eq!(series[1]["count"], 3);
+        assert_eq!(series[3]["week_start"], "2026-11-23");
     }
 
     #[test]

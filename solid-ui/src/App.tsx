@@ -5615,7 +5615,7 @@ function AuthModal(props: {
   return (
     <DialogShell
       labelledBy="auth-modal-title" focusableSelector="button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
-      overlayClass="fixed inset-0 z-[200] flex items-center justify-center bg-on-surface/30 backdrop-blur-sm animate-fade-in" dialogClass="relative w-full max-w-sm rounded-3xl border border-white/45 bg-white/96 p-6 shadow-panel backdrop-blur-xl"
+      overlayClass="fixed inset-0 z-[200] flex items-center justify-center bg-on-surface/30 backdrop-blur-sm animate-fade-in" dialogClass="relative max-h-[calc(100dvh-1rem)] w-full max-w-sm overflow-y-auto rounded-3xl border border-white/45 bg-white/96 p-6 shadow-panel backdrop-blur-xl"
       onClose={props.onClose}
     >
         <button
@@ -5637,6 +5637,16 @@ function AuthModal(props: {
             class={`flex-1 rounded-lg py-1.5 text-sm font-medium transition ${tab() === "signup" ? "bg-white shadow-sm text-on-surface" : "text-on-surface-variant hover:text-on-surface"}`}
           >Create account</button>
         </div>
+        <Show when={tab() === "signin" && !props.resetToken && !forgotMode()}>
+          <aside class="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 px-3 py-3 text-xs leading-5 text-amber-950" aria-label="OmnyID Beta access notice">
+            <p class="font-semibold">OmnyID is currently in Beta</p>
+            <ul class="mt-1 list-disc space-y-1 pl-4">
+              <li>Google sign-in works only for Google accounts approved as Beta testers. Use email and password if your Google account is not approved.</li>
+              <li>Gmail and Google Calendar connections may remain unavailable until that Google account has Beta access.</li>
+              <li>Vendor and guest contact actions still require your approval, and some providers may offer a draft or manual step instead of sending automatically.</li>
+            </ul>
+          </aside>
+        </Show>
         <Show when={props.resetToken}>
           <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-outline mb-4">Set a new password</p>
           <Show

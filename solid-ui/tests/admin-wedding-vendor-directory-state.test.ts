@@ -5,6 +5,7 @@ import {
   adminWeddingVendorCategories,
   adminWeddingVendorClaimLabel,
   filterAdminWeddingVendors,
+  paginateAdminWeddingVendors,
 } from "../src/lib/adminWeddingVendorDirectoryState.ts";
 
 const vendor = (name: string, category: string, claimStatus = "unclaimed"): WeddingVendor => ({
@@ -36,4 +37,26 @@ test("admin vendor claim labels distinguish verified, pending and unclaimed list
   assert.equal(adminWeddingVendorClaimLabel("verified"), "Claimed and verified");
   assert.equal(adminWeddingVendorClaimLabel("claimed"), "Claimed — verification pending");
   assert.equal(adminWeddingVendorClaimLabel("unclaimed"), "Unclaimed listing");
+});
+
+test("admin vendor pages are bounded to 10, 20 or 50 and clamp after filtering", () => {
+  const many = Array.from({ length: 26 }, (_, index) => vendor(`Venue ${String(index + 1).padStart(2, "0")}`, "Venue"));
+  const first = paginateAdminWeddingVendors(many, 1, 10);
+  assert.equal(first.items.length, 10);
+  assert.equal(first.firstItem, 1);
+  assert.equal(first.lastItem, 10);
+  assert.equal(first.hasPrevious, false);
+  assert.equal(first.hasNext, true);
+
+  const last = paginateAdminWeddingVendors(many, 99, 20);
+  assert.equal(last.page, 2);
+  assert.equal(last.items.length, 6);
+  assert.equal(last.firstItem, 21);
+  assert.equal(last.lastItem, 26);
+  assert.equal(last.hasNext, false);
+
+  const empty = paginateAdminWeddingVendors([], 3, 999);
+  assert.equal(empty.pageSize, 10);
+  assert.equal(empty.firstItem, 0);
+  assert.equal(empty.lastItem, 0);
 });

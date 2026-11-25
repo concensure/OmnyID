@@ -1,5 +1,20 @@
 import type { WeddingVendor } from "@/lib/api";
 
+export const ADMIN_WEDDING_VENDOR_PAGE_SIZES = [10, 20, 50] as const;
+export type AdminWeddingVendorPageSize = typeof ADMIN_WEDDING_VENDOR_PAGE_SIZES[number];
+
+export type AdminWeddingVendorPage = {
+  items: WeddingVendor[];
+  page: number;
+  pageSize: AdminWeddingVendorPageSize;
+  totalItems: number;
+  totalPages: number;
+  firstItem: number;
+  lastItem: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+};
+
 function normalized(value: string): string {
   return value
     .normalize("NFKD")
@@ -73,7 +88,7 @@ export function filterAdminWeddingVendors(
       );
       return { vendor, score: normalizedQuery ? Math.max(nameScore, supportingScore * 0.82) : 1 };
     })
-    .filter((entry) => entry.score >= 0.62)
+    .filter((entry) => entry.score >= 0.7)
     .sort((left, right) => right.score - left.score || left.vendor.vendorName.localeCompare(right.vendor.vendorName))
     .map((entry) => entry.vendor);
 }
@@ -86,4 +101,30 @@ export function adminWeddingVendorClaimLabel(claimStatus: string): string {
     case "disputed": return "Claim disputed";
     default: return "Unclaimed listing";
   }
+}
+
+export function paginateAdminWeddingVendors(
+  vendors: WeddingVendor[],
+  requestedPage: number,
+  requestedPageSize: number,
+): AdminWeddingVendorPage {
+  const pageSize = ADMIN_WEDDING_VENDOR_PAGE_SIZES.includes(requestedPageSize as AdminWeddingVendorPageSize)
+    ? requestedPageSize as AdminWeddingVendorPageSize
+    : 10;
+  const totalItems = vendors.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const page = Math.max(1, Math.min(Math.trunc(requestedPage) || 1, totalPages));
+  const offset = (page - 1) * pageSize;
+  const items = vendors.slice(offset, offset + pageSize);
+  return {
+    items,
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    firstItem: totalItems === 0 ? 0 : offset + 1,
+    lastItem: offset + items.length,
+    hasPrevious: page > 1,
+    hasNext: page < totalPages,
+  };
 }

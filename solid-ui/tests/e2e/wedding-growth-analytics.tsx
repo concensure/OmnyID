@@ -24,6 +24,12 @@ window.fetch = async (input, init) => {
   if (url.includes("/cohorts")) payload = { meta, items: [{ week_start: "2026-10-26", registered_weddings: 20, mature_registered_weddings_7d: 10, activated_within_7d: 6, mature_activated_weddings_7d: 4, returned_weddings_days_1_to_7: 2, mature_registered_weddings_30d: 0, paid_within_30d: 0 }] };
   if (url.includes("/benchmarks")) payload = { meta, items: [], notice: "No operator target has been recorded. OmnyID does not fabricate benchmarks." };
   if (url.includes("/quality")) payload = { meta, quality: { latest_public_event_at: "2026-11-04T01:00:00Z", latest_spend_import_at: null, latest_rollup_at: "2026-11-04T02:00:00Z", first_party_landing_views: 100, meta_landing_views: 900, unattributed_sessions: 3, unmatched_spend_aud_minor: 20000, payment_rows: 2, payment_rows_missing_tax: 1, duplicate_events_discarded: null, bot_or_test_events_excluded: null } };
+  if (url.includes("/weekly")) payload = {
+    meta,
+    users: [{ week_start: "2026-10-05", count: 2 }, { week_start: "2026-10-12", count: 4 }, { week_start: "2026-10-19", count: 3 }],
+    vendors: [{ week_start: "2026-10-05", count: 1 }, { week_start: "2026-10-12", count: 0 }, { week_start: "2026-10-19", count: 2 }],
+    vendor_categories: ["Celebrant", "Venue"],
+  };
   return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
 };
 

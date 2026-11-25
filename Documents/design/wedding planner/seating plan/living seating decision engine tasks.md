@@ -173,8 +173,9 @@ restore appends a new canonical revision without erasing any old revision.
 
 - [-] Calibrated venue-plan upload, real-world scale and broader room objects wait
   for a separate privacy, retention and accuracy contract.
-- [-] Snap/alignment and walkway/capacity planning aids may follow, but cannot make
-  regulatory, fire-safety, venue or accessibility compliance claims.
+- [~] WED-417 adds optional snap/alignment and uncalibrated close-table planning aids
+  on the existing canvas. Focused and release evidence remain before completion;
+  the UI makes no regulatory, fire-safety, venue or accessibility compliance claim.
 - [-] Broad Excel/Word/PDF parsing may enhance the existing reviewed guest import;
   it may not assign chairs directly.
 - [-] Public QR/name-search seat finding is rejected for this phase. Any future
@@ -201,3 +202,17 @@ restore appends a new canonical revision without erasing any old revision.
 
 Acceptance: turning the flag off restores the current seating experience without
 rewriting AFP history or losing accepted assignments.
+
+## Phase 8 — bounded WED-417 planning aids
+
+- [x] Add a pure deterministic table-axis/grid snap helper without a new saved-plan
+  authority.
+- [x] Add optional visual alignment guides to the existing drag path.
+- [x] Add an uncalibrated close-table footprint warning with explicit venue-check and
+  non-compliance wording.
+- [x] Preserve manual placement, stable-chair, Undo/Redo, save, revision and 3D
+  behaviour.
+- [~] Complete focused browser, full Wedding, exact-SHA and Oracle rollout evidence.
+
+Acceptance: the aids reduce repetitive table placement work, can be disabled, save
+only through the current seating revision, and never claim a real-world clearance.

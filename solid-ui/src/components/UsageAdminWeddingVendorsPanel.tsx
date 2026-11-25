@@ -1,5 +1,5 @@
 // @locs-version: 2.0
-import { For, Show, createMemo, createResource, createSignal } from "solid-js";
+import { For, Show, createEffect, createMemo, createResource, createSignal } from "solid-js";
 import {
   apiFetch,
   createAdminWeddingVendor,
@@ -12,6 +12,9 @@ import {
   adminWeddingVendorCategories,
   adminWeddingVendorClaimLabel,
   filterAdminWeddingVendors,
+  paginateAdminWeddingVendors,
+  ADMIN_WEDDING_VENDOR_PAGE_SIZES,
+  type AdminWeddingVendorPageSize,
 } from "@/lib/adminWeddingVendorDirectoryState";
 import {
   adminWeddingVendorDraftFromVendor,
@@ -36,6 +39,8 @@ import VendorPublicationReviewPanel from "@/components/VendorPublicationReviewPa
 export default function UsageAdminWeddingVendorsPanel() {
   const [query, setQuery] = createSignal("");
   const [category, setCategory] = createSignal("");
+  const [page, setPage] = createSignal(1);
+  const [pageSize, setPageSize] = createSignal<AdminWeddingVendorPageSize>(10);
   const [draft, setDraft] = createSignal<AdminWeddingVendorDraft>(emptyAdminWeddingVendorDraft());
   const [busy, setBusy] = createSignal(false);
   const [notice, setNotice] = createSignal<string | null>(null);
@@ -58,11 +63,19 @@ export default function UsageAdminWeddingVendorsPanel() {
   );
   const categories = createMemo(() => adminWeddingVendorCategories(vendors() ?? []));
   const visibleVendors = createMemo(() => filterAdminWeddingVendors(vendors() ?? [], query(), category()));
+  const vendorPage = createMemo(() => paginateAdminWeddingVendors(visibleVendors(), page(), pageSize()));
   const editedVendor = createMemo(() => vendors()?.find((vendor) => vendor.vendorId === draft().vendorId) ?? null);
   const attributeCoverage = createMemo(() => weddingVendorAttributeCoverage({
     catalog: attributeCatalog(),
     vendors: vendors() ?? [],
   }));
+
+  createEffect(() => {
+    query();
+    category();
+    pageSize();
+    setPage(1);
+  });
 
   function selectVendorForEdit(vendor: WeddingVendor | null) {
     setValidationErrors([]);
@@ -153,13 +166,13 @@ export default function UsageAdminWeddingVendorsPanel() {
     <section class="mt-4 min-w-0 rounded-2xl border border-rose-200/70 bg-white/80 p-3 sm:p-4">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div class="min-w-0">
-          <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-rose-700/70">Wedding vendors</p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-rose-800">Wedding vendors</p>
           <h4 class="mt-1 break-words text-base font-semibold text-slate-950">Editable vendor database</h4>
           <p class="mt-1 max-w-3xl break-words text-sm leading-6 text-slate-700">
             Admin-managed vendors are available to the wedding planner and master agent. Outreach updates are stored per user so follow-ups can be timed without changing global vendor facts.
           </p>
         </div>
-        <form class="grid min-w-0 gap-2 sm:grid-cols-[minmax(12rem,1fr)_minmax(10rem,auto)]" onSubmit={(event) => event.preventDefault()}>
+        <form class="min-w-0 lg:w-[26rem]" onSubmit={(event) => event.preventDefault()}>
           <input
             class="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             value={query()}
@@ -167,11 +180,20 @@ export default function UsageAdminWeddingVendorsPanel() {
             aria-label="Search all wedding vendors"
             onInput={(event) => setQuery(event.currentTarget.value)}
           />
-          <select class="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" value={category()} aria-label="Filter vendors by category" onChange={(event) => setCategory(event.currentTarget.value)}>
-            <option value="">All categories</option>
-            <For each={categories()}>{(value) => <option value={value}>{value}</option>}</For>
-          </select>
         </form>
+      </div>
+
+      <div class="mt-3 flex gap-2 overflow-x-auto pb-2" aria-label="Vendor categories">
+        <For each={["", ...categories()]}>{(value) => (
+          <button
+            type="button"
+            aria-pressed={category() === value}
+            class={`min-h-10 shrink-0 rounded-full border px-3 text-xs font-semibold ${category() === value ? "border-rose-700 bg-rose-700 text-white" : "border-slate-200 bg-white text-slate-700"}`}
+            onClick={() => setCategory(value)}
+          >
+            {value || "All vendors"}
+          </button>
+        )}</For>
       </div>
 
       <Show when={notice()}>
@@ -188,9 +210,9 @@ export default function UsageAdminWeddingVendorsPanel() {
           <Show when={!vendors.loading} fallback={<p class="p-3 text-sm text-slate-600">Loading vendors...</p>}>
             <Show when={!vendors.error} fallback={<p class="p-3 text-sm text-red-800">Could not load vendors.</p>}>
               <div class="border-b border-slate-200 bg-slate-100/80 px-3 py-2 text-xs font-semibold text-slate-600" role="status">
-                {visibleVendors().length} of {vendors()?.length ?? 0} vendors shown
+                Showing {vendorPage().firstItem}–{vendorPage().lastItem} of {vendorPage().totalItems} matching vendors · Page {vendorPage().page} of {vendorPage().totalPages}
               </div>
-              <For each={visibleVendors()} fallback={<p class="p-3 text-sm text-slate-600">No vendors match this search and category.</p>}>
+              <For each={vendorPage().items} fallback={<p class="p-3 text-sm text-slate-600">No vendors match this search and category.</p>}>
                 {(vendor) => (
                   <article class="border-b border-slate-200 bg-white p-3 last:border-b-0">
                     <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -261,6 +283,36 @@ export default function UsageAdminWeddingVendorsPanel() {
                   </article>
                 )}
               </For>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-100/80 p-3">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  Vendors per page
+                  <select
+                    class="min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-900"
+                    value={pageSize()}
+                    onChange={(event) => setPageSize(Number(event.currentTarget.value) as AdminWeddingVendorPageSize)}
+                  >
+                    <For each={ADMIN_WEDDING_VENDOR_PAGE_SIZES}>{(size) => <option value={size}>{size}</option>}</For>
+                  </select>
+                </label>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    class="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-45"
+                    disabled={!vendorPage().hasPrevious}
+                    onClick={() => setPage((value) => Math.max(1, value - 1))}
+                  >
+                    ← Previous
+                  </button>
+                  <button
+                    type="button"
+                    class="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-45"
+                    disabled={!vendorPage().hasNext}
+                    onClick={() => setPage((value) => Math.min(vendorPage().totalPages, value + 1))}
+                  >
+                    Next →
+                  </button>
+                </div>
+              </div>
             </Show>
           </Show>
         </div>
@@ -294,7 +346,7 @@ export default function UsageAdminWeddingVendorsPanel() {
             <input class="rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Website URL" type="url" value={draft().websiteUrl} onInput={(event) => updateDraft("websiteUrl", event.currentTarget.value)} />
             <input class="rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contact email" type="email" value={draft().contactEmail} onInput={(event) => updateDraft("contactEmail", event.currentTarget.value)} />
             <input class="rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contact phone" type="tel" value={draft().contactPhone} onInput={(event) => updateDraft("contactPhone", event.currentTarget.value)} />
-            <select class="rounded-lg border border-slate-200 px-3 py-2 text-sm" value={draft().status} onChange={(event) => updateDraft("status", event.currentTarget.value as AdminWeddingVendorDraft["status"])}>
+            <select aria-label="Vendor status" class="rounded-lg border border-slate-200 px-3 py-2 text-sm" value={draft().status} onChange={(event) => updateDraft("status", event.currentTarget.value as AdminWeddingVendorDraft["status"])}>
               <option value="active">Active</option>
               <option value="hidden">Hidden</option>
               <option value="archived">Archived</option>

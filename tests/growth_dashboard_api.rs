@@ -109,6 +109,22 @@ async fn growth_routes_are_false_default_operator_only_and_definition_labelled()
     let (operator_id, operator_auth) = seed_user(&db, operator_email).await;
     let (ordinary_id, ordinary_auth) =
         seed_user(&db, format!("growth-ordinary-{suffix}@omnyid.test")).await;
+    sqlx::query("UPDATE users SET created_at='2026-11-25T01:00:00Z' WHERE id IN ($1,$2)")
+        .bind(&operator_id)
+        .bind(&ordinary_id)
+        .execute(&db.pool)
+        .await
+        .expect("fix growth user week");
+    let vendor_id = format!("growth-vendor-{suffix}");
+    sqlx::query(
+        "INSERT INTO wedding_vendors(vendor_id,vendor_slug,vendor_name,category,service_area,status,created_at,updated_at) VALUES($1,$2,$3,'Venue','Sydney NSW','hidden','2026-11-25T01:00:00Z','2026-11-25T01:00:00Z')",
+    )
+    .bind(&vendor_id)
+    .bind(&vendor_id)
+    .bind(format!("Growth test venue {suffix}"))
+    .execute(&db.pool)
+    .await
+    .expect("create growth vendor");
     let app = omnyid_homeserver::server::build_test_router(&db_url).await;
 
     let (anonymous_status, _) = request(&app, "/admin/growth/overview", None).await;
@@ -127,6 +143,20 @@ async fn growth_routes_are_false_default_operator_only_and_definition_labelled()
     assert_eq!(overview["meta"]["timezone"], "Australia/Sydney");
     assert!(overview["comparison"]["current"]["signup_rate"]["state"].is_string());
     assert!(overview.get("funnel").is_some());
+
+    let (weekly_status, weekly) = request(
+        &app,
+        "/admin/growth/weekly?from=2026-11-01&through=2026-11-30&vendor_category=Venue",
+        Some(&operator_auth),
+    )
+    .await;
+    assert_eq!(weekly_status, StatusCode::OK, "{weekly}");
+    assert_eq!(weekly["meta"]["vendor_category"], "Venue");
+    assert_eq!(weekly["users"].as_array().map(Vec::len), Some(5));
+    assert_eq!(weekly["vendors"].as_array().map(Vec::len), Some(5));
+    assert!(weekly["users"].as_array().unwrap().iter().any(|row| row["count"].as_i64().unwrap_or(0) >= 2));
+    assert!(weekly["vendors"].as_array().unwrap().iter().any(|row| row["count"] == 1));
+    assert!(weekly["vendor_categories"].as_array().unwrap().iter().any(|value| value == "Venue"));
 
     let (target_status, target) = post_request(
         &app,
@@ -207,6 +237,11 @@ async fn growth_routes_are_false_default_operator_only_and_definition_labelled()
         .execute(&db.pool)
         .await
         .expect("cleanup targets");
+    sqlx::query("DELETE FROM wedding_vendors WHERE vendor_id=$1")
+        .bind(&vendor_id)
+        .execute(&db.pool)
+        .await
+        .expect("cleanup growth vendor");
     sqlx::query("DELETE FROM users WHERE id IN ($1,$2)")
         .bind(&operator_id)
         .bind(&ordinary_id)

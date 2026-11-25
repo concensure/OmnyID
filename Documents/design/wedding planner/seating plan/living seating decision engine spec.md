@@ -1,7 +1,7 @@
 # OmnyID Wedding living seating decision engine specification
 
-Status: implementation and release verification in progress
-Implementation work item: WED-414  
+Status: WED-414 released; bounded WED-417 planning-aid continuation in progress
+Implementation work items: WED-414, WED-417
 Research inputs: `seating plan painpoint research.md` and
 `lovelyseating research.md`
 
@@ -98,8 +98,26 @@ projection with:
   local-download receipt is recorded separately from any future send/delivery proof.
 
 The implementation does not add autosave, a public guest name search, a second RSVP
-store, a second seating API or a model-driven optimiser. Per-change command approval,
-household moves, download receipts and calibrated venue plans remain later work.
+store, a second seating API or a model-driven optimiser. Calibrated venue plans and
+public guest lookup remain later work.
+
+## Bounded WED-417 continuation
+
+WED-417 closes the safe part of the remaining alignment gap without pretending the
+canvas is a surveyed venue plan:
+
+- **Snap and align** is an optional local editing aid. During a table drag it aligns
+  near-equal table axes first and otherwise uses the existing canvas grid. It changes
+  only the draft table coordinates and persists through the same seating revision
+  command when the couple saves.
+- **Spacing aid** compares approximate rendered table footprints and highlights close
+  pairs. It never converts pixels to metres and never states that an aisle, exit,
+  capacity, accessibility route or fire-safety requirement is satisfied.
+- The couple can turn either aid off. Manual positions, stable chairs, Undo/Redo,
+  revision restore, 3D projection and approval boundaries remain unchanged.
+
+Calibrated uploads still require a separate contract covering source-file privacy,
+retention, scale calibration, accuracy evidence and venue confirmation.
 
 ## Canonical AFP additions
 

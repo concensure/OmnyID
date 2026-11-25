@@ -13,6 +13,11 @@ for (const viewport of [
     await page.goto("/workspace/e2e/wedding-seating-living-canvas.html", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Visual seating plan" })).toBeVisible();
     await expect(page.getByText("2 to seat")).toBeVisible();
+    await expect(page.getByText(/Spacing planning aid: 1 close table pair/)).toBeVisible();
+    await expect(page.getByText(/does not confirm venue, fire-safety or accessibility clearance/)).toBeVisible();
+    await page.getByRole("button", { name: "Spacing aid on" }).click();
+    await expect(page.getByText(/Spacing planning aid:/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Spacing aid off" }).click();
 
     await page.getByRole("button", { name: /Alex.*Drag to a table/ }).click();
     await page.getByRole("button", { name: "Table 1 empty chair 1. Drop or select a guest here." }).click();

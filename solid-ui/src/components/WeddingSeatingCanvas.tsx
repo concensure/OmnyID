@@ -25,6 +25,11 @@ import type {
   WeddingSeatingTableNode,
 } from "@/lib/weddingSeatingOptimizationState";
 import { weddingSeatingOptimizationFingerprint } from "@/lib/weddingSeatingOptimizationState";
+import {
+  buildWeddingSeatingWalkwayPlanningAids,
+  snapWeddingSeatingCanvasTablePosition,
+  type WeddingSeatingSnapResult,
+} from "@/lib/weddingSeatingPlanningAidState";
 
 const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3DPreview"));
 
@@ -76,6 +81,9 @@ export function WeddingSeatingCanvas(props: {
   const [fullscreen, setFullscreen] = createSignal(false);
   const [show3D, setShow3D] = createSignal(false);
   const [showGuide, setShowGuide] = createSignal(true);
+  const [snapAndAlign, setSnapAndAlign] = createSignal(true);
+  const [showWalkwayAids, setShowWalkwayAids] = createSignal(true);
+  const [activeAlignment, setActiveAlignment] = createSignal<WeddingSeatingSnapResult | null>(null);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
   const [undoStack, setUndoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
   const [redoStack, setRedoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
@@ -150,6 +158,8 @@ export function WeddingSeatingCanvas(props: {
   const unassigned = createMemo(() => props.people.filter((person) => !assignedIds().has(person.id)));
   const hovered = createMemo(() => props.people.find((person) => person.id === hoveredPersonId()) ?? null);
   const peopleAt = (tableId: string) => assignments().filter((assignment) => assignment.tableId === tableId);
+  const walkwayAids = createMemo(() => buildWeddingSeatingWalkwayPlanningAids(tables()));
+  const walkwayTableIds = createMemo(() => new Set(walkwayAids().flatMap((aid) => [aid.firstTableId, aid.secondTableId])));
   const previewEnabled = weddingSeating3DPreviewEnabled(import.meta.env);
   const previewProjection = createMemo(() => {
     const result = {
@@ -307,18 +317,31 @@ export function WeddingSeatingCanvas(props: {
     recordCanvasEdit();
     target.setPointerCapture(event.pointerId);
     let frame = 0;
+    let latestSnap: WeddingSeatingSnapResult | null = null;
     const onMove = (move: PointerEvent) => {
       const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
       const dy = (move.clientY - startY) / Math.max(zoom(), 0.1) / 620 * 100;
+      const rawX = Math.max(0, Math.min(82, start.x + dx));
+      const rawY = Math.max(0, Math.min(76, start.y + dy));
+      latestSnap = snapAndAlign() ? snapWeddingSeatingCanvasTablePosition({
+        tableId,
+        x: rawX,
+        y: rawY,
+        tables: tables(),
+      }) : { x: rawX, y: rawY, alignedXWith: null, alignedYWith: null };
+      setActiveAlignment(latestSnap);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => updateTable(tableId, (item) => ({
         ...item,
-        x: Math.max(0, Math.min(82, start.x + dx)),
-        y: Math.max(0, Math.min(76, start.y + dy)),
+        x: latestSnap?.x ?? rawX,
+        y: latestSnap?.y ?? rawY,
       })));
     };
     const onUp = () => {
       setDraggingTableId(null);
+      setActiveAlignment(null);
+      const alignments = [latestSnap?.alignedXWith, latestSnap?.alignedYWith].filter(Boolean);
+      if (alignments.length > 0) setCanvasNotice(`${table.label} aligned with ${[...new Set(alignments)].join(" and ")}. Confirm real dimensions with the venue.`);
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", onUp);
       target.removeEventListener("pointercancel", onUp);
@@ -532,7 +555,16 @@ export function WeddingSeatingCanvas(props: {
           <button type="button" class="min-h-10 rounded-lg border bg-white px-3 text-xs font-semibold" onClick={() => setZoom((value) => Math.min(1.8, value + 0.15))}>Zoom in</button>
           <button type="button" class="min-h-10 rounded-lg border bg-white px-3 text-xs font-semibold" onClick={() => setZoom((value) => Math.max(0.32, value - 0.15))}>Zoom out</button>
           <button type="button" aria-pressed={panMode()} class={`min-h-10 rounded-lg border px-3 text-xs font-semibold ${panMode() ? "bg-wedding-primary text-white" : "bg-white"}`} onClick={() => setPanMode((value) => !value)}>Pan {panMode() ? "on" : "off"}</button>
+          <button type="button" aria-pressed={snapAndAlign()} class={`min-h-10 rounded-lg border px-3 text-xs font-semibold ${snapAndAlign() ? "bg-wedding-primary text-white" : "bg-white"}`} onClick={() => setSnapAndAlign((value) => !value)}>Snap &amp; align {snapAndAlign() ? "on" : "off"}</button>
+          <button type="button" aria-pressed={showWalkwayAids()} class={`min-h-10 rounded-lg border px-3 text-xs font-semibold ${showWalkwayAids() ? "bg-wedding-primary text-white" : "bg-white"}`} onClick={() => setShowWalkwayAids((value) => !value)}>Spacing aid {showWalkwayAids() ? "on" : "off"}</button>
         </div>
+        <Show when={showWalkwayAids() && walkwayAids().length > 0}>
+          <div class="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950" role="status">
+            <p class="font-semibold">Spacing planning aid: {walkwayAids().length} close table pair{walkwayAids().length === 1 ? "" : "s"}</p>
+            <p>This canvas is not calibrated and does not confirm venue, fire-safety or accessibility clearance. Check real measurements with the venue.</p>
+            <ul class="mt-1 list-disc pl-4"><For each={walkwayAids().slice(0, 3)}>{(aid) => <li>{aid.label}</li>}</For></ul>
+          </div>
+        </Show>
         <div
           ref={viewport}
           class={`${fullscreen() ? "h-[calc(100dvh-14rem)]" : "h-[30rem]"} relative overflow-hidden rounded-xl border border-wedding-border bg-[radial-gradient(circle_at_center,_rgba(20,83,45,0.08)_1px,_transparent_1px)] bg-[length:18px_18px] touch-none`}
@@ -548,6 +580,8 @@ export function WeddingSeatingCanvas(props: {
           onPointerCancel={() => { panStart = null; }}
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
+            <Show when={activeAlignment()?.alignedXWith}><div aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-50 border-l-2 border-dashed border-emerald-500" style={{ left: `${(activeAlignment()?.x ?? 0) + 16.67}%` }} /></Show>
+            <Show when={activeAlignment()?.alignedYWith}><div aria-hidden="true" class="pointer-events-none absolute inset-x-0 z-50 border-t-2 border-dashed border-emerald-500" style={{ top: `${(activeAlignment()?.y ?? 0) + 18.06}%` }} /></Show>
             <For each={floorFeatures()}>{(floor) => <div
               role="group"
               aria-label={`${floor.label}, ${Math.round(floor.width)} by ${Math.round(floor.height)}, rotated ${floor.rotation} degrees`}
@@ -584,7 +618,7 @@ export function WeddingSeatingCanvas(props: {
               >
                 <div
                   data-table-body
-                  class={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center justify-center border-2 bg-white/95 p-3 shadow-sm transition-[border-color,box-shadow] active:cursor-grabbing motion-reduce:transition-none ${tableBodyClass(table.shape)} ${seatDropTarget()?.tableId === table.id ? "border-emerald-500 ring-4 ring-emerald-200" : "border-wedding-primary/45"}`}
+                  class={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center justify-center border-2 bg-white/95 p-3 shadow-sm transition-[border-color,box-shadow] active:cursor-grabbing motion-reduce:transition-none ${tableBodyClass(table.shape)} ${seatDropTarget()?.tableId === table.id ? "border-emerald-500 ring-4 ring-emerald-200" : showWalkwayAids() && walkwayTableIds().has(table.id) ? "border-amber-500 ring-2 ring-amber-200" : "border-wedding-primary/45"}`}
                   style={{ transform: `translate(-50%, -50%) rotate(${table.rotation}deg)` }}
                   onPointerDown={(event) => moveTable(event, table.id)}
                 />
