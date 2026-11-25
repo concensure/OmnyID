@@ -45,8 +45,14 @@ function money(amount: number): string {
   }).format(Math.max(0, Math.round(amount)));
 }
 
+function count(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+}
+
 function pendingRsvpItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceItem | null {
-  if (input.guestTracking.guestRowCount === 0) return {
+  const guestCount = count(input.guestTracking.guestRowCount);
+  const missingMeals = count(input.guestTracking.missingMealCount);
+  if (guestCount === 0) return {
     id: "guest-list-empty",
     title: "Add the first guest before opening RSVP or seating",
     factLabel: "There are no guest records in this wedding yet.",
@@ -56,10 +62,10 @@ function pendingRsvpItem(input: WeddingPlanConvergenceInput): WeddingPlanConverg
     tone: "attention",
     domains: ["rsvp", "seating", "budget"],
   };
-  const pending = input.guestTracking.pendingCount;
-  if (pending <= 0 && input.guestTracking.missingMealCount > 0) return {
+  const pending = count(input.guestTracking.pendingCount);
+  if (pending <= 0 && missingMeals > 0) return {
     id: "missing-meals",
-    title: `${input.guestTracking.missingMealCount} attending ${input.guestTracking.missingMealCount === 1 ? "guest needs" : "guests need"} a meal choice`,
+    title: `${missingMeals} attending ${missingMeals === 1 ? "guest needs" : "guests need"} a meal choice`,
     factLabel: "Attendance is known, but the caterer count is not complete.",
     consequenceLabel: "Resolve meal choices in Guests before treating catering numbers as ready.",
     actionLabel: "Review meal choices",
@@ -86,12 +92,14 @@ function pendingRsvpItem(input: WeddingPlanConvergenceInput): WeddingPlanConverg
 }
 
 function seatingItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceItem | null {
-  const unassigned = input.seatingPlan.unassignedAttendingCount;
+  const unassigned = count(input.seatingPlan.unassignedAttendingCount);
   if (unassigned <= 0) return null;
+  const assigned = count(input.seatingPlan.assignedSeatCount);
+  const tables = count(input.seatingPlan.tableCount);
   return {
     id: "unassigned-attending",
     title: `${unassigned} attending ${unassigned === 1 ? "guest has" : "guests have"} no chair yet`,
-    factLabel: `${input.seatingPlan.assignedSeatCount} seated across ${input.seatingPlan.tableCount} ${input.seatingPlan.tableCount === 1 ? "table" : "tables"}.`,
+    factLabel: `${assigned} seated across ${tables} ${tables === 1 ? "table" : "tables"}.`,
     consequenceLabel: "The seating plan and venue/caterer outputs remain incomplete until each confirmed guest has a place.",
     actionLabel: "Finish seating",
     menuId: "seating",
@@ -102,11 +110,20 @@ function seatingItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergence
 
 function budgetItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceItem | null {
   const budget = input.budgetTracking;
-  if (budget.budgetTargetAmount === null) return {
+  const known = count(budget.totalKnownAmount);
+  const unknowns = count(budget.unknownCount);
+  const over = count(budget.overBudgetAmount);
+  const target = typeof budget.budgetTargetAmount === "number" && Number.isFinite(budget.budgetTargetAmount) && budget.budgetTargetAmount > 0
+    ? budget.budgetTargetAmount
+    : null;
+  const remaining = typeof budget.remainingAmount === "number" && Number.isFinite(budget.remainingAmount)
+    ? budget.remainingAmount
+    : null;
+  if (target === null) return {
     id: "budget-target",
     title: "The plan does not have one budget limit yet",
-    factLabel: budget.totalKnownAmount > 0
-      ? `${money(budget.totalKnownAmount)} of known costs cannot be compared with a target.`
+    factLabel: known > 0
+      ? `${money(known)} of known costs cannot be compared with a target.`
       : "Vendor choices and guest-count changes cannot show what remains.",
     consequenceLabel: "Set one total so quote, RSVP, and category trade-offs use the same limit.",
     actionLabel: "Set the budget",
@@ -114,22 +131,22 @@ function budgetItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceI
     tone: "attention",
     domains: ["budget", "rsvp"],
   };
-  if (budget.overBudgetAmount > 0) return {
+  if (over > 0) return {
     id: "budget-over",
-    title: `The current plan is ${money(budget.overBudgetAmount)} over budget`,
-    factLabel: `Target ${money(budget.budgetTargetAmount)}; known and projected costs exceed it.`,
+    title: `The current plan is ${money(over)} over budget`,
+    factLabel: `Target ${money(target)}; known and projected costs exceed it.`,
     consequenceLabel: "Review lower-priority categories or negotiate before approving another commitment.",
     actionLabel: "Review budget trade-offs",
     menuId: "budget",
     tone: "urgent",
     domains: ["budget"],
   };
-  if (budget.unknownCount > 0) return {
+  if (unknowns > 0) return {
     id: "budget-unknowns",
-    title: `${budget.unknownCount} budget ${budget.unknownCount === 1 ? "item is" : "items are"} still unknown`,
-    factLabel: budget.remainingAmount === null
+    title: `${unknowns} budget ${unknowns === 1 ? "item is" : "items are"} still unknown`,
+    factLabel: remaining === null
       ? "The remaining amount cannot be confirmed yet."
-      : `${money(budget.remainingAmount)} remains before those unknowns are priced.`,
+      : `${money(remaining)} remains before those unknowns are priced.`,
     consequenceLabel: "Unknown fees stay unknown; they are not silently treated as zero.",
     actionLabel: "Check missing costs",
     menuId: "budget",
@@ -140,8 +157,11 @@ function budgetItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceI
 }
 
 function timelineItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceItem | null {
-  const risk = input.ganttTimeline.riskLabels.find((item) => item.severity === "blocked")
-    ?? input.ganttTimeline.riskLabels.find((item) => item.severity === "warning");
+  const risks = input.ganttTimeline.riskLabels ?? [];
+  const rows = input.ganttTimeline.rows ?? [];
+  const undated = input.ganttTimeline.undatedItems ?? [];
+  const risk = risks.find((item) => item.severity === "blocked")
+    ?? risks.find((item) => item.severity === "warning");
   if (risk) return {
     id: `timeline-risk:${risk.id}`,
     title: risk.severity === "blocked" ? "A timeline dependency needs attention" : "The timeline has a sequencing risk",
@@ -152,20 +172,22 @@ function timelineItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenc
     tone: risk.severity === "blocked" ? "urgent" : "attention",
     domains: ["timeline", "rsvp"],
   };
-  if (input.ganttTimeline.rows.length === 0) return {
+  if (rows.length === 0) return {
     id: "timeline-empty",
     title: "No dated work is visible on the timeline",
-    factLabel: `${input.ganttTimeline.undatedItems.length} ${input.ganttTimeline.undatedItems.length === 1 ? "item needs" : "items need"} a usable date or wedding window.`,
+    factLabel: undated.length > 0
+      ? `${undated.length} ${undated.length === 1 ? "item needs" : "items need"} a usable date or wedding window.`
+      : "Add the wedding date or give the first planning task a date.",
     consequenceLabel: "Without dates, the plan cannot show order, urgency, or which task blocks the next one.",
     actionLabel: "Add timeline dates",
     menuId: "timeline",
     tone: "attention",
     domains: ["timeline"],
   };
-  if (input.ganttTimeline.undatedItems.length > 0) return {
+  if (undated.length > 0) return {
     id: "timeline-undated",
-    title: `${input.ganttTimeline.undatedItems.length} plan ${input.ganttTimeline.undatedItems.length === 1 ? "item has" : "items have"} no date`,
-    factLabel: `${input.ganttTimeline.rows.length} dated ${input.ganttTimeline.rows.length === 1 ? "item is" : "items are"} already shown in order.`,
+    title: `${undated.length} plan ${undated.length === 1 ? "item has" : "items have"} no date`,
+    factLabel: `${rows.length} dated ${rows.length === 1 ? "item is" : "items are"} already shown in order.`,
     consequenceLabel: "Undated work cannot be ranked against RSVP, payment, or supplier deadlines.",
     actionLabel: "Schedule the remaining work",
     menuId: "timeline",
@@ -177,8 +199,9 @@ function timelineItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenc
 
 function coworkingItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergenceItem | null {
   const collaboration = input.collaboration;
-  if (!collaboration || collaboration.invites.length === 0) return null;
-  const expired = collaboration.invites.filter((invite) => invite.status === "expired").length;
+  const invites = collaboration?.invites ?? [];
+  if (!collaboration || invites.length === 0) return null;
+  const expired = invites.filter((invite) => invite.status === "expired").length;
   if (expired > 0) return {
     id: "coworking-expired",
     title: `${expired} partner ${expired === 1 ? "invitation has" : "invitations have"} expired`,
@@ -189,7 +212,7 @@ function coworkingItem(input: WeddingPlanConvergenceInput): WeddingPlanConvergen
     tone: "attention",
     domains: ["coworking"],
   };
-  const warning = collaboration.blockerLabels[0] ?? collaboration.warningLabels[0];
+  const warning = (collaboration.blockerLabels ?? [])[0] ?? (collaboration.warningLabels ?? [])[0];
   return warning ? {
     id: "coworking-warning",
     title: "Shared-plan access needs review",
@@ -214,16 +237,21 @@ export function buildWeddingPlanConvergenceState(input: WeddingPlanConvergenceIn
     .sort((left, right) => Number(right.tone === "urgent") - Number(left.tone === "urgent"))
     .slice(0, 4);
   const connectedFactLabels: string[] = [];
-  if (input.guestTracking.guestRowCount > 0) connectedFactLabels.push(
-    `${input.guestTracking.attendingCount} attending and ${input.guestTracking.pendingCount} pending feed RSVP, budget, and seating from one guest list.`,
+  const guestCount = count(input.guestTracking.guestRowCount);
+  const attending = count(input.guestTracking.attendingCount);
+  const pending = count(input.guestTracking.pendingCount);
+  const assigned = count(input.seatingPlan.assignedSeatCount);
+  if (guestCount > 0) connectedFactLabels.push(
+    `${attending} attending and ${pending} pending feed RSVP, budget, and seating from one guest list.`,
   );
-  if (input.seatingPlan.assignedSeatCount > 0) connectedFactLabels.push(
-    `${input.seatingPlan.assignedSeatCount} accepted seat ${input.seatingPlan.assignedSeatCount === 1 ? "assignment is" : "assignments are"} reused by seating outputs.`,
+  if (assigned > 0) connectedFactLabels.push(
+    `${assigned} accepted seat ${assigned === 1 ? "assignment is" : "assignments are"} reused by seating outputs.`,
   );
-  if (input.budgetTracking.budgetTargetAmount !== null) connectedFactLabels.push(
-    `The ${money(input.budgetTracking.budgetTargetAmount)} target is the same limit used by budget and decision trade-offs.`,
+  const target = input.budgetTracking.budgetTargetAmount;
+  if (typeof target === "number" && Number.isFinite(target) && target > 0) connectedFactLabels.push(
+    `The ${money(target)} target is the same limit used by budget and decision trade-offs.`,
   );
-  const activePartner = input.collaboration?.invites.some((invite) => invite.status === "accepted");
+  const activePartner = (input.collaboration?.invites ?? []).some((invite) => invite.status === "accepted");
   if (activePartner) connectedFactLabels.push("Accepted partners read the same scoped wedding plan rather than a copied version.");
   const attentionCount = candidates.length;
   return {

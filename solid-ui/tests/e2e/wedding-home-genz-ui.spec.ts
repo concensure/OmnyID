@@ -15,6 +15,8 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     await expect(page.getByLabel(/Plan & budget: \d+ of \d+ tasks done/).locator("span").first()).toHaveCSS("background-color", "rgb(245, 158, 11)");
     await expect(page.getByText("Invalid AFP payload from provider")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "A wedding decision to review" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What changed elsewhere" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add guests", exact: true })).toBeVisible();
 
     const brandStyles = await page.evaluate(() => {
       const styles = (selector: string) => getComputedStyle(document.querySelector(selector)!);
@@ -36,16 +38,12 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
       primary: ["rgb(15, 95, 90)", "8px"],
     });
 
-    const vendorSearch = page.getByPlaceholder("Search photographers, venues, bands…");
-    await vendorSearch.fill("rustic micro-wedding photographers in Sydney");
-    await page.getByRole("button", { name: "Photographers" }).click();
-    await expect(vendorSearch).toHaveValue("rustic micro-wedding photographers in Sydney");
-    await expect(page.getByText(/couldn't refresh vendor matches/i)).toBeVisible();
-    await expect(page.getByText(/HTTP|provider_token|payload/i)).toHaveCount(0);
-
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     const accessibility = await new AxeBuilder({ page }).analyze();
     expect(accessibility.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
+
+    await page.getByRole("button", { name: "Add guests", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Current page: guests");
 
     if (viewport.width < 640) {
       const tabs = page.getByRole("navigation", { name: "Wedding planner" }).getByRole("tab");

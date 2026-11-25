@@ -97,3 +97,15 @@ test("reports a fully connected state only when no source view needs recovery", 
   assert.equal(state.statusLabel, "Connected");
   assert.equal(state.items.length, 0);
 });
+
+test("normalizes partial legacy projections instead of throwing during home recovery", () => {
+  const state = buildWeddingPlanConvergenceState({
+    guestTracking: { guestRowCount: 0, attendingCount: 0, pendingCount: 0 },
+    seatingPlan: { assignedSeatCount: 0, unassignedAttendingCount: 0 },
+    budgetTracking: { budgetTargetAmount: 60_000, remainingAmount: 45_000, totalKnownAmount: 15_000 },
+    ganttTimeline: { rows: [{ id: "venue", title: "Choose a venue" }], undatedItems: [] },
+  } as unknown as WeddingPlanConvergenceInput);
+  assert.equal(state.items.some((item) => item.id === "guest-list-empty"), true);
+  assert.equal(state.items.some((item) => item.id.startsWith("timeline-risk:")), false);
+  assert.match(state.connectedFactLabels[0] ?? "", /\$60,000 target/);
+});

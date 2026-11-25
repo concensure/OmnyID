@@ -31,6 +31,7 @@ tasks:
       - audited the released RSVP invitation website, seating, Budget and coworking slices; retained their canonical AFP and revision authorities and limited this task to the genuine cross-view explanation and recovery gap
       - added a read-only connected-plan projection and Wedding home card for empty/pending guest state, catering exposure, missing meals, unseated attendees, budget target/unknown/overrun state, timeline risks and expired partner invitations
       - focused convergence tests, TypeScript, both line budgets, all 2471 Wedding tests, all 95 public/security pages and the 1888-module production Workspace build pass in the development worktree
+      - responsive fixture review found and fixed a partial-legacy-payload blank-home risk; absent newer arrays/counts now normalize fail-safe, and 320/390/1280 px overflow plus serious/critical Axe checks pass
 
   - id: WED-418
     title: Complete privacy-bounded seating plan imports guest access safety checks and collaborator roles
