@@ -4757,10 +4757,12 @@ export const postAgentMessage = (body: {
     bodyJson: body,
   }).then(normalizeOkResponse);
 
+export type WeddingPartnerMembershipRole = "owner" | "co_owner" | "seating_editor" | "seating_viewer";
+
 export type WeddingPartnerMember = {
   user_id: string;
   display_name: string;
-  role: "owner" | "co_owner";
+  role: WeddingPartnerMembershipRole;
   membership_revision: number;
   joined_at: string;
 };
@@ -4772,6 +4774,7 @@ export type WeddingPartnerInviteSummary = {
   expires_at: string;
   accepted_at?: string | null;
   revoked_at?: string | null;
+  role: Exclude<WeddingPartnerMembershipRole, "owner">;
 };
 
 export type WeddingPartnerScope = {
@@ -4779,7 +4782,7 @@ export type WeddingPartnerScope = {
   wedding_plan_id: string;
   response_workspace_id: string;
   member_user_id: string;
-  role: "owner" | "co_owner";
+  role: WeddingPartnerMembershipRole;
   membership_revision: number;
   cache_namespace: string;
 };
@@ -4806,14 +4809,14 @@ const weddingPartnerScopeQuery = (weddingPlanId: string, responseWorkspaceId: st
 export const listWeddingPartnerMembers = (weddingPlanId: string, responseWorkspaceId: string) =>
   apiFetch<{ scope: WeddingPartnerScope; members: WeddingPartnerMember[]; invites: WeddingPartnerInviteSummary[] }>(`/wedding/partners?${weddingPartnerScopeQuery(weddingPlanId, responseWorkspaceId)}`);
 
-export const inviteWeddingPartner = (input: { weddingPlanId: string; responseWorkspaceId: string; email: string }) =>
-  apiFetch<{ invite_id: string; invite_url: string; delivered: boolean; expires_in_days: number }>("/wedding/partners/invites", {
+export const inviteWeddingPartner = (input: { weddingPlanId: string; responseWorkspaceId: string; email: string; role?: Exclude<WeddingPartnerMembershipRole, "owner"> }) =>
+  apiFetch<{ invite_id: string; invite_url: string; delivered: boolean; expires_in_days: number; expires_at: string; role: Exclude<WeddingPartnerMembershipRole, "owner"> }>("/wedding/partners/invites", {
     method: "POST",
-    bodyJson: { wedding_plan_id: input.weddingPlanId, response_workspace_id: input.responseWorkspaceId, email: input.email },
+    bodyJson: { wedding_plan_id: input.weddingPlanId, response_workspace_id: input.responseWorkspaceId, email: input.email, role: input.role ?? "co_owner" },
   });
 
 export const acceptWeddingPartnerInvite = (token: string) =>
-  apiFetch<{ accepted: boolean; wedding_plan_id: string; response_workspace_id: string }>("/wedding/partners/invites/accept", {
+  apiFetch<{ accepted: boolean; wedding_plan_id: string; response_workspace_id: string; role: Exclude<WeddingPartnerMembershipRole, "owner"> }>("/wedding/partners/invites/accept", {
     method: "POST",
     bodyJson: { token },
   });

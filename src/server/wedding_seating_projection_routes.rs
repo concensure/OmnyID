@@ -8,7 +8,7 @@
 use super::{
     AppState, RateLimitPolicy, auth::authenticated_user, authenticated_rate_limit_key,
     enforce_rate_limit, proto_to_app, status_to_http, store_private_app_message,
-    wedding_scope::resolve_wedding_scope,
+    wedding_scope::resolve_wedding_seating_scope,
 };
 use crate::message::AFPMessage;
 use axum::{
@@ -79,6 +79,55 @@ fn reference_matches(message: &AFPMessage, reference_type: &str, target: &str) -
         string(reference, "type") == Some(reference_type)
             && string(reference, "target") == Some(target)
     })
+}
+
+fn valid_venue_plan(value: Option<&Value>) -> bool {
+    let Some(value) = value else { return true };
+    if value.is_null() {
+        return true;
+    }
+    let Some(plan) = value.as_object() else {
+        return false;
+    };
+    let Some(calibration) = plan.get("calibration").and_then(Value::as_object) else {
+        return false;
+    };
+    let bounded = |key: &str, minimum: f64, maximum: f64| {
+        calibration
+            .get(key)
+            .and_then(Value::as_f64)
+            .is_some_and(|number| number.is_finite() && number >= minimum && number <= maximum)
+    };
+    let attachment_id = plan.get("attachmentId").and_then(Value::as_str).unwrap_or("");
+    let upload_message_id = plan
+        .get("uploadMessageId")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let sha256 = plan.get("sha256").and_then(Value::as_str).unwrap_or("");
+    let preview_url = plan
+        .get("previewUrl")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    !attachment_id.is_empty()
+        && attachment_id.len() <= 160
+        && !upload_message_id.is_empty()
+        && upload_message_id.len() <= 160
+        && sha256.len() == 64
+        && sha256.chars().all(|value| value.is_ascii_hexdigit())
+        && (preview_url.is_empty() || preview_url.starts_with("/attachments/"))
+        && preview_url.len() <= 4096
+        && bounded("startX", 0.0, 100.0)
+        && bounded("startY", 0.0, 100.0)
+        && bounded("endX", 0.0, 100.0)
+        && bounded("endY", 0.0, 100.0)
+        && calibration.get("confirmed").and_then(Value::as_bool) == Some(true)
+        && bounded("knownDistanceMeters", 0.1, 500.0)
+        && plan
+            .get("planningThresholdMeters")
+            .and_then(Value::as_f64)
+            .is_some_and(|number| number.is_finite() && (0.2..=10.0).contains(&number))
+        && plan.get("retentionLabel").and_then(Value::as_str)
+            == Some("account_file_until_deleted")
 }
 
 fn seating_artifact_id(message: &AFPMessage) -> Option<String> {
@@ -183,6 +232,7 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
                     .get("assignments")
                     .and_then(Value::as_array)
                     .is_some_and(|assignments| !assignments.is_empty())
+                && valid_venue_plan(message.content.get("venue_plan"))
         }
         "wedding_seating_draft_archive" => {
             let action = string(&message.content, "archive_action").unwrap_or("hide");
@@ -263,7 +313,7 @@ async fn list_http(
     Query(query): Query<SeatingProjectionQuery>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
     let actor = authenticated_user(&state.db, &headers).await?;
-    let scope = resolve_wedding_scope(
+    let scope = resolve_wedding_seating_scope(
         &state.db,
         &actor.id,
         &query.wedding_plan_id,
@@ -316,13 +366,19 @@ async fn store_http(
     )
     .await?;
     let actor = authenticated_user(&state.db, &headers).await?;
-    let scope = resolve_wedding_scope(
+    let scope = resolve_wedding_seating_scope(
         &state.db,
         &actor.id,
         &request.wedding_plan_id,
         &request.response_workspace_id,
     )
     .await?;
+    if scope.role == "seating_viewer" {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "This seating collaborator has view-only access.".into(),
+        ));
+    }
     if !is_seating_projection(
         &request.message,
         &scope.wedding_plan_id,
@@ -517,5 +573,29 @@ mod tests {
             "plan-one",
             "workspace-one"
         ));
+    }
+
+    #[test]
+    fn calibrated_plan_requires_explicit_scale_confirmation_and_no_compliance_flag() {
+        let plan = json!({
+            "attachmentId": "attachment-one",
+            "uploadMessageId": "message-one",
+            "sha256": "a".repeat(64),
+            "previewUrl": "/attachments/attachment-one?token=private",
+            "calibration": {
+                "startX": 10.0, "startY": 10.0, "endX": 50.0, "endY": 10.0,
+                "knownDistanceMeters": 8.0, "confirmed": true
+            },
+            "planningThresholdMeters": 1.2,
+            "retentionLabel": "account_file_until_deleted"
+        });
+        assert!(valid_venue_plan(Some(&plan)));
+        let mut unconfirmed = plan.clone();
+        unconfirmed["calibration"]["confirmed"] = json!(false);
+        assert!(!valid_venue_plan(Some(&unconfirmed)));
+        let mut guessed_url = plan.clone();
+        guessed_url["previewUrl"] = json!("https://public.example/plan.png");
+        assert!(!valid_venue_plan(Some(&guessed_url)));
+        assert!(plan.get("compliant").is_none());
     }
 }

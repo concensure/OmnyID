@@ -58,13 +58,19 @@ export function WeddingCollaborationAccessCard(props: {
   const [reviewingContacts, setReviewingContacts] = createSignal(false);
   const [sharingNotice, setSharingNotice] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false);
-  const journey = createMemo(() => buildWeddingCoworkingJourneyState({ members: members(), invites: invites() }));
+  const generalMembers = createMemo(() => members().filter((member) => member.role === "owner" || member.role === "co_owner"));
+  const partnerInvites = createMemo(() => invites().filter((invite) => invite.role === "co_owner"));
+  const journey = createMemo(() => buildWeddingCoworkingJourneyState({
+    members: generalMembers()
+      .map((member) => ({ display_name: member.display_name, role: member.role as "owner" | "co_owner" })),
+    invites: partnerInvites(),
+  }));
   const contacts = createMemo(() => loadContacts(props.contactUserId));
   const contactRoles = createMemo(() => Array.from(new Set(contacts().flatMap((contact) => contact.roles ?? []))).sort());
   const visibleContacts = createMemo(() => contactRoleFilter() === "all"
     ? contacts()
     : contacts().filter((contact) => (contact.roles ?? []).includes(contactRoleFilter())));
-  const sharingRecipients = createMemo(() => members().filter((member) => member.user_id !== scope()?.member_user_id));
+  const sharingRecipients = createMemo(() => generalMembers().filter((member) => member.user_id !== scope()?.member_user_id));
   const selectedRecipientName = createMemo(() => sharingRecipients().find((member) => member.user_id === selectedRecipient())?.display_name ?? "your partner");
   const selectedContactDrafts = createMemo(() => buildWeddingSharedContactDrafts(
     contacts(),
@@ -83,7 +89,7 @@ export function WeddingCollaborationAccessCard(props: {
       setScope(response.scope);
       setSharedWithMe(sharedContacts.contacts);
       setSharedByMe(sharedContacts.shared_by_me ?? []);
-      const recipient = response.members.find((member) => member.user_id !== response.scope.member_user_id);
+      const recipient = response.members.find((member) => member.role === "co_owner" && member.user_id !== response.scope.member_user_id);
       if (recipient && !selectedRecipient()) setSelectedRecipient(recipient.user_id);
     } catch {
       // The plan may not have a sharing membership until its first invitation.
@@ -261,11 +267,11 @@ export function WeddingCollaborationAccessCard(props: {
           <li class="rounded-xl border border-sky-100 bg-sky-50/60 p-2 text-xs leading-5 text-sky-950/75"><strong class="block text-sky-950">Then</strong>{journey().followingStep}</li>
         </ol>
       </section>
-      <Show when={members().length > 0}>
+      <Show when={generalMembers().length > 0}>
         <div class="mt-3 rounded-2xl border border-sky-100 bg-white/75 p-3">
           <p class="text-sm font-semibold text-sky-950">People sharing this Wedding</p>
           <div class="mt-2 space-y-2">
-            <For each={members()}>
+            <For each={generalMembers()}>
               {(member) => (
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-100 bg-sky-50/60 px-3 py-2">
                   <div>
@@ -288,12 +294,12 @@ export function WeddingCollaborationAccessCard(props: {
           </Show>
         </div>
       </Show>
-      <Show when={scope()?.role === "owner" && invites().length > 0}>
+      <Show when={scope()?.role === "owner" && partnerInvites().length > 0}>
         <div class="mt-3 rounded-2xl border border-sky-100 bg-white/75 p-3">
           <p class="text-sm font-semibold text-sky-950">Partner invitation history</p>
           <p class="mt-1 text-xs leading-5 text-sky-950/70">Email addresses are deliberately not retained here. Expired links never grant access; send a fresh invitation only after confirming the recipient.</p>
           <div class="mt-2 space-y-2">
-            <For each={invites()}>
+            <For each={partnerInvites()}>
               {(invite) => {
                 const label = () => invite.status === "pending"
                   ? "Awaiting response"

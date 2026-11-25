@@ -5,12 +5,13 @@ use super::wedding_rsvp_response_routes::{
 use super::{
     AppState, RateLimitPolicy,
     auth::{authenticated_user, public_rate_limit_key},
-    authenticated_rate_limit_key, enforce_rate_limit,
+    authenticated_rate_limit_key, enforce_rate_limit, proto_to_app,
     wedding_scope::resolve_wedding_scope,
 };
 use crate::db::{
     WeddingRsvpCapabilityGrantCreate, WeddingRsvpCapabilityGrantRotation,
-    WeddingRsvpCapabilityGrantSummary,
+    WeddingRsvpCapabilityGrantSummary, WeddingRsvpCapabilityScope,
+    WeddingRsvpCapabilitySeatAssignment,
 };
 use axum::{
     Json, Router,
@@ -104,6 +105,120 @@ fn store_error(error: sqlx::Error) -> (StatusCode, String) {
         StatusCode::SERVICE_UNAVAILABLE,
         "RSVP invitations are temporarily unavailable.".into(),
     )
+}
+
+fn seat_assignment_for_person(
+    assignments: &[serde_json::Value],
+    person_id: &str,
+    seating_revision: i64,
+) -> Option<WeddingRsvpCapabilitySeatAssignment> {
+    let assignment = assignments.iter().find(|assignment| {
+        assignment.get("personId").and_then(serde_json::Value::as_str) == Some(person_id)
+    })?;
+    let table_label = assignment
+        .get("tableLabel")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or("Assigned table")
+        .chars()
+        .take(80)
+        .collect::<String>();
+    let seat_label = assignment
+        .get("seatId")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(|value| {
+            value
+                .rsplit(':')
+                .next()
+                .unwrap_or(value)
+                .replace('-', " ")
+                .chars()
+                .take(40)
+                .collect::<String>()
+        });
+    Some(WeddingRsvpCapabilitySeatAssignment {
+        table_label,
+        seat_label,
+        seating_revision,
+    })
+}
+
+async fn attach_scoped_seat_assignments(
+    state: &AppState,
+    scope: &mut WeddingRsvpCapabilityScope,
+) -> Result<(), (StatusCode, String)> {
+    let messages = state
+        .db
+        .list_private_messages_by_supertags(
+            &scope.owner_user_id,
+            &["wedding_seating".to_string()],
+            None,
+            true,
+            250,
+            0,
+        )
+        .await
+        .map_err(store_error)?;
+    let latest = messages
+        .into_iter()
+        .map(proto_to_app)
+        .filter(|message| {
+            message.kind.as_deref() == Some("wedding_seating_optimization")
+                && message.subtype.as_deref() == Some("wedding_seating_optimization")
+                && message.metadata.as_ref().is_some_and(|metadata| {
+                    metadata
+                        .get("weddingPlanId")
+                        .or_else(|| metadata.get("wedding_plan_id"))
+                        .and_then(serde_json::Value::as_str)
+                        == Some(scope.wedding_plan_id.as_str())
+                        && metadata
+                            .get("responseWorkspaceId")
+                            .or_else(|| metadata.get("response_workspace_id"))
+                            .and_then(serde_json::Value::as_str)
+                            == Some(scope.response_workspace_id.as_str())
+                })
+        })
+        .max_by_key(|message| {
+            message
+                .metadata
+                .as_ref()
+                .and_then(|metadata| {
+                    metadata
+                        .get("seatingRevision")
+                        .or_else(|| metadata.get("seating_revision"))
+                })
+                .and_then(serde_json::Value::as_i64)
+                .unwrap_or(1)
+        });
+    let Some(message) = latest else { return Ok(()) };
+    let revision = message
+        .metadata
+        .as_ref()
+        .and_then(|metadata| {
+            metadata
+                .get("seatingRevision")
+                .or_else(|| metadata.get("seating_revision"))
+        })
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or(1);
+    let Some(assignments) = message
+        .content
+        .get("assignments")
+        .and_then(serde_json::Value::as_array)
+    else {
+        return Ok(());
+    };
+    for invitation in &mut scope.invitations {
+        invitation.seat_assignment = seat_assignment_for_person(
+            assignments,
+            &invitation.person_id,
+            revision,
+        );
+    }
+    Ok(())
 }
 
 pub(crate) fn token_digest(token: &str) -> Option<String> {
@@ -420,12 +535,13 @@ async fn open_http(
     if !pilot_user_allowed(&owner_user_id) {
         return Err(unavailable());
     }
-    let scope = state
+    let mut scope = state
         .db
         .open_wedding_rsvp_capability(&digest)
         .await
         .map_err(store_error)?
         .ok_or_else(unavailable)?;
+    attach_scoped_seat_assignments(&state, &mut scope).await?;
     Ok(([(CACHE_CONTROL, "private, no-store")], Json(scope)))
 }
 
@@ -539,7 +655,8 @@ async fn respond_http(
 
 #[cfg(test)]
 mod tests {
-    use super::pilot_user_allowed_for;
+    use super::{pilot_user_allowed_for, seat_assignment_for_person};
+    use serde_json::json;
 
     #[test]
     fn rsvp_pilot_requires_the_global_switch() {
@@ -564,5 +681,20 @@ mod tests {
     fn empty_pilot_list_preserves_an_explicit_full_rollout() {
         assert!(pilot_user_allowed_for(true, None, "couple-a"));
         assert!(pilot_user_allowed_for(true, Some("  "), "couple-a"));
+    }
+
+    #[test]
+    fn seat_finder_matches_only_the_capability_person_id() {
+        let assignments = vec![
+            json!({"personId":"guest-anne","personLabel":"Anne","tableLabel":"Table 4","seatId":"table-4:seat-2"}),
+            json!({"personId":"guest-annette","personLabel":"Annette","tableLabel":"Table 9","seatId":"table-9:seat-1"}),
+        ];
+        let exact =
+            seat_assignment_for_person(&assignments, "guest-anne", 7).expect("exact person");
+        assert_eq!(exact.table_label, "Table 4");
+        assert_eq!(exact.seat_label.as_deref(), Some("seat 2"));
+        assert_eq!(exact.seating_revision, 7);
+        assert!(seat_assignment_for_person(&assignments, "anne", 7).is_none());
+        assert!(seat_assignment_for_person(&assignments, "guest-ann", 7).is_none());
     }
 }

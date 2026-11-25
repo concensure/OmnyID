@@ -4931,3 +4931,28 @@ from one accepted seating fingerprint and carry source workspace, generated time
 outstanding-change status. Venue output excludes guest names; private notes are never
 projected to any output. Public fuzzy-name/QR lookup is excluded because a name is
 not authority; any future guest view must reuse revocable per-guest capabilities.
+
+## 2026-11-25 — Calibrated seating extensions stay capability- and evidence-bounded (WED-418)
+
+A venue plan is an existing private account file referenced from the current
+`wedding_seating_optimization` revision by attachment/message identity and SHA-256.
+The client must record two points and a known real distance before scale is valid.
+Signed download URLs are minted on demand and never persisted in AFP. Derived
+distances are centre-to-centre estimates only; venue confirmation is provenance,
+not a fire, aisle, accessibility, capacity, venue or legal compliance certificate.
+
+PDF selectable text, DOCX text and XLSX rows enter the existing reviewed Wedding
+import/synthesis flow. Unsupported legacy DOC and non-selectable PDF input remain
+traceable with warnings. A document parser never creates a table or chair assignment.
+
+The seat finder is a minimum-necessary projection inside the existing revocable
+household RSVP capability and protected QR/link. It uses exact invitation person IDs
+and the latest canonical seating revision. There is no public name endpoint, fuzzy
+match or query selector that expands authority.
+
+`seating_editor` and `seating_viewer` extend the existing Wedding membership,
+invitation, expiry and revocation lifecycle. They resolve only in the seating route;
+general Wedding bootstrap, contacts, guest data, files, budget and vendor routes
+reject them. Editors append through the same expected-revision seating command;
+viewers cannot write. Venue-file controls remain owner-only until a separately
+audited attachment grant exists.

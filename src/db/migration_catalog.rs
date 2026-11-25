@@ -904,4 +904,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Opaque public projection and idempotent command receipts for AFP-backed Wedding RSVP invitation sites",
         include_str!("../../postgres/migrations/0177_wedding_rsvp_invitation_sites.sql"),
     ),
+    (
+        "0178_wedding_seating_collaborator_roles",
+        "Least-privilege editor and viewer roles limited to canonical Wedding seating projections",
+        include_str!("../../postgres/migrations/0178_wedding_seating_collaborator_roles.sql"),
+    ),
 ];

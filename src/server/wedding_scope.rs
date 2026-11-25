@@ -91,12 +91,16 @@ pub(super) async fn resolve_wedding_scope(
     .await
     .map_err(store_error)?
     {
+        let role: String = row.get("role");
+        if matches!(role.as_str(), "seating_editor" | "seating_viewer") {
+            return Err(unavailable());
+        }
         return Ok(WeddingScope {
             owner_user_id: row.get("wedding_owner_user_id"),
             wedding_plan_id: plan,
             response_workspace_id: workspace,
             member_user_id: member_user_id.to_string(),
-            role: row.get("role"),
+            role,
             membership_revision: row.get("membership_revision"),
         });
     }
@@ -167,6 +171,47 @@ pub(super) async fn resolve_wedding_scope(
     })
 }
 
+pub(super) async fn resolve_wedding_seating_scope(
+    db: &Db,
+    member_user_id: &str,
+    wedding_plan_id: &str,
+    response_workspace_id: &str,
+) -> Result<WeddingScope, (StatusCode, String)> {
+    let plan = clean_scope_id(wedding_plan_id);
+    let workspace = clean_scope_id(response_workspace_id);
+    if !valid_scope_id(&plan) || !valid_scope_id(&workspace) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Choose a valid Wedding plan.".into(),
+        ));
+    }
+    if let Some(row) = sqlx::query(
+        "SELECT wedding_owner_user_id,role,membership_revision
+           FROM wedding_plan_memberships
+          WHERE wedding_plan_id=$1 AND response_workspace_id=$2
+            AND member_user_id=$3 AND status='active'
+            AND role IN ('owner','co_owner','seating_editor','seating_viewer')
+          LIMIT 1",
+    )
+    .bind(&plan)
+    .bind(&workspace)
+    .bind(member_user_id)
+    .fetch_optional(&db.pool)
+    .await
+    .map_err(store_error)?
+    {
+        return Ok(WeddingScope {
+            owner_user_id: row.get("wedding_owner_user_id"),
+            wedding_plan_id: plan,
+            response_workspace_id: workspace,
+            member_user_id: member_user_id.to_string(),
+            role: row.get("role"),
+            membership_revision: row.get("membership_revision"),
+        });
+    }
+    resolve_wedding_scope(db, member_user_id, &plan, &workspace).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -185,5 +230,15 @@ mod tests {
         };
         assert_eq!(scope.cache_namespace(), "wedding:owner:plan:workspace:4");
         assert!(!scope.can_manage_membership());
+    }
+
+    #[test]
+    fn seating_roles_are_isolated_from_general_wedding_scope() {
+        let source = include_str!("wedding_scope.rs");
+        assert!(source
+            .contains("matches!(role.as_str(), \"seating_editor\" | \"seating_viewer\")"));
+        assert!(
+            source.contains("role IN ('owner','co_owner','seating_editor','seating_viewer')")
+        );
     }
 }

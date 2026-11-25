@@ -6,6 +6,7 @@ import {
   weddingSemanticUiObjectFromUnknown,
   weddingSemanticUiObjectsFromAfpLikeMessage,
 } from "@/lib/weddingSemanticUiState";
+import { weddingSeatingVenuePlanFromValue, weddingSeatingVenuePlanLedgerValue } from "@/lib/weddingSeatingVenuePlanState";
 
 export type WeddingSeatingOptimizationNeed =
   | "wheelchair"
@@ -69,6 +70,27 @@ export type WeddingSeatingFloorFeature = {
   rotation: number;
 };
 
+export type WeddingSeatingVenuePlan = {
+  attachmentId: string;
+  uploadMessageId: string;
+  fileName: string;
+  mimeType: string;
+  sha256: string;
+  previewUrl: string;
+  calibration: {
+    startX: number;
+    startY: number;
+    endX: number;
+    endY: number;
+    knownDistanceMeters: number;
+    recordedAt: string;
+    confirmed: boolean;
+  };
+  planningThresholdMeters: number;
+  venueConfirmedAt?: string | null;
+  retentionLabel: "account_file_until_deleted";
+};
+
 export type WeddingSeatingOptimizationHardViolation = {
   type: "table_capacity" | "conflict_same_table" | "accessibility_table_required" | "child_without_guardian" | "manual_placement_unavailable" | "required_table_feature" | "required_together_separate";
   personId?: string | null;
@@ -100,6 +122,7 @@ export type WeddingSeatingOptimizationResult = {
   assignments: WeddingSeatingOptimizationAssignment[];
   tableLayout?: WeddingSeatingTableLayout[];
   floorFeatures?: WeddingSeatingFloorFeature[];
+  venuePlan?: WeddingSeatingVenuePlan | null;
   totalScore: number;
   hardViolations: WeddingSeatingOptimizationHardViolation[];
   softSignals: WeddingSeatingOptimizationSoftSignal[];
@@ -429,7 +452,7 @@ export function buildWeddingSeatingOptimizationResult(input: {
   };
 }
 
-export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures">>): string {
+export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures" | "venuePlan">>): string {
   const assignmentPart = input.assignments
     .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}`)
     .join("|");
@@ -439,7 +462,19 @@ export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeating
   const floorPart = (input.floorFeatures ?? [])
     .map((floor) => `${floor.id}:${floor.x}:${floor.y}:${floor.width}:${floor.height}:${floor.rotation}`)
     .join("|");
-  const geometryPart = [layoutPart, floorPart].filter(Boolean).join("#");
+  const plan = input.venuePlan;
+  const planPart = plan ? [
+    plan.sha256,
+    plan.calibration.startX,
+    plan.calibration.startY,
+    plan.calibration.endX,
+    plan.calibration.endY,
+    plan.calibration.knownDistanceMeters,
+    plan.calibration.confirmed ? "calibrated" : "uncalibrated",
+    plan.planningThresholdMeters,
+    plan.venueConfirmedAt ?? "unconfirmed",
+  ].join(":") : "";
+  const geometryPart = [layoutPart, floorPart, planPart].filter(Boolean).join("#");
   return geometryPart ? `${assignmentPart}#${geometryPart}` : assignmentPart;
 }
 
@@ -804,6 +839,7 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       assignments: input.result.assignments,
       table_layout: input.result.tableLayout ?? [],
       floor_features: input.result.floorFeatures ?? [],
+      venue_plan: weddingSeatingVenuePlanLedgerValue(input.result.venuePlan),
       total_score: input.result.totalScore,
       hard_violations: input.result.hardViolations,
       soft_signals: input.result.softSignals,
@@ -903,6 +939,7 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
   const floorFeatures = Array.isArray(content.floor_features)
     ? content.floor_features.map(floorFeatureFromValue).filter((item): item is WeddingSeatingFloorFeature => item !== null).slice(0, 8)
     : [];
+  const venuePlan = weddingSeatingVenuePlanFromValue(content.venue_plan);
   const hardViolations = Array.isArray(content.hard_violations)
     ? content.hard_violations.map(violationFromValue).filter((item): item is WeddingSeatingOptimizationHardViolation => item !== null)
     : [];
@@ -918,6 +955,7 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
     assignments,
     tableLayout,
     floorFeatures,
+    venuePlan,
     totalScore: numeric(content.total_score) || assignments.reduce((total, assignment) => total + assignment.score, 0),
     hardViolations,
     softSignals,

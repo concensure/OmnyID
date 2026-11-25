@@ -1,7 +1,7 @@
 # OmnyID Wedding living seating decision engine specification
 
-Status: WED-414 and bounded WED-417 continuation released to Oracle
-Implementation work items: WED-414, WED-417
+Status: WED-414 and WED-417 released; WED-418 accuracy/privacy continuation in progress
+Implementation work items: WED-414, WED-417, WED-418
 Research inputs: `seating plan painpoint research.md` and
 `lovelyseating research.md`
 
@@ -56,11 +56,11 @@ re-optimisation; bounded RSVP-change review; general undo/redo and accepted revi
 restore; and complete print finders/place-card outputs. These are enhancements to
 the current seating projection, not reasons to create a parallel editor.
 
-Calibrated venue-plan upload is deferred until file privacy, scale accuracy and
-retention are specified. Walkway and capacity indicators may be planning warnings
-only; they must never be described as fire, venue, accessibility or regulatory
-certification. Broad document parsing must feed the existing guest import review and
-must never write seating assignments directly.
+WED-418 defines calibrated venue-plan privacy, scale accuracy and retention below.
+Walkway and capacity indicators remain planning warnings only; they must never be
+described as fire, venue, accessibility or regulatory certification. Broad document
+parsing feeds the existing guest import review and never writes seating assignments
+directly.
 
 ## Existing authorities to extend
 
@@ -116,8 +116,45 @@ canvas is a surveyed venue plan:
 - The couple can turn either aid off. Manual positions, stable chairs, Undo/Redo,
   revision restore, 3D projection and approval boundaries remain unchanged.
 
-Calibrated uploads still require a separate contract covering source-file privacy,
-retention, scale calibration, accuracy evidence and venue confirmation.
+WED-418 supplies the separate contract for calibrated uploads, reviewed document
+imports, private seat finding and seating-only collaboration.
+
+## WED-418 accuracy, privacy and access continuation
+
+WED-418 closes the deliberately deferred workflows without weakening the existing
+AFP, RSVP or account boundaries:
+
+- **Calibrated venue plan.** PNG, JPEG, WebP and PDF sources use the existing private
+  file service, malware gate and account-file retention policy. The seating revision
+  records the source attachment/message identity, SHA-256 digest, two normalised
+  calibration points, the couple-entered real distance,
+  the planning threshold and optional venue-check time. Signed preview URLs are
+  minted on demand and never persisted in AFP. A scale is invalid until the
+  couple explicitly records it. Replacing or removing the plan does not silently
+  delete the account file; deletion remains a Files action.
+- **Evidence-labelled measurements.** Table-pair checks are deterministic
+  centre-to-centre estimates from the saved coordinates and calibration. “Venue
+  measurement checked” records provenance only. It is never a fire, aisle,
+  accessibility, capacity, venue or legal certificate.
+- **Reviewed document import.** XLSX continues through the existing bounded guest
+  import review. PDF selectable text and DOCX text are extracted locally into the
+  same reviewed import/synthesis pipeline. Scanned PDFs and legacy DOC files are
+  retained with an explicit parser warning; no parser creates a chair assignment.
+- **Private QR seat finder.** The already revocable, rate-limited household RSVP
+  capability and its protected-link QR may disclose the exact capability guest's
+  table/chair from the latest accepted seating revision. It does not add a name
+  endpoint, substring match or public directory. Revocation removes RSVP and seat
+  access together.
+- **Seating-only collaboration.** The existing Wedding membership and invitation
+  lifecycle gains `seating_editor` and `seating_viewer`. Both resolve only through
+  the seating projection scope. Editors may append an expected-revision seating
+  update; viewers cannot write. Neither role enters normal Wedding bootstrap,
+  contact, guest, budget, vendor, file or account routes. Owners can revoke the same
+  membership at any time.
+
+The seating-only editor receives the current placement identities required to edit
+the seating projection, not guest profiles or private constraints. Venue-plan file
+controls remain owner-only until a separately audited attachment grant exists.
 
 ## Canonical AFP additions
 
@@ -231,10 +268,12 @@ Every export states the source revision and whether outstanding changes exist.
 Preparing or downloading an output records evidence separately from sending it.
 External send remains approval-gated.
 
-Public QR “find your seat” is out of the initial WED-414 release. If later added, it
-must use a revocable guest capability and disclose only that guest’s assignment; a
-table number, name search or `?g=` selector alone grants no authority. Fuzzy public
-name search is not an acceptable identity check.
+Public QR “find your seat” was out of WED-414. WED-418 adds it only as a projection
+inside the existing revocable household RSVP capability: the protected QR/link is
+the authority, only invitation person IDs in that capability are matched, and only
+their assignment is returned. A table number, name, fuzzy substring or `?g=` selector
+alone grants no authority. Fuzzy public name search is not an acceptable identity
+check and is not implemented.
 
 ## Workflow 4 — recover and compare edits
 

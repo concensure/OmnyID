@@ -61,6 +61,15 @@ pub struct WeddingRsvpCapabilityInvitation {
     pub name_pending: bool,
     pub seat_requirement: String,
     pub meal_requirement: String,
+    #[serde(default)]
+    pub seat_assignment: Option<WeddingRsvpCapabilitySeatAssignment>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct WeddingRsvpCapabilitySeatAssignment {
+    pub table_label: String,
+    pub seat_label: Option<String>,
+    pub seating_revision: i64,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -90,6 +99,12 @@ pub struct WeddingRsvpCapabilityLatestResponse {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct WeddingRsvpCapabilityScope {
+    #[serde(skip)]
+    pub owner_user_id: String,
+    #[serde(skip)]
+    pub wedding_plan_id: String,
+    #[serde(skip)]
+    pub response_workspace_id: String,
     pub capability_id: String,
     pub household_id: String,
     pub host_label: String,
@@ -333,6 +348,7 @@ async fn invitation_scope(
                 .and_then(Value::as_str)
                 .unwrap_or("unknown")
                 .to_string(),
+            seat_assignment: None,
         });
     }
     Ok(Some(projected))
@@ -1059,6 +1075,9 @@ impl Db {
         .await?;
         tx.commit().await?;
         Ok(Some(WeddingRsvpCapabilityScope {
+            owner_user_id,
+            wedding_plan_id,
+            response_workspace_id,
             capability_id: grant_id,
             household_id,
             host_label,

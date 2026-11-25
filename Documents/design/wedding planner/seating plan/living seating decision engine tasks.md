@@ -1,7 +1,7 @@
 # OmnyID Wedding living seating decision engine tasks
 
-Status: released to Oracle with bounded later gaps explicitly deferred
-Work item: WED-414  
+Status: WED-414/WED-417 released; WED-418 continuation in progress
+Work items: WED-414, WED-417, WED-418
 Owner: Codex
 Depends on: WED-411, WED-412, WED-413
 
@@ -169,20 +169,20 @@ unapproved seating mutation.
 Acceptance: unsaved mistakes are reversible, accepted history is inspectable, and a
 restore appends a new canonical revision without erasing any old revision.
 
-## Deferred Lovely Seating gaps
+## Lovely Seating gap disposition
 
-- [-] Calibrated venue-plan upload, real-world scale and broader room objects wait
-  for a separate privacy, retention and accuracy contract.
+- [x] WED-418 adds private calibrated venue-plan upload and real-world scale under a
+  source/retention/accuracy contract. It does not claim surveyed or compliant output.
 - [x] WED-417 adds optional snap/alignment and uncalibrated close-table planning aids
   on the existing canvas. Exact-SHA local, staging and Oracle evidence passed;
   the UI makes no regulatory, fire-safety, venue or accessibility compliance claim.
-- [-] Broad Excel/Word/PDF parsing may enhance the existing reviewed guest import;
-  it may not assign chairs directly.
-- [-] Public QR/name-search seat finding is rejected for this phase. Any future
-  guest lookup must use the existing revocable per-guest capability, not fuzzy name
-  matching as authentication.
-- [-] Seating-specific editor/viewer grants wait for an explicit least-privilege
-  extension of current partner/family sharing; no second collaborator model.
+- [x] XLSX, PDF and DOCX enhance the existing reviewed import. Legacy DOC and scanned
+  PDFs produce explicit warnings; none assign chairs directly.
+- [x] The protected RSVP QR/link now projects the authorised household's exact seats.
+  Public/fuzzy name lookup remains rejected rather than being treated as identity.
+- [x] Existing partner membership/invitation lifecycle now supports explicit
+  seating-editor and seating-viewer grants with server-enforced least privilege,
+  revocation and no second collaborator model.
 
 ## Phase 7 — staged Oracle rollout
 
@@ -216,3 +216,27 @@ rewriting AFP history or losing accepted assignments.
 
 Acceptance: the aids reduce repetitive table placement work, can be disabled, save
 only through the current seating revision, and never claim a real-world clearance.
+
+## Phase 9 — WED-418 calibrated/private extensions
+
+- [x] Add private PDF/image venue-plan upload through the existing file authority,
+  with source digest, retention label and malware gate.
+- [x] Require two explicit calibration points and a known distance before the scale
+  can enter a canonical seating revision.
+- [x] Derive deterministic centre-to-centre planning checks and label every value as
+  an estimate; prohibit compliance and certification claims.
+- [x] Route PDF/DOCX/XLSX text or rows into the current reviewed import/synthesis
+  path; preserve unsupported sources with a warning and create no chair assignments.
+- [x] Project exact current seats into the existing revocable household RSVP
+  capability and protected QR; add no fuzzy/public guest-name endpoint.
+- [x] Extend existing membership/invite/revoke tables and APIs with seating-editor
+  and seating-viewer roles; reject these roles from general Wedding bootstrap.
+- [x] Provide a bounded seating-only workspace: editor writes use the current
+  expected-revision API, viewer is read-only, venue files remain owner-only.
+- [x] Add focused parser, calibration, exact-person, role and scope regression tests.
+- [ ] Freeze one clean WED-418 SHA, build/stage from it, apply migration 0178, deploy
+  to Oracle and record runtime/static/Caddy rollback plus production smoke evidence.
+
+Acceptance: all five deferred workflows use existing authorities, disclose minimum
+necessary data, and do not introduce public enumeration, compliance claims or a
+parallel seating/guest/collaboration store.

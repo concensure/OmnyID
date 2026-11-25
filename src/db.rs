@@ -54,7 +54,7 @@ pub use wedding_runsheet_projection::{
 mod wedding_runsheet_sharing;
 pub use wedding_runsheet_sharing::{WeddingRunSheetHostedView, WeddingRunSheetShareAcknowledgement, WeddingRunSheetShareGrantCreate, WeddingRunSheetShareGrantSummary};
 mod wedding_rsvp_capabilities;
-pub use wedding_rsvp_capabilities::{WeddingRsvpCapabilityGrantCreate, WeddingRsvpCapabilityGrantRotation, WeddingRsvpCapabilityGrantSummary, WeddingRsvpCapabilityInvitation, WeddingRsvpCapabilityScope, WeddingRsvpCapabilitySubmissionAuthority};
+pub use wedding_rsvp_capabilities::{WeddingRsvpCapabilityGrantCreate, WeddingRsvpCapabilityGrantRotation, WeddingRsvpCapabilityGrantSummary, WeddingRsvpCapabilityInvitation, WeddingRsvpCapabilityScope, WeddingRsvpCapabilitySeatAssignment, WeddingRsvpCapabilitySubmissionAuthority};
 mod wedding_vendor_contact_schedule;
 mod wedding_vendor_directory;
 pub mod wedding_vendor_evidence;
@@ -5372,7 +5372,8 @@ impl Db {
         let scopes = sqlx::query(
             r#"SELECT wedding_owner_user_id,wedding_plan_id,response_workspace_id
                FROM wedding_plan_memberships
-               WHERE member_user_id=$1 AND status='active'"#,
+               WHERE member_user_id=$1 AND status='active'
+                 AND role IN ('owner','co_owner')"#,
         )
         .bind(user_id)
         .fetch_all(&self.pool)
@@ -5383,7 +5384,7 @@ impl Db {
             let plan: String = scope.get("wedding_plan_id");
             let workspace: String = scope.get("response_workspace_id");
             let member_ids = sqlx::query_scalar::<_, String>(
-                "SELECT member_user_id FROM wedding_plan_memberships WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND status='active' AND member_user_id<>$4",
+                "SELECT member_user_id FROM wedding_plan_memberships WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND status='active' AND role IN ('owner','co_owner') AND member_user_id<>$4",
             )
             .bind(&owner)
             .bind(&plan)

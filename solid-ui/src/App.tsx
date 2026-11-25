@@ -16,6 +16,7 @@ import {
   shouldShowPersonaFab,
 } from "@/lib/agentPersonaFabMobileState";
 import { WeddingNavigationArrivalBanner } from "@/components/WeddingNavigationArrivalBanner";
+import { WeddingSeatingCollaboratorWorkspace, type WeddingSeatingCollaboratorClaim } from "@/components/WeddingSeatingCollaboratorWorkspace";
 import { MasterAgentConversationResponse } from "@/components/MasterAgentConversationResponse";
 import { askWeddingAssistant } from "@/lib/weddingAssistantApi";
 import { saveWeddingAssistantStagedUpdate } from "@/lib/weddingAssistantStagedUpdateState";
@@ -1184,6 +1185,18 @@ function buildCommandPreviewRenderFailureMessage(
 
 function App() {
   const initialSession = readSession();
+  const seatingCollaboratorStorageKeyFor = (userId: string | null | undefined) => userId ? `omnyid:wedding:seating-collaborator:${userId}` : "";
+  const seatingCollaboratorStorageKey = seatingCollaboratorStorageKeyFor(initialSession?.user.id);
+  let initialSeatingCollaboratorClaim: WeddingSeatingCollaboratorClaim | null = null;
+  if (seatingCollaboratorStorageKey) {
+    try {
+      const parsed = JSON.parse(window.sessionStorage.getItem(seatingCollaboratorStorageKey) ?? "null") as Partial<WeddingSeatingCollaboratorClaim> | null;
+      if (parsed && typeof parsed.weddingPlanId === "string" && typeof parsed.responseWorkspaceId === "string" && (parsed.role === "seating_editor" || parsed.role === "seating_viewer")) {
+        initialSeatingCollaboratorClaim = parsed as WeddingSeatingCollaboratorClaim;
+      }
+    } catch { /* An invalid session marker must not block the account's normal workspace. */ }
+  }
+  const [seatingCollaboratorClaim, setSeatingCollaboratorClaim] = createSignal(initialSeatingCollaboratorClaim);
   enforceAuthenticatedAccountBoundary({
     userId: initialSession?.user.id,
     localStorage: window.localStorage,
@@ -1202,6 +1215,21 @@ function App() {
     const token = decodeURIComponent(match[1]);
     void acceptWeddingPartnerInvite(token)
       .then((accepted) => {
+        if (accepted.role === "seating_editor" || accepted.role === "seating_viewer") {
+          const claim: WeddingSeatingCollaboratorClaim = {
+            weddingPlanId: accepted.wedding_plan_id,
+            responseWorkspaceId: accepted.response_workspace_id,
+            role: accepted.role,
+          };
+          const activeStorageKey = seatingCollaboratorStorageKeyFor(session()?.user.id);
+          if (activeStorageKey) window.sessionStorage.setItem(activeStorageKey, JSON.stringify(claim));
+          setSeatingCollaboratorClaim(claim);
+          window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+          window.location.reload();
+          return;
+        }
+        const activeStorageKey = seatingCollaboratorStorageKeyFor(session()?.user.id);
+        if (activeStorageKey) window.sessionStorage.removeItem(activeStorageKey);
         saveWeddingNavigationIntent(buildWeddingPlannerHomeIntent({
           weddingPlanId: accepted.wedding_plan_id,
           responseWorkspaceId: accepted.response_workspace_id,
@@ -3442,6 +3470,14 @@ function App() {
     onCleanup(cancel);
   });
 
+  if (seatingCollaboratorClaim()) {
+    return <WeddingSeatingCollaboratorWorkspace claim={seatingCollaboratorClaim()!} onExit={() => {
+      const activeStorageKey = seatingCollaboratorStorageKeyFor(session()?.user.id);
+      if (activeStorageKey) window.sessionStorage.removeItem(activeStorageKey);
+      setSeatingCollaboratorClaim(null);
+      window.location.reload();
+    }} />;
+  }
 
   return (
     <main id="main-content" tabindex="-1" class={`min-h-screen text-on-surface ${weddingReturnContextActive() && activeView() === "response_queue" ? "p-0 sm:p-6" : "p-4 phone:p-0 md:p-6"}`}>

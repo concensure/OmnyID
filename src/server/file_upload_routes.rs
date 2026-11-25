@@ -45,6 +45,7 @@ const MAX_ATTACHMENT_ID_LEN: usize = 64;
 const MAX_ATTACHMENT_STORAGE_KEY_LEN: usize = 512;
 const MAX_ATTACHMENT_FILE_NAME_LEN: usize = 255;
 const MAX_ATTACHMENT_MIME_TYPE_LEN: usize = 128;
+const WEDDING_SEATING_VENUE_PLAN_PURPOSE: &str = "wedding_seating_venue_plan";
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -54,6 +55,26 @@ enum UploadAdmission {
     ArchiveOnly,
     TooLarge { limit_mb: i64 },
     QuotaExceeded,
+}
+
+fn validate_wedding_seating_venue_plan(
+    file_name: &str,
+    mime_type: &str,
+    bytes: &[u8],
+) -> Result<(), (StatusCode, String)> {
+    super::wedding_message_attachment::validate_wedding_message_attachment(
+        file_name, mime_type, bytes,
+    )?;
+    if !matches!(
+        mime_type,
+        "application/pdf" | "image/png" | "image/jpeg" | "image/webp"
+    ) {
+        return Err((
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "Use a PDF, PNG, JPEG or WebP venue plan.".to_string(),
+        ));
+    }
+    Ok(())
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -184,12 +205,18 @@ async fn upload_file_http(
     })?;
     let wedding_message_upload = upload_purpose.as_deref()
         == Some(super::wedding_message_attachment::WEDDING_MESSAGE_UPLOAD_PURPOSE);
+    let wedding_seating_venue_plan =
+        upload_purpose.as_deref() == Some(WEDDING_SEATING_VENUE_PLAN_PURPOSE);
     if wedding_message_upload {
         super::wedding_message_attachment::validate_wedding_message_attachment(
             &file_name,
             &mime_type,
             &bytes,
         )?;
+        super::wedding_message_attachment::scan_wedding_message_attachment(&bytes).await?;
+    }
+    if wedding_seating_venue_plan {
+        validate_wedding_seating_venue_plan(&file_name, &mime_type, &bytes)?;
         super::wedding_message_attachment::scan_wedding_message_attachment(&bytes).await?;
     }
 
@@ -237,7 +264,7 @@ async fn upload_file_http(
         &mime_type,
     )?;
     let now = chrono::Utc::now().to_rfc3339();
-    let upload_supertags = vec![
+    let mut upload_supertags = vec![
         "source:attachment".to_string(),
         "resource:uploaded_file".to_string(),
         format!(
@@ -249,6 +276,9 @@ async fn upload_file_http(
                 .to_ascii_lowercase()
         ),
     ];
+    if wedding_seating_venue_plan {
+        upload_supertags.push("wedding_seating:venue_plan".to_string());
+    }
 
     let storage_json = json!({
         "backend": storage_backend,
@@ -276,7 +306,7 @@ async fn upload_file_http(
         updated_at: Some(now.clone()),
         checksum: Some(checksum.clone()),
         searchable_metadata: Some(json!({
-            "upload_source": if wedding_message_upload { "wedding_vendor_message" } else { "workspace_file_upload" },
+            "upload_source": if wedding_message_upload { "wedding_vendor_message" } else if wedding_seating_venue_plan { "wedding_seating_venue_plan" } else { "workspace_file_upload" },
             "storage_backend": storage_backend,
             "supertags": upload_supertags.clone(),
         })),
@@ -303,7 +333,7 @@ async fn upload_file_http(
         content: serde_json::to_value(&ledger).unwrap_or_else(|_| json!({})),
         metadata: Some(json!({
             "store": true,
-            "upload_source": if wedding_message_upload { "wedding_vendor_message" } else { "workspace_file_upload" },
+            "upload_source": if wedding_message_upload { "wedding_vendor_message" } else if wedding_seating_venue_plan { "wedding_seating_venue_plan" } else { "workspace_file_upload" },
             "upload_purpose": upload_purpose,
             "owner_user_id": user.id,
             "supertags": upload_supertags.clone(),

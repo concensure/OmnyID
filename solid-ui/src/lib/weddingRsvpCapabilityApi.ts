@@ -25,6 +25,11 @@ export type WeddingRsvpCapabilityInvitation = {
   name_pending: boolean;
   seat_requirement: "standard" | "high_chair" | "booster" | "none" | "unknown";
   meal_requirement: "adult" | "child" | "none" | "unknown";
+  seat_assignment?: {
+    table_label: string;
+    seat_label?: string | null;
+    seating_revision: number;
+  } | null;
 };
 
 export type WeddingRsvpCapabilityLatestResponse = {

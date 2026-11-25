@@ -4,6 +4,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { WeddingDashboardIcon } from "@/components/WeddingDashboardIcons";
 import { WeddingInfoTip } from "@/components/WeddingInfoTip";
 import { WeddingSeatingCanvas } from "@/components/WeddingSeatingCanvas";
+import { WeddingSeatingCollaboratorsCard } from "@/components/WeddingSeatingCollaboratorsCard";
 import { WeddingSeatingConstraintEditor } from "@/components/WeddingSeatingConstraintEditor";
 import { WeddingConfirmDialog } from "@/components/WeddingConfirmDialog";
 import { WeddingInlineHelpNote } from "@/components/WeddingInlineHelpNote";
@@ -938,6 +939,10 @@ export function WeddingSeatingPanel(props: {
           Tables: {props.state.seatingPlan.tableLabels.slice(0, 6).join(", ")}
         </p>
       </Show>
+      <WeddingSeatingCollaboratorsCard
+        weddingPlanId={props.state.workspace.metadata.weddingPlanId}
+        responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId}
+      />
     </div>
   );
 }

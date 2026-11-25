@@ -15,6 +15,25 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-418
+    title: Complete privacy-bounded seating plan imports guest access safety checks and collaborator roles
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-418
+    worktree: C:/temp/wt/omnyid-wed418
+    base_sha: ed83e228cc520bae9adb9096d28ec5604da3bb3e
+    depends_on: [WED-399, WED-412, WED-413, WED-414, WED-417]
+    files: [solid-ui/src/components/WeddingSeating*.tsx, solid-ui/src/lib/weddingSeating*.ts, solid-ui/src/lib/weddingPlanningImport*.ts, src/server/wedding_seating_projection_routes.rs, src/server/wedding_rsvp_capability_routes.rs, src/server/document_ingest_service.rs, postgres/migrations/**wedding*seating**, solid-ui/tests/wedding-seating-*.test.ts, tests/wedding_seating*.rs, Documents/design/wedding planner/seating plan/living seating decision engine *.md, Documents/verification/WED-418-*.md, .agent/**]
+    acceptance: [extend the existing account-scoped revision-protected seating projection rather than add a plan store, accept a private venue-plan asset only after explicit known-distance calibration and retain accuracy provenance, route PDF Word and Excel guest extraction into the existing reviewed import flow without direct seating mutation, expose a revocable per-guest capability seat finder with exact identity binding and no public fuzzy-name enumeration, calculate only evidence-labelled planning checks and never claim regulatory fire accessibility venue or legal compliance, add least-privilege seating collaborator grants through the existing Wedding membership and canonical owner ledger with server enforcement and revocation, preserve manual seating stable chairs RSVP projections partner flows and read-only 3D, pass cross-tenant stale-revision privacy accessibility mobile build staging and Oracle release gates]
+    progress:
+      - registered from the exact WED-417 Oracle release-record SHA; the stale dirty primary checkout is not used
+      - implemented private calibrated PDF/image venue-plan sources with explicit known-distance confirmation, digest provenance, on-demand signed preview and estimate-only planning checks through the existing seating revision
+      - implemented PDF/DOCX/XLSX reviewed import routing with unsupported/scanned-source warnings and no direct chair mutation; protected RSVP capability links and their existing QR now show only exact authorised household seat assignments
+      - extended existing Wedding membership/invite/revoke authority with seating_editor and seating_viewer; general Wedding bootstrap/contact sharing reject those roles and the bounded collaborator surface reads or writes only the canonical seating projection
+      - local TypeScript, line budgets, 2465 Wedding tests, 95-page public/security suite, production Workspace build and cargo check pass; Windows Rust lib-test linking hit STATUS_ACCESS_VIOLATION at about 7 GB while cargo check remained green, and Docker Desktop was unavailable for a local disposable migration run
+      - clean exact-SHA native ARM64 staging, migration 0178, hosted role/privacy checks and Oracle release evidence remain
+
   - id: WED-417
     title: Continue seating planning aids and bound the Beta admin growth experience
     status: done

@@ -3,7 +3,7 @@ use super::{
     MAX_ATTACHMENT_TOKEN_CLOCK_SKEW_SECS, UploadAdmission, apply_attachment_download_headers,
     build_download_url, evaluate_upload_admission, guess_mime_from_name, is_safe_storage_key,
     normalize_upload_mime_type, sanitize_upload_file_name, sign_download_token,
-    verify_download_token,
+    validate_wedding_seating_venue_plan, verify_download_token,
 };
 use axum::{
     body::Body,
@@ -15,6 +15,19 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const TEST_FREE_STORAGE_BYTES: i64 = 1024 * 1024 * 1024;
 const TEST_PAID_STORAGE_BYTES: i64 = 2 * 1024 * 1024 * 1024;
 const TEST_PAID_MAX_UPLOAD_BYTES: i64 = 100 * 1024 * 1024;
+
+#[test]
+fn seating_venue_plan_accepts_only_private_preview_formats() {
+    assert!(validate_wedding_seating_venue_plan("room.pdf", "application/pdf", b"pdf").is_ok());
+    assert!(validate_wedding_seating_venue_plan("room.png", "image/png", b"png").is_ok());
+    assert!(validate_wedding_seating_venue_plan(
+        "room.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        b"docx",
+    )
+    .is_err());
+    assert!(validate_wedding_seating_venue_plan("room.pdf", "application/pdf", b"").is_err());
+}
 
 #[test]
 fn account_file_purge_rejects_path_traversal_keys() {

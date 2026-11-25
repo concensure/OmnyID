@@ -6,6 +6,7 @@ import {
   WEDDING_IMPORT_MAX_TEXT_BYTES,
   type WeddingImportFileInput,
 } from "@/lib/weddingImportSynthesisState";
+import { weddingDocumentImportInputFromBrowserFile } from "@/lib/weddingDocumentImportParserState";
 
 export type WeddingXlsxParseResult = {
   ok: boolean;
@@ -262,6 +263,8 @@ export async function weddingImportFileInputsFromBrowserFile(
   uploadReceipt: WeddingImportFileInput["uploadReceipt"] = null,
   declaredKind: WeddingImportFileInput["declaredKind"] = null,
 ): Promise<WeddingImportFileInput[]> {
+  const documentInput = await weddingDocumentImportInputFromBrowserFile(file, uploadReceipt, declaredKind);
+  if (documentInput) return [documentInput];
   const isModernSpreadsheet = /\.xlsx$/i.test(file.name) || /officedocument\.spreadsheetml\.sheet/i.test(file.type);
   const isLegacySpreadsheet = /\.xls$/i.test(file.name) || (/excel/i.test(file.type) && !isModernSpreadsheet);
   if (isModernSpreadsheet) {

@@ -349,6 +349,13 @@ function WeddingRsvpPage() {
             expiresAt: loaded().expires_at,
           }} showRsvpAction={phase() === "receipt"} onRsvp={() => setPhase("answer")} />
           <Show when={loaded().loom_video_url}>{(url) => <a class="mt-4 inline-flex min-h-11 items-center rounded-xl border border-teal-300 bg-white px-4 text-sm font-bold text-teal-900" href={url()} target="_blank" rel="noreferrer">Watch the couple's short video</a>}</Show>
+          <Show when={loaded().invitations.some((invitation) => invitation.seat_assignment)}>
+            <section class="mt-4 rounded-2xl border border-emerald-200 bg-white p-5" aria-labelledby="private-seat-title">
+              <h2 id="private-seat-title" class="text-xl font-bold">Your private seat finder</h2>
+              <p class="mt-1 text-sm leading-6 text-teal-900/75">This revocable invitation link shows only the people included in this household link. There is no public name search.</p>
+              <div class="mt-3 grid gap-2 sm:grid-cols-2"><For each={loaded().invitations.filter((invitation) => invitation.seat_assignment)}>{(invitation) => <article class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"><p class="font-bold">{invitation.display_name}</p><p class="mt-1 text-sm"><strong>{invitation.seat_assignment!.table_label}</strong>{invitation.seat_assignment!.seat_label ? ` · ${invitation.seat_assignment!.seat_label}` : ""}</p><p class="mt-1 text-xs text-teal-800">Seating revision {invitation.seat_assignment!.seating_revision}. Ask the couple if the room changes.</p></article>}</For></div>
+            </section>
+          </Show>
           <Show when={phase() === "answer"}>
             <section class="mt-4 rounded-2xl border border-teal-100 bg-white p-4 sm:p-6" aria-labelledby="people-title">
               <h2 id="people-title" class="text-xl font-bold">Who can make it?</h2>

@@ -1,5 +1,7 @@
 import { createEffect, createMemo, createSignal, For, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { WeddingInlineHelpNote } from "@/components/WeddingInlineHelpNote";
+import { WeddingSeatingVenuePlanControls } from "@/components/WeddingSeatingVenuePlanControls";
+import { apiUrlForPath } from "@/lib/api";
 import {
   buildWeddingSeatingCanvasTables,
   resizeWeddingSeatingCanvasTable,
@@ -23,6 +25,7 @@ import type {
   WeddingSeatingPersonNode,
   WeddingSeatingTableLayout,
   WeddingSeatingTableNode,
+  WeddingSeatingVenuePlan,
 } from "@/lib/weddingSeatingOptimizationState";
 import { weddingSeatingOptimizationFingerprint } from "@/lib/weddingSeatingOptimizationState";
 import {
@@ -30,6 +33,7 @@ import {
   snapWeddingSeatingCanvasTablePosition,
   type WeddingSeatingSnapResult,
 } from "@/lib/weddingSeatingPlanningAidState";
+import { buildWeddingSeatingCalibratedPlanningChecks, validWeddingSeatingVenuePlan } from "@/lib/weddingSeatingVenuePlanState";
 
 const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3DPreview"));
 
@@ -39,6 +43,7 @@ type SeatingCanvasSnapshot = {
   tables: WeddingSeatingCanvasTable[];
   floorFeatures: WeddingSeatingFloorFeature[];
   assignments: WeddingSeatingOptimizationAssignment[];
+  venuePlan: WeddingSeatingVenuePlan | null;
 };
 
 function draggedGuestIds(event: DragEvent, activeIds: readonly string[]): string[] {
@@ -65,11 +70,13 @@ export function WeddingSeatingCanvas(props: {
   tables: readonly WeddingSeatingTableNode[];
   result: WeddingSeatingOptimizationResult | null;
   saving?: boolean;
+  allowVenuePlanEditing?: boolean;
   onApply: (result: WeddingSeatingOptimizationResult) => void;
 }) {
   const [tables, setTables] = createSignal<WeddingSeatingCanvasTable[]>([]);
   const [floorFeatures, setFloorFeatures] = createSignal<WeddingSeatingFloorFeature[]>([]);
   const [assignments, setAssignments] = createSignal<WeddingSeatingOptimizationAssignment[]>([]);
+  const [venuePlan, setVenuePlan] = createSignal<WeddingSeatingVenuePlan | null>(null);
   const [selectedPersonIds, setSelectedPersonIds] = createSignal<string[]>([]);
   const [hoveredPersonId, setHoveredPersonId] = createSignal<string | null>(null);
   const [draggedPersonIds, setDraggedPersonIds] = createSignal<string[]>([]);
@@ -109,6 +116,7 @@ export function WeddingSeatingCanvas(props: {
     setTables(buildWeddingSeatingCanvasTables(props.tables, props.result));
     setAssignments(props.result?.assignments ?? []);
     setFloorFeatures(props.result?.floorFeatures ?? []);
+    setVenuePlan(props.result?.venuePlan ?? null);
     setUndoStack([]);
     setRedoStack([]);
   });
@@ -118,6 +126,7 @@ export function WeddingSeatingCanvas(props: {
       tables: tables().map((table) => ({ ...table })),
       floorFeatures: floorFeatures().map((feature) => ({ ...feature })),
       assignments: assignments().map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })),
+      venuePlan: venuePlan() ? structuredClone(venuePlan()) : null,
     };
   }
 
@@ -125,6 +134,7 @@ export function WeddingSeatingCanvas(props: {
     setTables(snapshot.tables.map((table) => ({ ...table })));
     setFloorFeatures(snapshot.floorFeatures.map((feature) => ({ ...feature })));
     setAssignments(snapshot.assignments.map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })));
+    setVenuePlan(snapshot.venuePlan ? structuredClone(snapshot.venuePlan) : null);
     setSelectedPersonIds([]);
   }
 
@@ -159,6 +169,10 @@ export function WeddingSeatingCanvas(props: {
   const hovered = createMemo(() => props.people.find((person) => person.id === hoveredPersonId()) ?? null);
   const peopleAt = (tableId: string) => assignments().filter((assignment) => assignment.tableId === tableId);
   const walkwayAids = createMemo(() => buildWeddingSeatingWalkwayPlanningAids(tables()));
+  const calibratedChecks = createMemo(() => buildWeddingSeatingCalibratedPlanningChecks({
+    plan: venuePlan(),
+    tables: weddingSeatingTableLayout(tables()),
+  }));
   const walkwayTableIds = createMemo(() => new Set(walkwayAids().flatMap((aid) => [aid.firstTableId, aid.secondTableId])));
   const previewEnabled = weddingSeating3DPreviewEnabled(import.meta.env);
   const previewProjection = createMemo(() => {
@@ -166,6 +180,7 @@ export function WeddingSeatingCanvas(props: {
       assignments: assignments(),
       tableLayout: weddingSeatingTableLayout(tables()),
       floorFeatures: floorFeatures(),
+      venuePlan: venuePlan(),
     };
     return buildWeddingSeating3DProjection({
       assignments: result.assignments,
@@ -440,10 +455,15 @@ export function WeddingSeatingCanvas(props: {
 
   function save(): void {
     const base = props.result;
+    if (venuePlan() && !validWeddingSeatingVenuePlan(venuePlan())) {
+      setCanvasNotice("Record a real known distance on the venue plan before saving this seating revision.");
+      return;
+    }
     props.onApply({
       assignments: assignments(),
       tableLayout: weddingSeatingTableLayout(tables()),
       floorFeatures: floorFeatures(),
+      venuePlan: venuePlan(),
       totalScore: base?.totalScore ?? 0,
       hardViolations: base?.hardViolations ?? [],
       softSignals: base?.softSignals ?? [],
@@ -490,6 +510,11 @@ export function WeddingSeatingCanvas(props: {
       </div>
     </div>
     <WeddingInlineHelpNote class="mt-3">Table moves, names, seat counts and rotation are saved with this seating plan. Turn Pan on before dragging the room itself.</WeddingInlineHelpNote>
+    <Show when={props.allowVenuePlanEditing !== false}><WeddingSeatingVenuePlanControls value={venuePlan()} onChange={(next) => {
+      recordCanvasEdit();
+      setVenuePlan(next);
+      setCanvasNotice(next ? "Venue plan updated in this unsaved seating draft." : "Venue plan removed from this unsaved seating draft.");
+    }} /></Show>
     <Show when={showGuide()}>
       <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-label="Seating plan quick start">
         <div class="flex items-start justify-between gap-3">
@@ -558,7 +583,14 @@ export function WeddingSeatingCanvas(props: {
           <button type="button" aria-pressed={snapAndAlign()} class={`min-h-10 rounded-lg border px-3 text-xs font-semibold ${snapAndAlign() ? "bg-wedding-primary text-white" : "bg-white"}`} onClick={() => setSnapAndAlign((value) => !value)}>Snap &amp; align {snapAndAlign() ? "on" : "off"}</button>
           <button type="button" aria-pressed={showWalkwayAids()} class={`min-h-10 rounded-lg border px-3 text-xs font-semibold ${showWalkwayAids() ? "bg-wedding-primary text-white" : "bg-white"}`} onClick={() => setShowWalkwayAids((value) => !value)}>Spacing aid {showWalkwayAids() ? "on" : "off"}</button>
         </div>
-        <Show when={showWalkwayAids() && walkwayAids().length > 0}>
+        <Show when={showWalkwayAids() && venuePlan() && calibratedChecks().length > 0}>
+          <div class="mb-2 rounded-lg border border-sky-300 bg-sky-50 p-3 text-xs leading-5 text-sky-950" role="status">
+            <p class="font-semibold">Calibrated planning checks: {calibratedChecks().length}</p>
+            <p>These are image-based estimates, not fire, accessibility, aisle, capacity, venue or legal compliance.</p>
+            <ul class="mt-1 list-disc pl-4"><For each={calibratedChecks().slice(0, 4)}>{(check) => <li>{check.label}</li>}</For></ul>
+          </div>
+        </Show>
+        <Show when={showWalkwayAids() && !venuePlan() && walkwayAids().length > 0}>
           <div class="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950" role="status">
             <p class="font-semibold">Spacing planning aid: {walkwayAids().length} close table pair{walkwayAids().length === 1 ? "" : "s"}</p>
             <p>This canvas is not calibrated and does not confirm venue, fire-safety or accessibility clearance. Check real measurements with the venue.</p>
@@ -580,6 +612,7 @@ export function WeddingSeatingCanvas(props: {
           onPointerCancel={() => { panStart = null; }}
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
+            <Show when={props.allowVenuePlanEditing !== false && venuePlan()?.previewUrl}>{(url) => <img aria-hidden="true" src={apiUrlForPath(url())} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
             <Show when={activeAlignment()?.alignedXWith}><div aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-50 border-l-2 border-dashed border-emerald-500" style={{ left: `${(activeAlignment()?.x ?? 0) + 16.67}%` }} /></Show>
             <Show when={activeAlignment()?.alignedYWith}><div aria-hidden="true" class="pointer-events-none absolute inset-x-0 z-50 border-t-2 border-dashed border-emerald-500" style={{ top: `${(activeAlignment()?.y ?? 0) + 18.06}%` }} /></Show>
             <For each={floorFeatures()}>{(floor) => <div

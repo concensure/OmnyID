@@ -25,7 +25,7 @@ use crate::gateway::smtp_out::{OutgoingEmailRequest, send_outgoing_email};
 use super::{
     AppState, RateLimitPolicy,
     auth::{authenticated_rate_limit_key, authenticated_user, enforce_rate_limit},
-    wedding_scope::resolve_wedding_scope,
+    wedding_scope::{resolve_wedding_scope, resolve_wedding_seating_scope},
 };
 
 const INVITE_LIFETIME_DAYS: i64 = 7;
@@ -60,12 +60,13 @@ fn hash(value: &str) -> String {
 
 fn partner_invite_email_body(
     display_name: &str,
+    role_label: &str,
     invite_url: &str,
     expires_at: chrono::DateTime<chrono::Utc>,
 ) -> String {
     let expiry = expires_at.format("%A, %-d %B %Y at %H:%M UTC");
     format!(
-        "{display_name} invited you to plan the same wedding together in OmnyID Wedding. Sign in with this email address, then accept the invitation:\n\n{invite_url}\n\nThis private link expires exactly seven days after it was created: {expiry}. Your personal workspace and contacts are not shared."
+        "{display_name} invited you to help with the same wedding in OmnyID Wedding as {role_label}. Sign in with this email address, then accept the invitation:\n\n{invite_url}\n\nThis private link expires exactly seven days after it was created: {expiry}. Your personal workspace and contacts are not shared. Seating-only roles cannot open the couple's other Wedding or account data."
     )
 }
 
@@ -103,6 +104,21 @@ struct CreateInviteRequest {
     wedding_plan_id: String,
     response_workspace_id: String,
     email: String,
+    #[serde(default = "default_partner_role")]
+    role: String,
+}
+
+fn default_partner_role() -> String {
+    "co_owner".into()
+}
+
+fn collaborator_role(value: &str) -> Option<(&'static str, &'static str)> {
+    match value.trim() {
+        "co_owner" => Some(("co_owner", "co-owner")),
+        "seating_editor" => Some(("seating_editor", "seating editor")),
+        "seating_viewer" => Some(("seating_viewer", "seating viewer")),
+        _ => None,
+    }
 }
 
 async fn create_invite_http(
@@ -130,6 +146,10 @@ async fn create_invite_http(
         ));
     }
     let owner_id = scope.owner_user_id;
+    let (role, role_label) = collaborator_role(&request.role).ok_or((
+        StatusCode::BAD_REQUEST,
+        "Choose co-owner, seating editor or seating viewer access.".into(),
+    ))?;
     let email = request.email.trim().to_ascii_lowercase();
     if !email.contains('@') || email.len() > 254 || email == user.email.to_ascii_lowercase() {
         return Err((
@@ -157,7 +177,7 @@ async fn create_invite_http(
     .fetch_one(&state.db.pool)
     .await
     .map_err(db_error)?;
-    if active_partner {
+    if role == "co_owner" && active_partner {
         return Err((
             StatusCode::CONFLICT,
             "This Wedding plan already has two partners.".into(),
@@ -194,9 +214,9 @@ async fn create_invite_http(
         "UPDATE wedding_partner_invites SET status='revoked',revoked_at=NOW() WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2 AND invited_email_digest=$3 AND status='pending'",
     ).bind(&owner_id).bind(&plan_id).bind(hash(&email)).execute(&state.db.pool).await.map_err(db_error)?;
     sqlx::query(
-        "INSERT INTO wedding_partner_invites (invite_id,wedding_owner_user_id,wedding_plan_id,response_workspace_id,invited_email_digest,token_digest,invited_by_user_id,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+        "INSERT INTO wedding_partner_invites (invite_id,wedding_owner_user_id,wedding_plan_id,response_workspace_id,invited_email_digest,token_digest,role,invited_by_user_id,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
     )
-    .bind(&invite_id).bind(&owner_id).bind(&plan_id).bind(&workspace_id).bind(hash(&email)).bind(hash(&token)).bind(&user.id).bind(expires_at)
+    .bind(&invite_id).bind(&owner_id).bind(&plan_id).bind(&workspace_id).bind(hash(&email)).bind(hash(&token)).bind(role).bind(&user.id).bind(expires_at)
     .execute(&state.db.pool).await.map_err(db_error)?;
     let origin = std::env::var("OMNYID_PUBLIC_ORIGIN")
         .unwrap_or_else(|_| "https://omnyid.com".into())
@@ -209,14 +229,14 @@ async fn create_invite_http(
         parent_id: None,
         to: vec![email],
         subject: format!("{} invited you to share a Wedding plan", user.display_name),
-        body: partner_invite_email_body(&user.display_name, &invite_url, expires_at),
+        body: partner_invite_email_body(&user.display_name, role_label, &invite_url, expires_at),
         in_reply_to: None,
         references: vec![],
         attachments: vec![],
     };
     let delivered = send_outgoing_email(&outgoing).await.is_ok();
     Ok(Json(
-        json!({ "invite_id": invite_id, "invite_url": invite_url, "delivered": delivered, "expires_in_days": INVITE_LIFETIME_DAYS, "expires_at": expires_at.to_rfc3339() }),
+        json!({ "invite_id": invite_id, "invite_url": invite_url, "delivered": delivered, "expires_in_days": INVITE_LIFETIME_DAYS, "expires_at": expires_at.to_rfc3339(), "role": role }),
     ))
 }
 
@@ -235,7 +255,7 @@ async fn accept_invite_http(
     let token = clean(&request.token, 100);
     let mut tx = state.db.pool.begin().await.map_err(db_error)?;
     let invite = sqlx::query(
-        "SELECT invite_id,wedding_owner_user_id,wedding_plan_id,response_workspace_id,invited_email_digest,status,expires_at<NOW() AS expired FROM wedding_partner_invites WHERE token_digest=$1 FOR UPDATE",
+        "SELECT invite_id,wedding_owner_user_id,wedding_plan_id,response_workspace_id,invited_email_digest,role,status,expires_at<NOW() AS expired FROM wedding_partner_invites WHERE token_digest=$1 FOR UPDATE",
     ).bind(hash(&token)).fetch_optional(&mut *tx).await.map_err(db_error)?
       .ok_or((StatusCode::NOT_FOUND, "This partner invitation is unavailable.".into()))?;
     if invite.get::<String, _>("invited_email_digest") != hash(&user.email.to_ascii_lowercase()) {
@@ -253,6 +273,7 @@ async fn accept_invite_http(
     let owner: String = invite.get("wedding_owner_user_id");
     let plan: String = invite.get("wedding_plan_id");
     let workspace: String = invite.get("response_workspace_id");
+    let role: String = invite.get("role");
     sqlx::query(
         "SELECT member_user_id FROM wedding_plan_memberships
           WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2 AND role='owner'
@@ -274,21 +295,21 @@ async fn accept_invite_http(
     .fetch_one(&mut *tx)
     .await
     .map_err(db_error)?;
-    if active_partner {
+    if role == "co_owner" && active_partner {
         return Err((
             StatusCode::CONFLICT,
             "This Wedding plan already has two partners.".into(),
         ));
     }
-    sqlx::query("INSERT INTO wedding_plan_memberships (wedding_owner_user_id,wedding_plan_id,response_workspace_id,member_user_id,role,invited_by_user_id) VALUES ($1,$2,$3,$4,'co_owner',$1) ON CONFLICT (wedding_owner_user_id,wedding_plan_id,member_user_id) DO UPDATE SET role='co_owner',status='active',revoked_at=NULL,response_workspace_id=EXCLUDED.response_workspace_id,membership_revision=wedding_plan_memberships.membership_revision+1,updated_at=NOW()")
-        .bind(&owner).bind(&plan).bind(&workspace).bind(&user.id).execute(&mut *tx).await.map_err(db_error)?;
+    sqlx::query("INSERT INTO wedding_plan_memberships (wedding_owner_user_id,wedding_plan_id,response_workspace_id,member_user_id,role,invited_by_user_id) VALUES ($1,$2,$3,$4,$5,$1) ON CONFLICT (wedding_owner_user_id,wedding_plan_id,member_user_id) DO UPDATE SET role=EXCLUDED.role,status='active',revoked_at=NULL,response_workspace_id=EXCLUDED.response_workspace_id,membership_revision=wedding_plan_memberships.membership_revision+1,updated_at=NOW()")
+        .bind(&owner).bind(&plan).bind(&workspace).bind(&user.id).bind(&role).execute(&mut *tx).await.map_err(db_error)?;
     sqlx::query("UPDATE wedding_partner_invites SET status='accepted',accepted_by_user_id=$1,accepted_at=NOW() WHERE invite_id=$2")
         .bind(&user.id).bind(invite.get::<String,_>("invite_id")).execute(&mut *tx).await.map_err(db_error)?;
     tx.commit().await.map_err(db_error)?;
     super::dashboard_routes::invalidate_dashboard_message_cache(&user.id);
     super::dashboard_routes::invalidate_dashboard_message_cache(&owner);
     Ok(Json(
-        json!({ "accepted": true, "wedding_plan_id": plan, "response_workspace_id": workspace }),
+        json!({ "accepted": true, "wedding_plan_id": plan, "response_workspace_id": workspace, "role": role }),
     ))
 }
 
@@ -321,7 +342,7 @@ async fn list_members_http(
             .await
             .map_err(db_error)?;
             sqlx::query(
-            "SELECT invite_id,status,created_at::text AS created_at,expires_at::text AS expires_at,
+            "SELECT invite_id,role,status,created_at::text AS created_at,expires_at::text AS expires_at,
                     accepted_at::text AS accepted_at,revoked_at::text AS revoked_at
                FROM wedding_partner_invites
               WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2
@@ -335,6 +356,7 @@ async fn list_members_http(
         .into_iter()
         .map(|row| json!({
             "invite_id": row.get::<String, _>("invite_id"),
+            "role": row.get::<String, _>("role"),
             "status": row.get::<String, _>("status"),
             "created_at": row.get::<String, _>("created_at"),
             "expires_at": row.get::<String, _>("expires_at"),
@@ -385,14 +407,18 @@ async fn leave_plan_http(
     Query(query): Query<ScopeQuery>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
     let user = authenticated_user(&state.db, &headers).await?;
-    let scope = resolve_wedding_scope(
+    let scope = resolve_wedding_seating_scope(
         &state.db,
         &user.id,
         &query.wedding_plan_id,
         &query.response_workspace_id,
     )
     .await?;
-    if scope.role != "co_owner" || scope.owner_user_id == user.id {
+    if !matches!(
+        scope.role.as_str(),
+        "co_owner" | "seating_editor" | "seating_viewer"
+    ) || scope.owner_user_id == user.id
+    {
         return Err((
             StatusCode::CONFLICT,
             "The plan owner cannot leave this Wedding plan here.".into(),
@@ -469,7 +495,8 @@ async fn share_contact_http(
     let active = sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS(SELECT 1 FROM wedding_plan_memberships
           WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2
-            AND response_workspace_id=$3 AND member_user_id=$4 AND status='active')",
+            AND response_workspace_id=$3 AND member_user_id=$4 AND status='active'
+            AND role IN ('owner','co_owner'))",
     )
     .bind(&scope.owner_user_id)
     .bind(&scope.wedding_plan_id)
@@ -646,6 +673,7 @@ async fn revoke_shared_contact_http(
 
 #[cfg(test)]
 mod tests {
+    use super::collaborator_role;
     use chrono::{TimeZone, Utc};
 
     #[test]
@@ -670,9 +698,27 @@ mod tests {
     #[test]
     fn invitation_email_states_the_exact_expiry_date() {
         let expires_at = Utc.with_ymd_and_hms(2026, 12, 1, 7, 30, 0).unwrap();
-        let body =
-            super::partner_invite_email_body("Alex", "https://omnyid.com/invite", expires_at);
+        let body = super::partner_invite_email_body(
+            "Alex",
+            "seating editor",
+            "https://omnyid.com/invite",
+            expires_at,
+        );
         assert!(body.contains("expires exactly seven days after it was created"));
         assert!(body.contains("Tuesday, 1 December 2026 at 07:30 UTC"));
+    }
+
+    #[test]
+    fn seating_roles_are_explicit_and_do_not_expand_to_general_helper_roles() {
+        assert_eq!(
+            collaborator_role("seating_editor"),
+            Some(("seating_editor", "seating editor"))
+        );
+        assert_eq!(
+            collaborator_role("seating_viewer"),
+            Some(("seating_viewer", "seating viewer"))
+        );
+        assert_eq!(collaborator_role("planner"), None);
+        assert_eq!(collaborator_role("admin"), None);
     }
 }
