@@ -84,6 +84,8 @@ test("dropping onto an empty chair moves a guest to that exact chair", () => {
   });
   assert.deepEqual(result.assignments[0], {
     ...assignment("alex", "two", "two:seat:2"),
+    placementIntent: "manual",
+    preservePlacement: true,
     reasonLabels: ["Placed by the couple on the seating canvas."],
   });
 });
@@ -103,6 +105,7 @@ test("dropping one assigned guest onto an occupied chair swaps the two stable se
   assert.equal(result.swappedPersonId, "billie");
   assert.equal(result.assignments.find((item) => item.personId === "alex")?.seatId, "two:seat:2");
   assert.equal(result.assignments.find((item) => item.personId === "billie")?.seatId, "one:seat:1");
+  assert.equal(result.assignments.find((item) => item.personId === "billie")?.preservePlacement, true);
 });
 
 test("an unresolved legacy assignment cannot silently evict an occupied chair", () => {

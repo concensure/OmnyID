@@ -331,7 +331,7 @@ export type WeddingResponseWorkspaceViewState = {
   budgetTracking: WeddingBudgetTrackingState;
   guestTracking: WeddingGuestTrackingState;
   seatingPlan: WeddingSeatingPlanState;
-  seatingDraftCards: WeddingSeatingDraftCard[];
+  seatingConstraints: WeddingSeatingConstraintAction[]; seatingDraftCards: WeddingSeatingDraftCard[];
   seatingArchivedDraftCards: WeddingSeatingDraftCard[];
   inspiration: WeddingInspirationState;
   experienceModel: WeddingExperienceModelState;
@@ -999,7 +999,7 @@ export function buildWeddingResponseWorkspaceViewState(input: WeddingResponseWor
     budgetTracking,
     guestTracking,
     seatingPlan,
-    seatingDraftCards: buildWeddingSeatingDraftCards(
+    seatingConstraints: [...(input.seatingConstraints ?? [])], seatingDraftCards: buildWeddingSeatingDraftCards(
       input.seatingOptimizations,
       input.seatingDraftArchives?.map((archive) => archive.fingerprint),
     ),

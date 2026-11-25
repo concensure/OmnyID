@@ -592,6 +592,25 @@ test("buildWeddingPersistedWorkspaceState reloads saved seating constraints from
   assert.equal(state.seatingConstraints[0]?.relatedPersonId, "mum");
 });
 
+test("buildWeddingPersistedWorkspaceState projects only the latest state for each seating rule", () => {
+  const action = buildWeddingSeatingConstraintActionFromInstruction({
+    instruction: "Move Uncle David away from Mum.",
+    people: [{ id: "mum", label: "Mum" }, { id: "uncle-david", label: "Uncle David" }],
+  });
+  assert.ok(action);
+  const state = buildWeddingPersistedWorkspaceState({
+    messages: [
+      weddingSeatingConstraintActionToAfpMessage({ action: { ...action, status: "retired" }, metadata, createdAt: "2026-09-26T00:10:00.000Z" }),
+      weddingSeatingConstraintActionToAfpMessage({ action, metadata, createdAt: "2026-09-26T00:05:00.000Z" }),
+    ],
+    weddingPlanId: metadata.weddingPlanId,
+    responseWorkspaceId: metadata.responseWorkspaceId,
+  });
+
+  assert.equal(state.seatingConstraints.length, 1);
+  assert.equal(state.seatingConstraints[0]?.status, "retired");
+});
+
 test("buildWeddingPersistedWorkspaceState reloads saved seating drafts from AFP messages", () => {
   const result = buildWeddingSeatingOptimizationResult({
     people: [

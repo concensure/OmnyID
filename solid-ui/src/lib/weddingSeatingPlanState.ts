@@ -35,6 +35,7 @@ export type WeddingSeatingPlanState = {
   actionItems: WeddingSeatingActionItem[];
   dietaryAccessibilityBrief: WeddingDietaryAccessibilityBrief;
   optimizationPreview: WeddingSeatingOptimizationResult | null;
+  acceptedOptimization: WeddingSeatingOptimizationResult | null;
   optimizationPeople: WeddingSeatingPersonNode[];
   optimizationTables: WeddingSeatingTableNode[];
 };
@@ -508,7 +509,8 @@ export function buildWeddingSeatingPlanState(input: {
     householdGroupCount,
     attendingCount,
   });
-  const minimumOptimizerTables = (input.seatingConstraints ?? []).some((constraint) => constraint.kind === "keep_apart") && attendingCount > 1
+  const activeSeatingConstraints = (input.seatingConstraints ?? []).filter((constraint) => constraint.status !== "retired");
+  const minimumOptimizerTables = activeSeatingConstraints.some((constraint) => constraint.kind === "keep_apart") && attendingCount > 1
     ? 2
     : 1;
   const optimizerTables = tableNodes(
@@ -517,7 +519,7 @@ export function buildWeddingSeatingPlanState(input: {
     seatsPerTable,
     accessibilityConstraintCount > 0,
   );
-  const optimizationPeople = (input.seatingConstraints ?? []).reduce(
+  const optimizationPeople = activeSeatingConstraints.reduce(
     (people, action) => applyWeddingSeatingConstraintAction(people, action),
     applyConflictLabels(optimizerPeople, pendingConflictLabels),
   );
@@ -566,6 +568,7 @@ export function buildWeddingSeatingPlanState(input: {
       correctionLoopLabel: "After vendor acknowledgement, record corrections back into the guest list before final count and seating export.",
     },
     optimizationPreview,
+    acceptedOptimization: savedOptimizationPreview,
     optimizationPeople,
     optimizationTables: optimizerTables,
   };

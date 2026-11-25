@@ -13205,3 +13205,34 @@ Rollback is retained at
 with SHA-256
 `940a0cf240dc9e2f712254be75b2c1cf30f4929fa7c6697ea0fcc7b7413247cd`.
 No repository, branch or artifact was uploaded to GitHub.
+
+## WED-414 living seating implementation candidate (2026-11-25)
+
+Worktree `C:/temp/wt/omnyid-wed414`, branch `agent/codex/WED-414`, starts from
+released WED-416 descendant `bd484955c91e272aa160fd83c3b0b58ce84142f6` so the
+mobile viewport correction and WED-413 RSVP invitation site stay in lineage. The
+Lovely Seating note was audited as competitor research. The implementation extends
+the existing account-scoped RSVP/seating ledger and expected-revision route; it does
+not add a guest, RSVP, collaborator or seating store.
+
+The existing seating panel now has revision-bound RSVP change review, explicit
+private constraints, preserved manual placements, approval-gated exact move
+suggestions, household multi-select, bounded local Undo/Redo, append-only accepted
+revision restore and couple/venue/caterer/print CSV outputs. Private notes and guest
+names are excluded from operational venue output, output downloads record a
+content-free receipt, and public fuzzy-name/QR lookup remains deferred. Required
+accessible routes require explicit venue-confirmed geometry. Required-together
+groups are placed before ordinary guests; a bounded property matrix caught and
+fixed the earlier fill-order edge case.
+
+Local evidence passes TypeScript, both line budgets, all 2,456 Wedding tests, the
+95-page public/security suite, nine focused Playwright cases at 320/375/390/1280 px
+including 200% reflow, reduced motion and Axe, the 1,880-module production build,
+`cargo check`, and three focused Rust route tests. An initial unrestricted `cargo
+test` attempt exhausted the Windows paging file while compiling unrelated
+integration tests; the scoped library command then passed all target route tests.
+
+Next action: commit and freeze the implementation SHA, recreate the checks from a
+clean detached worktree, capture Oracle baseline/rollback, prove the exact native
+ARM64 candidate in staging, then release and record hosted evidence. No GitHub upload
+is requested or permitted.

@@ -99,6 +99,11 @@ const BOUNDARY_REQUEST_STATUSES = new Set<WeddingBoundaryRequestStatus>([
 
 const SEATING_CONSTRAINT_KINDS = new Set<WeddingSeatingConstraintKind>([
   "keep_apart",
+  "sit_together",
+  "prefer_near",
+  "near_accessible_route",
+  "away_from_speakers",
+  "near_exit",
   "prefer_together",
   "prefer_quiet",
   "social_group_together",
@@ -205,6 +210,9 @@ export function weddingPersistedSeatingConstraintFromAfpMessage(
   const confidence = confidenceValue === "high" || confidenceValue === "medium" || confidenceValue === "low"
     ? confidenceValue
     : "medium";
+  const strengthValue = clean(contentValue(message, "strength"));
+  const sourceValue = clean(contentValue(message, "constraint_source"));
+  const statusValue = clean(contentValue(message, "constraint_status") ?? message.metadata?.seating_constraint_status);
   return {
     id: clean(contentValue(message, "constraint_id")) ?? message.id,
     kind,
@@ -212,6 +220,11 @@ export function weddingPersistedSeatingConstraintFromAfpMessage(
     primaryPersonId: clean(message.references?.find((reference) => reference.type === "seating_constraint_primary_person")?.target),
     relatedPersonId: clean(message.references?.find((reference) => reference.type === "seating_constraint_related_person")?.target),
     socialGroup: clean(message.references?.find((reference) => reference.type === "seating_constraint_social_group")?.target),
+    targetTableId: clean(message.references?.find((reference) => reference.type === "seating_constraint_target_table")?.target),
+    strength: strengthValue === "required" ? "required" : "preferred",
+    privateNote: clean(contentValue(message, "private_note")),
+    source: sourceValue === "imported_explicit_fact" ? "imported_explicit_fact" : "couple",
+    status: statusValue === "retired" ? "retired" : "active",
     confidence,
     statusLabel: clean(contentValue(message, "status_label")) ?? "Seating instruction saved.",
   };

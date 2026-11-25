@@ -30,7 +30,10 @@ export type WeddingSeatingPersonNode = {
   socialGroups?: readonly string[] | null;
   conflictPersonIds?: readonly string[] | null;
   preferTogetherWithIds?: readonly string[] | null;
+  requiredTogetherWithIds?: readonly string[] | null;
   preferAwayFromIds?: readonly string[] | null;
+  requiredTableFeatures?: readonly ("accessible_route" | "near_exit" | "away_from_speakers")[] | null;
+  preferredTableFeatures?: readonly ("accessible_route" | "near_exit" | "away_from_speakers")[] | null;
   preferences?: readonly string[] | null;
   historyLabels?: readonly string[] | null;
 };
@@ -67,7 +70,7 @@ export type WeddingSeatingFloorFeature = {
 };
 
 export type WeddingSeatingOptimizationHardViolation = {
-  type: "table_capacity" | "conflict_same_table" | "accessibility_table_required" | "child_without_guardian";
+  type: "table_capacity" | "conflict_same_table" | "accessibility_table_required" | "child_without_guardian" | "manual_placement_unavailable" | "required_table_feature" | "required_together_separate";
   personId?: string | null;
   tableId?: string | null;
   relatedPersonId?: string | null;
@@ -87,6 +90,8 @@ export type WeddingSeatingOptimizationAssignment = {
   tableId: string;
   tableLabel: string;
   seatId?: string | null;
+  placementIntent?: "manual" | "accepted_suggestion" | "imported" | null;
+  preservePlacement?: boolean;
   score: number;
   reasonLabels: string[];
 };
@@ -167,6 +172,18 @@ function isNearExit(table: WeddingSeatingTableNode): boolean {
   return typeof table.distanceToExitMeters === "number" && table.distanceToExitMeters <= 10;
 }
 
+function tableSupportsFeature(table: WeddingSeatingTableNode, feature: "accessible_route" | "near_exit" | "away_from_speakers"): boolean {
+  if (feature === "near_exit") return isNearExit(table);
+  if (feature === "away_from_speakers") return isFarFromSpeaker(table);
+  return (table.tags ?? []).includes("accessible_route_confirmed");
+}
+
+function featureLabel(feature: "accessible_route" | "near_exit" | "away_from_speakers"): string {
+  if (feature === "near_exit") return "near an exit";
+  if (feature === "away_from_speakers") return "away from speakers";
+  return "near a venue-confirmed accessible route";
+}
+
 function scoreSignal(
   person: WeddingSeatingPersonNode,
   table: WeddingSeatingTableNode,
@@ -207,6 +224,7 @@ function evaluateCandidate(
   const conflicts = normalizedSet(person.conflictPersonIds);
   const awayFrom = normalizedSet(person.preferAwayFromIds);
   const together = normalizedSet(person.preferTogetherWithIds);
+  const requiredTogether = normalizedSet(person.requiredTogetherWithIds);
   const personLanguages = normalizedSet(person.languages);
   const personGroups = normalizedSet(person.socialGroups);
   const reasonLabels: string[] = [];
@@ -221,6 +239,9 @@ function evaluateCandidate(
     }
     if (together.has(other.id.toLowerCase())) {
       signals.push(scoreSignal(person, table, 24, `${person.label} asked to sit with ${other.label}.`));
+    }
+    if (requiredTogether.has(other.id.toLowerCase())) {
+      signals.push(scoreSignal(person, table, 120, `${person.label} must sit with ${other.label}.`));
     }
     if (person.householdId && other.householdId === person.householdId) {
       signals.push(scoreSignal(person, table, 18, `${person.label} stays with their household.`));
@@ -257,6 +278,19 @@ function evaluateCandidate(
     }
   }
 
+  for (const feature of person.requiredTableFeatures ?? []) {
+    if (!tableSupportsFeature(table, feature)) {
+      violations.push(hardViolation("required_table_feature", `${person.label} requires a table ${featureLabel(feature)}. Venue confirmation may be needed.`, person, table));
+    } else {
+      signals.push(scoreSignal(person, table, 30, `${table.label} is ${featureLabel(feature)} for ${person.label}.`));
+    }
+  }
+  for (const feature of person.preferredTableFeatures ?? []) {
+    if (tableSupportsFeature(table, feature)) {
+      signals.push(scoreSignal(person, table, 15, `${table.label} is ${featureLabel(feature)} for ${person.label}.`));
+    }
+  }
+
   const score = signals.reduce((sum, signal) => sum + signal.scoreDelta, 0);
   reasonLabels.push(...signals.filter((signal) => signal.scoreDelta > 0).map((signal) => signal.reasonLabel));
   return { table, orderRank, score, violations, signals, reasonLabels: uniqueStrings(reasonLabels, 6) };
@@ -265,7 +299,7 @@ function evaluateCandidate(
 function personSortRank(person: WeddingSeatingPersonNode): number {
   if (person.ageBand === "child") return 3;
   if (isAccessibilityNeed(person)) return 0;
-  if ((person.conflictPersonIds ?? []).length > 0) return 1;
+  if ((person.conflictPersonIds ?? []).length > 0 || (person.requiredTogetherWithIds ?? []).length > 0) return 1;
   return 2;
 }
 
@@ -286,6 +320,7 @@ export function buildWeddingSeatingOptimizationResult(input: {
   people?: readonly WeddingSeatingPersonNode[] | null;
   tables?: readonly WeddingSeatingTableNode[] | null;
   tableOrderPreferenceIds?: readonly string[] | null;
+  preservedAssignments?: readonly WeddingSeatingOptimizationAssignment[] | null;
 }): WeddingSeatingOptimizationResult {
   const tableOrder = new Map((input.tableOrderPreferenceIds ?? []).map((id, index) => [clean(id), index]));
   const tables = (input.tables ?? [])
@@ -307,7 +342,44 @@ export function buildWeddingSeatingOptimizationResult(input: {
   const hardViolations: WeddingSeatingOptimizationHardViolation[] = [];
   const softSignals: WeddingSeatingOptimizationSoftSignal[] = [];
 
+  const peopleById = new Map(people.map((person) => [person.id, person]));
+  const tablesById = new Map(tables.map((table) => [table.id, table]));
+  const preservedByPerson = new Map(
+    (input.preservedAssignments ?? [])
+      .filter((assignment) => assignment.preservePlacement !== false && peopleById.has(assignment.personId))
+      .map((assignment) => [assignment.personId, assignment]),
+  );
   for (const person of people) {
+    const preserved = preservedByPerson.get(person.id);
+    if (!preserved) continue;
+    const table = tablesById.get(preserved.tableId);
+    if (!table) {
+      assignments.push({ ...preserved, preservePlacement: true, placementIntent: preserved.placementIntent ?? "manual" });
+      hardViolations.push(hardViolation(
+        "manual_placement_unavailable",
+        `${person.label}'s preserved table is no longer available. Choose another table before applying suggestions.`,
+        person,
+      ));
+      continue;
+    }
+    const candidate = evaluateCandidate(person, table, occupancy.get(table.id)?.people ?? []);
+    occupancy.get(table.id)?.people.push(person);
+    hardViolations.push(...candidate.violations);
+    softSignals.push(...candidate.signals);
+    assignments.push({
+      ...preserved,
+      personLabel: person.label,
+      tableLabel: table.label,
+      preservePlacement: true,
+      placementIntent: preserved.placementIntent ?? "manual",
+      reasonLabels: uniqueStrings([
+        "Kept in the chair chosen by the couple.",
+        ...preserved.reasonLabels,
+      ], 6),
+    });
+  }
+  for (const person of people) {
+    if (preservedByPerson.has(person.id)) continue;
     const candidates = tables.map((table, index) => evaluateCandidate(person, table, occupancy.get(table.id)?.people ?? [], index));
     const chosen = bestCandidate(candidates);
     occupancy.get(chosen.table.id)?.people.push(person);
@@ -321,6 +393,24 @@ export function buildWeddingSeatingOptimizationResult(input: {
       score: chosen.score,
       reasonLabels: chosen.reasonLabels.length > 0 ? chosen.reasonLabels : [`${chosen.table.label} is the best available fit for ${person.label}.`],
     });
+  }
+
+  const assignmentByPerson = new Map(assignments.map((assignment) => [assignment.personId, assignment]));
+  for (const person of people) {
+    const assignment = assignmentByPerson.get(person.id);
+    for (const relatedPersonId of person.requiredTogetherWithIds ?? []) {
+      if (person.id.localeCompare(relatedPersonId) > 0) continue;
+      const relatedAssignment = assignmentByPerson.get(relatedPersonId);
+      if (assignment && relatedAssignment && assignment.tableId !== relatedAssignment.tableId) {
+        hardViolations.push(hardViolation(
+          "required_together_separate",
+          `${person.label} and ${peopleById.get(relatedPersonId)?.label ?? "their required companion"} must sit together.`,
+          person,
+          tablesById.get(assignment.tableId),
+          peopleById.get(relatedPersonId),
+        ));
+      }
+    }
   }
 
   const proactiveIssueLabels = isolationIssueLabels(assignments, people, occupancy);
@@ -369,6 +459,7 @@ export function compactWeddingSeatingOptimizationResults(
 export function buildWeddingSeatingAlternativeResults(input: {
   people?: readonly WeddingSeatingPersonNode[] | null;
   tables?: readonly WeddingSeatingTableNode[] | null;
+  preservedAssignments?: readonly WeddingSeatingOptimizationAssignment[] | null;
   count?: number | null;
 }): WeddingSeatingOptimizationResult[] {
   const limit = Math.max(1, Math.min(4, Math.trunc(input.count ?? 2)));
@@ -382,6 +473,7 @@ export function buildWeddingSeatingAlternativeResults(input: {
       people: input.people,
       tables,
       tableOrderPreferenceIds: rotatedTables.map((table) => table.id),
+      preservedAssignments: input.preservedAssignments,
     });
     const fingerprint = result.assignments.map((assignment) => `${assignment.personId}:${assignment.tableId}`).join("|");
     if (!fingerprint || seen.has(fingerprint)) continue;
@@ -466,6 +558,10 @@ function assignmentFromValue(value: unknown): WeddingSeatingOptimizationAssignme
     tableId,
     tableLabel: clean(record.tableLabel) || tableId,
     seatId: clean(record.seatId ?? record.seat_id) || null,
+    placementIntent: ["manual", "accepted_suggestion", "imported"].includes(clean(record.placementIntent ?? record.placement_intent))
+      ? clean(record.placementIntent ?? record.placement_intent) as WeddingSeatingOptimizationAssignment["placementIntent"]
+      : "manual",
+    preservePlacement: record.preservePlacement !== false && record.preserve_placement !== false,
     score: numeric(record.score),
     reasonLabels: stringArray(record.reasonLabels),
   };
@@ -527,6 +623,9 @@ function violationFromValue(value: unknown): WeddingSeatingOptimizationHardViola
     && type !== "conflict_same_table"
     && type !== "accessibility_table_required"
     && type !== "child_without_guardian"
+    && type !== "manual_placement_unavailable"
+    && type !== "required_table_feature"
+    && type !== "required_together_separate"
   ) {
     return null;
   }
@@ -566,6 +665,10 @@ function assignmentsFromReferences(message: AfpMessage): WeddingSeatingOptimizat
         tableId,
         tableLabel: clean(reference.metadata?.table_label) || tableId,
         seatId: clean(reference.metadata?.seat_id) || null,
+        placementIntent: ["manual", "accepted_suggestion", "imported"].includes(clean(reference.metadata?.placement_intent))
+          ? clean(reference.metadata?.placement_intent) as WeddingSeatingOptimizationAssignment["placementIntent"]
+          : "manual",
+        preservePlacement: reference.metadata?.preserve_placement !== false,
         score: 0,
         reasonLabels: [],
       } satisfies WeddingSeatingOptimizationAssignment;
@@ -671,6 +774,8 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       table_label: assignment.tableLabel,
       person_label: assignment.personLabel,
       ...(assignment.seatId ? { seat_id: assignment.seatId } : {}),
+      placement_intent: assignment.placementIntent ?? "manual",
+      preserve_placement: assignment.preservePlacement !== false,
     })),
   ].filter((item): item is AfpReference => item !== null);
 

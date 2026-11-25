@@ -1,8 +1,9 @@
 # OmnyID Wedding living seating decision engine specification
 
-Status: proposed follow-on to WED-411 and WED-412  
+Status: implementation and release verification in progress
 Implementation work item: WED-414  
-Research input: `seating plan painpoint research.md`
+Research inputs: `seating plan painpoint research.md` and
+`lovelyseating research.md`
 
 ## Outcome
 
@@ -18,16 +19,48 @@ projection.
 
 ## Evidence boundary
 
-The supplied pain-point research is guidance, not a product contract or proof that
-competitor claims remain current. It identifies three high-value workflows:
+The supplied pain-point and Lovely Seating research is guidance, not a product
+contract, interface brief or proof that competitor claims remain current. It
+identifies four high-value workflows:
 
 1. review RSVP-driven seating changes without rebuilding the chart;
 2. capture explicit relationship and practical constraints, then explain conflicts;
 3. prepare role-specific outputs from one accepted seating revision.
+4. make local rearrangement recoverable and accepted revisions inspectable without
+   creating a second saved plan.
 
-Venue-floor-plan extraction, exact aisle safety certification, public guest seat
-lookup and autonomous optimisation are deliberately later phases. OmnyID must not
+Venue-floor-plan extraction, exact aisle safety certification and autonomous
+optimisation are deliberately later phases. Public name-search seat lookup is
+excluded: it is weaker than OmnyID's existing per-guest capability and encrypted
+RSVP boundary. OmnyID must not
 claim that a visual plan proves regulatory, accessibility or venue compliance.
+
+## Existing-capability and gap audit
+
+The research does not justify replacing the current Wedding template. The current
+system already provides the following on the canonical ledger path:
+
+| Area | Current OmnyID capability | Decision |
+| --- | --- | --- |
+| Guests and RSVP | Account-scoped guest, household, RSVP, meal, dietary, accessibility and invitation-site projections | Reuse; no import or guest-list duplicate |
+| Placement | Round, rectangle and head tables; dance floor; rotatable large tables; drag to a random free chair; direct chair placement; move and valid swap | Preserve and extend |
+| Stable identity | Optional stable `seatId`, unresolved legacy-assignment handling and capacity-shrink protection | Reuse for every suggested move and output |
+| Fit rules | Household, explicit conflicts/preferences, social groups and accessibility inputs in a deterministic optimiser | Extend with first-class private constraints and placement locks |
+| Authority | Expected revision, idempotency, exact plan/workspace scope and partner membership | Required for every accepted change |
+| Recovery | Draft alternatives/archive and canonical append-only revisions | Extend with bounded local undo/redo and accepted-revision inspection; do not invent hidden autosave |
+| 3D | Private, lazy, read-only projection of the same seating revision | Preserve; it receives no write authority |
+
+The genuine gaps are calibrated room dimensions and uploaded-plan scale; broader
+room objects and table shapes; alignment aids; formal manual-placement locks during
+re-optimisation; bounded RSVP-change review; general undo/redo and accepted revision
+restore; and complete print finders/place-card outputs. These are enhancements to
+the current seating projection, not reasons to create a parallel editor.
+
+Calibrated venue-plan upload is deferred until file privacy, scale accuracy and
+retention are specified. Walkway and capacity indicators may be planning warnings
+only; they must never be described as fire, venue, accessibility or regulatory
+certification. Broad document parsing must feed the existing guest import review and
+must never write seating assignments directly.
 
 ## Existing authorities to extend
 
@@ -42,6 +75,31 @@ claim that a visual plan proves regulatory, accessibility or venue compliance.
 
 No new guest directory, RSVP table, relationship database, seating backend or
 export-specific truth store is permitted.
+
+## Implemented WED-414 scope
+
+The current implementation extends, rather than replaces, the existing seating
+projection with:
+
+- a deterministic change digest for confirmed/unseated, declined/assigned, named
+  plus-one context, changed meals, changed accessibility context and post-lock
+  responses; acknowledged checks stay quiet until the relevant response or seating
+  revision changes;
+- structured required/preferred private rules, latest-state retirement/restoration,
+  locally evaluated venue-evidence warnings and server validation that rejects
+  unsupported inferred-rule kinds;
+- preservation of existing/manual placements during previews, with impossible
+  required rules shown as violations rather than silently treated as valid;
+- bounded local canvas Undo/Redo and append-only accepted revision restore through
+  the existing expected-revision seating command;
+- revision-bound alphabetical finder, place-card, caterer-count and venue-layout
+  CSVs. Venue output omits guest names; every output names its seating fingerprint,
+  source workspace, generation time and outstanding-change status. A content-free
+  local-download receipt is recorded separately from any future send/delivery proof.
+
+The implementation does not add autosave, a public guest name search, a second RSVP
+store, a second seating API or a model-driven optimiser. Per-change command approval,
+household moves, download receipts and calibrated venue plans remain later work.
 
 ## Canonical AFP additions
 
@@ -85,6 +143,19 @@ An assignment may carry `placementIntent: manual | accepted_suggestion | importe
 and an optional `preservePlacement: true`. Existing assignments default to manual.
 The suggestion engine does not move a manual or preserved assignment without an
 explicit per-move approval.
+
+### Recoverable edit history
+
+The active canvas may keep a bounded in-memory command history for unsaved table,
+room-object and chair edits. **Undo** and **Redo** act only on that local command
+history and never imply that a canonical save occurred. A successful save clears
+the redo branch and records the resulting accepted seating revision through the
+existing projection.
+
+Accepted revision history is derived from the append-only seating AFP objects. A
+restore operation means “create a new revision with the selected older content,”
+using the current expected revision and idempotency guard. It never deletes,
+rewrites or makes an older ledger record current by side effect.
 
 ## Workflow 1 — RSVP-driven review
 
@@ -135,7 +206,8 @@ From one accepted seating revision:
   brief;
 - venue packet: table/room geometry, capacity, setup notes and counts without private
   relationship notes;
-- print packet: table list/place-card data with a visible revision and generated time.
+- print packet: table list, alphabetical finder and place-card data with a visible
+  revision and generated time.
 
 Every export states the source revision and whether outstanding changes exist.
 Preparing or downloading an output records evidence separately from sending it.
@@ -143,7 +215,23 @@ External send remains approval-gated.
 
 Public QR “find your seat” is out of the initial WED-414 release. If later added, it
 must use a revocable guest capability and disclose only that guest’s assignment; a
-table number or `?g=` selector alone grants no authority.
+table number, name search or `?g=` selector alone grants no authority. Fuzzy public
+name search is not an acceptable identity check.
+
+## Workflow 4 — recover and compare edits
+
+- Before save, each meaningful canvas command creates one bounded undo entry;
+  pointer-move noise is coalesced into the final table or room-object position.
+- Undo and redo cover table/object add, move, rotate and capacity edits plus guest
+  place, move and swap. They do not cross a successful save or refreshed canonical
+  revision.
+- The couple can inspect accepted revisions by revision number, saved time and a
+  privacy-safe change summary.
+- Restoring an accepted revision previews the exact effect and writes a new current
+  revision only after confirmation.
+- Draft archives remain named alternatives, not a substitute for revision history.
+- A downloaded backup is a revision-labelled minimum-necessary export, never a new
+  authority that can silently overwrite the ledger.
 
 ## Mobile and desktop interaction
 
@@ -186,6 +274,11 @@ table number or `?g=` selector alone grants no authority.
    different minimum-necessary fields.
 7. Replaying the same AFP history yields identical open changes and no duplicate
    review or assignment.
+8. A guest is moved to another chair and Undo restores the prior stable chair; Redo
+   re-applies the move. Saving then prevents Undo from pretending to reverse the
+   accepted ledger write.
+9. Restoring revision 6 while revision 9 is current creates revision 10 after
+   confirmation. Revisions 6 and 9 remain in history.
 
 ## Rollout and rollback
 

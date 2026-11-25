@@ -66,17 +66,25 @@ tasks:
 
   - id: WED-414
     title: Extend canonical seating into an RSVP-driven living seating decision engine
-    status: ready
-    owner: terra
+    status: in_progress
+    owner: codex
     reviewer: codex
-    branch: agent/terra/WED-414
-    worktree: TBD
+    branch: agent/codex/WED-414
+    worktree: C:/temp/wt/omnyid-wed414
+    base_sha: bd484955c91e272aa160fd83c3b0b58ce84142f6
     depends_on: [WED-411, WED-412, WED-413]
     files: [solid-ui/src/components/WeddingSeating*.tsx, solid-ui/src/lib/weddingSeating*.ts, src/server/wedding_seating_projection_routes.rs, solid-ui/tests/wedding-seating-*.test.ts, Documents/design/wedding planner/seating plan/living seating decision engine *.md, .agent/**]
     acceptance: [extend the existing account-scoped AFP guest RSVP and seating projections without a parallel store, surface deterministic revision-bound RSVP seating changes without silently moving guests, support explicit private relationship and practical constraints with no sensitive inference, preserve manual placements unless the couple approves an exact move, write approved suggestions only through existing expected-revision idempotent seating commands, produce minimum-necessary venue caterer and couple outputs from one seating revision, pass replay cross-tenant mobile accessibility privacy and Oracle flag gates]
     progress:
       - specification and dependency-ordered task plan created from the supplied pain-point research as guidance
       - implementation must start from the final released WED-413 descendant and retain WED-411/412 stable-chair and 3D read-only contracts
+      - continued from the exact released WED-416 documentation descendant so the production mobile viewport correction remains in lineage; no older seating worktree is being promoted
+      - audited the supplied Lovely Seating note as competitor-claim research rather than implementation instruction; existing guest RSVP, canvas, stable-chair, table rotation, constraint, revision, partner and 3D authorities will be extended rather than duplicated
+      - implemented a deterministic acknowledged RSVP-change digest, explicit required or preferred private constraints with retire and restore, manual-placement preservation, bounded canvas undo and redo, accepted revision restore, and revision-bound finder place-card caterer and venue CSV outputs on the existing account-scoped seating projection
+      - unsupported inferred-rule kinds fail server validation; accessible-route rules require an explicit venue-confirmed route tag and never turn a generic accessible-table flag into a compliance claim
+        - local verification passes TypeScript and both line budgets, all 2456 Wedding tests, the 95-page public/security suite, the 1880-module production build, 9 focused browser checks at 320 375 390 and 1280 pixels including 200-percent reflow reduced motion and Axe, cargo check, and all 3 focused Rust route contracts
+        - bounded generated-plan properties now cover deterministic replay, unique assignment, capacity, required-together ordering and preserved manual chairs; this exposed and fixed an ordering edge case before release
+        - clean exact-SHA candidate and Oracle staged rollout remain before completion
 
   - id: WED-415
     title: Record the operator-run Google Gmail send-only verification walkthrough

@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   applyWeddingSeatingConstraintAction,
+  buildWeddingSeatingConstraintAction,
   buildWeddingSeatingConstraintActionFromInstruction,
   runWeddingSeatingConstraintInstruction,
   weddingSeatingConstraintActionToAfpMessage,
@@ -102,4 +103,67 @@ test("weddingSeatingConstraintActionToAfpMessage emits a private ledger constrai
   assert.equal(message.metadata?.e2ee_required, true);
   assert.ok(message.references?.some((reference) => reference.type === "seating_constraint_primary_person" && reference.target === "uncle-david"));
   assert.equal(message.views[0]?.format, "a2ui");
+});
+
+test("structured rules preserve required versus preferred meaning", () => {
+  const required = buildWeddingSeatingConstraintAction({
+    kind: "sit_together",
+    people,
+    primaryPersonId: "mum",
+    relatedPersonId: "uncle-david",
+    strength: "required",
+    privateNote: "Keep this private.",
+  });
+  const preferred = buildWeddingSeatingConstraintAction({
+    kind: "keep_apart",
+    people,
+    primaryPersonId: "sophie",
+    relatedPersonId: "claire",
+    strength: "preferred",
+  });
+
+  assert.ok(required);
+  assert.ok(preferred);
+  const updated = applyWeddingSeatingConstraintAction(people, required);
+  const preferredUpdated = applyWeddingSeatingConstraintAction(updated, preferred);
+  assert.ok(preferredUpdated.find((person) => person.id === "mum")?.requiredTogetherWithIds?.includes("uncle-david"));
+  assert.ok(preferredUpdated.find((person) => person.id === "sophie")?.preferAwayFromIds?.includes("claire"));
+  assert.equal(preferredUpdated.find((person) => person.id === "sophie")?.conflictPersonIds, undefined);
+});
+
+test("structured accessibility rules require explicit venue route evidence", () => {
+  const action = buildWeddingSeatingConstraintAction({
+    kind: "near_accessible_route",
+    people,
+    primaryPersonId: "mum",
+    strength: "required",
+  });
+  assert.ok(action);
+  const updated = applyWeddingSeatingConstraintAction(people.slice(0, 1), action);
+  const withoutVenueEvidence = runWeddingSeatingConstraintInstruction({
+    instruction: "Seat Mum somewhere quiet.",
+    people: updated,
+    tables,
+  }).optimization;
+
+  assert.ok(withoutVenueEvidence.hardViolations.some((violation) => violation.type === "required_table_feature"));
+});
+
+test("private rule notes stay out of searchable and display projections", () => {
+  const action = buildWeddingSeatingConstraintAction({
+    kind: "near_exit",
+    people,
+    primaryPersonId: "mum",
+    strength: "preferred",
+    privateNote: "Sensitive family reason 4821.",
+  });
+  assert.ok(action);
+  const message = weddingSeatingConstraintActionToAfpMessage({
+    action,
+    metadata: { weddingPlanId: "plan-1", responseWorkspaceId: "workspace-1" },
+  });
+  const publicShape = JSON.stringify({ views: message.views, searchable: message.metadata?.searchable_terms });
+
+  assert.equal(message.content.private_note, "Sensitive family reason 4821.");
+  assert.doesNotMatch(publicShape, /Sensitive family reason 4821/);
 });

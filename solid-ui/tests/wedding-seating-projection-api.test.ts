@@ -94,11 +94,29 @@ test("Wedding seating revisions are per plan constraint and draft archive artifa
   };
   const planInput = { kind: "wedding_seating_optimization", content: {} };
   const archiveInput = { kind: "wedding_seating_draft_archive", content: { seating_draft_fingerprint: "one:table-1" } };
+  const review = {
+    ...optimisation("review-r1", 1),
+    kind: "wedding_seating_change_review",
+    subtype: "wedding_seating_change_review",
+    content: { ledger_kind: "wedding_seating_change_review", review_fingerprint: "review-one", review_action: "acknowledged" },
+  };
+  const reviewInput = { kind: "wedding_seating_change_review", content: { review_fingerprint: "review-one" } };
+  const receipt = {
+    ...optimisation("receipt-r2", 2),
+    kind: "wedding_seating_output_receipt",
+    subtype: "wedding_seating_output_receipt",
+    content: { ledger_kind: "wedding_seating_output_receipt", source_seating_fingerprint: "one:table-1", output_kind: "venue_layout" },
+  };
+  const receiptInput = { kind: "wedding_seating_output_receipt", content: { source_seating_fingerprint: "one:table-1", output_kind: "venue_layout" } };
 
   assert.equal(weddingSeatingProjectionExpectedRevision([], planInput), 0);
   assert.equal(weddingSeatingProjectionExpectedRevision([legacy, revisionThree, archive], planInput), 3);
   assert.equal(weddingSeatingProjectionExpectedRevision([legacy, revisionThree, archive], archiveInput), 2);
+  assert.equal(weddingSeatingProjectionExpectedRevision([legacy, review], reviewInput), 1);
+  assert.equal(weddingSeatingProjectionExpectedRevision([legacy, receipt], receiptInput), 2);
   assert.equal(isWeddingSeatingProjection(archive), true);
+  assert.equal(isWeddingSeatingProjection(review), true);
+  assert.equal(isWeddingSeatingProjection(receipt), true);
 });
 
 test("Wedding seating API exposes stale shared writes as a reviewable conflict", async () => {

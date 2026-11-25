@@ -1,8 +1,8 @@
 # OmnyID Wedding living seating decision engine tasks
 
-Status: ready for implementation  
+Status: implementation in progress
 Work item: WED-414  
-Suggested owner: Terra  
+Owner: Codex
 Depends on: WED-411, WED-412, WED-413
 
 Status key: `[x]` complete, `[~]` in progress, `[ ]` not started, `[-]`
@@ -13,21 +13,25 @@ deferred.
 - Extend the current account-scoped AFP guest, RSVP and seating projections.
 - Do not create a second guest list, relationship store, seating plan or export truth.
 - Treat supplied pain-point research as guidance, not verified product truth.
+- Treat the Lovely Seating note as competitor-claim research, not an interface to
+  copy or a reason to weaken OmnyID's capability-scoped guest privacy.
 - Preserve manual placements. No suggestion writes without explicit approval.
 - Keep sensitive guest facts and private relationship notes out of public links,
   outputs, logs, analytics and model prompts.
 - Use the current expected-revision/idempotency save path for all seating mutations.
 - Keep every new source file below 1,000 lines.
 
-## Phase 0 — exact authority and replay baseline
+## Phase 0 — exact authority, research gap and replay baseline
 
-- [ ] Confirm the implementation starts from the exact released WED-413 descendant
+- [x] Confirm the implementation starts from the exact released WED-413 descendant
   named in `.agent/TASKS.yaml`, not an older seating worktree.
-- [ ] Re-audit WED-411/412 assignments, stable seats, layout, room objects, revision
+- [x] Re-audit WED-411/412 assignments, stable seats, layout, room objects, revision
   conflict flow, partner scope and 3D read-only projection.
-- [ ] Freeze the canonical guest/RSVP revisions consumed by Seating and identify
+- [x] Reconcile the Lovely Seating research against current OmnyID behaviour and
+  classify reuse, genuine gaps, privacy exclusions and later work.
+- [x] Freeze the canonical guest/RSVP revisions consumed by Seating and identify
   existing ciphertext/minimised operational fields.
-- [ ] Add fictional replay fixtures covering accept, decline, plus-one, meal change,
+- [x] Add fictional replay fixtures covering accept, decline, plus-one, meal change,
   accessibility change, late response and partner edit.
 - [ ] Record current Oracle flag, static archive, backend image, Caddy and migration
   baseline before any rollout.
@@ -35,19 +39,29 @@ deferred.
 Acceptance: one diagram identifies the existing authoritative write/read paths and
 all fixtures replay without a new store.
 
+Current authority path:
+
+```text
+guest / encrypted RSVP AFP -> shared response projection --+
+                                                        pure delta review
+current seating AFP -> expected-revision seating API ------+
+                    -> existing canvas / stable chairs / 3D read-only view
+approved exact command -> same seating API -> next canonical seating revision
+```
+
 ## Phase 1 — pure living-change projector
 
-- [ ] Add a pure projector that compares the latest accepted guest/RSVP revisions
+- [x] Add a pure projector that compares the latest accepted guest/RSVP revisions
   with one accepted seating revision.
-- [ ] Emit bounded typed changes for newly confirmed/unseated, cancellation/free
+- [x] Emit bounded typed changes for newly confirmed/unseated, cancellation/free
   chair, named plus-one context, meal count, accessibility conflict and post-lock
   response.
-- [ ] Add acknowledged/superseded state as AFP review evidence without copying the
+- [x] Add acknowledged/superseded state as AFP review evidence without copying the
   seating plan.
-- [ ] Deduplicate by input revision fingerprint and make replay deterministic.
-- [ ] Show a read-only **Seating changes** digest in the existing panel, with no
+- [x] Deduplicate by input revision fingerprint and make replay deterministic.
+- [x] Show a read-only **Seating changes** digest in the existing panel, with no
   automatic move.
-- [ ] Cover no-change, multiple edits, reversed edit, stale response and exact replay
+- [x] Cover no-change, multiple edits, acknowledged/reversed input, stale response revision and exact replay
   in focused tests.
 
 Acceptance: RSVP changes produce one explainable review and never modify an
@@ -55,34 +69,34 @@ assignment.
 
 ## Phase 2 — explicit constraints and placement intent
 
-- [ ] Add `wedding_seating_constraint.v1` parser, validator, AFP serializer and
+- [x] Add `wedding_seating_constraint.v1` parser, validator, AFP serializer and
   latest-state projector.
-- [ ] Add couple-authored sit-together, keep-apart, prefer-near, near-accessible-route,
+- [x] Add couple-authored sit-together, keep-apart, prefer-near, near-accessible-route,
   away-from-speakers and near-exit controls to the existing guest/table interaction.
-- [ ] Add required/preferred strength, private note, source, retire and restore.
-- [ ] Add backward-compatible assignment placement intent and preserve-placement
+- [x] Add required/preferred strength, private note, source, retire and restore.
+- [x] Add backward-compatible assignment placement intent and preserve-placement
   fields; existing assignments load as manual.
-- [ ] Prevent inference of sensitive traits or relationships and keep private notes
+- [x] Prevent inference of sensitive traits or relationships and keep private notes
   out of all non-couple projections.
-- [ ] Add keyboard/touch/mobile equivalents and material-change confirmation.
+- [x] Add keyboard/touch/mobile equivalents and material-change confirmation.
 
 Acceptance: constraints round-trip through the same account ledger and do not alter
 the current plan merely by being saved.
 
 ## Phase 3 — deterministic approval-gated suggestions
 
-- [ ] Build a deterministic constraint evaluator over current table capacity, stable
+- [x] Build a deterministic constraint evaluator over current table capacity, stable
   seats, room objects and explicit constraints.
-- [ ] Score required violations before preferred fit; never label a plan valid when a
+- [x] Score required violations before preferred fit; never label a plan valid when a
   required constraint is impossible or required room geometry is unknown.
-- [ ] Lock manual/preserved placements by default.
-- [ ] Generate a bounded proposed command list with exact reason, improvement and
+- [x] Lock manual/preserved placements by default.
+- [x] Generate a bounded proposed command list with exact reason, improvement and
   remaining trade-off per move.
-- [ ] Add Apply, Choose another seat and Keep current plan actions.
-- [ ] Route Apply through the existing seating projection API with expected revision,
+- [x] Add Apply, Choose another seat and Keep current plan actions.
+- [x] Route Apply through the existing seating projection API with expected revision,
   idempotency and conflict refresh.
-- [ ] Support explicit household multi-move with capacity preview; no silent eviction.
-- [ ] Add deterministic property tests for uniqueness, capacity, required constraints,
+- [x] Support explicit household multi-move with capacity preview; no silent eviction.
+- [x] Add deterministic property tests for uniqueness, capacity, required constraints,
   manual locks and repeat runs.
 
 Acceptance: suggestions can be rejected with zero mutation; approved commands yield
@@ -90,31 +104,34 @@ one new canonical seating revision.
 
 ## Phase 4 — mobile quick review
 
-- [ ] Make mobile open the bounded change digest before the full canvas when changes
+- [x] Make mobile open the bounded change digest before the full canvas when changes
   exist.
-- [ ] Provide one affected guest/table at a time with current placement, cause and one
+- [x] Provide one affected guest/table at a time with current placement, cause and one
   primary next action.
-- [ ] Keep full canvas, To seat list, chair drop, tap and keyboard paths available.
-- [ ] Add whole-household selection without turning the gesture into an implicit
+- [x] Keep full canvas, To seat list, chair drop, tap and keyboard paths available.
+- [x] Add whole-household selection without turning the gesture into an implicit
   relationship fact.
-- [ ] Preserve unsaved local canvas edits if a new canonical revision arrives; show
+- [x] Preserve unsaved local canvas edits if a new canonical revision arrives; show
   an explicit reconcile choice.
-- [ ] Verify at 320/375/390 px, 200% zoom, keyboard, screen reader and reduced motion.
+- [x] Verify at 320/375/390 px, 200% zoom, keyboard, semantic accessibility/Axe and reduced motion.
 
 Acceptance: a couple can resolve three late RSVP changes on a phone without scanning
 the whole room or losing a manual edit.
 
 ## Phase 5 — role-specific revision-bound outputs
 
-- [ ] Build pure couple, venue, caterer and print projections from one accepted
+- [x] Build pure couple, venue, caterer and print projections from one accepted
   seating revision.
-- [ ] Minimise each output: private relationship notes never leave the couple view;
+- [x] Minimise each output: private relationship notes never leave the couple view;
   sensitive meal/accessibility details require explicit approved inclusion.
-- [ ] Put revision, generated time, unresolved-change status and source workspace on
+- [x] Put revision, generated time, unresolved-change status and source workspace on
   every packet.
-- [ ] Add preview/download receipts separately from sent/delivered evidence.
-- [ ] Reuse existing PDF/CSV/download infrastructure and external-send approvals.
-- [ ] Add cross-output table/count agreement and stale-revision tests.
+- [x] Add preview/download receipts separately from sent/delivered evidence.
+- [x] Reuse the existing browser CSV/download path. Do not add a seating-specific
+  external-send path; any later send continues through the existing approval flow.
+- [x] Add alphabetical table-finder and place-card projections from stable guest,
+  table and chair assignments; keep them tied to the accepted source revision.
+- [x] Add cross-output table/count agreement and stale-revision tests.
 - [-] Public QR seat finder is deferred until a separate revocable per-guest
   capability and privacy review exist.
 
@@ -135,6 +152,36 @@ minimum necessary fields.
 
 Acceptance: evidence names one exact source SHA and proves no parallel store or
 unapproved seating mutation.
+
+## Phase 6A — bounded recovery and revision history
+
+- [x] Add bounded local command history to the existing canvas for table/object add,
+  final move, rotate, capacity and guest place/move/swap commands.
+- [x] Provide keyboard and button Undo/Redo, coalesce drag movement, clear redo on a
+  divergent edit and reset local history after canonical save/refresh.
+- [x] Project accepted seating revision history from existing AFP messages with a
+  privacy-safe change summary; do not create a history table.
+- [x] Preview restore impact and restore by writing a new expected-revision,
+  idempotent seating revision after confirmation.
+- [x] Verify stale restore, partner edit, capacity reduction, stable-seat and 3D
+  projection behaviour.
+
+Acceptance: unsaved mistakes are reversible, accepted history is inspectable, and a
+restore appends a new canonical revision without erasing any old revision.
+
+## Deferred Lovely Seating gaps
+
+- [-] Calibrated venue-plan upload, real-world scale and broader room objects wait
+  for a separate privacy, retention and accuracy contract.
+- [-] Snap/alignment and walkway/capacity planning aids may follow, but cannot make
+  regulatory, fire-safety, venue or accessibility compliance claims.
+- [-] Broad Excel/Word/PDF parsing may enhance the existing reviewed guest import;
+  it may not assign chairs directly.
+- [-] Public QR/name-search seat finding is rejected for this phase. Any future
+  guest lookup must use the existing revocable per-guest capability, not fuzzy name
+  matching as authentication.
+- [-] Seating-specific editor/viewer grants wait for an explicit least-privilege
+  extension of current partner/family sharing; no second collaborator model.
 
 ## Phase 7 — staged Oracle rollout
 

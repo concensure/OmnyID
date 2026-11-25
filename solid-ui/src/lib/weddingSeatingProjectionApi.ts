@@ -32,7 +32,7 @@ function record(value: unknown): Record<string, unknown> {
 export function isWeddingSeatingProjection(value: { kind?: unknown; subtype?: unknown; supertags?: readonly string[] | null }): boolean {
   const kind = typeof value.kind === "string" ? value.kind : typeof value.subtype === "string" ? value.subtype : "";
   return value.supertags?.includes("wedding_seating") === true
-    && ["wedding_seating_constraint", "wedding_seating_optimization", "wedding_seating_draft_archive"].includes(kind);
+    && ["wedding_seating_constraint", "wedding_seating_optimization", "wedding_seating_draft_archive", "wedding_seating_change_review", "wedding_seating_output_receipt"].includes(kind);
 }
 
 function seatingArtifactId(value: { kind?: unknown; subtype?: unknown; content: unknown }): string {
@@ -46,6 +46,15 @@ function seatingArtifactId(value: { kind?: unknown; subtype?: unknown; content: 
   if (kind === "wedding_seating_draft_archive") {
     const fingerprint = typeof content.seating_draft_fingerprint === "string" ? content.seating_draft_fingerprint.trim() : "";
     return fingerprint ? `wedding-seating-draft-archive:${fingerprint}` : "";
+  }
+  if (kind === "wedding_seating_change_review") {
+    const fingerprint = typeof content.review_fingerprint === "string" ? content.review_fingerprint.trim() : "";
+    return fingerprint ? `wedding-seating-change-review:${fingerprint}` : "";
+  }
+  if (kind === "wedding_seating_output_receipt") {
+    const fingerprint = typeof content.source_seating_fingerprint === "string" ? content.source_seating_fingerprint.trim() : "";
+    const outputKind = typeof content.output_kind === "string" ? content.output_kind.trim() : "";
+    return fingerprint && outputKind ? `wedding-seating-output-receipt:${fingerprint}:${outputKind}` : "";
   }
   return "";
 }

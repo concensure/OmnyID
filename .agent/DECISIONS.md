@@ -4905,3 +4905,29 @@ canonical owner IDs for a bounded pilot. The public site and public-asset routes
 recheck the published row's owner against the same gate, so an allowlisted editor
 cannot accidentally make another owner's draft public. Email addresses, wildcard
 values and partial ID matches are not accepted as rollout authority.
+# 2026-11-25: WED-414 seating changes remain projections over one saved plan
+
+Lovely Seating and pain-point research are gap evidence, not authority to replace
+the Wedding template. Guest identity and RSVP facts remain in the encrypted,
+account-scoped Wedding ledger; stable chairs, room geometry and accepted placement
+remain `wedding_seating_optimization` revisions. A living-change review stores only
+the seating/RSVP fingerprint, bounded change IDs and acknowledgement action through
+the existing scoped seating route. It never copies guest facts or becomes another
+plan.
+
+Existing saved assignments load as couple-preserved manual placements. Constraint
+previews and alternatives seed these assignments first and may report an impossible
+placement, but cannot silently move it. Canvas Undo/Redo is bounded unsaved browser
+state and resets when a canonical revision arrives. Accepted restore appends through
+expected-revision/idempotent seating writes rather than rewriting history.
+
+Explicit constraints are latest-state private AFP objects. Required rules fail
+visibly when capacity or confirmed route geometry is missing; preferred rules remain
+advisory. The deterministic evaluator may use only couple-stated or explicit imported
+facts and cannot infer a feud, disability or social relationship.
+
+Alphabetical finder, place-card, caterer-count and venue-layout files are derived
+from one accepted seating fingerprint and carry source workspace, generated time and
+outstanding-change status. Venue output excludes guest names; private notes are never
+projected to any output. Public fuzzy-name/QR lookup is excluded because a name is
+not authority; any future guest view must reuse revocable per-guest capabilities.

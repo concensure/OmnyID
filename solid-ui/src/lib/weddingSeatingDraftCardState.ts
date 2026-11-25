@@ -11,6 +11,7 @@ export type WeddingSeatingDraftCard = {
   statusLabel: string;
   detailLabel: string;
   metadataLabels: string[];
+  revisionNumber: number;
   isCurrent: boolean;
   result: WeddingSeatingOptimizationResult;
 };
@@ -40,7 +41,7 @@ export function buildWeddingSeatingDraftCards(
     const ruleCheckCount = result.hardViolations.length;
     return {
       id: `wedding_seating_draft:${index + 1}`,
-      title: index === currentIndex ? "Current seating draft" : `Saved seating draft ${index + 1}`,
+      title: index === currentIndex ? `Current seating revision ${index + 1}` : `Saved seating revision ${index + 1}`,
       statusLabel: index === currentIndex ? "Current" : "Saved",
       detailLabel: savedLabel ? `Saved ${savedLabel}` : `${result.assignments.length} guests placed`,
       metadataLabels: [
@@ -48,6 +49,7 @@ export function buildWeddingSeatingDraftCards(
         ruleCheckCount === 0 ? "Rules clear" : `${ruleCheckCount} rule check${ruleCheckCount === 1 ? "" : "s"}`,
       ],
       isCurrent: index === currentIndex,
+      revisionNumber: index + 1,
       result,
     };
   }).reverse();

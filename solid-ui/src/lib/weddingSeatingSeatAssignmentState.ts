@@ -98,6 +98,8 @@ function placedAssignment(
     tableId: table.id,
     tableLabel: table.label,
     seatId,
+    placementIntent: "manual",
+    preservePlacement: true,
     score: previous?.score ?? 0,
     reasonLabels: previous?.reasonLabels.length
       ? [...previous.reasonLabels]
@@ -160,6 +162,8 @@ export function applyWeddingSeatingSeatDrop(input: {
             tableId: previous.tableId,
             tableLabel: previous.tableLabel,
             seatId: previous.seatId,
+            placementIntent: "manual" as const,
+            preservePlacement: true,
           };
         }
         return assignment;

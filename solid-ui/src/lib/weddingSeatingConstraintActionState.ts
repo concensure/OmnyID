@@ -3,6 +3,7 @@ import type { AfpMessage, AfpReference, SendAfpMessageInput } from "@/lib/api";
 import {
   buildWeddingSeatingOptimizationResult,
   type WeddingSeatingOptimizationResult,
+  type WeddingSeatingOptimizationAssignment,
   type WeddingSeatingPersonNode,
   type WeddingSeatingTableNode,
 } from "@/lib/weddingSeatingOptimizationState";
@@ -10,9 +11,16 @@ import { normalizeWeddingPlanningMetadata, safeWeddingLabel } from "@/lib/weddin
 
 export type WeddingSeatingConstraintKind =
   | "keep_apart"
+  | "sit_together"
+  | "prefer_near"
+  | "near_accessible_route"
+  | "away_from_speakers"
+  | "near_exit"
   | "prefer_together"
   | "prefer_quiet"
   | "social_group_together";
+
+export type WeddingSeatingConstraintStrength = "required" | "preferred";
 
 export type WeddingSeatingConstraintAction = {
   id: string;
@@ -21,9 +29,57 @@ export type WeddingSeatingConstraintAction = {
   primaryPersonId?: string | null;
   relatedPersonId?: string | null;
   socialGroup?: string | null;
+  targetTableId?: string | null;
+  strength?: WeddingSeatingConstraintStrength;
+  privateNote?: string | null;
+  source?: "couple" | "imported_explicit_fact";
+  status?: "active" | "retired";
   confidence: "high" | "medium" | "low";
   statusLabel: string;
 };
+
+export function buildWeddingSeatingConstraintAction(input: {
+  kind: WeddingSeatingConstraintKind;
+  people: readonly WeddingSeatingPersonNode[];
+  primaryPersonId: string;
+  relatedPersonId?: string | null;
+  targetTableId?: string | null;
+  strength?: WeddingSeatingConstraintStrength;
+  privateNote?: string | null;
+}): WeddingSeatingConstraintAction | null {
+  const primary = input.people.find((person) => person.id === input.primaryPersonId);
+  const related = input.relatedPersonId
+    ? input.people.find((person) => person.id === input.relatedPersonId)
+    : null;
+  const needsRelated = ["keep_apart", "sit_together", "prefer_near", "prefer_together"].includes(input.kind);
+  if (!primary || (needsRelated && (!related || related.id === primary.id))) return null;
+  const strength = input.strength ?? (input.kind === "keep_apart" || input.kind === "sit_together" ? "required" : "preferred");
+  const label = input.kind === "keep_apart"
+    ? `Keep ${primary.label} and ${related!.label} apart`
+    : input.kind === "sit_together" || input.kind === "prefer_near" || input.kind === "prefer_together"
+      ? `${strength === "required" ? "Seat" : "Try to seat"} ${primary.label} with ${related!.label}`
+      : input.kind === "near_accessible_route"
+        ? `Place ${primary.label} near a venue-confirmed accessible route`
+        : input.kind === "away_from_speakers"
+          ? `Place ${primary.label} away from speakers`
+          : input.kind === "near_exit"
+            ? `Place ${primary.label} near an exit`
+            : `Seat ${primary.label} somewhere quiet`;
+  const action = {
+    kind: input.kind,
+    instruction: label,
+    primaryPersonId: primary.id,
+    relatedPersonId: related?.id ?? null,
+    targetTableId: clean(input.targetTableId) || null,
+    strength,
+    privateNote: clean(input.privateNote).slice(0, 500) || null,
+    source: "couple" as const,
+    status: "active" as const,
+    confidence: "high" as const,
+    statusLabel: `${label}. This private rule does not move anyone until the couple applies a seating preview.`,
+  };
+  return { ...action, id: actionId(action) };
+}
 
 export type WeddingSeatingConstraintRunResult = {
   action: WeddingSeatingConstraintAction | null;
@@ -109,6 +165,9 @@ export function buildWeddingSeatingConstraintActionFromInstruction(input: {
         primaryPersonId: primary.id,
         relatedPersonId: related.id,
         confidence: "high" as const,
+        strength: "required" as const,
+        source: "couple" as const,
+        status: "active" as const,
         statusLabel: `${primary.label} and ${related.label} will be kept apart in the next seating draft.`,
       };
       return { ...action, id: actionId(action) };
@@ -126,6 +185,9 @@ export function buildWeddingSeatingConstraintActionFromInstruction(input: {
         primaryPersonId: primary.id,
         relatedPersonId: related.id,
         confidence: "high" as const,
+        strength: "preferred" as const,
+        source: "couple" as const,
+        status: "active" as const,
         statusLabel: `${primary.label} and ${related.label} will be kept together where possible.`,
       };
       return { ...action, id: actionId(action) };
@@ -140,6 +202,9 @@ export function buildWeddingSeatingConstraintActionFromInstruction(input: {
         instruction,
         socialGroup,
         confidence: "medium" as const,
+        strength: "preferred" as const,
+        source: "couple" as const,
+        status: "active" as const,
         statusLabel: `${socialGroup} guests will be kept together where table sizes allow.`,
       };
       return { ...action, id: actionId(action) };
@@ -155,6 +220,9 @@ export function buildWeddingSeatingConstraintActionFromInstruction(input: {
         instruction,
         primaryPersonId: primary.id,
         confidence: "medium" as const,
+        strength: "preferred" as const,
+        source: "couple" as const,
+        status: "active" as const,
         statusLabel: `${primary.label} will be placed away from loud tables where possible.`,
       };
       return { ...action, id: actionId(action) };
@@ -172,23 +240,45 @@ export function applyWeddingSeatingConstraintAction(
   people: readonly WeddingSeatingPersonNode[],
   action: WeddingSeatingConstraintAction | null,
 ): WeddingSeatingPersonNode[] {
-  if (!action) return people.slice();
+  if (!action || action.status === "retired") return people.slice();
   return people.map((person) => {
     if (action.kind === "keep_apart") {
       if (person.id === action.primaryPersonId && action.relatedPersonId) {
-        return { ...person, conflictPersonIds: withUnique(person.conflictPersonIds, action.relatedPersonId) };
+        return action.strength === "preferred"
+          ? { ...person, preferAwayFromIds: withUnique(person.preferAwayFromIds, action.relatedPersonId) }
+          : { ...person, conflictPersonIds: withUnique(person.conflictPersonIds, action.relatedPersonId) };
       }
       if (person.id === action.relatedPersonId && action.primaryPersonId) {
-        return { ...person, conflictPersonIds: withUnique(person.conflictPersonIds, action.primaryPersonId) };
+        return action.strength === "preferred"
+          ? { ...person, preferAwayFromIds: withUnique(person.preferAwayFromIds, action.primaryPersonId) }
+          : { ...person, conflictPersonIds: withUnique(person.conflictPersonIds, action.primaryPersonId) };
       }
     }
-    if (action.kind === "prefer_together") {
+    if (["sit_together", "prefer_near", "prefer_together"].includes(action.kind)) {
       if (person.id === action.primaryPersonId && action.relatedPersonId) {
-        return { ...person, preferTogetherWithIds: withUnique(person.preferTogetherWithIds, action.relatedPersonId) };
+        return {
+          ...person,
+          preferTogetherWithIds: withUnique(person.preferTogetherWithIds, action.relatedPersonId),
+          requiredTogetherWithIds: action.strength === "required"
+            ? withUnique(person.requiredTogetherWithIds, action.relatedPersonId)
+            : person.requiredTogetherWithIds,
+        };
       }
       if (person.id === action.relatedPersonId && action.primaryPersonId) {
-        return { ...person, preferTogetherWithIds: withUnique(person.preferTogetherWithIds, action.primaryPersonId) };
+        return {
+          ...person,
+          preferTogetherWithIds: withUnique(person.preferTogetherWithIds, action.primaryPersonId),
+          requiredTogetherWithIds: action.strength === "required"
+            ? withUnique(person.requiredTogetherWithIds, action.primaryPersonId)
+            : person.requiredTogetherWithIds,
+        };
       }
+    }
+    if (person.id === action.primaryPersonId && ["near_accessible_route", "away_from_speakers", "near_exit"].includes(action.kind)) {
+      const feature = action.kind === "near_accessible_route" ? "accessible_route" : action.kind === "near_exit" ? "near_exit" : "away_from_speakers";
+      return action.strength === "required"
+        ? { ...person, requiredTableFeatures: withUnique(person.requiredTableFeatures, feature) as WeddingSeatingPersonNode["requiredTableFeatures"] }
+        : { ...person, preferredTableFeatures: withUnique(person.preferredTableFeatures, feature) as WeddingSeatingPersonNode["preferredTableFeatures"] };
     }
     if (action.kind === "prefer_quiet" && person.id === action.primaryPersonId) {
       return { ...person, preferences: withUnique(person.preferences, "quiet") };
@@ -207,13 +297,18 @@ export function runWeddingSeatingConstraintInstruction(input: {
   instruction: string;
   people?: readonly WeddingSeatingPersonNode[] | null;
   tables?: readonly WeddingSeatingTableNode[] | null;
+  currentAssignments?: readonly WeddingSeatingOptimizationAssignment[] | null;
 }): WeddingSeatingConstraintRunResult {
   const action = buildWeddingSeatingConstraintActionFromInstruction({
     instruction: input.instruction,
     people: input.people,
   });
   const people = applyWeddingSeatingConstraintAction(input.people ?? [], action);
-  const optimization = buildWeddingSeatingOptimizationResult({ people, tables: input.tables });
+  const optimization = buildWeddingSeatingOptimizationResult({
+    people,
+    tables: input.tables,
+    preservedAssignments: input.currentAssignments,
+  });
   return {
     action,
     people,
@@ -241,6 +336,7 @@ export function weddingSeatingConstraintActionToAfpMessage(input: {
     afpRef("seating_constraint_primary_person", input.action.primaryPersonId, "Primary guest"),
     afpRef("seating_constraint_related_person", input.action.relatedPersonId, "Related guest"),
     afpRef("seating_constraint_social_group", input.action.socialGroup, "Social group"),
+    afpRef("seating_constraint_target_table", input.action.targetTableId, "Target table"),
   ].filter((item): item is AfpReference => item !== null);
   return {
     id: `afp-${safeWeddingLabel(input.action.id)}`,
@@ -266,6 +362,11 @@ export function weddingSeatingConstraintActionToAfpMessage(input: {
       constraint_id: input.action.id,
       constraint_kind: input.action.kind,
       instruction: input.action.instruction,
+      strength: input.action.strength ?? "preferred",
+      private_note: input.action.privateNote ?? null,
+      constraint_source: input.action.source ?? "couple",
+      constraint_status: input.action.status ?? "active",
+      visibility: "couple_only",
       confidence: input.action.confidence,
       status_label: input.action.statusLabel,
       markdown: ["# Seating instruction", "", input.action.statusLabel].join("\n"),
@@ -274,6 +375,8 @@ export function weddingSeatingConstraintActionToAfpMessage(input: {
       ...metadata,
       seating_constraint: true,
       seating_constraint_kind: input.action.kind,
+      seating_constraint_status: input.action.status ?? "active",
+      seating_constraint_visibility: "couple_only",
       e2ee_required: true,
       searchable_terms: uniqueStrings([
         input.action.instruction,

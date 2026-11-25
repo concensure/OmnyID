@@ -25,6 +25,8 @@ const SEATING_TAG: &str = "wedding_seating";
 const PLAN_ARTIFACT_ID: &str = "wedding-seating-current-plan";
 const CONSTRAINT_ARTIFACT_PREFIX: &str = "wedding-seating-constraint:";
 const ARCHIVE_ARTIFACT_PREFIX: &str = "wedding-seating-draft-archive:";
+const REVIEW_ARTIFACT_PREFIX: &str = "wedding-seating-change-review:";
+const OUTPUT_RECEIPT_ARTIFACT_PREFIX: &str = "wedding-seating-output-receipt:";
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route(
@@ -89,6 +91,16 @@ fn seating_artifact_id(message: &AFPMessage) -> Option<String> {
         "wedding_seating_draft_archive" => string(&message.content, "seating_draft_fingerprint")
             .filter(|value| !value.is_empty())
             .map(|value| format!("{ARCHIVE_ARTIFACT_PREFIX}{value}")),
+        "wedding_seating_change_review" => string(&message.content, "review_fingerprint")
+            .filter(|value| !value.is_empty())
+            .map(|value| format!("{REVIEW_ARTIFACT_PREFIX}{value}")),
+        "wedding_seating_output_receipt" => {
+            let fingerprint = string(&message.content, "source_seating_fingerprint")?;
+            let output_kind = string(&message.content, "output_kind")?;
+            Some(format!(
+                "{OUTPUT_RECEIPT_ARTIFACT_PREFIX}{fingerprint}:{output_kind}"
+            ))
+        }
         _ => None,
     }
 }
@@ -123,6 +135,8 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
             "wedding_seating_constraint"
                 | "wedding_seating_optimization"
                 | "wedding_seating_draft_archive"
+                | "wedding_seating_change_review"
+                | "wedding_seating_output_receipt"
         )
         || !message.supertags.iter().any(|tag| tag == SEATING_TAG)
         || !exact_scope(
@@ -138,9 +152,29 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
 
     match kind {
         "wedding_seating_constraint" => {
+            let constraint_kind = string(&message.content, "constraint_kind").unwrap_or("");
+            let strength = string(&message.content, "strength").unwrap_or("preferred");
+            let status = string(&message.content, "constraint_status").unwrap_or("active");
+            let instruction = string(&message.content, "instruction").unwrap_or("");
+            let private_note = string(&message.content, "private_note").unwrap_or("");
             string(&message.content, "constraint_id").is_some()
-                && string(&message.content, "constraint_kind").is_some()
-                && string(&message.content, "instruction").is_some()
+                && matches!(
+                    constraint_kind,
+                    "keep_apart"
+                        | "sit_together"
+                        | "prefer_near"
+                        | "near_accessible_route"
+                        | "away_from_speakers"
+                        | "near_exit"
+                        | "prefer_together"
+                        | "prefer_quiet"
+                        | "social_group_together"
+                )
+                && matches!(strength, "required" | "preferred")
+                && matches!(status, "active" | "retired")
+                && !instruction.is_empty()
+                && instruction.chars().count() <= 500
+                && private_note.chars().count() <= 500
         }
         "wedding_seating_optimization" => {
             string(&message.content, "assignment_fingerprint").is_some()
@@ -154,6 +188,22 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
             let action = string(&message.content, "archive_action").unwrap_or("hide");
             string(&message.content, "seating_draft_fingerprint").is_some()
                 && matches!(action, "hide" | "restore")
+        }
+        "wedding_seating_change_review" => {
+            let action = string(&message.content, "review_action").unwrap_or("");
+            string(&message.content, "review_fingerprint").is_some()
+                && string(&message.content, "base_seating_fingerprint").is_some()
+                && matches!(action, "acknowledged" | "reopen")
+        }
+        "wedding_seating_output_receipt" => {
+            let output_kind = string(&message.content, "output_kind").unwrap_or("");
+            string(&message.content, "source_seating_fingerprint").is_some()
+                && string(&message.content, "generated_at").is_some()
+                && string(&message.content, "output_action") == Some("downloaded")
+                && matches!(
+                    output_kind,
+                    "alphabetical_finder" | "place_cards" | "caterer_counts" | "venue_layout"
+                )
         }
         _ => false,
     }
@@ -279,7 +329,7 @@ async fn store_http(
         &scope.response_workspace_id,
     ) {
         return Err(bad_request(
-            "Only this Wedding's seating constraints, plans or draft archive changes can be saved here.",
+            "Only this Wedding's seating constraints, plans, change reviews or draft archive changes can be saved here.",
         ));
     }
     if request.expected_revision < 0 {
@@ -369,6 +419,20 @@ mod tests {
                 "seating_draft_fingerprint": "one:table-1",
                 "archive_action": "hide"
             }),
+            "wedding_seating_change_review" => json!({
+                "ledger_kind": kind,
+                "review_fingerprint": "review-one",
+                "base_seating_fingerprint": "one:table-1",
+                "change_ids": ["confirmed_unseated:two:unseated"],
+                "review_action": "acknowledged"
+            }),
+            "wedding_seating_output_receipt" => json!({
+                "ledger_kind": kind,
+                "source_seating_fingerprint": "one:table-1",
+                "output_kind": "venue_layout",
+                "output_action": "downloaded",
+                "generated_at": "2026-11-25T04:00:00Z"
+            }),
             _ => json!({
                 "ledger_kind": kind,
                 "assignment_fingerprint": "one:table-1",
@@ -398,6 +462,8 @@ mod tests {
             "wedding_seating_constraint",
             "wedding_seating_optimization",
             "wedding_seating_draft_archive",
+            "wedding_seating_change_review",
+            "wedding_seating_output_receipt",
         ] {
             assert!(is_seating_projection(
                 &message(kind),
@@ -432,5 +498,24 @@ mod tests {
             current_artifact_revision(&[legacy, revision_two, archive], PLAN_ARTIFACT_ID),
             2
         );
+    }
+
+    #[test]
+    fn rejects_malformed_constraint_fields() {
+        let mut invalid_kind = message("wedding_seating_constraint");
+        invalid_kind.content["constraint_kind"] = json!("infer_feud");
+        assert!(!is_seating_projection(
+            &invalid_kind,
+            "plan-one",
+            "workspace-one"
+        ));
+
+        let mut invalid_status = message("wedding_seating_constraint");
+        invalid_status.content["constraint_status"] = json!("deleted");
+        assert!(!is_seating_projection(
+            &invalid_status,
+            "plan-one",
+            "workspace-one"
+        ));
     }
 }

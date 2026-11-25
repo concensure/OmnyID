@@ -30,6 +30,12 @@ const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3D
 
 const GUEST_DRAG_TYPE = "application/x-omnyid-wedding-guests";
 
+type SeatingCanvasSnapshot = {
+  tables: WeddingSeatingCanvasTable[];
+  floorFeatures: WeddingSeatingFloorFeature[];
+  assignments: WeddingSeatingOptimizationAssignment[];
+};
+
 function draggedGuestIds(event: DragEvent, activeIds: readonly string[]): string[] {
   if (activeIds.length > 0) return [...activeIds];
   const encoded = event.dataTransfer?.getData(GUEST_DRAG_TYPE);
@@ -71,10 +77,21 @@ export function WeddingSeatingCanvas(props: {
   const [show3D, setShow3D] = createSignal(false);
   const [showGuide, setShowGuide] = createSignal(true);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
+  const [undoStack, setUndoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
+  const [redoStack, setRedoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
   let viewport: HTMLDivElement | undefined;
   let previewTrigger: HTMLButtonElement | undefined;
   let initializedFor = "";
   let panStart: { clientX: number; clientY: number; x: number; y: number } | null = null;
+  const householdGroups = createMemo(() => {
+    const groups = new Map<string, WeddingSeatingPersonNode[]>();
+    for (const person of props.people) {
+      const householdId = person.householdId?.trim();
+      if (!householdId) continue;
+      groups.set(householdId, [...(groups.get(householdId) ?? []), person]);
+    }
+    return Array.from(groups.values()).filter((members) => members.length > 1).slice(0, 8);
+  });
 
   createEffect(() => {
     const fingerprint = props.result?.fingerprint
@@ -84,7 +101,50 @@ export function WeddingSeatingCanvas(props: {
     setTables(buildWeddingSeatingCanvasTables(props.tables, props.result));
     setAssignments(props.result?.assignments ?? []);
     setFloorFeatures(props.result?.floorFeatures ?? []);
+    setUndoStack([]);
+    setRedoStack([]);
   });
+
+  function canvasSnapshot(): SeatingCanvasSnapshot {
+    return {
+      tables: tables().map((table) => ({ ...table })),
+      floorFeatures: floorFeatures().map((feature) => ({ ...feature })),
+      assignments: assignments().map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })),
+    };
+  }
+
+  function restoreCanvasSnapshot(snapshot: SeatingCanvasSnapshot): void {
+    setTables(snapshot.tables.map((table) => ({ ...table })));
+    setFloorFeatures(snapshot.floorFeatures.map((feature) => ({ ...feature })));
+    setAssignments(snapshot.assignments.map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })));
+    setSelectedPersonIds([]);
+  }
+
+  function recordCanvasEdit(): void {
+    const current = canvasSnapshot();
+    setUndoStack((history) => [...history.slice(-49), current]);
+    setRedoStack([]);
+  }
+
+  function undoCanvasEdit(): void {
+    const history = undoStack();
+    const previous = history.at(-1);
+    if (!previous) return;
+    setRedoStack((future) => [...future.slice(-49), canvasSnapshot()]);
+    setUndoStack(history.slice(0, -1));
+    restoreCanvasSnapshot(previous);
+    setCanvasNotice("Last unsaved seating edit undone.");
+  }
+
+  function redoCanvasEdit(): void {
+    const future = redoStack();
+    const next = future.at(-1);
+    if (!next) return;
+    setUndoStack((history) => [...history.slice(-49), canvasSnapshot()]);
+    setRedoStack(future.slice(0, -1));
+    restoreCanvasSnapshot(next);
+    setCanvasNotice("Unsaved seating edit redone.");
+  }
 
   const assignedIds = createMemo(() => new Set(assignments().map((assignment) => assignment.personId)));
   const unassigned = createMemo(() => props.people.filter((person) => !assignedIds().has(person.id)));
@@ -125,6 +185,7 @@ export function WeddingSeatingCanvas(props: {
   createEffect(() => { if (fullscreen()) requestAnimationFrame(fitCanvas); });
 
   function addTable(shape: WeddingSeatingTableLayout["shape"]): void {
+    recordCanvasEdit();
     const index = tables().length + 1;
     const shapeLabel = shape === "head" ? "Head" : shape === "rectangle" ? "Rectangle" : "Round";
     const id = `canvas-table-${Date.now()}`;
@@ -159,6 +220,7 @@ export function WeddingSeatingCanvas(props: {
       setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
       return;
     }
+    recordCanvasEdit();
     setFloorFeatures([{
       id: `dance-floor-${Date.now()}`,
       label: "Dance floor",
@@ -184,6 +246,7 @@ export function WeddingSeatingCanvas(props: {
       targetSeatId: seatId,
       random: randomUnit,
     });
+    if (result.acceptedPersonIds.length > 0) recordCanvasEdit();
     setAssignments(result.assignments);
     setSeatDropTarget(null);
     setDraggedPersonIds([]);
@@ -206,6 +269,7 @@ export function WeddingSeatingCanvas(props: {
   function unseatSelected(): void {
     const ids = selectedPersonIds();
     if (ids.length === 0) return;
+    recordCanvasEdit();
     setAssignments((current) => current.filter((assignment) => !ids.includes(assignment.personId)));
     setCanvasNotice(`${ids.length} guest${ids.length === 1 ? "" : "s"} moved back to the unseated list.`);
     setSelectedPersonIds([]);
@@ -220,6 +284,9 @@ export function WeddingSeatingCanvas(props: {
 
   function renameTable(tableId: string, label: string): void {
     const cleanLabel = label.trim().slice(0, 80) || "Untitled table";
+    const currentLabel = tables().find((table) => table.id === tableId)?.label;
+    if (currentLabel === cleanLabel) return;
+    recordCanvasEdit();
     updateTable(tableId, (table) => ({ ...table, label: cleanLabel }));
     setAssignments((current) => current.map((assignment) => assignment.tableId === tableId
       ? { ...assignment, tableLabel: cleanLabel }
@@ -237,6 +304,7 @@ export function WeddingSeatingCanvas(props: {
     const start = { x: table.x, y: table.y };
     const target = event.currentTarget as HTMLElement;
     setDraggingTableId(tableId);
+    recordCanvasEdit();
     target.setPointerCapture(event.pointerId);
     let frame = 0;
     const onMove = (move: PointerEvent) => {
@@ -269,6 +337,7 @@ export function WeddingSeatingCanvas(props: {
     const startX = event.clientX;
     const startY = event.clientY;
     const target = event.currentTarget as HTMLElement;
+    recordCanvasEdit();
     target.setPointerCapture(event.pointerId);
     const onMove = (move: PointerEvent) => {
       const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
@@ -324,6 +393,7 @@ export function WeddingSeatingCanvas(props: {
   }
 
   function rotateTable(table: WeddingSeatingCanvasTable, direction: -1 | 1): void {
+    recordCanvasEdit();
     const rotated = rotateWeddingSeatingCanvasTable(table, direction);
     updateTable(table.id, () => rotated);
     setCanvasNotice(`${table.label} rotated to ${rotated.rotation} degrees.`);
@@ -340,6 +410,7 @@ export function WeddingSeatingCanvas(props: {
       return;
     }
     const resized = resizeWeddingSeatingCanvasTable(table, change);
+    recordCanvasEdit();
     updateTable(table.id, () => resized);
     setCanvasNotice(`${table.label} now has ${resized.capacity} seats.`);
   }
@@ -372,6 +443,12 @@ export function WeddingSeatingCanvas(props: {
   </Suspense>}><section
     class={`${fullscreen() ? "fixed inset-0 z-[6000] overflow-auto bg-white p-4" : "mt-3 rounded-xl border border-wedding-border bg-wedding-card p-3"}`}
     aria-labelledby="seating-canvas-title"
+    onKeyDown={(event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+      event.preventDefault();
+      if (event.shiftKey) redoCanvasEdit();
+      else undoCanvasEdit();
+    }}
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
@@ -379,6 +456,8 @@ export function WeddingSeatingCanvas(props: {
         <p class="mt-1 text-xs leading-5 text-wedding-ink/65">Drag a guest name onto a table, or select names and tap a table. Move and rotate tables to match the room.</p>
       </div>
       <div class="flex flex-wrap gap-2" aria-label="Add a table">
+        <button type="button" disabled={undoStack().length === 0} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold disabled:opacity-40" onClick={undoCanvasEdit}>Undo</button>
+        <button type="button" disabled={redoStack().length === 0} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold disabled:opacity-40" onClick={redoCanvasEdit}>Redo</button>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("round")}>+ Round</button>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("rectangle")}>+ Rectangle</button>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("head")}>+ Head table</button>
@@ -412,11 +491,32 @@ export function WeddingSeatingCanvas(props: {
     <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)]">
       <aside class="max-h-[34rem] overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3">
         <div class="flex items-center justify-between gap-2">
-          <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/60">Drop on a table for any free chair, or directly on a chair.</p></div>
-          <span class="text-[11px] text-wedding-ink/60">{selectedPersonIds().length} selected</span>
+          <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/70">Drop on a table for any free chair, or directly on a chair.</p></div>
+          <span class="text-[11px] text-wedding-ink/70">{selectedPersonIds().length} selected</span>
         </div>
         <div class="mt-2 grid gap-2"><For each={unassigned()}>{(person) => guestButton(person)}</For></div>
         <Show when={unassigned().length === 0}><p class="mt-2 text-xs text-wedding-ink/65">Every guest is assigned. Drag a seated name to move them.</p></Show>
+        <Show when={householdGroups().length > 0}>
+          <div class="mt-3 border-t border-wedding-border pt-3">
+            <p class="text-[11px] font-semibold text-wedding-ink/75">Select an explicitly saved household</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <For each={householdGroups()}>
+                {(members) => (
+                  <button
+                    type="button"
+                    class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-left text-xs font-semibold"
+                    onClick={() => {
+                      setSelectedPersonIds(members.map((person) => person.id));
+                      setCanvasNotice(`${members.length} members of ${members[0]!.label}'s saved household selected. Choose a table to preview its available chairs.`);
+                    }}
+                  >
+                    {members[0]!.label}'s household ({members.length})
+                  </button>
+                )}
+              </For>
+            </div>
+          </div>
+        </Show>
         <Show when={selectedPersonIds().length > 0}>
           <div class="mt-3 flex flex-wrap gap-2">
             <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setSelectedPersonIds([])}>Clear selection</button>
@@ -457,10 +557,10 @@ export function WeddingSeatingCanvas(props: {
             >
               <span>{floor.label}</span>
               <div class="absolute right-1 top-1 flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
-                <button type="button" aria-label={`Make ${floor.label} smaller`} disabled={floor.width <= 10 || floor.height <= 10} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.max(8, item.width - 2), height: Math.max(8, item.height - 2) } : item))}>Size −</button>
-                <button type="button" aria-label={`Make ${floor.label} larger`} disabled={floor.width >= 58 || floor.height >= 58} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.min(60, item.width + 2), height: Math.min(60, item.height + 2) } : item))}>Size +</button>
-                <button type="button" aria-label={`Rotate ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, rotation: (item.rotation + 45) % 360 } : item))}>Rotate</button>
-                <button type="button" aria-label={`Remove ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => setFloorFeatures((current) => current.filter((item) => item.id !== floor.id))}>Remove</button>
+                <button type="button" aria-label={`Make ${floor.label} smaller`} disabled={floor.width <= 10 || floor.height <= 10} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.max(8, item.width - 2), height: Math.max(8, item.height - 2) } : item)); }}>Size −</button>
+                <button type="button" aria-label={`Make ${floor.label} larger`} disabled={floor.width >= 58 || floor.height >= 58} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.min(60, item.width + 2), height: Math.min(60, item.height + 2) } : item)); }}>Size +</button>
+                <button type="button" aria-label={`Rotate ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, rotation: (item.rotation + 45) % 360 } : item)); }}>Rotate</button>
+                <button type="button" aria-label={`Remove ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.filter((item) => item.id !== floor.id)); }}>Remove</button>
               </div>
             </div>}</For>
             <For each={tables()}>{(table) => {

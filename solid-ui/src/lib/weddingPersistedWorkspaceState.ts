@@ -892,10 +892,13 @@ export function buildWeddingPersistedWorkspaceState(input: {
       ?? weddingRsvpResponseInvitationFromAfpMessage(message);
     return item ? [item] : [];
   }));
-  const seatingConstraints = scopedMessages.flatMap((message) => {
+  const seatingConstraintEvents = scopedMessages.flatMap((message, index) => {
     const item = weddingPersistedSeatingConstraintFromAfpMessage(message);
-    return item ? [item] : [];
-  });
+    return item ? [{ item, timestamp: Date.parse(message.timestamp) || 0, index }] : [];
+  }).sort((left, right) => left.timestamp - right.timestamp || left.index - right.index);
+  const seatingConstraintsById = new Map<string, WeddingSeatingConstraintAction>();
+  for (const event of seatingConstraintEvents) seatingConstraintsById.set(event.item.id, event.item);
+  const seatingConstraints = Array.from(seatingConstraintsById.values());
   const seatingOptimizations = scopedMessages
     .flatMap((message) => {
       const item = weddingSeatingOptimizationResultFromAfpMessage(message);

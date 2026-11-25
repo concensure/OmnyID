@@ -206,7 +206,7 @@ test("buildWeddingResponseWorkspaceViewState shows a saved seating draft after r
   assert.equal(state.seatingPlan.optimizationPreview?.assignments[0]?.tableLabel, "Table 4");
   assert.equal(state.seatingPlan.optimizationPreview?.explanationLabels[0], "Newer seating draft is ready.");
   assert.equal(state.seatingDraftCards.length, 2);
-  assert.equal(state.seatingDraftCards[0]?.title, "Current seating draft");
+  assert.equal(state.seatingDraftCards[0]?.title, "Current seating revision 2");
   assert.equal(state.seatingDraftCards[0]?.isCurrent, true);
   assert.equal(state.seatingDraftCards[1]?.statusLabel, "Saved");
   assert.match(state.seatingDraftCards[1]?.detailLabel ?? "", /25 Sept 2026/);

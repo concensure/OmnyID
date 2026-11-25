@@ -131,6 +131,147 @@ test("buildWeddingSeatingOptimizationResult flags socially isolated guests", () 
   assert.ok(result.proactiveIssueLabels.some((label) => /Sophie.*no clear connection/i.test(label)));
 });
 
+test("preserved manual assignments stay fixed while remaining guests are optimised", () => {
+  const result = buildWeddingSeatingOptimizationResult({
+    tables,
+    people: [
+      { id: "alex", label: "Alex" },
+      { id: "sam", label: "Sam" },
+    ],
+    preservedAssignments: [{
+      personId: "alex",
+      personLabel: "Alex",
+      tableId: "table-3",
+      tableLabel: "Table 3",
+      seatId: "table-3:seat:4",
+      placementIntent: "manual",
+      preservePlacement: true,
+      score: 0,
+      reasonLabels: ["Placed by the couple."],
+    }],
+  });
+  const alex = result.assignments.find((item) => item.personId === "alex");
+  assert.equal(alex?.tableId, "table-3");
+  assert.equal(alex?.seatId, "table-3:seat:4");
+  assert.equal(alex?.preservePlacement, true);
+  assert.match(alex?.reasonLabels[0] ?? "", /chosen by the couple/i);
+});
+
+test("a preserved assignment whose table disappeared is not silently moved", () => {
+  const result = buildWeddingSeatingOptimizationResult({
+    tables: [tables[0]!],
+    people: [{ id: "alex", label: "Alex" }],
+    preservedAssignments: [{
+      personId: "alex", personLabel: "Alex", tableId: "removed", tableLabel: "Removed table",
+      seatId: "removed:seat:1", score: 0, reasonLabels: [], preservePlacement: true,
+    }],
+  });
+  assert.equal(result.assignments[0]?.tableId, "removed");
+  assert.ok(result.hardViolations.some((item) => item.type === "manual_placement_unavailable"));
+});
+
+test("required together rules fail visibly when table capacity makes them impossible", () => {
+  const result = buildWeddingSeatingOptimizationResult({
+    people: [
+      { id: "a", label: "Alex", requiredTogetherWithIds: ["b"] },
+      { id: "b", label: "Billie", requiredTogetherWithIds: ["a"] },
+    ],
+    tables: [
+      { id: "one", label: "Table 1", capacity: 1 },
+      { id: "two", label: "Table 2", capacity: 1 },
+    ],
+  });
+
+  assert.ok(result.hardViolations.some((violation) => violation.type === "required_together_separate"));
+  assert.equal(result.applyLabel, "Review before applying");
+});
+
+test("required venue features need explicit geometry evidence", () => {
+  const result = buildWeddingSeatingOptimizationResult({
+    people: [{ id: "a", label: "Alex", requiredTableFeatures: ["accessible_route"] }],
+    tables: [{ id: "one", label: "Table 1", capacity: 8, accessible: true }],
+  });
+  const confirmed = buildWeddingSeatingOptimizationResult({
+    people: [{ id: "a", label: "Alex", requiredTableFeatures: ["accessible_route"] }],
+    tables: [{ id: "one", label: "Table 1", capacity: 8, accessible: true, tags: ["accessible_route_confirmed"] }],
+  });
+
+  assert.ok(result.hardViolations.some((violation) => violation.type === "required_table_feature"));
+  assert.equal(confirmed.hardViolations.length, 0);
+});
+
+test("deterministic seating properties hold across bounded plan shapes", () => {
+  for (let tableCount = 1; tableCount <= 5; tableCount += 1) {
+    for (let guestCount = 1; guestCount <= tableCount * 3; guestCount += 1) {
+      const generatedTables: WeddingSeatingTableNode[] = Array.from({ length: tableCount }, (_, index) => ({
+        id: `table-${index + 1}`,
+        label: `Table ${index + 1}`,
+        capacity: 3,
+      }));
+      const people: WeddingSeatingPersonNode[] = Array.from({ length: guestCount }, (_, index) => ({
+        id: `guest-${index + 1}`,
+        label: `Guest ${index + 1}`,
+      }));
+      const input = { tables: generatedTables, people };
+      const first = buildWeddingSeatingOptimizationResult(input);
+      const repeat = buildWeddingSeatingOptimizationResult(input);
+      const assignedPeople = first.assignments.map(({ personId }) => personId);
+      const tableLoads = first.assignments.reduce<Record<string, number>>((counts, assignment) => {
+        counts[assignment.tableId] = (counts[assignment.tableId] ?? 0) + 1;
+        return counts;
+      }, {});
+
+      assert.equal(new Set(assignedPeople).size, guestCount, `unique assignment at ${tableCount}/${guestCount}`);
+      assert.equal(first.fingerprint, repeat.fingerprint, `repeat fingerprint at ${tableCount}/${guestCount}`);
+      assert.deepEqual(first.assignments, repeat.assignments, `repeat assignments at ${tableCount}/${guestCount}`);
+      for (const table of generatedTables) {
+        assert.ok((tableLoads[table.id] ?? 0) <= table.capacity, `capacity at ${tableCount}/${guestCount}`);
+      }
+      assert.equal(first.hardViolations.length, 0, `no required violation at ${tableCount}/${guestCount}`);
+    }
+  }
+});
+
+test("bounded generated plans preserve manual placements and required-together groups", () => {
+  for (let extraGuestCount = 0; extraGuestCount <= 8; extraGuestCount += 1) {
+    const people: WeddingSeatingPersonNode[] = [
+      { id: "manual", label: "Manual guest" },
+      { id: "together-a", label: "Together A", requiredTogetherWithIds: ["together-b"] },
+      { id: "together-b", label: "Together B", requiredTogetherWithIds: ["together-a"] },
+      ...Array.from({ length: extraGuestCount }, (_, index) => ({
+        id: `extra-${index + 1}`,
+        label: `Extra ${index + 1}`,
+      })),
+    ];
+    const result = buildWeddingSeatingOptimizationResult({
+      tables: [
+        { id: "manual-table", label: "Manual table", capacity: 6 },
+        { id: "other-table", label: "Other table", capacity: 6 },
+      ],
+      people,
+      preservedAssignments: [{
+        personId: "manual",
+        personLabel: "Manual guest",
+        tableId: "manual-table",
+        tableLabel: "Manual table",
+        seatId: "manual-table:seat:3",
+        placementIntent: "manual",
+        preservePlacement: true,
+        score: 0,
+        reasonLabels: ["Placed by the couple."],
+      }],
+    });
+    const manual = result.assignments.find(({ personId }) => personId === "manual");
+    const togetherA = result.assignments.find(({ personId }) => personId === "together-a");
+    const togetherB = result.assignments.find(({ personId }) => personId === "together-b");
+
+    assert.equal(manual?.tableId, "manual-table");
+    assert.equal(manual?.seatId, "manual-table:seat:3");
+    assert.equal(togetherA?.tableId, togetherB?.tableId);
+    assert.equal(result.hardViolations.length, 0);
+  }
+});
+
 test("buildWeddingSeatingAlternativeResults returns distinct reviewable drafts", () => {
   const alternatives = buildWeddingSeatingAlternativeResults({
     tables: [
@@ -227,6 +368,8 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.equal(restored?.assignments.length, result.assignments.length);
   assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.personLabel, "Grandma Chen");
   assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.seatId, grandmaAssignment?.seatId);
+  assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.placementIntent, "manual");
+  assert.equal(restored?.assignments.find((assignment) => assignment.personId === "grandma-chen")?.preservePlacement, true);
   assert.deepEqual(restored?.explanationLabels, result.explanationLabels);
   assert.equal(restored?.semanticKind, "wedding_comparison");
   assert.equal(restored?.semanticObject?.comparison?.columns[0]?.label, "Table");

@@ -4,6 +4,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { WeddingDashboardIcon } from "@/components/WeddingDashboardIcons";
 import { WeddingInfoTip } from "@/components/WeddingInfoTip";
 import { WeddingSeatingCanvas } from "@/components/WeddingSeatingCanvas";
+import { WeddingSeatingConstraintEditor } from "@/components/WeddingSeatingConstraintEditor";
 import { WeddingConfirmDialog } from "@/components/WeddingConfirmDialog";
 import { WeddingInlineHelpNote } from "@/components/WeddingInlineHelpNote";
 import { requestWeddingGuestRsvpQuickActions } from "@/lib/weddingGuestQuickActionsIntentState";
@@ -11,20 +12,54 @@ import type { SendAfpMessageInput } from "@/lib/api";
 import type { WeddingResponseWorkspaceViewState } from "@/lib/weddingResponseWorkspaceViewState";
 import {
   buildWeddingSeatingAlternativeResults,
+  buildWeddingSeatingOptimizationResult,
   type WeddingSeatingOptimizationResult,
   weddingSeatingOptimizationFingerprint,
   weddingSeatingOptimizationResultToAfpSendInput,
 } from "@/lib/weddingSeatingOptimizationState";
 import { weddingSeatingDraftArchiveToAfpSendInput } from "@/lib/weddingSeatingDraftArchiveState";
 import {
+  applyWeddingSeatingConstraintAction,
   runWeddingSeatingConstraintInstruction,
   weddingSeatingConstraintActionToAfpSendInput,
+  type WeddingSeatingConstraintAction,
   type WeddingSeatingConstraintRunResult,
 } from "@/lib/weddingSeatingConstraintActionState";
 import { buildWeddingSeatingDraftSidebarAction } from "@/lib/weddingSeatingPanelActionState";
 import { WeddingSeatingProjectionConflictError } from "@/lib/weddingSeatingProjectionApi";
+import { weddingLivingSeatingEnabled } from "@/lib/weddingLivingSeatingFlagState";
+import {
+  buildWeddingSeatingChangeReview,
+  type WeddingSeatingChange,
+  weddingSeatingChangeReviewEvidenceFromAfpMessage,
+  weddingSeatingChangeReviewEvidenceToAfpSendInput,
+} from "@/lib/weddingSeatingChangeReviewState";
 import type { WeddingWorkspaceSidebarAction } from "@/lib/weddingWorkspaceActionState";
 import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
+import {
+  buildWeddingSeatingRevisionOutput,
+  weddingSeatingAlphabeticalFinderCsv,
+  weddingSeatingCatererCountCsv,
+  weddingSeatingPlaceCardCsv,
+  weddingSeatingVenueLayoutCsv,
+} from "@/lib/weddingSeatingOutputState";
+import {
+  buildWeddingSeatingSuggestedMoves,
+  weddingSeatingResultWithSuggestedMove,
+} from "@/lib/weddingSeatingSuggestionState";
+import {
+  weddingSeatingOutputReceiptToAfpSendInput,
+  type WeddingSeatingOutputKind,
+} from "@/lib/weddingSeatingOutputReceiptState";
+
+function downloadSeatingCsv(filename: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 
 function seatingTaskSidebarAction(
   actionTitle: string,
@@ -54,17 +89,161 @@ export function WeddingSeatingPanel(props: {
   onSelectMenu?: (menu: WeddingWorkspaceMenuId) => void;
   onSidebarAction: (action: WeddingWorkspaceSidebarAction) => void;
 }) {
+  let seatingCanvasAnchor: HTMLDivElement | undefined;
   const [saveNotice, setSaveNotice] = createSignal<string | null>(null);
   const [instructionNotice, setInstructionNotice] = createSignal<string | null>(null);
   const [seatingInstruction, setSeatingInstruction] = createSignal("");
   const [constraintRun, setConstraintRun] = createSignal<WeddingSeatingConstraintRunResult | null>(null);
   const [alternatives, setAlternatives] = createSignal<WeddingSeatingOptimizationResult[]>([]);
+  const [seatingChangeIndex, setSeatingChangeIndex] = createSignal(0);
   const [saving, setSaving] = createSignal(false);
   const [confirmation, setConfirmation] = createSignal<{
     kind: "apply" | "alternative" | "hide" | "restore";
     result?: WeddingSeatingOptimizationResult;
   } | null>(null);
   const displayedPreview = createMemo(() => constraintRun()?.optimization ?? props.state.seatingPlan.optimizationPreview);
+  const livingSeatingEnabled = weddingLivingSeatingEnabled(import.meta.env);
+  const seatingReviewEvidence = createMemo(() => props.state.afpMessages
+    .map(weddingSeatingChangeReviewEvidenceFromAfpMessage)
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt)));
+  const acceptedSeatingFingerprint = createMemo(() => props.state.seatingPlan.acceptedOptimization?.fingerprint ?? "no-saved-seating");
+  const latestSeatingReviewEvidence = createMemo(() => seatingReviewEvidence()
+    .filter((item) => item.baseSeatingFingerprint === acceptedSeatingFingerprint())
+    .at(-1) ?? null);
+  const seatingChangeReview = createMemo(() => buildWeddingSeatingChangeReview({
+    guests: props.state.guestTracking.guestRows,
+    assignments: props.state.seatingPlan.acceptedOptimization?.assignments,
+    baseSeatingFingerprint: props.state.seatingPlan.acceptedOptimization?.fingerprint,
+    acknowledgedChangeIds: latestSeatingReviewEvidence()?.action === "acknowledged"
+      ? latestSeatingReviewEvidence()?.changeIds
+      : [],
+  }));
+  const seatingOutput = createMemo(() => {
+    const accepted = props.state.seatingPlan.acceptedOptimization;
+    return accepted ? buildWeddingSeatingRevisionOutput({
+      assignments: accepted.assignments,
+      guests: props.state.guestTracking.guestRows,
+      tableLayout: accepted.tableLayout,
+      sourceFingerprint: accepted.fingerprint,
+      sourceWorkspaceId: props.state.workspace.metadata.responseWorkspaceId,
+      outstandingChangeCount: seatingChangeReview().changes.length,
+    }) : null;
+  });
+  const suggestedMoves = createMemo(() => props.state.seatingPlan.acceptedOptimization ? buildWeddingSeatingSuggestedMoves({
+    current: props.state.seatingPlan.acceptedOptimization.assignments,
+    proposed: displayedPreview(),
+  }) : []);
+
+  function reviewSuggestedMove(move: ReturnType<typeof suggestedMoves>[number]): void {
+    const current = props.state.seatingPlan.acceptedOptimization;
+    const proposed = displayedPreview();
+    if (!current || !proposed) {
+      setSaveNotice("Save a first seating revision before applying one suggested move at a time.");
+      return;
+    }
+    const result = weddingSeatingResultWithSuggestedMove({ current, proposed, move });
+    if (!result) {
+      setSaveNotice("Resolve the required seating checks before applying this move.");
+      return;
+    }
+    setConfirmation({ kind: "alternative", result });
+  }
+  function previewStructuredConstraint(action: WeddingSeatingConstraintAction): void {
+    const people = applyWeddingSeatingConstraintAction(props.state.seatingPlan.optimizationPeople, action);
+    const optimization = buildWeddingSeatingOptimizationResult({
+      people,
+      tables: props.state.seatingPlan.optimizationTables,
+      preservedAssignments: props.state.seatingPlan.acceptedOptimization?.assignments,
+    });
+    const run = { action, people, optimization, statusLabel: action.statusLabel };
+    setConstraintRun(run);
+    setInstructionNotice(action.statusLabel);
+  }
+
+  async function persistConstraint(action: WeddingSeatingConstraintAction, successLabel: string): Promise<void> {
+    if (!props.saveProjection) {
+      setInstructionNotice("This private rule is ready, but account saving is not connected.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await props.saveProjection(weddingSeatingConstraintActionToAfpSendInput({
+        action,
+        metadata: props.state.workspace.metadata,
+      }));
+      setInstructionNotice(successLabel);
+      props.onRefreshWorkspace?.();
+    } catch (error) {
+      if (showConflict(error, "instruction")) return;
+      setInstructionNotice("The seating rule could not be saved. Your current seating plan has not changed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveStructuredConstraint(action: WeddingSeatingConstraintAction): Promise<void> {
+    await persistConstraint(action, "Private seating rule saved. The current plan stays unchanged until you apply a preview.");
+  }
+
+  async function setConstraintStatus(action: WeddingSeatingConstraintAction, status: "active" | "retired"): Promise<void> {
+    await persistConstraint({
+      ...action,
+      status,
+      statusLabel: status === "retired"
+        ? `${action.instruction} is retired and will not affect new seating previews.`
+        : `${action.instruction} is active for new seating previews.`,
+    }, status === "retired" ? "Private rule retired. Existing notes and seating revisions were kept." : "Private rule restored for new seating previews.");
+  }
+
+  function openSeatingChange(change: WeddingSeatingChange): void {
+    if (change.kind === "confirmed_unseated" || change.kind === "declined_assigned") {
+      seatingCanvasAnchor?.scrollIntoView({ behavior: "smooth", block: "start" });
+      seatingCanvasAnchor?.focus({ preventScroll: true });
+      return;
+    }
+    requestWeddingGuestRsvpQuickActions();
+    props.onSelectMenu?.("guests");
+  }
+
+  async function acknowledgeSeatingChanges(): Promise<void> {
+    if (!props.saveProjection) {
+      setSaveNotice("These seating checks remain open because account saving is not connected.");
+      return;
+    }
+    setSaving(true);
+    setSaveNotice(null);
+    try {
+      await props.saveProjection(weddingSeatingChangeReviewEvidenceToAfpSendInput({
+        review: seatingChangeReview(),
+        metadata: props.state.workspace.metadata,
+      }));
+      setSaveNotice("Current seating kept. These checks will return only if the RSVP or seating revision changes.");
+      props.onRefreshWorkspace?.();
+    } catch (error) {
+      if (showConflict(error, "save")) return;
+      setSaveNotice("The seating checks could not be recorded. No seating assignment changed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function recordOutputDownload(outputKind: WeddingSeatingOutputKind): Promise<void> {
+    const output = seatingOutput();
+    if (!output || !props.saveProjection) return;
+    try {
+      await props.saveProjection(weddingSeatingOutputReceiptToAfpSendInput({
+        outputKind,
+        sourceFingerprint: output.sourceFingerprint,
+        generatedAt: output.generatedAt,
+        metadata: props.state.workspace.metadata,
+      }));
+      props.onRefreshWorkspace?.();
+    } catch (error) {
+      if (showConflict(error, "save")) return;
+      setSaveNotice("The file downloaded, but its download receipt could not be recorded.");
+    }
+  }
 
   function showConflict(error: unknown, target: "save" | "instruction"): boolean {
     if (!(error instanceof WeddingSeatingProjectionConflictError)) return false;
@@ -106,6 +285,7 @@ export function WeddingSeatingPanel(props: {
     const nextAlternatives = buildWeddingSeatingAlternativeResults({
       people: props.state.seatingPlan.optimizationPeople,
       tables: props.state.seatingPlan.optimizationTables,
+      preservedAssignments: props.state.seatingPlan.acceptedOptimization?.assignments,
       count: 2,
     });
     setAlternatives(nextAlternatives);
@@ -186,21 +366,23 @@ export function WeddingSeatingPanel(props: {
     }
   }
 
-  function previewSeatingInstruction() {
+  function previewSeatingInstruction(instruction = seatingInstruction()) {
     const result = runWeddingSeatingConstraintInstruction({
-      instruction: seatingInstruction(),
+      instruction,
       people: props.state.seatingPlan.optimizationPeople,
       tables: props.state.seatingPlan.optimizationTables,
+      currentAssignments: props.state.seatingPlan.acceptedOptimization?.assignments,
     });
     setConstraintRun(result);
     setInstructionNotice(result.statusLabel);
   }
 
-  async function saveSeatingInstruction() {
-    const result = constraintRun() ?? runWeddingSeatingConstraintInstruction({
-      instruction: seatingInstruction(),
+  async function saveSeatingInstruction(instruction = seatingInstruction()) {
+    const result = runWeddingSeatingConstraintInstruction({
+      instruction,
       people: props.state.seatingPlan.optimizationPeople,
       tables: props.state.seatingPlan.optimizationTables,
+      currentAssignments: props.state.seatingPlan.acceptedOptimization?.assignments,
     });
     setConstraintRun(result);
     if (!result.action) {
@@ -217,11 +399,7 @@ export function WeddingSeatingPanel(props: {
         action: result.action,
         metadata: props.state.workspace.metadata,
       }));
-      await props.saveProjection(weddingSeatingOptimizationResultToAfpSendInput({
-        result: result.optimization,
-        metadata: props.state.workspace.metadata,
-      }));
-      setInstructionNotice("Seating change saved with this wedding.");
+      setInstructionNotice("Private seating rule saved. The current seating plan has not changed; apply the preview separately if you want those moves.");
       props.onRefreshWorkspace?.();
     } catch (error) {
       if (showConflict(error, "instruction")) return;
@@ -261,6 +439,61 @@ export function WeddingSeatingPanel(props: {
         {props.state.seatingPlan.summaryLabel}
       </p>
       <WeddingInlineHelpNote class="mt-3">Click or tap a guest, then a table, or drag their name. Hover or focus a name to see dietary, access and relationship notes.</WeddingInlineHelpNote>
+      <Show when={livingSeatingEnabled && Boolean(props.state.seatingPlan.acceptedOptimization) && seatingChangeReview().hasChanges}>
+        <section
+          class="mt-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-3"
+          aria-labelledby="wedding-seating-changes-title"
+          data-seating-change-fingerprint={seatingChangeReview().fingerprint}
+        >
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 id="wedding-seating-changes-title" class="text-sm font-semibold text-amber-950">Seating changes</h3>
+              <p class="mt-1 text-xs leading-5 text-amber-950/75">{seatingChangeReview().summaryLabel}</p>
+            </div>
+            <span class="rounded-full bg-white/80 px-2 py-1 text-[11px] font-semibold text-amber-950">
+              {seatingChangeReview().changes.length} to check
+            </span>
+          </div>
+          <div class="mt-2 space-y-2">
+            <For each={seatingChangeReview().changes.slice(0, 4)}>
+              {(change, index) => (
+                <article class={`rounded-xl border border-amber-200 bg-white/85 p-2.5 ${index() !== seatingChangeIndex() % Math.min(4, seatingChangeReview().changes.length) ? "hidden sm:block" : ""}`}>
+                  <p class="text-xs font-semibold text-amber-950">{change.title}</p>
+                  <p class="mt-1 text-xs leading-5 text-amber-950/70">{change.detail}</p>
+                  <button
+                    type="button"
+                    class="mt-2 rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                    data-magic-action="open"
+                    data-magic-icon="seating"
+                    data-magic-label={change.nextActionLabel}
+                    data-magic-id={`wedding:seating:change:${change.id}`}
+                    onClick={() => openSeatingChange(change)}
+                  >
+                    {change.nextActionLabel}
+                  </button>
+                </article>
+              )}
+            </For>
+          </div>
+          <Show when={seatingChangeReview().changes.length > 1}>
+            <button
+              type="button"
+              class="mt-2 rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-950 sm:hidden"
+              onClick={() => setSeatingChangeIndex((seatingChangeIndex() + 1) % Math.min(4, seatingChangeReview().changes.length))}
+            >
+              Next check
+            </button>
+          </Show>
+          <button
+            type="button"
+            disabled={saving()}
+            class="mt-2 rounded-full border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-200 disabled:opacity-50"
+            onClick={() => void acknowledgeSeatingChanges()}
+          >
+            Keep current plan
+          </button>
+        </section>
+      </Show>
       <div class="mt-3 rounded-2xl border border-sky-100 bg-white/75 px-3 py-2">
         <p class="text-sm font-semibold text-sky-950">
           {props.state.seatingPlan.guestRowsConsidered > 0 ? "Seating draft can start from your guest list." : "Add attending guests to start a seating draft."}
@@ -388,10 +621,31 @@ export function WeddingSeatingPanel(props: {
                 )}
               </For>
             </div>
+            <Show when={suggestedMoves().length > 0}>
+              <div class="mt-3 space-y-2" aria-label="Suggested seating moves">
+                <For each={suggestedMoves()}>
+                  {(move) => (
+                    <article class="rounded-xl border border-sky-100 bg-sky-50/70 p-2.5">
+                      <p class="text-xs font-semibold text-sky-950">{move.personLabel}: {move.currentLabel} → {move.proposedLabel}</p>
+                      <p class="mt-1 text-xs leading-5 text-sky-950/75">Why: {move.reasonLabel}</p>
+                      <p class="text-xs leading-5 text-sky-950/75">Trade-off: {move.tradeoffLabel}</p>
+                      <div class="mt-2 flex flex-wrap gap-2">
+                        <button type="button" disabled={!move.canApply || saving()} class="rounded-full bg-sky-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50" onClick={() => reviewSuggestedMove(move)}>Apply this move</button>
+                        <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950" onClick={() => seatingCanvasAnchor?.scrollIntoView({ behavior: "smooth", block: "start" })}>Choose another seat</button>
+                        <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950" onClick={() => {
+                          setConstraintRun(null);
+                          setSaveNotice(`${move.personLabel}'s saved placement was kept.`);
+                        }}>Keep current placement</button>
+                      </div>
+                    </article>
+                  )}
+                </For>
+              </div>
+            </Show>
             <div class="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={saving()}
+                disabled={saving() || preview().hardViolations.length > 0}
                 class="rounded-full bg-sky-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-950 disabled:cursor-not-allowed disabled:opacity-50"
                 data-magic-action="approve"
                 data-magic-icon="save"
@@ -413,6 +667,9 @@ export function WeddingSeatingPanel(props: {
                 {preview().alternativeLabel}
               </button>
             </div>
+            <Show when={preview().hardViolations.length > 0}>
+              <p class="mt-2 text-xs leading-5 text-amber-900">Resolve {preview().hardViolations.length} required seating check{preview().hardViolations.length === 1 ? "" : "s"} before this suggestion can be applied.</p>
+            </Show>
             <Show when={saveNotice()}>
               {(notice) => <p class="mt-2 text-xs leading-5 text-sky-950/65">{notice()}</p>}
             </Show>
@@ -458,7 +715,8 @@ export function WeddingSeatingPanel(props: {
             </Show>
             <Show when={props.state.seatingDraftCards.length > 0}>
               <div class="mt-3 rounded-2xl border border-sky-100 bg-white/75 p-3">
-                <p class="text-xs font-semibold text-sky-950/70">Saved drafts</p>
+                <p class="text-xs font-semibold text-sky-950/70">Saved seating revisions</p>
+                <p class="mt-1 text-[11px] leading-4 text-sky-950/60">Restoring creates a new current revision. It does not erase this history.</p>
                 <div class="mt-2 space-y-2">
                   <For each={props.state.seatingDraftCards.slice(0, 4)}>
                     {(draft) => (
@@ -493,7 +751,7 @@ export function WeddingSeatingPanel(props: {
                               data-magic-id={`wedding:seating:saved-draft:${draft.id}:make-current`}
                               onClick={() => setConfirmation({ kind: "alternative", result: draft.result })}
                             >
-                              Make current
+                              Restore as current
                             </button>
                             <button
                               type="button"
@@ -545,60 +803,37 @@ export function WeddingSeatingPanel(props: {
                 </div>
               </div>
             </Show>
-            <div class="mt-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3">
-              <p class="text-xs font-semibold text-sky-950/70">Tell OmnyID what to change</p>
-              <textarea
-                class="mt-2 min-h-[72px] w-full resize-y rounded-2xl border border-sky-100 bg-white/90 px-3 py-2 text-sm leading-6 text-sky-950 outline-none transition placeholder:text-sky-950/40 focus:border-sky-300 focus:ring-2 focus:ring-sky-100"
-                placeholder="Example: Move Uncle David away from Mum."
-                value={seatingInstruction()}
-                onInput={(event) => {
-                  setSeatingInstruction(event.currentTarget.value);
-                  setConstraintRun(null);
-                  setInstructionNotice(null);
-                }}
-              />
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={!seatingInstruction().trim() || saving()}
-                  class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  data-magic-action="open"
-                  data-magic-icon="preview"
-                  data-magic-label="Preview change"
-                  data-magic-id="wedding:seating:instruction:preview"
-                  onClick={previewSeatingInstruction}
-                >
-                  Preview change
-                </button>
-                <button
-                  type="button"
-                  disabled={!seatingInstruction().trim() || saving()}
-                  class="rounded-full bg-sky-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-950 disabled:cursor-not-allowed disabled:opacity-50"
-                  data-magic-action="approve"
-                  data-magic-icon="save"
-                  data-magic-label={saving() ? "Saving..." : "Save change"}
-                  data-magic-id="wedding:seating:instruction:save"
-                  onClick={() => void saveSeatingInstruction()}
-                >
-                  {saving() ? "Saving..." : "Save change"}
-                </button>
-              </div>
-              <Show when={instructionNotice()}>
-                {(notice) => <p class="mt-2 text-xs leading-5 text-sky-950/65">{notice()}</p>}
-              </Show>
-            </div>
+            <WeddingSeatingConstraintEditor
+              people={props.state.seatingPlan.optimizationPeople}
+              constraints={props.state.seatingConstraints}
+              saving={saving()}
+              notice={instructionNotice()}
+              onPreview={previewStructuredConstraint}
+              onSave={(action) => void saveStructuredConstraint(action)}
+              onStatus={(action, status) => void setConstraintStatus(action, status)}
+              onDescribePreview={(instruction) => {
+                setSeatingInstruction(instruction);
+                previewSeatingInstruction(instruction);
+              }}
+              onDescribeSave={(instruction) => {
+                setSeatingInstruction(instruction);
+                void saveSeatingInstruction(instruction);
+              }}
+            />
           </div>
         )}
       </Show>
       <Show when={props.state.seatingPlan.optimizationPeople.length > 0}>
-        <WeddingSeatingCanvas
-          workspaceId={props.state.workspace.metadata.responseWorkspaceId}
-          people={props.state.seatingPlan.optimizationPeople}
-          tables={props.state.seatingPlan.optimizationTables}
-          result={displayedPreview()}
-          saving={saving()}
-          onApply={(result) => setConfirmation({ kind: "alternative", result })}
-        />
+        <div ref={seatingCanvasAnchor} tabindex="-1" class="scroll-mt-4 outline-none">
+          <WeddingSeatingCanvas
+            workspaceId={props.state.workspace.metadata.responseWorkspaceId}
+            people={props.state.seatingPlan.optimizationPeople}
+            tables={props.state.seatingPlan.optimizationTables}
+            result={displayedPreview()}
+            saving={saving()}
+            onApply={(result) => setConfirmation({ kind: "alternative", result })}
+          />
+        </div>
         <WeddingConfirmDialog
           open={Boolean(confirmation())}
           title={confirmation()?.kind === "hide"
@@ -617,6 +852,38 @@ export function WeddingSeatingPanel(props: {
           onCancel={() => setConfirmation(null)}
           onConfirm={confirmSeatingChange}
         />
+      </Show>
+      <Show when={seatingOutput()}>
+        {(output) => (
+          <section class="mt-3 rounded-2xl border border-sky-100 bg-white/75 p-3" aria-labelledby="seating-output-title">
+            <h3 id="seating-output-title" class="text-xs font-semibold text-sky-950/70">Outputs from this saved seating revision</h3>
+            <p class="mt-1 text-xs leading-5 text-sky-950/70">
+              These files are generated from the current saved plan and do not send anything. {output().unresolvedChairCount > 0 ? `${output().unresolvedChairCount} guest chair assignment still needs review.` : "Every included guest has a stable chair."}
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-50" onClick={() => {
+                downloadSeatingCsv("wedding-seating-alphabetical-finder.csv", weddingSeatingAlphabeticalFinderCsv(output()));
+                setSaveNotice("Downloaded an alphabetical finder from the current seating revision.");
+                void recordOutputDownload("alphabetical_finder");
+              }}>Alphabetical finder CSV</button>
+              <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-50" onClick={() => {
+                downloadSeatingCsv("wedding-place-cards.csv", weddingSeatingPlaceCardCsv(output()));
+                setSaveNotice("Downloaded place-card data without private meal or accessibility notes.");
+                void recordOutputDownload("place_cards");
+              }}>Place-card CSV</button>
+              <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-50" onClick={() => {
+                downloadSeatingCsv("wedding-caterer-table-counts.csv", weddingSeatingCatererCountCsv(output()));
+                setSaveNotice("Downloaded table meal counts. No dietary or accessibility note text was included.");
+                void recordOutputDownload("caterer_counts");
+              }}>Caterer counts CSV</button>
+              <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-50" onClick={() => {
+                downloadSeatingCsv("wedding-venue-layout.csv", weddingSeatingVenueLayoutCsv(output()));
+                setSaveNotice("Downloaded venue table geometry and counts without guest names or private notes.");
+                void recordOutputDownload("venue_layout");
+              }}>Venue layout CSV</button>
+            </div>
+          </section>
+        )}
       </Show>
       <Show when={props.state.seatingPlan.tableBriefs.length > 0}>
         <div class="mt-3 rounded-2xl border border-sky-100 bg-white/75 p-3">

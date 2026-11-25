@@ -37,7 +37,8 @@ test("buildWeddingSeatingDraftCards shows newest draft first as current", () => 
   ]);
 
   assert.equal(cards.length, 2);
-  assert.equal(cards[0]?.title, "Current seating draft");
+  assert.equal(cards[0]?.title, "Current seating revision 2");
+  assert.equal(cards[0]?.revisionNumber, 2);
   assert.equal(cards[0]?.isCurrent, true);
   assert.equal(cards[0]?.result.assignments[0]?.tableLabel, "Table 1");
   assert.match(cards[0]?.detailLabel ?? "", /2026/);
