@@ -87,12 +87,15 @@ function make(input: Omit<WeddingWorkspaceAggregateState, "a2ui">): WeddingWorks
 }
 
 export function buildWeddingPeopleAggregateState(state: WeddingResponseWorkspaceViewState): WeddingWorkspaceAggregateState {
+  const hasGuests = state.guestTracking.guestRowCount > 0;
   const activeGuestRuleCount = state.guestTracking.boundaryRuleLabels.length + state.guestTracking.invitationScopeLabels.length;
   const pendingFamilyRequestCount = state.boundaryState.pendingApprovalCount;
   const privateItemCount = state.boundaryState.privateObjectCount;
   const familyMetaLabels = [
-    `${countLabel(pendingFamilyRequestCount, "request")} waiting for review`,
-    activeGuestRuleCount > 0 ? `${countLabel(activeGuestRuleCount, "rule")} active` : "No guest rules saved yet",
+    hasGuests
+      ? pendingFamilyRequestCount > 0 ? `${countLabel(pendingFamilyRequestCount, "request")} waiting for review` : "No family requests to review"
+      : "Add your first guests to begin",
+    activeGuestRuleCount > 0 ? `${countLabel(activeGuestRuleCount, "rule")} active` : "Guest rules can be added any time",
     privateItemCount > 0 ? `${countLabel(privateItemCount, "private note")} couple-only` : null,
   ].filter((label): label is string => Boolean(label));
   return make({
@@ -108,20 +111,20 @@ export function buildWeddingPeopleAggregateState(state: WeddingResponseWorkspace
     summaryItems: [
       {
         id: "guests",
-        label: countLabel(state.guestTracking.guestRowCount, "guest"),
+        label: hasGuests ? countLabel(state.guestTracking.guestRowCount, "guest") : "No guests added yet",
         tone: "neutral",
         targetMenu: "guests",
       },
       {
         id: "replies",
-        label: `${countLabel(state.guestTracking.pendingCount, "reply", "replies")} waiting`,
-        tone: state.guestTracking.pendingCount > 0 ? "attention" : "positive",
+        label: hasGuests ? `${countLabel(state.guestTracking.pendingCount, "reply", "replies")} waiting` : "No replies to track yet",
+        tone: !hasGuests ? "neutral" : state.guestTracking.pendingCount > 0 ? "attention" : "positive",
         targetMenu: "guests",
       },
       {
         id: "seats",
-        label: `${countLabel(state.seatingPlan.unassignedAttendingCount, "seat")} unassigned`,
-        tone: state.seatingPlan.unassignedAttendingCount > 0 ? "attention" : "positive",
+        label: hasGuests ? `${countLabel(state.seatingPlan.unassignedAttendingCount, "seat")} unassigned` : "No seats to assign yet",
+        tone: !hasGuests ? "neutral" : state.seatingPlan.unassignedAttendingCount > 0 ? "attention" : "positive",
         targetMenu: "seating",
       },
       {
@@ -132,8 +135,8 @@ export function buildWeddingPeopleAggregateState(state: WeddingResponseWorkspace
       },
       {
         id: "family-requests",
-        label: pendingFamilyRequestCount > 0 ? `${countLabel(pendingFamilyRequestCount, "family request")} waiting` : "No family requests",
-        tone: pendingFamilyRequestCount > 0 ? "attention" : "positive",
+        label: pendingFamilyRequestCount > 0 ? `${countLabel(pendingFamilyRequestCount, "family request")} waiting` : hasGuests ? "No family requests" : "Family requests start with your guest list",
+        tone: pendingFamilyRequestCount > 0 ? "attention" : hasGuests ? "positive" : "neutral",
         targetMenu: "guests",
       },
     ],
@@ -144,7 +147,7 @@ export function buildWeddingPeopleAggregateState(state: WeddingResponseWorkspace
         detail: "Add guests, manage plus-ones, review children rules, and approve family-sensitive changes.",
         metaLabel: familyMetaLabels.join(" - "),
         metaItems: familyMetaLabels,
-        ctaLabel: "Manage Guests & Boundaries",
+        ctaLabel: hasGuests ? "Manage Guests & Boundaries" : "+ Add guest",
         targetMenu: "guests",
         enabled: true,
       },

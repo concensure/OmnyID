@@ -102,6 +102,23 @@ test("people aggregate marks resolved counts as positive without relying on colo
   assert.equal(people.summaryItems?.find((item) => item.id === "rules")?.tone, "neutral");
 });
 
+test("people aggregate keeps zero-guest states neutral and points to the first guest", () => {
+  const people = buildWeddingPeopleAggregateState(state({
+    guestTracking: { guestRowCount: 0, pendingCount: 0, boundaryRuleLabels: [], invitationScopeLabels: [] } as WeddingResponseWorkspaceViewState["guestTracking"],
+    seatingPlan: { assignedSeatCount: 0, unassignedAttendingCount: 0 } as WeddingResponseWorkspaceViewState["seatingPlan"],
+    boundaryState: { pendingApprovalCount: 0, privateObjectCount: 0 } as WeddingResponseWorkspaceViewState["boundaryState"],
+  }));
+  assert.deepEqual(people.summaryItems, [
+    { id: "guests", label: "No guests added yet", tone: "neutral", targetMenu: "guests" },
+    { id: "replies", label: "No replies to track yet", tone: "neutral", targetMenu: "guests" },
+    { id: "seats", label: "No seats to assign yet", tone: "neutral", targetMenu: "seating" },
+    { id: "rules", label: "No guest rules yet", tone: "neutral", targetMenu: "guests" },
+    { id: "family-requests", label: "Family requests start with your guest list", tone: "neutral", targetMenu: "guests" },
+  ]);
+  assert.equal(people.actions[0]?.ctaLabel, "+ Add guest");
+  assert.equal(people.actions[1]?.enabled, false);
+});
+
 test("plan aggregate state summarizes follow-ups timeline and sharing", () => {
   const plan = buildWeddingPlanAggregateState(state(), {
     sharePlanOpen: true,

@@ -256,7 +256,7 @@ export function WeddingWorkspaceDocumentsPanel(props: WeddingWorkspaceDocumentsP
             )}
           </Show>
 
-          <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <div class="-mx-1 flex flex-wrap gap-2 px-1 pb-1 sm:pb-0">
             <For each={props.state.categoryRail}>
               {(category) => (
                 <button
@@ -277,7 +277,7 @@ export function WeddingWorkspaceDocumentsPanel(props: WeddingWorkspaceDocumentsP
               )}
             </For>
           </div>
-          <div class="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <div class="-mx-1 mt-3 flex flex-wrap gap-2 px-1 pb-1 sm:pb-0">
             <For each={props.state.filterChips.slice(0, 12)}>
               {(chip) => (
                 <button

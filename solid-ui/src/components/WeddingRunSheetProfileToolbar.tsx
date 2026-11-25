@@ -55,10 +55,10 @@ export function WeddingRunSheetProfileToolbar(props: {
         </label>
       </div>
       <Show when={props.visibleRows.length > 0}>
-        <div role="region" tabIndex={0} class="overflow-x-auto pb-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wedding-action" aria-label="Run-sheet time rail; scroll horizontally for more items">
-          <ol class="flex min-w-max items-start gap-2">
+        <div role="region" tabIndex={0} class="pb-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wedding-action" aria-label="Run-sheet time rail">
+          <ol class="grid grid-cols-1 items-start gap-2 md:grid-cols-2 xl:grid-cols-4">
             <For each={props.visibleRows.slice(0, 12)}>{(item) => (
-              <li class={`w-36 rounded-lg border px-3 py-2 ${item.conflictCodes.length ? "border-amber-300 bg-amber-50" : "border-wedding-border bg-white"}`}>
+              <li class={`min-w-0 rounded-lg border px-3 py-2 ${item.conflictCodes.length ? "border-amber-300 bg-amber-50" : "border-wedding-border bg-white"}`}>
                 <p class="text-[10px] font-semibold uppercase tracking-wide text-wedding-muted">{weddingRunSheetTimeLabel(item.effectiveStartAt, item.timeZone)}</p>
                 <p class="mt-1 line-clamp-2 text-xs font-semibold text-wedding-text">{String(item.record.data.title || "Run-sheet item")}</p>
               </li>

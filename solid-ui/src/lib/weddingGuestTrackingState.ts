@@ -586,7 +586,7 @@ export function buildWeddingGuestTrackingState(input: {
     boundaryRuleLabels: ruleLabels,
     invitationScopeLabels: scopeLabels,
     summaryLabel: guestRowCount === 0
-      ? "No structured guest-list rows detected yet."
+      ? "Your guest list is empty—add your first guests or groups to track RSVPs and seating."
       : `${guestRowCount} guest row${guestRowCount === 1 ? "" : "s"} tracked across ${householdKeys.size} household${householdKeys.size === 1 ? "" : "s"}; ${attendingCount} attending, ${pendingCount} pending.`,
     warningLabels,
     sourceLabels,

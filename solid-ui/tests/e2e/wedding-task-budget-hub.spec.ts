@@ -14,10 +14,9 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 1280, height: 800 
     await expect(page.getByText("Chosen option")).toHaveCount(2);
 
     if (viewport.width < 640) {
-      const nextBudgetTabs = page.getByRole("button", { name: "Show later budget tabs" });
-      await expect(nextBudgetTabs).toBeVisible();
-      await nextBudgetTabs.click();
-      await expect(page.getByRole("button", { name: "Show earlier budget tabs" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Show later budget tabs" })).toBeHidden();
+      await expect(page.getByRole("tab", { name: /Contracts/ })).toBeVisible();
+      expect(await page.getByRole("tablist", { name: "Budget details" }).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     }
     await page.getByRole("tab", { name: /Contracts/ }).click();
     await expect(page.getByText("Garden Hall booking contract")).toBeVisible();

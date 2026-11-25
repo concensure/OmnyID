@@ -301,7 +301,7 @@ export function WeddingLimitedSpecialsMap(props: {
         </div>
       </Show>
       <Show when={markers().length > 0}>
-        <div class="mt-4 flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Limited-special vendors">
+        <div class="mt-4 flex flex-wrap gap-2 pb-2" aria-label="Limited-special vendors">
           <For each={markers()}>{(item) => <button type="button" class={`min-h-11 shrink-0 snap-start rounded-full border px-3 text-sm font-semibold ${selected()?.vendorId === item.vendorId ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border bg-white text-wedding-ink"}`} onClick={() => { setSelectedId(item.vendorId); map?.setView([item.latitude, item.longitude], 13); }}>{item.vendorName}</button>}</For>
         </div>
       </Show>

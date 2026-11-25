@@ -1,4 +1,26 @@
 
+## WED-423 guest zero-state and mobile reflow (in progress, 2026-11-26)
+
+Development is on `agent/codex/WED-423` in `C:/temp/wt/omnyid-wed423`, based on
+the WED-422 Oracle release-record commit `dcca5e84`. The scope is presentation and
+responsive behavior over the existing account-scoped guest, RSVP, seating and family
+boundary projections; no parallel guest state or backend contract was introduced.
+
+Before any guest exists, the Guests summary now presents neutral, human zero states,
+the RSVP card uses vertically separated counts with `Replied`, `Pending` and
+`Needs info`, and both empty-state actions open and focus the existing add-guest panel.
+Once guests exist, genuine zero pending/review counts still receive completed treatment.
+
+The phone shell blocks lateral page movement. Budget, documents, vendor activity,
+planning-stage, timeline, map and run-sheet controls now wrap or stack, while quote,
+artifact and run-sheet tables become labelled vertical records below 640 px. Desktop
+tables retain their comparison layout, and the seating canvas remains a contained
+drag/pan surface rather than a page-level horizontal scroller. TypeScript, both line
+budgets, the 97-page public/security suite, all 2,489 Wedding tests, the 1,894-module
+production build and 16 responsive Playwright/Axe cases pass in the development tree.
+Release proof is recorded in
+`Documents/verification/WED-423-guest-zero-state-mobile-reflow-release.md`.
+
 ## WED-422 fresh-account Wedding recovery and mobile shell release (2026-11-26)
 
 Development is on `agent/codex/WED-422` in `C:/temp/wt/omnyid-wed422`, based

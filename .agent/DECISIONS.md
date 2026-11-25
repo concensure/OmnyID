@@ -5023,3 +5023,18 @@ and the who-to-tell list, and never contacts another person. A server-side seede
 workspace or partner invitation needs its own authenticated data model, privacy
 review and explicit invitation authority; this acquisition surface must not simulate
 those guarantees.
+# 2026-11-26: Empty Wedding counts are neutral and phone navigation is vertical
+
+Wedding guest, RSVP, seating and family-boundary zero states continue to derive
+from the existing account-scoped projections. Before any guest exists, zero is
+an absence of planning data rather than completed work, so those rows use a
+neutral informational treatment and point to the canonical add-guest flow.
+Positive completion treatment is reserved for a resolved state after guests
+exist. The detailed guest controls reuse that same add-guest panel and write
+path; no zero-state cache or parallel guest model is introduced.
+
+On phones, ordinary Wedding controls wrap and dense evidence tables reflow into
+labelled vertical records. The planner shell clips lateral page movement. The
+seating canvas remains a bounded spatial drag/pan surface, but it cannot make the
+browser page move sideways. Desktop comparison tables retain their existing
+wide layout.

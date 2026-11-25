@@ -10,7 +10,9 @@ import { buildWeddingPeopleAggregateState } from "../../src/lib/weddingWorkspace
 import type { WeddingResponseWorkspaceViewState } from "../../src/lib/weddingResponseWorkspaceViewState";
 import type { WeddingWorkspaceMenuId } from "../../src/lib/weddingWorkspaceMenuState";
 
-const viewState = {
+const emptyFixture = new URLSearchParams(window.location.search).get("empty") === "1";
+
+const populatedViewState = {
   guestTracking: {
     guestRowCount: 82,
     pendingCount: 17,
@@ -27,7 +29,24 @@ const viewState = {
   },
 } as unknown as WeddingResponseWorkspaceViewState;
 
-const guestState = {
+const emptyViewState = {
+  guestTracking: {
+    guestRowCount: 0,
+    pendingCount: 0,
+    boundaryRuleLabels: [],
+    invitationScopeLabels: [],
+  },
+  seatingPlan: {
+    assignedSeatCount: 0,
+    unassignedAttendingCount: 0,
+  },
+  boundaryState: {
+    pendingApprovalCount: 0,
+    privateObjectCount: 0,
+  },
+} as unknown as WeddingResponseWorkspaceViewState;
+
+const populatedGuestState = {
   guestFileCount: 0, guestRowCount: 1, attendingCount: 0, declinedCount: 0, pendingCount: 1, householdCount: 1,
   dietaryCount: 0, accessibilityCount: 0, missingContactCount: 0, missingMealCount: 0,
   finalCountOptions: [], followUpTaskCandidates: [], boundaryRuleLabels: [], invitationScopeLabels: [], warningLabels: [], sourceLabels: [],
@@ -36,9 +55,31 @@ const guestState = {
   rsvpResponseSummary: { guestCount: 1, repliedCount: 0, awaitingCount: 1, completeCount: 0, incompleteCount: 0, changedCount: 0, lockedCount: 0, privateRequirementCount: 0, rows: [{ guestId: "guest:alex", displayName: "Alex Rivera", attendance: "Pending", operationalState: "invited", statusLabel: "Awaiting reply", provenanceLabel: "Saved guest", missingDetailLabels: [], eventCount: 1, hasPrivateRequirements: false, privacyLabel: null }], summaryLabel: "1 awaiting" },
 } as WeddingGuestTrackingState;
 
+const emptyGuestState = {
+  ...populatedGuestState,
+  guestRowCount: 0,
+  pendingCount: 0,
+  householdCount: 0,
+  summaryLabel: "Your guest list is empty—add your first guests or groups to track RSVPs and seating.",
+  guestRows: [],
+  rsvpResponseSummary: {
+    guestCount: 0,
+    repliedCount: 0,
+    awaitingCount: 0,
+    completeCount: 0,
+    incompleteCount: 0,
+    changedCount: 0,
+    lockedCount: 0,
+    privateRequirementCount: 0,
+    rows: [],
+    summaryLabel: "No guest replies to track yet",
+  },
+} as WeddingGuestTrackingState;
+
 function Fixture() {
   const [activeMenu, setActiveMenu] = createSignal<WeddingWorkspaceMenuId>("people");
-  const state = buildWeddingPeopleAggregateState(viewState);
+  const state = buildWeddingPeopleAggregateState(emptyFixture ? emptyViewState : populatedViewState);
+  const guestState = emptyFixture ? emptyGuestState : populatedGuestState;
   return (
     <WeddingMobilePage title="Wedding planner" activeMenu={activeMenu()} onSelectMenu={setActiveMenu}>
       <div class="mx-auto max-w-5xl pb-10 sm:px-4">

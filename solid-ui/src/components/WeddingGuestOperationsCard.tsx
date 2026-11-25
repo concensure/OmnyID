@@ -58,6 +58,7 @@ export function WeddingGuestOperationsCard(props: {
   onSaveGuestRules?: (input: { plusOneRule: string; childrenRule: string }) => Promise<string>;
 }) {
   let quickActionsElement: HTMLDivElement | undefined;
+  let guestPanelElement: HTMLDivElement | undefined;
   const [activePanel, setActivePanel] = createSignal<"guest" | "rules" | null>(null);
   const [guestName, setGuestName] = createSignal("");
   const [guestGroup, setGuestGroup] = createSignal("");
@@ -106,6 +107,7 @@ export function WeddingGuestOperationsCard(props: {
   const [expandedGuestAlertId, setExpandedGuestAlertId] = createSignal<string | null>(null);
   const [guestFilter, setGuestFilter] = createSignal<GuestRsvpStatus | "Replied" | "Needs" | null>(null);
   const displayCounts = createMemo(() => weddingGuestOperationsDisplayCounts(props.state, draftGuests()));
+  const hasGuests = createMemo(() => displayCounts().guestRowCount > 0);
   const responseRowsByGuestId = createMemo(() => new Map(
     props.state.rsvpResponseSummary.rows.map((row) => [row.guestId, row]),
   ));
@@ -122,6 +124,13 @@ export function WeddingGuestOperationsCard(props: {
     return guest.rsvpStatus === guestFilter();
   }));
   const toggleGuestFilter = (filter: GuestRsvpStatus | "Replied" | "Needs") => setGuestFilter((current) => current === filter ? null : filter);
+  const openGuestPanel = () => {
+    setActivePanel("guest");
+    requestAnimationFrame(() => {
+      guestPanelElement?.scrollIntoView({ behavior: "smooth", block: "start" });
+      guestPanelElement?.focus({ preventScroll: true });
+    });
+  };
   const editSavedGuest = (guest: WeddingGuestTrackingRow & { responseDetail: WeddingRsvpResponseRow | null }) => {
     setGuestName(guest.displayName); setGuestGroup(guest.householdLabel); setGuestRsvp(guest.rsvpStatus);
     setGuestContact(guest.contactLabel ?? ""); setGuestReminderPermission(guest.rsvpReminderPermission === true);
@@ -272,34 +281,34 @@ export function WeddingGuestOperationsCard(props: {
   };
 
   return (
-    <div id="wedding-guest-operations" class="min-w-0 rounded-[24px] border border-sky-100/80 bg-sky-50/80 p-3 shadow-card phone:rounded-none phone:border-0 phone:bg-transparent phone:p-0 phone:shadow-none sm:rounded-[28px] sm:p-4">
+    <div id="wedding-guest-operations" class="min-w-0 rounded-xl border border-wedding-border bg-wedding-page p-3 text-wedding-ink shadow-wedding-card phone:rounded-none phone:border-0 phone:bg-transparent phone:p-0 phone:shadow-none sm:p-5">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white" style="background-color: #0F766E" aria-hidden="true">
             <WeddingDashboardIcon id="users" class="h-4 w-4" />
           </span>
-          <p class="text-lg font-bold tracking-tight text-sky-950">Guests</p>
+          <p class="font-display text-2xl font-semibold tracking-tight text-wedding-ink">Guests</p>
           <WeddingInfoTip title="Guest list tip" tone="sky">
             Set the RSVP cutoff before final catering numbers are due. Keep meal, access, household, and plus-one notes here so seating and vendor counts stay consistent.
           </WeddingInfoTip>
         </div>
-        <span class="max-w-full break-words rounded-full bg-white/80 px-2 py-1 text-xs font-semibold text-sky-900">
+        <span class="max-w-full break-words rounded-full border border-wedding-border bg-wedding-card px-2.5 py-1 text-xs font-semibold text-wedding-ink/75">
           {displayCounts().guestRowCount} guest{displayCounts().guestRowCount === 1 ? "" : "s"}
         </span>
       </div>
-      <p class="mt-2 text-sm leading-6 text-sky-900/75">{props.state.summaryLabel}</p>
+      <p class="mt-2 text-sm leading-6 text-wedding-ink/70">{props.state.summaryLabel}</p>
       <div class="mt-3 grid grid-cols-3 gap-2" aria-label="RSVP response summary">
-        <button type="button" aria-pressed={guestFilter() === "Replied"} onClick={() => toggleGuestFilter("Replied")} class={`min-w-0 rounded-xl border px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 ${guestFilter() === "Replied" ? "border-sky-700 bg-sky-100" : "border-sky-100 bg-white/80"}`}>
-          <p class="flex items-center gap-1 text-xs font-semibold text-sky-950/65"><WeddingDashboardIcon id="check-circle" class="h-4 w-4" />Replied</p>
-          <p class="mt-1 text-xl font-semibold text-sky-950">{props.state.rsvpResponseSummary.repliedCount}</p>
+        <button data-rsvp-stat="replied" type="button" disabled={!hasGuests()} aria-pressed={guestFilter() === "Replied"} onClick={() => toggleGuestFilter("Replied")} class={`flex min-h-20 min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary disabled:cursor-default ${guestFilter() === "Replied" ? "border-wedding-primary bg-wedding-status-track-bg" : "border-wedding-border bg-wedding-card"}`}>
+          <span class="text-2xl font-semibold tabular-nums text-wedding-ink">{props.state.rsvpResponseSummary.repliedCount}</span>
+          <span class="mt-1 whitespace-nowrap text-[11px] font-semibold text-wedding-ink/65 sm:text-xs">Replied</span>
         </button>
-        <button type="button" aria-pressed={guestFilter() === "Pending"} onClick={() => toggleGuestFilter("Pending")} class={`min-w-0 rounded-xl border px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 ${guestFilter() === "Pending" ? "border-amber-700 bg-amber-100" : "border-amber-100 bg-amber-50/80"}`}>
-          <p class="flex items-center gap-1 text-xs font-semibold text-amber-950/70"><WeddingDashboardIcon id="clock" class="h-4 w-4" />Pending</p>
-          <p class="mt-1 text-xl font-semibold text-amber-950">{props.state.rsvpResponseSummary.awaitingCount}</p>
+        <button data-rsvp-stat="pending" type="button" disabled={!hasGuests()} aria-pressed={guestFilter() === "Pending"} onClick={() => toggleGuestFilter("Pending")} class={`flex min-h-20 min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary disabled:cursor-default ${guestFilter() === "Pending" ? "border-wedding-status-progress-ink bg-wedding-status-progress-bg" : "border-wedding-border bg-wedding-card"}`}>
+          <span class="text-2xl font-semibold tabular-nums text-wedding-ink">{props.state.rsvpResponseSummary.awaitingCount}</span>
+          <span class="mt-1 whitespace-nowrap text-[11px] font-semibold text-wedding-ink/65 sm:text-xs">Pending</span>
         </button>
-        <button type="button" aria-pressed={guestFilter() === "Needs"} onClick={() => toggleGuestFilter("Needs")} class={`min-w-0 rounded-xl border px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 ${guestFilter() === "Needs" ? "border-rose-700 bg-rose-100" : "border-rose-100 bg-rose-50/80"}`}>
-          <p class="flex items-center gap-1 text-xs font-semibold text-rose-950/70"><WeddingDashboardIcon id="alert-circle" class="h-4 w-4" />Need details</p>
-          <p class="mt-1 text-xl font-semibold text-rose-950">{props.state.rsvpResponseSummary.incompleteCount}</p>
+        <button data-rsvp-stat="needs" type="button" disabled={!hasGuests()} aria-pressed={guestFilter() === "Needs"} onClick={() => toggleGuestFilter("Needs")} class={`flex min-h-20 min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary disabled:cursor-default ${guestFilter() === "Needs" ? "border-rose-700 bg-rose-50" : "border-wedding-border bg-wedding-card"}`}>
+          <span class="text-2xl font-semibold tabular-nums text-wedding-ink">{props.state.rsvpResponseSummary.incompleteCount}</span>
+          <span class="mt-1 whitespace-nowrap text-[11px] font-semibold text-wedding-ink/65 sm:text-xs">Needs info</span>
         </button>
       </div>
       <Show when={saveNotice()}>
@@ -312,14 +321,16 @@ export function WeddingGuestOperationsCard(props: {
       <div class="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          class="min-h-11 flex-1 rounded-lg bg-sky-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-950 sm:flex-none"
+          class="min-h-11 flex-1 whitespace-nowrap rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-wedding-page shadow-sm transition hover:bg-wedding-primary/90 sm:flex-none"
           data-magic-action="open"
           data-magic-icon="guest"
           data-magic-label="Add guest"
           data-magic-id="wedding:guests:add-panel"
-          onClick={() => setActivePanel(activePanel() === "guest" ? null : "guest")}
+          aria-controls="wedding-add-guest-panel"
+          aria-expanded={activePanel() === "guest"}
+          onClick={() => activePanel() === "guest" ? setActivePanel(null) : openGuestPanel()}
         >
-          Add or group guest
+          + Add guest
         </button>
         <button
           type="button"
@@ -334,7 +345,7 @@ export function WeddingGuestOperationsCard(props: {
         </button>
       </div>
       <Show when={activePanel() === "guest"}>
-        <div class="mt-3 rounded-2xl border border-slate-200 bg-white p-3">
+        <div ref={guestPanelElement} id="wedding-add-guest-panel" tabindex="-1" class="mt-3 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary">
           <p class="text-sm font-semibold text-sky-950">Add or group a guest</p>
           <p class="mt-1 text-xs leading-5 text-sky-950/65">Use a saved guest's exact name and choose their household to move them into a family or group.</p>
           <div class="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
@@ -561,9 +572,10 @@ export function WeddingGuestOperationsCard(props: {
             </Show>
           </div>
           <Show when={guestRows().length === 0}>
-            <p class="mt-2 rounded-xl bg-sky-50 px-3 py-2 text-xs leading-5 text-sky-950/75">
-              Add a guest first, then use these quick actions to confirm who is attending.
-            </p>
+            <div class="mt-2 rounded-xl border border-wedding-border bg-wedding-slate px-3 py-3 text-wedding-ink">
+              <p class="text-xs leading-5 text-wedding-ink/70">Add your first guest to start tracking replies, meal details and seating.</p>
+              <button type="button" class="mt-2 min-h-11 whitespace-nowrap rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-wedding-page" onClick={openGuestPanel}>+ Add guest</button>
+            </div>
           </Show>
           <div class="mt-2 space-y-2">
             <For each={filteredGuestRows()}>

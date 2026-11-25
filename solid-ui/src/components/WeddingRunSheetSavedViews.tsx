@@ -157,10 +157,10 @@ export function WeddingRunSheetSavedViews(props: {
           <p class="text-xs font-bold uppercase tracking-wide text-wedding-muted">Key contacts</p>
           <p class="mt-1 text-sm text-wedding-text">{contacts().length ? contacts().join(" · ") : "No owners assigned"}</p>
         </div>
-        <div class="mt-4 overflow-x-auto" role="region" tabIndex={0} aria-label="Exact run-sheet view preview; scroll horizontally for more fields">
-          <table class="w-full min-w-[44rem] border-collapse text-left text-xs">
+        <div class="mt-4 sm:overflow-x-auto" role="region" tabIndex={0} aria-label="Exact run-sheet view preview; fields become labelled cards on small screens">
+          <table class="wedding-responsive-table w-full border-collapse text-left text-xs sm:min-w-[44rem]">
             <thead><tr class="border-b-2 border-wedding-text"><For each={preset().columns.filter((field) => !preset().fieldPolicy.exclude_fields.includes(field))}>{(field) => <th class="p-2 font-bold text-wedding-text">{labels[field] ?? field}</th>}</For></tr></thead>
-            <tbody><For each={projected()}>{(row) => <tr class="border-b border-wedding-border"><For each={Object.keys(row.values)}>{(field) => <td class="p-2 align-top text-wedding-text">{weddingRunSheetSavedViewValue(row.values[field])}</td>}</For></tr>}</For></tbody>
+            <tbody><For each={projected()}>{(row) => <tr class="border-b border-wedding-border"><For each={Object.keys(row.values)}>{(field) => <td data-mobile-label={labels[field] ?? field} class="p-2 align-top text-wedding-text">{weddingRunSheetSavedViewValue(row.values[field])}</td>}</For></tr>}</For></tbody>
           </table>
         </div>
         <p class="mt-4 text-xs leading-5 text-wedding-muted">Private notes and couple contact details are excluded from non-master views. Printed or downloaded copies cannot be recalled.</p>

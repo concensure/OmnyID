@@ -141,8 +141,8 @@ export function WeddingResilienceCardList(props: {
                       <p class="border-b border-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-950">
                         {preview().title}
                       </p>
-                      <div class="overflow-x-auto">
-                        <table class="min-w-full text-left text-xs">
+                      <div class="sm:overflow-x-auto">
+                        <table class="wedding-responsive-table w-full text-left text-xs">
                           <thead class="bg-emerald-50 text-emerald-950">
                             <tr>
                               <For each={preview().columns}>
@@ -158,7 +158,7 @@ export function WeddingResilienceCardList(props: {
                                     {(cell, cellIndex) => {
                                       const column = () => preview().columns[cellIndex()] ?? previewCellFallback();
                                       return (
-                                        <td class={previewCellClass(column(), cell)}>
+                                        <td data-mobile-label={column().label} class={previewCellClass(column(), cell)}>
                                           <Show when={column().kind === "action"} fallback={cell}>
                                             <button
                                               type="button"

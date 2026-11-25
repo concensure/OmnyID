@@ -395,8 +395,8 @@ function ArtifactPreviewCard(props: {
           )}
         </Show>
         <Show when={preview.rows.length > 0}>
-          <div class="mt-3 overflow-x-auto rounded-xl border border-teal-100 bg-white/75">
-            <table class="min-w-[38rem] text-left text-xs sm:min-w-full">
+          <div class="mt-3 rounded-xl border border-teal-100 bg-white/75 sm:overflow-x-auto">
+            <table class="wedding-responsive-table w-full text-left text-xs sm:min-w-[38rem]">
               <thead class="bg-teal-50 text-teal-950">
                 <tr>
                   <For each={comparisonColumns()}>
@@ -437,11 +437,11 @@ function ArtifactPreviewCard(props: {
                             label: "Detail",
                             tone: "status" as const,
                           };
-                          return <td class={comparisonCellClass(column(), cell)}>{cell}</td>;
+                          return <td data-mobile-label={column().label} class={comparisonCellClass(column(), cell)}>{cell}</td>;
                         }}
                       </For>
                       <Show when={decisionState().eligible && option.preferenceFitLabels.length + option.tradeoffLabels.length > 0}>
-                        <td class="max-w-[14rem] break-words px-3 py-2 align-top">
+                        <td data-mobile-label="Preference fit" class="max-w-[14rem] break-words px-3 py-2 align-top">
                           <p class="text-xs font-semibold text-teal-900/70">
                             {option.preferenceSummaryLabel}
                           </p>
@@ -493,8 +493,8 @@ function ArtifactPreviewCard(props: {
         <p class="text-xs font-semibold text-teal-950">Guest list preview</p>
         <p class="mt-1 text-sm leading-6 text-teal-900/75">{preview.privacyLabel}</p>
         <Show when={preview.rows.length > 0}>
-          <div class="mt-3 overflow-x-auto rounded-xl border border-teal-100 bg-white/80">
-            <table class="min-w-[34rem] text-left text-xs sm:min-w-full">
+          <div class="mt-3 rounded-xl border border-teal-100 bg-white/80 sm:overflow-x-auto">
+            <table class="wedding-responsive-table w-full text-left text-xs sm:min-w-[34rem]">
               <thead class="bg-teal-50 text-teal-900">
                 <tr>
                   <For each={preview.headers}>
@@ -507,7 +507,7 @@ function ArtifactPreviewCard(props: {
                   {(row) => (
                     <tr class="border-t border-teal-100">
                       <For each={row}>
-                        {(cell) => <td class="max-w-[12rem] break-words px-3 py-2 align-top text-teal-950/80">{cell}</td>}
+                        {(cell, cellIndex) => <td data-mobile-label={preview.headers[cellIndex()] ?? "Detail"} class="max-w-[12rem] break-words px-3 py-2 align-top text-teal-950/80">{cell}</td>}
                       </For>
                     </tr>
                   )}

@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-423
+    title: Clarify empty guest views and eliminate mobile Wedding horizontal overflow
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-423
+    worktree: C:/temp/wt/omnyid-wed423
+    base_sha: dcca5e84
+    depends_on: [WED-422]
+    files: [solid-ui/src/components/Wedding*.tsx, solid-ui/src/components/Mobile*.tsx, solid-ui/src/lib/wedding*.ts, solid-ui/tests/wedding-*.test.ts, solid-ui/tests/e2e/wedding-*.spec.ts, Documents/verification/WED-423-*.md, .agent/**]
+    acceptance: [derive zero-state semantics from the existing account-scoped guest RSVP seating and family-boundary projections without a parallel guest model, use neutral informative rows when there are no guests and reserve positive completion treatment for real completed work after guests exist, replace parser-oriented empty copy with a clear first-guest action, keep RSVP quick actions useful or clearly unavailable and expose the canonical add-guest action in the empty card, make guest summary counts readable with single-line labels and one coherent Wedding palette and card language, keep the primary add-guest CTA on one line, prevent lateral page movement and audit every Wedding mobile destination so content reflows vertically without inaccessible horizontal scrolling, cover empty populated completion and mobile overflow states in focused and responsive browser tests, pass typecheck line budgets full Wedding production build clean-SHA Oracle staging and release gates]
+    progress:
+      - created from WED-422 Oracle release-record commit dcca5e84; implementation begins in a separate worktree and will reuse the existing guest ledger projections and commands
+      - zero-guest summaries are neutral and actionable; populated zero counts retain true completion semantics, and both guest entry points open and focus the existing canonical add-guest panel
+      - Wedding phone controls wrap vertically and evidence tables become labelled records; the shared mobile shell prevents lateral movement while desktop comparisons and the contained seating canvas retain their purpose
+      - typecheck, both line budgets, 97-page public/security checks, all 2489 Wedding tests, the 1894-module production build, and 16 responsive Playwright/Axe cases pass in the development worktree
+
   - id: WED-422
     title: Restore fresh-account Wedding entry bootstrap and interactive planner shell
     status: done

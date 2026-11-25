@@ -40,14 +40,14 @@ export function WeddingQuoteEvidenceComparison(props: {
         <div><p class="text-sm font-bold text-wedding-ink">Compare like with like</p><p class="mt-1 text-xs leading-5 text-wedding-ink/65">Differences are highlighted. A lower estimate with exclusions is not treated as equivalent to a comprehensive quote.</p></div>
         <span class="rounded-full bg-wedding-slate px-2.5 py-1 text-xs font-semibold text-wedding-ink/70">{quotes().length} quotes</span>
       </div>
-      <div class="mt-3 overflow-x-auto">
-        <table class="min-w-[44rem] border-collapse text-left text-sm">
+      <div class="mt-3 sm:overflow-x-auto">
+        <table class="wedding-responsive-table w-full border-collapse text-left text-sm sm:min-w-[44rem]">
           <thead><tr><th class="border-b border-wedding-border p-2">Decision factor</th><For each={quotes()}>{(artifact) => <th class="border-b border-wedding-border p-2">{artifact.preview.vendorName}</th>}</For></tr></thead>
           <tbody><For each={rows}>{(row) => {
             const values = () => quotes().map((artifact) => value(artifact, row.id));
             return <tr>
-              <th class="border-b border-wedding-border p-2 align-top text-xs font-bold uppercase tracking-wide text-wedding-ink/60">{row.label}</th>
-              <For each={quotes()}>{(artifact) => <td class={`border-b border-wedding-border p-2 align-top leading-5 ${distinct(values()) ? "bg-amber-50/70" : ""}`}>
+              <th scope="row" class="border-b border-wedding-border p-2 align-top text-xs font-bold uppercase tracking-wide text-wedding-ink/60">{row.label}</th>
+              <For each={quotes()}>{(artifact) => <td data-mobile-label={artifact.preview.vendorName} class={`border-b border-wedding-border p-2 align-top leading-5 ${distinct(values()) ? "bg-amber-50/70" : ""}`}>
                 <span class={value(artifact, row.id) === "Unknown" ? "font-semibold text-slate-600" : "text-wedding-ink"}>{value(artifact, row.id)}</span>
                 <Show when={row.id === "cost" || row.id === "inclusions"}><button type="button" class="mt-2 block min-h-9 text-xs font-bold text-wedding-secondary underline" onClick={() => props.onOpenArtifact(artifact.artifactId)}>View source or correct</button></Show>
               </td>}</For>

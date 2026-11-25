@@ -494,7 +494,7 @@ export function WeddingVendorSearchHomeSection(props: {
           <Show when={visibleLifecycleFilters().length > 0}>
             <div class="min-w-0">
               <p class="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-wedding-ink/60">My activity</p>
-              <div class="-mx-1 flex max-w-full snap-x gap-1.5 overflow-x-auto px-1 pb-1 text-xs [scrollbar-width:none]" aria-label="My vendor activity">
+              <div class="-mx-1 flex max-w-full flex-wrap gap-1.5 px-1 pb-1 text-xs" aria-label="My vendor activity">
                 <For each={visibleLifecycleFilters()}>{(filter) => (
                   <button
                     type="button"
@@ -534,7 +534,7 @@ export function WeddingVendorSearchHomeSection(props: {
       </div>
       </form>
       <div class="mt-3 hidden sm:block" aria-label="Vendor categories">
-        <div class="flex snap-x flex-wrap gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
+        <div class="flex flex-wrap gap-2 pb-2">
         <For each={CORE_VENDOR_CATEGORY_CHIPS}>{(chip) => (
           <button
             type="button"

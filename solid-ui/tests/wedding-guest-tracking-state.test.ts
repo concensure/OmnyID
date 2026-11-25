@@ -83,7 +83,7 @@ test("buildWeddingGuestTrackingState ignores non guest-list artifacts", () => {
   assert.equal(state.guestFileCount, 0);
   assert.equal(state.guestRowCount, 0);
   assert.equal(state.finalCountOptions.length, 0);
-  assert.match(state.summaryLabel, /No structured guest-list rows/i);
+  assert.equal(state.summaryLabel, "Your guest list is empty—add your first guests or groups to track RSVPs and seating.");
 });
 
 test("buildWeddingGuestTrackingState redacts imported guest-list source filenames", () => {

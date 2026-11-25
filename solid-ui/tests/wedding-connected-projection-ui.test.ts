@@ -36,7 +36,8 @@ test("RSVP defaults names from profile and guest summary counts filter in place"
   assert.match(setup, /defaultHostLabel/);
   assert.match(guests, /aria-pressed=\{guestFilter\(\) === "Replied"\}/);
   assert.match(guests, /filteredGuestRows/);
-  assert.match(guests, /WeddingDashboardIcon id="check-circle"/);
+  assert.match(guests, /Needs info/);
+  assert.match(guests, /disabled=\{!hasGuests\(\)\}/);
   assert.match(context, /activeMenu\(\) !== "guests" && activeMenu\(\) !== "people"/);
 });
 

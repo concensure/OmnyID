@@ -7,7 +7,7 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
     await page.setViewportSize(viewport);
     await page.goto("/workspace/e2e/wedding-run-sheet-profile.html", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { name: "Run sheet" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Run sheet", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Run-sheet controls" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Add run-sheet item" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

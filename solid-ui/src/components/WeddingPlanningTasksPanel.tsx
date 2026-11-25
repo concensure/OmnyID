@@ -120,7 +120,7 @@ export function WeddingPlanningTasksPanel(props: {
           </button>
         )}</For>
       </div>
-      <div class="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Filter wedding tasks by stage">
+      <div class="mt-3 flex max-w-full flex-wrap gap-2 pb-1" role="group" aria-label="Filter wedding tasks by stage">
         <button type="button" aria-pressed={stageFilter() === "all"} onClick={() => setStageFilter("all")} class={`min-h-10 shrink-0 rounded-full border px-3 text-xs font-semibold ${stageFilter() === "all" ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border bg-white text-wedding-ink"}`}>All stages</button>
         <For each={WEDDING_JOURNEY_STAGES}>{(stage) => (
           <button type="button" aria-pressed={stageFilter() === stage.id} onClick={() => setStageFilter(stage.id)} class={`min-h-10 shrink-0 rounded-full border px-3 text-xs font-semibold ${stageFilter() === stage.id ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border bg-white text-wedding-ink"}`}>{stage.label}</button>

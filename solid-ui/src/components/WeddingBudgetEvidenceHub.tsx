@@ -157,9 +157,9 @@ export function WeddingBudgetEvidenceHub(props: {
         <h2 id="wedding-budget-hub-title" class="mt-1 font-display text-xl font-semibold text-wedding-ink">Budget at a glance</h2>
         <p class="mt-1 text-sm leading-6 text-wedding-ink/65">Quotes, contracts and payment dates stay connected to their source files in Documents.</p>
       </div>
-      <div class="mt-4 grid max-w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
-        <button type="button" aria-label="Show earlier budget tabs" class={`hidden h-10 w-8 items-center justify-center rounded-full border border-wedding-border bg-white text-lg font-semibold text-wedding-primary phone:inline-flex ${canScrollTabsBack() ? "" : "phone:invisible"}`} onClick={() => scrollTabs(-1)}>←</button>
-        <div ref={tabScroller} class="flex min-w-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Budget details" onScroll={updateTabScrollControls}>
+      <div class="mt-4 grid max-w-full grid-cols-1 items-center gap-1">
+        <button type="button" aria-label="Show earlier budget tabs" class="hidden" onClick={() => scrollTabs(-1)}>←</button>
+        <div ref={tabScroller} class="flex min-w-0 flex-wrap gap-2 pb-1 sm:flex-nowrap sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Budget details" onScroll={updateTabScrollControls}>
         <For each={state().tabs}>{(tab) => (
           <button
             type="button"
@@ -173,7 +173,7 @@ export function WeddingBudgetEvidenceHub(props: {
           </button>
         )}</For>
         </div>
-        <button type="button" aria-label="Show later budget tabs" class={`hidden h-10 w-8 items-center justify-center rounded-full border border-wedding-border bg-white text-lg font-semibold text-wedding-primary phone:inline-flex ${canScrollTabsForward() ? "" : "phone:invisible"}`} onClick={() => scrollTabs(1)}>→</button>
+        <button type="button" aria-label="Show later budget tabs" class="hidden" onClick={() => scrollTabs(1)}>→</button>
       </div>
       <div id={`wedding-budget-panel-${activeTab()}`} role="tabpanel" class="mt-4 min-w-0">
         <Switch>
@@ -217,7 +217,7 @@ export function WeddingBudgetEvidenceHub(props: {
               <div><h3 id="quote-intake-title" class="font-display text-xl font-semibold text-wedding-ink">Quotes</h3><p class="mt-1 text-sm leading-6 text-wedding-ink/65">One source-backed place for uploads, vendor messages, reading and comparison.</p></div>
               <button type="button" aria-label="Close quote dialogue" class="min-h-11 rounded-lg border border-wedding-border px-4 text-sm font-semibold" onClick={() => setIntakeOpen(false)}>Close</button>
             </div>
-            <div class="mt-4 flex gap-2 overflow-x-auto" role="tablist" aria-label="Quote workspace mode">
+            <div class="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Quote workspace mode">
               <For each={[{ id: "list", label: "All quotes" }, { id: "reading", label: "Reading mode" }, { id: "compare", label: "Compare" }] as const}>{(item) => <button type="button" role="tab" aria-selected={mode() === item.id} class={`min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold ${mode() === item.id ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border"}`} onClick={() => setMode(item.id)}>{item.label}</button>}</For>
             </div>
             <Show when={notice()}>{(message) => <p class="mt-3 rounded-lg border border-wedding-border bg-wedding-page p-3 text-sm" role="status">{message()}</p>}</Show>
