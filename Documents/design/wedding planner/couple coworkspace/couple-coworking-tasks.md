@@ -211,6 +211,20 @@ read, sharer provenance, omitted-field redaction and sharer-only revocation.
 - Full COW-06 remains open for broader guest projections, Vendors/Quotes,
   Documents and the complete personal-object isolation matrix.
 
+#### COW-06F — Connected-plan consequence projection (WED-419)
+
+- [x] Derive RSVP, seating, budget and timeline recovery prompts from the canonical
+  Wedding projections already loaded for the signed-in member.
+- [x] Explain that an accepted partner reads the same scoped Wedding plan rather
+  than a copied version.
+- [x] Surface expired partner invitations as access recovery, without turning a
+  stale invitation into plan membership.
+- [x] Keep the projection read-only and route edits to the existing protected-write
+  surfaces and their current revision/conflict flows.
+- Full COW-06 remains open for broader guest, Vendors/Quotes and Documents
+  authorities. COW-09 shared activity/catch-up remains open; this projection does
+  not infer an actor history from content that lacks one.
+
 ### COW-07 — Actor, revision and recoverability (P0)
 
 - Add actor/provenance presentation from existing AFP/event facts.

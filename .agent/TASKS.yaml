@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-419
+    title: Harden cross-view Wedding planning convergence and recovery
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-419
+    worktree: C:/temp/wt/omnyid-wed419
+    base_sha: 59a23481
+    depends_on: [WED-391, WED-408, WED-413, WED-414, WED-418]
+    files: [solid-ui/src/components/Wedding*.tsx, solid-ui/src/lib/wedding*.ts, solid-ui/src/rsvp.tsx, solid-ui/tests/wedding-*.test.ts, tests/wedding_*.rs, src/server/wedding_*.rs, Documents/design/wedding planner/RSVP/*.md, Documents/design/wedding planner/couple coworkspace/*.md, Documents/design/wedding planner/seating plan/*.md, Documents/verification/WED-419-*.md, .agent/**]
+    acceptance: [audit unfinished RSVP coworking seating budget and timeline work against the released implementation before changing code, extend shared account-scoped AFP projections and existing approval/revision flows rather than create parallel state, make cross-view consequences and recovery explicit after guest budget task timeline or seating changes, preserve cross-account isolation stale-revision refusal idempotency and mobile accessibility, update only task documentation whose real gaps are closed or superseded, pass focused full Wedding typecheck line-budget production-build exact-SHA staging and Oracle release gates]
+    progress:
+      - created from the WED-418 Oracle release-record SHA; the stale dirty primary checkout is not used
+      - audited the released RSVP invitation website, seating, Budget and coworking slices; retained their canonical AFP and revision authorities and limited this task to the genuine cross-view explanation and recovery gap
+      - added a read-only connected-plan projection and Wedding home card for empty/pending guest state, catering exposure, missing meals, unseated attendees, budget target/unknown/overrun state, timeline risks and expired partner invitations
+      - focused convergence tests, TypeScript, both line budgets, all 2471 Wedding tests, all 95 public/security pages and the 1888-module production Workspace build pass in the development worktree
+
   - id: WED-418
     title: Complete privacy-bounded seating plan imports guest access safety checks and collaborator roles
     status: done

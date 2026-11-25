@@ -99,3 +99,20 @@ Depends on: all release phases.
 - [x] Preserve conversational Master Agent queries rather than displaying Boolean retrieval text.
 - [x] Improve first-use seating guidance without creating a parallel seating store.
 - [ ] Complete focused type, state, accessibility and production build checks.
+
+## WED-419 cross-view convergence hardening
+
+- [x] Add one deterministic projection that explains how the current guest/RSVP
+  facts affect catering exposure, final numbers and seating readiness.
+- [x] Keep unknown budget fees unknown and show the source view that resolves each
+  incomplete figure instead of creating a second checklist or status store.
+- [x] Keep confirmed-but-unseated guests and missing meal choices visible as
+  consequences of the existing guest ledger.
+- [x] Route every recovery action back to the existing Guests, Seating, Budget or
+  Timeline surface; no new RSVP, assignment, budget or deadline command exists.
+- [x] Cover empty guest plans, pending replies, meal gaps, seating gaps, budget
+  unknowns/overruns and timeline dependencies with deterministic tests.
+
+This slice closes the cross-view explanation gap only. It does not claim the
+remaining multi-channel reconciliation, reminder-provider, structured-request or
+LLM interpretation phases above are complete.

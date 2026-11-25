@@ -297,3 +297,16 @@ review rather than silent last-write-wins.
 - Planner/family roles beyond current narrow capability grants.
 - Transport technology for prompt live updates. The requirement is
   permission-filtered propagation, not a new WebSocket subsystem.
+
+## WED-419 connected-plan presentation boundary
+
+The shared Wedding home can explain downstream effects across RSVP, seating,
+budget and timeline only from projections the active member is already authorised
+to read. It does not add a partner-local copy, shared activity feed or new write
+route. An accepted partner may see a factual label that the plan is shared; pending,
+expired or revoked invitations never grant that label or content access.
+
+Recovery buttons open the existing domain surface. Money, seating and other
+protected mutations continue through their expected-revision conflict handling.
+This presentation does not close the remaining Vendors/Quotes, Documents,
+wedding-scoped retrieval, live-update or catch-up work.

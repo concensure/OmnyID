@@ -4956,3 +4956,19 @@ general Wedding bootstrap, contacts, guest data, files, budget and vendor routes
 reject them. Editors append through the same expected-revision seating command;
 viewers cannot write. Venue-file controls remain owner-only until a separately
 audited attachment grant exists.
+
+## 2026-11-25 — Cross-view Wedding recovery is a projection, not a checklist (WED-419)
+
+RSVP, guest, seating, budget, timeline and coworking inconsistencies are derived
+from the existing account-scoped Wedding view state. The home may explain a bounded
+downstream consequence and link to the authoritative surface, but it cannot write a
+second completion flag, invent a deadline, convert an estimate into a quote, or
+silently resolve an unknown fee.
+
+The projection prioritises explicit timeline blockers and budget overruns, then
+pending replies, unseated confirmed guests, missing meal choices, incomplete costs
+and partner-access recovery. A catering exposure is an estimate derived by the
+existing cost-per-guest helper and is described as approximate. Accepted partner
+membership can be described as one shared plan; pending, expired and revoked
+invitations do not imply access. Protected changes retain their existing revision,
+approval and conflict-recovery paths.

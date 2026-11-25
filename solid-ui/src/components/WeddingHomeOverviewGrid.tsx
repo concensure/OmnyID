@@ -4,6 +4,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { WeddingDashboardIcon, type WeddingDashboardIconId } from "@/components/WeddingDashboardIcons";
 import { WeddingDateEntryControl } from "@/components/WeddingDateEntryControl";
 import { WeddingPlanningJourneyStepper } from "@/components/WeddingPlanningJourneyStepper";
+import { WeddingPlanConnectionsCard } from "@/components/WeddingPlanConnectionsCard";
 import type { SendAfpMessageInput } from "@/lib/api";
 import {
   buildWeddingHomeOverviewActionTiles,
@@ -294,6 +295,7 @@ export function WeddingHomeOverviewGrid(props: {
       <DomainTile domain="budget" tile={tile("budget")} dense={dense()} desktopSpan="lg:col-span-3" onOpen={() => openTile("budget")} />
       <DomainTile domain="guests" tile={tile("guests")} dense={dense()} desktopSpan="lg:col-span-3" onOpen={() => openTile("guests")} />
       <DomainTile domain="seating" tile={tile("seating")} dense={dense()} desktopSpan="lg:col-span-3" onOpen={() => openTile("seating")} />
+      <WeddingPlanConnectionsCard state={props.state} onSelectMenu={props.onSelectMenu} />
     </section>
   );
 }

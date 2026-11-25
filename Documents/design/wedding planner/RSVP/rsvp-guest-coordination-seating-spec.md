@@ -102,3 +102,18 @@ Use deterministic rules for deadlines, reminder eligibility, entitlements, capac
 ## Rollout
 
 Ship deterministic reconciliation and first-use seating first. Keep automatic external reminders false-default until provider delivery, duplicate suppression, permission wording and hosted tenant isolation evidence pass. Measure administration time saved and unresolved exceptions at the catering cut-off; do not publish unsupported reduction claims.
+
+## WED-419 connected-plan clarification
+
+The Wedding home may project a read-only **What changed elsewhere** summary from
+the current guest, RSVP, seating, budget, timeline and collaboration views. This is
+not another workflow authority. It may calculate a bounded catering exposure from
+the existing category allocation and guest divisor, but labels it as an estimate.
+It must preserve unknown fees as unknown, must not invent a deadline, and must send
+the couple to the canonical source view for any correction.
+
+An empty guest list must not look like a completed RSVP or seating plan. Pending
+replies keep final catering and seating provisional; a confirmed guest without a
+chair remains visible until the accepted seating revision assigns one. Once the
+source fact changes, the summary recomputes without writing a separate completion
+record.

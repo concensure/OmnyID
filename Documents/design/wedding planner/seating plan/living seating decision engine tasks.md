@@ -240,3 +240,16 @@ only through the current seating revision, and never claim a real-world clearanc
 Acceptance: all five deferred workflows use existing authorities, disclose minimum
 necessary data, and do not introduce public enumeration, compliance claims or a
 parallel seating/guest/collaboration store.
+
+## Phase 10 — WED-419 connected-plan hardening
+
+- [x] Reuse `unassignedAttendingCount`, accepted seat count and table count from the
+  current seating projection in the Wedding home consequence summary.
+- [x] Keep zero guests distinct from a completed seating plan and direct first use
+  to the canonical Guest view.
+- [x] Keep pending RSVP replies distinct from confirmed unseated guests, so the UI
+  does not imply that an unconfirmed guest already needs a chair.
+- [x] Add no seating mutation, geometry state or alternative completion flag.
+
+Acceptance: the home explains seating readiness from the same projection and every
+change still occurs through the released revision-protected seating workflow.
