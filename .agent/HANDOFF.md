@@ -1,3 +1,36 @@
+## WED-420 scoped Wedding agent actions and coworking release (2026-11-25)
+
+Frozen implementation SHA `c53902bc4dbcea586974fd70baeb3d3f078fdcac`
+on `agent/codex/WED-420`; development worktree
+`C:/temp/wt/omnyid-wed420`; clean release worktree
+`C:/temp/wt/omnyid-wed420-release-c53902bc`.
+
+Sprout and Master Agent now share a deterministic typed current-account command layer.
+They can navigate to Wedding views/cards, reorder existing Today cards, open the native
+photo picker, and prepare a uniquely resolved guest-to-table/chair move on the unsaved
+seating canvas. Existing canonical handlers remain in charge: photo upload still needs
+file choice, seating still needs the revision-protected save, and external commitments
+still need approval. No generic model-to-database mutation surface was added.
+
+The shared activity/catch-up card is a content-light projection of allowlisted,
+already-authorised AFP event metadata with exact plan/workspace/owner/actor checks and
+an account-local read cursor. This completes COW-09 for authorised refresh events and
+adds bounded COW-10B. Broader domain convergence, revision recovery, comments/joint
+decisions, retrieval, private-to-shared proposals, live updates and external roles stay
+open in the task document.
+
+Clean proof passed TypeScript, both line budgets, 95 public/security pages, all 2,479
+Wedding tests, the 1,893-module production build, three unchanged-server Rust route
+tests and 8/8 responsive Playwright/Axe cases. The exact hash-verified static archive is
+live in Oracle staging and production. Caddy validates, all ten containers remain up,
+and a fresh authenticated monitor passed 8/8 checks. No backend image, migration,
+database, cache/projection, Caddy route or environment changed.
+
+Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed420-c53902bc/rollback`. Full evidence:
+`Documents/verification/WED-420-wedding-coworking-agent-actions-release.md`. Nothing
+was uploaded to GitHub.
+
 ## WED-419 connected Wedding plan Oracle release (2026-11-25)
 
 Frozen implementation SHA `b126d18ed2d65be7d648c696b29e0d1641607963`

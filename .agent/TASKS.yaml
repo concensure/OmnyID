@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-420
     title: Extend Wedding coworking activity and scoped agent actions
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-420
@@ -31,7 +31,10 @@ tasks:
       - audited the existing bounded assistant, account-local Today ordering, photo cards and revision-protected seating canvas; added orchestration over those authorities rather than a generic mutation API
       - deterministic current-account commands navigate Wedding surfaces and cards, reorder Today, open the image picker and prepare a named guest-to-table or chair move as an unsaved seating preview
       - added a metadata-only shared activity and catch-up projection with exact plan/workspace and owner/actor requirements plus an account-scoped read cursor; message bodies and private object content never enter the feed
-      - focused command activity seating and isolation tests, TypeScript, both line budgets, all 2478 Wedding tests, the 1893-module production build and three Rust assistant route tests pass in the development worktree
+      - focused command activity seating and isolation tests, TypeScript, both line budgets, all 2479 Wedding tests, the 1893-module production build and three Rust assistant route tests pass
+      - clean detached release worktree C:/temp/wt/omnyid-wed420-release-c53902bc at frozen SHA c53902bc4dbcea586974fd70baeb3d3f078fdcac passed TypeScript, both line budgets, all 95 public/security pages, all 2479 Wedding tests, the production build and eight responsive Playwright/Axe cases
+      - the identical SHA-256 verified Workspace archive is live in Oracle staging and production; the hosted Wedding chunk matches the clean candidate, Caddy validates, all ten containers remain up without restart and the fresh authenticated eight-check Wedding monitor passes
+      - production and staging rollback archives are retained under /home/ubuntu/omnyid-candidates/wed420-c53902bc/rollback; this static-only release changed no backend image migration database Caddy route or environment
 
   - id: WED-419
     title: Harden cross-view Wedding planning convergence and recovery
