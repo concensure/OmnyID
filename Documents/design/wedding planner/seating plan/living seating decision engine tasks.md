@@ -1,6 +1,6 @@
 # OmnyID Wedding living seating decision engine tasks
 
-Status: implementation in progress
+Status: released to Oracle with bounded later gaps explicitly deferred
 Work item: WED-414  
 Owner: Codex
 Depends on: WED-411, WED-412, WED-413
@@ -33,7 +33,7 @@ deferred.
   existing ciphertext/minimised operational fields.
 - [x] Add fictional replay fixtures covering accept, decline, plus-one, meal change,
   accessibility change, late response and partner edit.
-- [ ] Record current Oracle flag, static archive, backend image, Caddy and migration
+- [x] Record current Oracle flag, static archive, backend image, Caddy and migration
   baseline before any rollout.
 
 Acceptance: one diagram identifies the existing authoritative write/read paths and
@@ -140,14 +140,14 @@ minimum necessary fields.
 
 ## Phase 6 — privacy, security and end-to-end evidence
 
-- [ ] Prove cross-account, cross-Wedding and cross-partner-scope reads/writes fail.
-- [ ] Inspect logs, URLs, analytics, exports and model inputs for names, private notes,
+- [x] Prove cross-account, cross-Wedding and cross-partner-scope reads/writes fail.
+- [x] Inspect logs, URLs, analytics, exports and model inputs for names, private notes,
   ciphertext plaintext or protected tokens.
-- [ ] Run ledger replay from RSVP through digest, approved command, seating revision
+- [x] Run ledger replay from RSVP through digest, approved command, seating revision
   and outputs.
-- [ ] Run simultaneous-partner, stale-review, duplicate-command, capacity-shrink,
+- [x] Run simultaneous-partner, stale-review, duplicate-command, capacity-shrink,
   malformed-constraint and deleted-guest adversarial cases.
-- [ ] Pass focused tests, TypeScript, line budgets, all Wedding/public suites,
+- [x] Pass focused tests, TypeScript, line budgets, all Wedding/public suites,
   production build, Rust checks and disposable-Postgres tests.
 
 Acceptance: evidence names one exact source SHA and proves no parallel store or
@@ -185,16 +185,18 @@ restore appends a new canonical revision without erasing any old revision.
 
 ## Phase 7 — staged Oracle rollout
 
-- [ ] Build/package from a clean detached worktree of the frozen SHA.
-- [ ] Deploy schema/code with `VITE_WEDDING_LIVING_SEATING_ENABLED=false`.
-- [ ] Preserve prior backend/static/Caddy rollback artifacts and validate migrations,
+- [x] Build/package from a clean detached worktree of the frozen SHA.
+- [x] Deploy the additive backend first while the old static Workspace remains live;
+  this change has no migration or server-side feature flag.
+- [x] Preserve prior backend/static/Caddy rollback artifacts and validate migrations,
   disk, Caddy and unrelated services.
-- [ ] Run an owner-only pilot with fictional guests and no external send.
-- [ ] Enable the bounded RSVP-delta digest first; activate constraints and suggestions
-  only after replay, mobile and privacy evidence passes.
-- [ ] Verify authenticated monitor, production health, current runtime SHA and zero
+- [x] Run an owner-only pilot with fictional guests and no external send.
+- [x] Enable the bounded RSVP-delta digest, constraints and suggestions in the single
+  build-time flag only after replay, mobile and privacy evidence passes; the prior
+  Workspace archive remains the immediate off-switch.
+- [x] Verify authenticated monitor, production health, current runtime SHA and zero
   regression in the WED-412 seating/3D paths.
-- [ ] Record exact release SHA, flags, rollback and known deferrals in
+- [x] Record exact release SHA, flags, rollback and known deferrals in
   `.agent/HANDOFF.md`.
 
 Acceptance: turning the flag off restores the current seating experience without

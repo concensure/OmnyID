@@ -13236,3 +13236,30 @@ Next action: commit and freeze the implementation SHA, recreate the checks from 
 clean detached worktree, capture Oracle baseline/rollback, prove the exact native
 ARM64 candidate in staging, then release and record hosted evidence. No GitHub upload
 is requested or permitted.
+
+## WED-414 final living seating Oracle release (2026-11-25)
+
+Implementation SHA `4fb1437875098886860d3586cafe5cc7cdb92064` is committed on
+`agent/codex/WED-414`; clean release worktree is
+`C:/temp/wt/omnyid-wed414-release-4fb14378`. The native ARM64 image is
+`sha256:681c6eb3f033677292652779e3e474b2faa622ee29091aa1a040d8a7cf2bcad8`
+with both OCI revision labels matching the full implementation SHA. The clean
+Workspace archive is SHA-256
+`2ac7185c6706d428b3714745fcc4713cbc99a945cd3daac894c87c7b8fc1b18c`.
+
+Staging owner-only proof used two fictional guests and no external send. Private
+constraint/plan save and reload passed; stale replay returned 409, unsupported
+inference returned 400 and wrong plan/workspace returned 403. Production now serves
+the exact image and Workspace assets with zero homeserver/Caddy restarts. Caddy
+validates, the authenticated monitor passes all eight checks, all ten expected
+production/staging containers are running, and root use is 80% with about 9.2 GiB
+free.
+
+Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed414-4fb1437875098886860d3586cafe5cc7cdb92064/rollback`;
+the previous backend tag is `omnyid-homeserver:rollback-wed414-fbd6d348` and the
+prior Workspace archive SHA-256 is
+`c4ce372d683ccae95048042f399073b7faea92e8e03822840610e1f82a64fc80`.
+No migration or Caddy change was made. Known later gaps and full evidence are in
+`Documents/verification/WED-414-living-seating-release.md`. No GitHub upload
+occurred.

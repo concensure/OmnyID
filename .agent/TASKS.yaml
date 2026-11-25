@@ -66,7 +66,7 @@ tasks:
 
   - id: WED-414
     title: Extend canonical seating into an RSVP-driven living seating decision engine
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-414
@@ -82,9 +82,13 @@ tasks:
       - audited the supplied Lovely Seating note as competitor-claim research rather than implementation instruction; existing guest RSVP, canvas, stable-chair, table rotation, constraint, revision, partner and 3D authorities will be extended rather than duplicated
       - implemented a deterministic acknowledged RSVP-change digest, explicit required or preferred private constraints with retire and restore, manual-placement preservation, bounded canvas undo and redo, accepted revision restore, and revision-bound finder place-card caterer and venue CSV outputs on the existing account-scoped seating projection
       - unsupported inferred-rule kinds fail server validation; accessible-route rules require an explicit venue-confirmed route tag and never turn a generic accessible-table flag into a compliance claim
-        - local verification passes TypeScript and both line budgets, all 2456 Wedding tests, the 95-page public/security suite, the 1880-module production build, 9 focused browser checks at 320 375 390 and 1280 pixels including 200-percent reflow reduced motion and Axe, cargo check, and all 3 focused Rust route contracts
-        - bounded generated-plan properties now cover deterministic replay, unique assignment, capacity, required-together ordering and preserved manual chairs; this exposed and fixed an ordering edge case before release
-        - clean exact-SHA candidate and Oracle staged rollout remain before completion
+      - local verification passes TypeScript and both line budgets, all 2456 Wedding tests, the 95-page public/security suite, the 1880-module production build, 9 focused browser checks at 320 375 390 and 1280 pixels including 200-percent reflow reduced motion and Axe, cargo check, and all 3 focused Rust route contracts
+      - bounded generated-plan properties now cover deterministic replay, unique assignment, capacity, required-together ordering and preserved manual chairs; this exposed and fixed an ordering edge case before release
+      - clean exact-SHA candidate 4fb1437875098886860d3586cafe5cc7cdb92064 passed the same local gates; its native Oracle ARM64 image is sha256:681c6eb3f033677292652779e3e474b2faa622ee29091aa1a040d8a7cf2bcad8 with matching full-revision OCI labels
+      - staging owner-only pilot used two fictional guests and no external send; private constraint and seating revision replay passed while stale write returned 409, malformed inference returned 400, and wrong plan/workspace reads returned 403
+      - production serves the exact clean Workspace archive sha256:2ac7185c6706d428b3714745fcc4713cbc99a945cd3daac894c87c7b8fc1b18c and exact candidate backend with zero restarts; Caddy validates and the authenticated eight-check monitor passes
+      - rollback is retained under /home/ubuntu/omnyid-candidates/wed414-4fb1437875098886860d3586cafe5cc7cdb92064/rollback; root use is 80 percent with 9.2 GiB free and all ten expected production/staging containers are up
+      - calibrated venue-plan upload, broad document parsing, compliance claims, public fuzzy-name/QR lookup and new collaborator roles remain explicitly deferred; no GitHub upload occurred
 
   - id: WED-415
     title: Record the operator-run Google Gmail send-only verification walkthrough
