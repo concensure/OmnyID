@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-421
     title: Private Proposal Plan and engagement acquisition landing page
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-421
@@ -45,6 +45,9 @@ tasks:
     progress:
       - created from clean WED-420 Oracle release record 024dab4406683c13058ca0bf00a6983cb925d125
       - scoped from the 2026-11-25 engagement proposal evaluation: one useful, secret pre-engagement planning flow; no marketplace, announcement hub, referral claims or paid proposal tier
+      - implementation commit 3862c186c8daff55aaa4eca581b9c37361dc0b8c was checked from clean detached worktree C:/temp/wt/omnyid-wed421-release-3862c186; proposal, blog catalogue and public metadata smoke tests passed
+      - Oracle serves the exact candidate engagement and article files (both SHA-256 verified), with public 200 responses and a fresh authenticated eight-check Wedding monitor pass at 2026-11-25T11:02:35Z
+      - static-only sync changed no migration, Caddy route, environment or image digest; the deploy wrapper's archive-extraction anomaly is documented in WED-421 verification and handoff evidence
 
   - id: WED-420
     title: Extend Wedding coworking activity and scoped agent actions

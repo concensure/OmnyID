@@ -4988,3 +4988,17 @@ existing cost-per-guest helper and is described as approximate. Accepted partner
 membership can be described as one shared plan; pending, expired and revoked
 invitations do not imply access. Protected changes retain their existing revision,
 approval and conflict-recovery paths.
+
+## 2026-11-25 — Proposal planning remains browser-private until an explicit handoff (WED-421)
+
+The pre-engagement Proposal Plan is a separate public surface for the proposer, not
+a retone of the couple-facing Wedding landing page. It is free and stores the working
+plan only in the current browser; it has no partner email field, vendor booking,
+announcement, referral placement or server-side proposal record.
+
+Selecting **They said yes** creates a deliberately minimal browser-local handoff for
+the existing Wedding registration path. It excludes amounts, names, free-form notes
+and the who-to-tell list, and never contacts another person. A server-side seeded
+workspace or partner invitation needs its own authenticated data model, privacy
+review and explicit invitation authority; this acquisition surface must not simulate
+those guarantees.

@@ -1,3 +1,30 @@
+
+## WED-421 private Proposal Plan Oracle release (2026-11-25)
+
+Implementation commit `3862c186c8daff55aaa4eca581b9c37361dc0b8c` on
+`agent/codex/WED-421`; development worktree `C:/temp/wt/omnyid-wed421`; exact clean
+release worktree `C:/temp/wt/omnyid-wed421-release-3862c186`.
+
+Added the free, separately toned `/wedding/engagement/` Proposal Plan, which saves
+budget, date window, locations, photographer/backup notes and a tell-first list only
+in the current browser. No typing sends data, and **They said yes** stores a redacted
+local handoff then links to existing free Wedding registration; it excludes amounts,
+names, notes and contacts and never emails a partner. The related Australian planning
+article is live, catalogued, tagged, indexed and linked from the blog.
+
+Clean release checks: JavaScript syntax, proposal smoke, 76-article catalogue smoke,
+97-page public-metadata smoke and diff check passed. Oracle's source marker and
+Caddy-mounted page/article hashes match the frozen candidate; `/wedding/`,
+`/wedding/engagement/`, the article and proposal registration destination returned
+200. Preflight and independent post-release proof passed (backup integrity and runtime
+script integrity pass; restore drill skipped), and the fresh authenticated eight-check
+Wedding monitor passed at `2026-11-25T11:02:35Z` including health/readiness.
+
+No database, migration, Caddy route, environment or image digest changed. The deploy
+wrapper later reported its archive absent during a subsequent extraction invocation;
+the exact source and hosted hashes independently show the candidate is live, so no
+rollback was required. Full evidence: `Documents/verification/WED-421-private-proposal-plan-release.md`.
+
 ## WED-420 scoped Wedding agent actions and coworking release (2026-11-25)
 
 Frozen implementation SHA `c53902bc4dbcea586974fd70baeb3d3f078fdcac`
