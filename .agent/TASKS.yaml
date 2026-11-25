@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-418
     title: Complete privacy-bounded seating plan imports guest access safety checks and collaborator roles
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-418
@@ -32,7 +32,9 @@ tasks:
       - implemented PDF/DOCX/XLSX reviewed import routing with unsupported/scanned-source warnings and no direct chair mutation; protected RSVP capability links and their existing QR now show only exact authorised household seat assignments
       - extended existing Wedding membership/invite/revoke authority with seating_editor and seating_viewer; general Wedding bootstrap/contact sharing reject those roles and the bounded collaborator surface reads or writes only the canonical seating projection
       - local TypeScript, line budgets, 2465 Wedding tests, 95-page public/security suite, production Workspace build and cargo check pass; Windows Rust lib-test linking hit STATUS_ACCESS_VIOLATION at about 7 GB while cargo check remained green, and Docker Desktop was unavailable for a local disposable migration run
-      - clean exact-SHA native ARM64 staging, migration 0178, hosted role/privacy checks and Oracle release evidence remain
+      - clean exact-SHA b8b8fd34bbad4e5979b158a74034b7e20efb76db passed the full release suite and native ARM64 build; image sha256:0e005d4a9663dd3530e0ff583cedf05f92b7bec2849ad595c723a045edf40e5c carries the matching full revision label
+      - isolated staging installed migration 0178 and proved seating viewer read 200, general Wedding denial 403, viewer write denial 403 and seating editor read 200; the matching Workspace archive was hash-verified before promotion
+      - Oracle production runs the exact image and Workspace index with zero production/staging homeserver restarts; migration 0178 is installed, anonymous seating API access returns 401, Caddy validates, all ten services run, the authenticated eight-check monitor and production backup proof pass, and rollback is retained under the WED-418 candidate directory
 
   - id: WED-417
     title: Continue seating planning aids and bound the Beta admin growth experience

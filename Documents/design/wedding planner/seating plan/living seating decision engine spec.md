@@ -1,6 +1,6 @@
 # OmnyID Wedding living seating decision engine specification
 
-Status: WED-414 and WED-417 released; WED-418 accuracy/privacy continuation in progress
+Status: WED-414, WED-417 and WED-418 released
 Implementation work items: WED-414, WED-417, WED-418
 Research inputs: `seating plan painpoint research.md` and
 `lovelyseating research.md`

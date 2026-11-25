@@ -13298,3 +13298,23 @@ the preceding image tag is `omnyid-homeserver:rollback-wed417-4fb14378`. Full
 evidence and deferred boundaries are in
 `Documents/verification/WED-417-admin-growth-beta-and-seating-aids-release.md`.
 No migration or Caddy change was made, and nothing was uploaded to GitHub.
+
+## WED-418 private seating extensions Oracle release (2026-11-25)
+
+Implementation SHA `b8b8fd34bbad4e5979b158a74034b7e20efb76db` is committed on
+`agent/codex/WED-418`; clean release worktree is
+`C:/temp/wt/omnyid-wed418-release-b8b8fd34`. The verified Git archive produced native
+ARM64 image
+`sha256:0e005d4a9663dd3530e0ff583cedf05f92b7bec2849ad595c723a045edf40e5c`,
+whose OCI revision equals the frozen SHA. The matching Workspace archive is SHA-256
+`c8d46155a406e15333ba5fb94e618b7bf94651e6f06b603d8607efb2a40c6139`.
+
+Migration 0178 and the seating viewer/editor isolation matrix passed in staging before
+promotion. Oracle production and staging run the exact image with zero restarts; the
+production Workspace hash matches, Caddy validates, anonymous seating API access is
+401, the authenticated eight-check monitor passes, backup verification passes and all
+ten services remain active. Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed418-b8b8fd34bbad4e5979b158a74034b7e20efb76db/rollback`.
+Full evidence is in
+`Documents/verification/WED-418-private-seating-extensions-release.md`. Nothing was
+uploaded to GitHub.

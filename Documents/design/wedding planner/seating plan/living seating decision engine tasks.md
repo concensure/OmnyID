@@ -1,6 +1,6 @@
 # OmnyID Wedding living seating decision engine tasks
 
-Status: WED-414/WED-417 released; WED-418 continuation in progress
+Status: WED-414/WED-417/WED-418 released
 Work items: WED-414, WED-417, WED-418
 Owner: Codex
 Depends on: WED-411, WED-412, WED-413
@@ -234,7 +234,7 @@ only through the current seating revision, and never claim a real-world clearanc
 - [x] Provide a bounded seating-only workspace: editor writes use the current
   expected-revision API, viewer is read-only, venue files remain owner-only.
 - [x] Add focused parser, calibration, exact-person, role and scope regression tests.
-- [ ] Freeze one clean WED-418 SHA, build/stage from it, apply migration 0178, deploy
+- [x] Freeze one clean WED-418 SHA, build/stage from it, apply migration 0178, deploy
   to Oracle and record runtime/static/Caddy rollback plus production smoke evidence.
 
 Acceptance: all five deferred workflows use existing authorities, disclose minimum
