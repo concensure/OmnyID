@@ -5,8 +5,8 @@
 - Development worktree: `C:/temp/wt/omnyid-wed423`
 - Branch: `agent/codex/WED-423`
 - Base release record: `dcca5e8410d319130d8d91a97a9f09a7ca5095b6`
-- Frozen implementation SHA: pending commit
-- Clean release worktree: pending frozen SHA
+- Frozen implementation and deployed static SHA: `efb3eb79a11eb04e129e1c17432c07c97499856e`
+- Clean release worktree: `C:/temp/wt/omnyid-wed423-release-efb3eb79`
 
 ## Corrected contracts
 
@@ -37,10 +37,42 @@
 - Static regression scans all `Wedding*.tsx` phone components and fails on an
   unprefixed horizontal auto/scroll container.
 
+The detached release worktree was clean at the frozen SHA before proof. It repeated
+the full 2,489-test Wedding gate, 97-page public/security suite, both line budgets,
+1,894-module production build and all 16 responsive browser/Axe cases.
+
 ## Oracle release proof
 
-Pending exact-SHA clean candidate promotion.
+- Workspace archive SHA-256:
+  `2779c84e3b95a8e85eaaef1eaecbb379f4652b3ebc59aae87e3cfb1d30d8a5b6`.
+- Workspace `index.html` SHA-256:
+  `18b28be63c664cdb1e91d4ff2f1535a01f70d683bdfa3cc1c744667735c01c1c`.
+- `WeddingResponseWorkspaceView-Dyg1S8e1.js` SHA-256:
+  `2c65a258309bb03ffbb77345c7cc8c58474e30703bf6d5c3966ca5b9ca23b469`.
+
+The archive was hash-checked before extraction. Its index and Wedding chunk match the
+isolated staging volume, production volume, both Caddy mounts and the public hosted
+files. `/`, `/wedding/`, `/workspace/` and `/docs/` return 200. Caddy validates with
+only the pre-existing formatting warning.
+
+The fresh authenticated read-only Wedding monitor passed all eight public Wedding,
+Workspace shell, password login, auth session, bootstrap, health, readiness and asset-
+cache checks at `2026-11-25T22:39:31Z`. Independent Oracle production proof passed
+with backup integrity verified and the deliberately skipped restore drill recorded.
+All ten containers remain up; production homeserver, staging homeserver and Caddy
+restart counts are zero. Root disk remains at 89% with approximately 5.2 GiB free.
+
+This was a static-only release. No backend image, migration, database, cache,
+environment, Caddy route or service lifecycle changed. Nothing was uploaded to GitHub.
 
 ## Rollback
 
-Pending Oracle pre-release Workspace archives.
+Rollback is retained at
+`/home/ubuntu/omnyid-candidates/wed423-efb3eb79/rollback`:
+
+- production Workspace archive SHA-256:
+  `b088ed58f112c269805c709100983c937455c5d62715de753acad253474e1ed4`;
+- staging Workspace archive SHA-256:
+  `35366c173c20887543db1d00295fe9ed7a2fc24a127a21c71ae260348966e84f`.
+
+Both archives passed gzip integrity checks before promotion.

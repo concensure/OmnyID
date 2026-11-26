@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-423
     title: Clarify empty guest views and eliminate mobile Wedding horizontal overflow
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-423
@@ -31,6 +31,8 @@ tasks:
       - zero-guest summaries are neutral and actionable; populated zero counts retain true completion semantics, and both guest entry points open and focus the existing canonical add-guest panel
       - Wedding phone controls wrap vertically and evidence tables become labelled records; the shared mobile shell prevents lateral movement while desktop comparisons and the contained seating canvas retain their purpose
       - typecheck, both line budgets, 97-page public/security checks, all 2489 Wedding tests, the 1894-module production build, and 16 responsive Playwright/Axe cases pass in the development worktree
+      - frozen implementation SHA efb3eb79a11eb04e129e1c17432c07c97499856e repeated the full gate build and browser matrix in clean detached worktree C:/temp/wt/omnyid-wed423-release-efb3eb79
+      - exact hash-matched static archive is live in Oracle staging and production; fresh authenticated monitoring passes 8/8, Caddy validates, and all ten containers remain up with zero relevant restarts
 
   - id: WED-422
     title: Restore fresh-account Wedding entry bootstrap and interactive planner shell

@@ -21,6 +21,17 @@ production build and 16 responsive Playwright/Axe cases pass in the development 
 Release proof is recorded in
 `Documents/verification/WED-423-guest-zero-state-mobile-reflow-release.md`.
 
+Frozen implementation and deployed static SHA:
+`efb3eb79a11eb04e129e1c17432c07c97499856e`; clean release worktree:
+`C:/temp/wt/omnyid-wed423-release-efb3eb79`. The exact archive is live in
+Oracle staging and production. Candidate index and Wedding chunk hashes match the
+two volumes, Caddy mounts and public hosted files. The authenticated read-only Wedding
+monitor passed 8/8 at `2026-11-25T22:39:31Z`; independent Oracle production proof
+passed. All ten containers remain up and production homeserver, staging homeserver and
+Caddy restart counts remain zero. No backend image, database, migration, cache,
+environment or Caddy configuration changed. Rollback is retained at
+`/home/ubuntu/omnyid-candidates/wed423-efb3eb79/rollback`.
+
 ## WED-422 fresh-account Wedding recovery and mobile shell release (2026-11-26)
 
 Development is on `agent/codex/WED-422` in `C:/temp/wt/omnyid-wed422`, based
