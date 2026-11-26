@@ -46,13 +46,55 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     await expect(page.getByRole("status")).toContainText("Current page: guests");
 
     if (viewport.width < 640) {
-      const tabs = page.getByRole("navigation", { name: "Wedding planner" }).getByRole("tab");
+      const plannerNavigation = page.getByRole("navigation", { name: "Wedding planner" });
+      const tabs = plannerNavigation.getByRole("tab");
       await expect(tabs).toHaveCount(5);
       await expect(page.getByRole("tab", { name: "Today" })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Vendors", exact: true })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Plan" })).toBeVisible();
       const navBox = await page.getByRole("navigation", { name: "Wedding planner" }).boundingBox();
       expect(navBox?.y).toBeGreaterThanOrEqual(viewport.height - 80);
+      const touchTargets = await tabs.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+      expect(touchTargets.every((height) => height >= 44)).toBe(true);
+      const clearance = await page.evaluate(() => {
+        const navigation = document.querySelector<HTMLElement>("[data-wedding-mobile-tab-bar]");
+        const content = document.querySelector<HTMLElement>(".wedding-mobile-tab-content");
+        return {
+          navigationHeight: navigation?.getBoundingClientRect().height ?? 0,
+          publishedHeight: Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--wedding-mobile-tab-height")),
+          contentPadding: content ? Number.parseFloat(getComputedStyle(content).paddingBottom) : 0,
+        };
+      });
+      expect(clearance.publishedHeight).toBeGreaterThanOrEqual(clearance.navigationHeight);
+      expect(clearance.contentPadding).toBeGreaterThan(clearance.navigationHeight);
+
+      await page.getByRole("tab", { name: "More" }).click();
+      const moreDialog = page.getByRole("dialog", { name: "More" });
+      await expect(moreDialog).toBeVisible();
+      await expect.poll(async () => {
+        const box = await moreDialog.boundingBox();
+        return Boolean(box && box.y + box.height <= viewport.height + 1);
+      }).toBe(true);
+      const dialogBox = await moreDialog.boundingBox();
+      expect(dialogBox?.x).toBeGreaterThanOrEqual(0);
+      expect(dialogBox && dialogBox.x + dialogBox.width <= viewport.width + 1).toBe(true);
+      expect(dialogBox?.y).toBeGreaterThanOrEqual(0);
+      await page.getByRole("button", { name: "Close More" }).click();
+
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      await page.waitForFunction(() => {
+        const navigation = document.querySelector<HTMLElement>("[data-wedding-mobile-tab-bar]");
+        const published = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--wedding-mobile-tab-height"));
+        return Boolean(navigation && published >= navigation.getBoundingClientRect().height);
+      });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      const enlargedClearance = await page.evaluate(() => {
+        const navigation = document.querySelector<HTMLElement>("[data-wedding-mobile-tab-bar]")!;
+        const content = document.querySelector<HTMLElement>(".wedding-mobile-tab-content")!;
+        return Number.parseFloat(getComputedStyle(content).paddingBottom) > navigation.getBoundingClientRect().height;
+      });
+      expect(enlargedClearance).toBe(true);
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
     }
     if (viewport.width === 320) await page.screenshot({ path: testInfo.outputPath("wedding-home-320.png"), fullPage: true });
   });

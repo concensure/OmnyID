@@ -40,7 +40,7 @@ export function WeddingRunSheetBufferReviewDialog(props: {
   onApprove: () => void;
 }) {
   return <Show when={props.suggestion}>{(suggestion) => <div class="fixed inset-0 z-[225] flex items-end bg-on-surface/30 backdrop-blur-sm sm:items-center sm:justify-center sm:p-3">
-    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-buffer-title" class="w-full rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-lg sm:rounded-2xl sm:p-6">
+    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-buffer-title" class="wedding-mobile-dialog w-full rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-lg sm:rounded-2xl sm:p-6">
       <h2 id="runsheet-buffer-title" class="text-lg font-bold text-wedding-text">Review this buffer</h2>
       <p class="mt-2 text-sm leading-6 text-wedding-muted">{suggestion().explanation}</p>
       <div class="mt-3 rounded-lg border border-wedding-border bg-wedding-card p-3">

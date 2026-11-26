@@ -46,6 +46,33 @@ test("OAuth-style session handoff never leaves the workspace blank", async ({ pa
   const openedDecisionCard = page.locator('[data-wedding-mobile-opened-card="decision_focus"]');
   await expect(openedDecisionCard).toBeVisible();
   await expect(openedDecisionCard).toBeFocused();
+
+  for (const menu of ["budget", "plan", "people", "tasks", "documents", "seating"] as const) {
+    await page.evaluate((nextMenu) => {
+      window.dispatchEvent(new CustomEvent("omnyid:wedding-workspace-menu", { detail: { menu: nextMenu } }));
+    }, menu);
+    await expect(page).toHaveURL(new RegExp(`weddingMenu=${menu}`));
+    await expect(page.locator("#wedding-tabpanel")).toBeVisible();
+    const containment = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>("[data-wedding-mobile-scroll-root]");
+      const spatial = (element: Element) => Boolean(element.closest("[data-wedding-spatial-canvas]"));
+      const horizontalScrollers = root ? Array.from(root.querySelectorAll<HTMLElement>("*"))
+        .filter((element) => {
+          const style = getComputedStyle(element);
+          return !spatial(element)
+            && (style.overflowX === "auto" || style.overflowX === "scroll")
+            && element.scrollWidth > element.clientWidth + 1;
+        })
+        .map((element) => element.getAttribute("aria-label") || element.className || element.tagName)
+        .slice(0, 5) : [];
+      return {
+        documentContained: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        rootContained: Boolean(root && root.scrollWidth <= root.clientWidth + 1),
+        horizontalScrollers,
+      };
+    });
+    expect(containment).toEqual({ documentContained: true, rootContained: true, horizontalScrollers: [] });
+  }
   expect(startupErrors).toEqual([]);
 });
 

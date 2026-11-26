@@ -40,7 +40,7 @@ export function WeddingMobilePage(props: {
         />
       </Show>
       <Show when={props.activeMenu ?? props.title} keyed>{(_menu) => (
-        <section class={`wedding-mobile-content wedding-mobile-tab-content min-w-0 max-w-full overflow-x-clip px-0 ${mobileViewport() && props.activeMenu === "home" && !props.title ? "h-full pb-0" : mobileViewport() ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]" : "contents"}`}>
+        <section class={`wedding-mobile-content wedding-mobile-tab-content min-w-0 max-w-full overflow-x-clip px-0 ${mobileViewport() && props.activeMenu === "home" && !props.title ? "h-full pb-0" : mobileViewport() ? "pb-[calc(var(--wedding-mobile-tab-height,calc(3rem+env(safe-area-inset-bottom)))+1rem)]" : "contents"}`}>
           <Show when={props.title || props.subtitle}>
             <div class="mb-4 mt-1 sm:hidden">
               <Show when={props.title}><h1 data-wedding-mobile-large-title class="break-words font-display text-wed-large font-semibold text-wedding-ink">{props.title}</h1></Show>

@@ -846,7 +846,7 @@ export function WeddingBoundaryManagementCard(props: {
       <Show when={reviewingRequest()}>
         {(request) => (
           <div class="fixed inset-0 z-[80] flex items-end justify-center bg-cyan-950/45 p-3 sm:items-center" role="presentation">
-            <section role="dialog" aria-modal="true" aria-labelledby="wedding-boundary-confirm-title" class="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
+            <section role="dialog" aria-modal="true" aria-labelledby="wedding-boundary-confirm-title" class="wedding-mobile-dialog w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
               <h3 id="wedding-boundary-confirm-title" class="text-xl font-bold text-cyan-950">
                 {reviewingDecision() === "approve" ? "Approve this family request?" : "Keep the guest list unchanged?"}
               </h3>
@@ -886,7 +886,7 @@ export function WeddingBoundaryManagementCard(props: {
       <Show when={reviewingRule()}>
         {(policy) => (
           <div class="fixed inset-0 z-[80] flex items-end justify-center bg-cyan-950/45 p-3 sm:items-center" role="presentation">
-            <section role="dialog" aria-modal="true" aria-labelledby="wedding-boundary-rule-confirm-title" class="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
+            <section role="dialog" aria-modal="true" aria-labelledby="wedding-boundary-rule-confirm-title" class="wedding-mobile-dialog w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
               <h3 id="wedding-boundary-rule-confirm-title" class="text-xl font-bold text-cyan-950">
                 {reviewingRuleOperation() === "archive_rule" ? "Archive this family rule?" : "Replace this family rule?"}
               </h3>
@@ -916,7 +916,7 @@ export function WeddingBoundaryManagementCard(props: {
 
       <Show when={pendingHouseholdCommand()}>
         <div class="fixed inset-0 z-[80] flex items-end justify-center bg-cyan-950/45 p-3 sm:items-center" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="wedding-household-command-title" class="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="wedding-household-command-title" class="wedding-mobile-dialog w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl">
             <h3 id="wedding-household-command-title" class="text-xl font-bold text-cyan-950">Confirm this household change?</h3>
             <Show when={householdCommandPreview()}>{(impact) => (
               <div class="mt-3 rounded-2xl bg-cyan-50 p-3">

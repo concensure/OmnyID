@@ -122,7 +122,7 @@ export function WeddingPlannerWalkthrough(props: {
         aria-modal={props.inline ? "false" : "true"}
         aria-labelledby="wedding-walkthrough-title"
         aria-describedby="wedding-walkthrough-body"
-        class={`${props.inline ? "w-full" : "pointer-events-auto relative w-full max-w-md"} rounded-[28px] border border-rose-100 bg-white p-5 shadow-2xl sm:p-6`}
+        class={`${props.inline ? "w-full" : "wedding-mobile-dialog pointer-events-auto relative w-full max-w-md"} rounded-[28px] border border-rose-100 bg-white p-5 shadow-2xl sm:p-6`}
       >
         <button
           ref={closeButtonRef}

@@ -25,7 +25,7 @@ export function WeddingConfirmDialog(props: {
         busy={props.busy}
         focusableSelector="button:not([disabled])"
         overlayClass="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/45 p-3 backdrop-blur-sm sm:items-center"
-        dialogClass="w-full max-w-md rounded-2xl border border-wedding-border bg-white p-4 shadow-2xl sm:p-5"
+        dialogClass="wedding-mobile-dialog w-full max-w-md rounded-2xl border border-wedding-border bg-white p-4 shadow-2xl sm:p-5"
         onClose={() => { if (!props.busy) props.onCancel(); }}
       >
         <h2 id={titleId} class="font-display text-xl font-bold text-wedding-ink">{props.title}</h2>

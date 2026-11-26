@@ -758,7 +758,7 @@ export function WeddingMobileFocusHome(props: {
               <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7" /></svg>
               Home
             </button>
-            <div data-wedding-mobile-opened-card={section().id} tabIndex={-1} class="min-h-0 min-w-0 flex-1 overflow-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] outline-none">{section().render()}</div>
+            <div data-wedding-mobile-opened-card={section().id} tabIndex={-1} class="min-h-0 min-w-0 flex-1 overflow-auto pb-[calc(var(--wedding-mobile-tab-height,calc(3rem+env(safe-area-inset-bottom)))+1rem)] outline-none">{section().render()}</div>
           </div>
         )}
       </Show>

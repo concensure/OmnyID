@@ -33,7 +33,7 @@ export function WeddingUploadFilesButton(props: {
       </span>
     </button>
     <Show when={open()}>
-      <section id="wedding-upload-list-dialog" class="absolute right-0 top-[calc(100%+0.5rem)] z-[5100] w-[min(22rem,calc(100vw-1rem))] rounded-2xl border border-teal-100 bg-white p-3 text-teal-950 shadow-2xl" role="dialog" aria-label="Upload an existing wedding list">
+      <section id="wedding-upload-list-dialog" class="wedding-mobile-dialog absolute right-0 top-[calc(100%+0.5rem)] z-[5100] w-[min(22rem,calc(100vw-1rem))] rounded-2xl border border-teal-100 bg-white p-3 text-teal-950 shadow-2xl" role="dialog" aria-label="Upload an existing wedding list">
         <div class="flex items-start justify-between gap-3">
           <div><p class="text-sm font-semibold">Bring in an existing list</p><p class="mt-1 text-xs leading-5 text-teal-950/70">Choose what it contains so OmnyID can map reviewed rows to the right part of your plan.</p></div>
           <button type="button" class="min-h-9 rounded-full px-2 text-sm font-semibold" onClick={() => setOpen(false)} aria-label="Close upload dialog">×</button>

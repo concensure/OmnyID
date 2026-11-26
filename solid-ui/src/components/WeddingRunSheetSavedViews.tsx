@@ -145,7 +145,7 @@ export function WeddingRunSheetSavedViews(props: {
     </section>
 
     <Show when={previewOpen()}><div data-runsheet-print-shell class="fixed inset-0 z-[230] flex items-end bg-on-surface/30 sm:items-center sm:justify-center sm:p-4">
-      <div data-runsheet-print role="dialog" aria-modal="true" aria-labelledby="runsheet-preview-title" onKeyDown={(event) => { if (event.key === "Escape" && !busy()) closePreview(); }} class="max-h-[94vh] w-full overflow-auto rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-5xl sm:rounded-2xl sm:p-6">
+      <div data-runsheet-print role="dialog" aria-modal="true" aria-labelledby="runsheet-preview-title" onKeyDown={(event) => { if (event.key === "Escape" && !busy()) closePreview(); }} class="wedding-mobile-dialog max-h-[94dvh] w-full overflow-auto rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-5xl sm:rounded-2xl sm:p-6">
         <div class="flex items-start justify-between gap-4">
           <div>
             <h2 id="runsheet-preview-title" class="text-xl font-bold text-wedding-text">{preset().name} run sheet</h2>

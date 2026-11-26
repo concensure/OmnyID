@@ -537,6 +537,7 @@ export function WeddingSeatingCanvas(props: {
       requestAnimationFrame(() => previewTrigger?.focus());
     }} />
   </Suspense>}><section
+    data-wedding-spatial-canvas
     class={`${fullscreen() ? "fixed inset-0 z-[6000] overflow-auto bg-white p-4" : "mt-3 rounded-xl border border-wedding-border bg-wedding-card p-3"}`}
     aria-labelledby="seating-canvas-title"
     onKeyDown={(event) => {

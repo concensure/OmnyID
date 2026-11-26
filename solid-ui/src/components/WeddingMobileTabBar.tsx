@@ -9,6 +9,7 @@ export function WeddingMobileTabBar(props: {
   onSelectMenu: (menu: WeddingWorkspaceMenuId) => void;
   contentContainer?: () => HTMLElement | undefined;
 }) {
+  let navigation: HTMLElement | undefined;
   const [moreOpen, setMoreOpen] = createSignal(false);
   const [keyboardOpen, setKeyboardOpen] = createSignal(false);
 
@@ -21,13 +22,26 @@ export function WeddingMobileTabBar(props: {
     const focusIn = (event: Event) => isTextControl(event.target) && setKeyboardOpen(true);
     const focusOut = () => queueMicrotask(() => setKeyboardOpen(isTextControl(document.activeElement)));
     const resize = () => setKeyboardOpen((viewport?.height ?? window.innerHeight) < initialHeight - 150);
+    const publishNavigationHeight = () => {
+      const height = navigation?.getBoundingClientRect().height;
+      if (height) document.documentElement.style.setProperty("--wedding-mobile-tab-height", `${Math.ceil(height)}px`);
+    };
+    const navigationObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(publishNavigationHeight)
+      : null;
     content.addEventListener("focusin", focusIn);
     content.addEventListener("focusout", focusOut);
     viewport?.addEventListener("resize", resize);
+    viewport?.addEventListener("resize", publishNavigationHeight);
+    if (navigation) navigationObserver?.observe(navigation);
+    requestAnimationFrame(publishNavigationHeight);
     onCleanup(() => {
       content.removeEventListener("focusin", focusIn);
       content.removeEventListener("focusout", focusOut);
       viewport?.removeEventListener("resize", resize);
+      viewport?.removeEventListener("resize", publishNavigationHeight);
+      navigationObserver?.disconnect();
+      document.documentElement.style.removeProperty("--wedding-mobile-tab-height");
     });
   });
 
@@ -39,8 +53,10 @@ export function WeddingMobileTabBar(props: {
   return (
     <>
       <nav
+        ref={navigation}
+        data-wedding-mobile-tab-bar
         aria-label="Wedding planner"
-        class={`fixed inset-x-0 bottom-0 z-30 h-[calc(3rem+env(safe-area-inset-bottom))] border-t border-wedding-border bg-wedding-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform sm:hidden ${keyboardOpen() ? "translate-y-full pointer-events-none" : "translate-y-0"}`}
+        class={`fixed inset-x-0 bottom-0 z-30 min-h-[calc(3rem+env(safe-area-inset-bottom))] border-t border-wedding-border bg-wedding-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform sm:hidden ${keyboardOpen() ? "translate-y-full pointer-events-none" : "translate-y-0"}`}
       >
         <div class="grid h-full grid-cols-5" role="tablist" aria-label="Wedding planner sections">
           <For each={WEDDING_MOBILE_TABS}>{(tab) => {

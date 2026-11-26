@@ -13476,3 +13476,22 @@ ten services remain active. Rollback is retained under
 Full evidence is in
 `Documents/verification/WED-418-private-seating-extensions-release.md`. Nothing was
 uploaded to GitHub.
+## WED-424 broader Wedding mobile hardening (in progress, 2026-11-27)
+
+Development is on `agent/codex/WED-424` in `C:/temp/wt/omnyid-wed424`, based on
+the WED-423 Oracle release-record SHA `4a8dd858e1b51e71f9247fcaa803d7d9fb593291`.
+This pass audits rendered Wedding phone destinations, safe-area/action clearance,
+dialogs, enlarged text and touch targets while preserving desktop density and the
+contained seating canvas.
+
+Implementation is complete locally. The fixed navigation now publishes its real
+height and the page, focus deck and opened-card surfaces reserve that value instead
+of assuming 3.5rem. Existing Wedding dialogs use a shared phone-only visual-viewport
+contract; ordinary phone controls have a 44px floor and visible focus; the seating
+canvas is explicitly retained as the bounded spatial exception. Rendered checks pass
+at 320px/390px and 200% text, and the authenticated synthetic workspace traverses
+Budget, Plan, People, Tasks, Documents and Seating without ordinary horizontal
+scrollers. Full Wedding CI passes 2,490 tests and the build transforms 1,894 modules.
+The all-browser inventory is 84/90: the six failures are inherited stale marketing
+privacy/headline and personalised-outreach expectations, not WED-424 paths. Exact-SHA
+release testing and Oracle deployment remain next.

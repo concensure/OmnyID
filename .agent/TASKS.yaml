@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-424
+    title: Harden Wedding mobile navigation dialogs touch targets and viewport containment
+    status: in_progress
+    owner: codex
+    reviewer: codex
+    branch: agent/codex/WED-424
+    worktree: C:/temp/wt/omnyid-wed424
+    base_sha: 4a8dd858e1b51e71f9247fcaa803d7d9fb593291
+    depends_on: [WED-423]
+    files: [solid-ui/src/components/Wedding*.tsx, solid-ui/src/index.css, solid-ui/tests/wedding-*.test.ts, solid-ui/tests/e2e/wedding-*.spec.ts, Documents/verification/WED-424-*.md, .agent/**]
+    acceptance: [build directly on the exact WED-423 Oracle release-record lineage, audit real rendered Wedding phone destinations rather than relying only on source classes, keep every ordinary destination vertically contained at 320 and 390 CSS pixels with no horizontal auto-scroll and no page-level lateral movement, keep fixed tab navigation clear of interactive content and safe areas at normal and enlarged text, make mobile dialogs sheets and inline controls fit the visual viewport with reachable close and primary actions, preserve at least 44 pixel touch targets and visible keyboard focus for primary mobile controls, retain desktop comparison density and the bounded spatial seating canvas, add browser and static regressions for the shared contracts, pass full Wedding clean-SHA build browser Oracle staging and production gates]
+    progress:
+      - created from WED-423 release-record SHA 4a8dd858 after exact feature SHA efb3eb79 was verified live on Oracle; no stale worktree is used
+      - replaced fixed tab-bar clearance with a ResizeObserver-published height used by the page, focus deck and opened-card surfaces, including safe-area and 200 percent text growth
+      - added one phone-only visual-viewport contract to existing Wedding dialogs and sheets, a 44px ordinary-control floor, visible keyboard focus and page-level lateral containment while excluding the bounded seating canvas
+      - rendered the real Budget Plan People Tasks Documents and Seating destinations at 390px with no ordinary horizontal scrollers; 320px and 390px fixture checks cover measured clearance, More-sheet bounds, touch targets and 200 percent text
+      - full Wedding CI passes 2490 tests plus 97 public pages and the production build transforms 1894 modules; the relevant browser cases pass, while the unrelated all-browser run is 84 of 90 because six older marketing/privacy and personalised-outreach expectations are stale on the inherited base
+
   - id: WED-423
     title: Clarify empty guest views and eliminate mobile Wedding horizontal overflow
     status: done

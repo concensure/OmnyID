@@ -42,7 +42,7 @@ export function WeddingMobileMoreSheet(props: {
       labelledBy="wedding-mobile-more-title"
       focusableSelector={FOCUSABLE}
       overlayClass="fixed inset-0 z-[70] flex items-end bg-wedding-text/35 animate-fade-in sm:hidden"
-      dialogClass="max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-panel animate-slide-up"
+      dialogClass="wedding-mobile-dialog max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-panel animate-slide-up"
       onClose={props.onClose}
     >
       <div aria-hidden="true" class="mx-auto mb-2 h-1 w-9 rounded-full bg-wedding-muted/30" />

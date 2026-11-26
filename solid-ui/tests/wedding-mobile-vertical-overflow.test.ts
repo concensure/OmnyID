@@ -25,10 +25,38 @@ test("wedding phone views use vertical reflow instead of horizontal scrollers", 
 
 test("the wedding mobile shell clips lateral page movement and evidence tables reflow", () => {
   const shell = readFileSync(path.join(components, "WeddingMobilePage.tsx"), "utf8");
+  const tabBar = readFileSync(path.join(components, "WeddingMobileTabBar.tsx"), "utf8");
+  const focusHome = readFileSync(path.join(components, "MobileFocusHome.tsx"), "utf8");
   const styles = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
 
   assert.match(shell, /overflow-x-clip/);
   assert.match(shell, /overscroll-x-none/);
+  assert.match(shell, /--wedding-mobile-tab-height/);
+  assert.match(tabBar, /ResizeObserver/);
+  assert.match(tabBar, /--wedding-mobile-tab-height/);
+  assert.match(focusHome, /--wedding-mobile-tab-height/);
+  assert.match(styles, /\.wedding-mobile-dialog/);
+  assert.match(styles, /max-height: calc\(100dvh/);
+  assert.match(styles, /min-height: 2\.75rem/);
+  assert.match(styles, /:focus-visible/);
   assert.match(styles, /\.wedding-responsive-table td::before/);
   assert.match(styles, /content: attr\(data-mobile-label\)/);
+});
+
+test("wedding modal surfaces opt into the shared visual-viewport contract", () => {
+  const required = [
+    "WeddingConfirmDialog.tsx",
+    "WeddingDecisionPlanControls.tsx",
+    "WeddingDecisionFocusCard.tsx",
+    "WeddingBudgetEvidenceHub.tsx",
+    "WeddingBoundaryManagementCard.tsx",
+    "WeddingMobileMoreSheet.tsx",
+    "WeddingPlannerWalkthrough.tsx",
+    "WeddingRunSheetProfileToolbar.tsx",
+    "WeddingRunSheetContextCards.tsx",
+    "WeddingRunSheetSavedViews.tsx",
+    "WeddingUploadFilesButton.tsx",
+  ];
+  const missing = required.filter((file) => !readFileSync(path.join(components, file), "utf8").includes("wedding-mobile-dialog"));
+  assert.deepEqual(missing, []);
 });

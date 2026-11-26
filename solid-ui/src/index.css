@@ -661,10 +661,50 @@ body.omnyid-usecase-wedding-planning :where(p, span, a, button, label, dd, dt, l
   word-break: normal;
 }
 
+/* Wedding overlays share one phone contract: the visual viewport owns their
+   maximum size, their content scrolls vertically, and device safe areas never
+   cover the final action. Desktop sizing remains component-specific. */
+.wedding-mobile-dialog {
+  min-width: 0;
+}
+
 /* Dense wedding evidence tables become labelled vertical records on phones.
    The desktop table remains intact for comparison and printing, while the
    wedding page never requires a second, horizontal reading gesture. */
 @media screen and (max-width: 639px) {
+  .wedding-mobile-dialog {
+    max-width: calc(100vw - 1rem) !important;
+    max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom))) !important;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.omnyid-usecase-wedding-planning,
+  body.omnyid-usecase-wedding-planning #root {
+    max-width: 100vw;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  /* Ordinary wedding controls meet the 44px touch-target floor. The seating
+     canvas is a deliberately bounded spatial editor and retains its calibrated
+     chair/table geometry. */
+  .wedding-mobile-content :where(button, [role="button"], a[href]):not([data-wedding-compact-control]) {
+    min-height: 2.75rem;
+  }
+
+  .wedding-mobile-content [data-wedding-spatial-canvas] :where(button, [role="button"], a[href]) {
+    min-height: revert;
+  }
+
+  body.omnyid-usecase-wedding-planning :where(button, [role="button"], a[href], input, select, textarea):focus-visible {
+    outline: 3px solid #176f67;
+    outline-offset: 2px;
+  }
+
   .wedding-responsive-table,
   .wedding-responsive-table tbody,
   .wedding-responsive-table tr,

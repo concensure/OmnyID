@@ -140,7 +140,7 @@ export function WeddingRunSheetItemDialog(props: {
     wasOpen = props.open;
   });
   return <Show when={props.open}><div class="fixed inset-0 z-[210] flex items-end bg-on-surface/30 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-3" onClick={(event) => { if (event.target === event.currentTarget && !props.busy) props.onClose(); }}>
-    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-add-title" class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-md sm:rounded-2xl sm:p-6" onKeyDown={(event) => { if (event.key === "Escape" && !props.busy) props.onClose(); }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-add-title" class="wedding-mobile-dialog max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-md sm:rounded-2xl sm:p-6" onKeyDown={(event) => { if (event.key === "Escape" && !props.busy) props.onClose(); }}>
       <h2 id="runsheet-add-title" class="text-lg font-bold text-wedding-text">{props.preset === "milestone" ? "Add fixed milestone" : "Add run-sheet item"}</h2>
       <p class="mt-1 text-sm text-wedding-muted">{props.preset === "milestone" ? "A fixed milestone is a confirmed day-of time that other run-sheet items can plan around." : "Manual items stay yours and are not overwritten by automatic updates."}</p>
       <div class="mt-4 space-y-3">
@@ -175,7 +175,7 @@ export function WeddingRunSheetTimeChangeDialog(props: {
   onAuthoritativeUpdate: () => void;
 }) {
   return <Show when={props.review}>{(review) => <div class="fixed inset-0 z-[220] flex items-end bg-on-surface/30 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-3">
-    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-time-review-title" class="w-full rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-lg sm:rounded-2xl sm:p-6" onKeyDown={(event) => { if (event.key === "Escape" && !props.busy) props.onCancel(); }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="runsheet-time-review-title" class="wedding-mobile-dialog w-full rounded-t-2xl bg-white p-5 shadow-panel sm:max-w-lg sm:rounded-2xl sm:p-6" onKeyDown={(event) => { if (event.key === "Escape" && !props.busy) props.onCancel(); }}>
       <h2 id="runsheet-time-review-title" class="text-lg font-bold text-wedding-text">Change this confirmed time?</h2>
       <p class="mt-2 text-sm leading-6 text-wedding-muted">{review().summary}</p>
       <div class="mt-3 rounded-lg border border-wedding-border bg-wedding-card p-3 text-sm text-wedding-text">

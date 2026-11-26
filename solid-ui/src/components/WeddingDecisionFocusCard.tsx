@@ -978,7 +978,7 @@ export function WeddingDecisionFocusCard(props: {
         <Show when={reminderItem()}>
           {(item) => (
             <div class="fixed inset-0 z-[80] flex items-end bg-black/35 p-3" role="presentation" onClick={() => setReminderItem(null)}>
-              <section class="w-full rounded-2xl bg-white p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="decision-focus-reminder-title" onClick={(event) => event.stopPropagation()}>
+              <section class="wedding-mobile-dialog w-full rounded-2xl bg-white p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="decision-focus-reminder-title" onClick={(event) => event.stopPropagation()}>
                 <h3 id="decision-focus-reminder-title" class="text-base font-semibold text-wedding-ink">When should this decision return?</h3>
                 <p class="mt-1 text-sm leading-5 text-wedding-ink/70">Suggested: {formatWeddingDecisionDate(defaultWeddingDecisionReminderAt(item()))}. Choose another date if that works better.</p>
                 <label for="decision-focus-reminder-date" class="mt-3 block text-xs font-semibold text-wedding-ink">Reminder date</label>
