@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-424
     title: Harden Wedding mobile navigation dialogs touch targets and viewport containment
-    status: in_progress
+    status: done
     owner: codex
     reviewer: codex
     branch: agent/codex/WED-424
@@ -32,6 +32,8 @@ tasks:
       - added one phone-only visual-viewport contract to existing Wedding dialogs and sheets, a 44px ordinary-control floor, visible keyboard focus and page-level lateral containment while excluding the bounded seating canvas
       - rendered the real Budget Plan People Tasks Documents and Seating destinations at 390px with no ordinary horizontal scrollers; 320px and 390px fixture checks cover measured clearance, More-sheet bounds, touch targets and 200 percent text
       - full Wedding CI passes 2490 tests plus 97 public pages and the production build transforms 1894 modules; the relevant browser cases pass, while the unrelated all-browser run is 84 of 90 because six older marketing/privacy and personalised-outreach expectations are stale on the inherited base
+      - frozen SHA 62d62fece6212d4b0f99078b8b0aa8257178f56b passed the clean exact-SHA gate and 27 of 27 mobile-focused browser cases, then its hash-checked static archive was promoted through Oracle staging and production with rollback captured
+      - hosted index and Wedding chunk match the candidate; the eight-check authenticated monitor, Caddy validation and independent Oracle production proof pass, all 10 containers remain up with zero homeserver/staging/Caddy restarts, and no backend database route or service lifecycle changed
 
   - id: WED-423
     title: Clarify empty guest views and eliminate mobile Wedding horizontal overflow

@@ -13476,7 +13476,7 @@ ten services remain active. Rollback is retained under
 Full evidence is in
 `Documents/verification/WED-418-private-seating-extensions-release.md`. Nothing was
 uploaded to GitHub.
-## WED-424 broader Wedding mobile hardening (in progress, 2026-11-27)
+## WED-424 broader Wedding mobile hardening (complete, 2026-11-27)
 
 Development is on `agent/codex/WED-424` in `C:/temp/wt/omnyid-wed424`, based on
 the WED-423 Oracle release-record SHA `4a8dd858e1b51e71f9247fcaa803d7d9fb593291`.
@@ -13493,5 +13493,16 @@ at 320px/390px and 200% text, and the authenticated synthetic workspace traverse
 Budget, Plan, People, Tasks, Documents and Seating without ordinary horizontal
 scrollers. Full Wedding CI passes 2,490 tests and the build transforms 1,894 modules.
 The all-browser inventory is 84/90: the six failures are inherited stale marketing
-privacy/headline and personalised-outreach expectations, not WED-424 paths. Exact-SHA
-release testing and Oracle deployment remain next.
+privacy/headline and personalised-outreach expectations, not WED-424 paths.
+
+WED-424 is complete and live. Frozen/deployed SHA is
+`62d62fece6212d4b0f99078b8b0aa8257178f56b`, built from clean detached worktree
+`C:/temp/wt/omnyid-wed424-release-62d62fec`. The archive, hosted Workspace index and
+Wedding bundle are byte-identical through staging, production and Caddy. The 27-case
+mobile release matrix, authenticated eight-check monitor, Caddy validation and Oracle
+production proof pass. All ten containers remain up; production homeserver, staging
+homeserver and Caddy restart counts are zero. Rollback is retained under
+`/home/ubuntu/omnyid-candidates/wed424-62d62fece6212d4b0f99078b8b0aa8257178f56b/rollback`.
+Full evidence is in
+`Documents/verification/WED-424-wedding-mobile-viewport-hardening-release.md`.
+This was static-only and nothing was uploaded to GitHub.
