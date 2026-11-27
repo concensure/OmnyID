@@ -4,7 +4,7 @@ use std::fmt;
 
 use sqlx::{Postgres, Row, Transaction};
 
-use super::{Db, tenant_attachments_table};
+use super::{Db, tenant_attachments_table, tenant_messages_table};
 
 pub const PREVIEW_WALL_BYTES: i64 = 1_000_000;
 pub const UPGRADED_WALL_BYTES: i64 = 1_000_000_000;
@@ -111,8 +111,9 @@ async fn account_remaining(
     quota: i64,
 ) -> Result<i64, sqlx::Error> {
     let table = tenant_attachments_table(owner);
+    let messages = tenant_messages_table(owner);
     let attachments: i64 = sqlx::query_scalar(&format!(
-        "SELECT COALESCE(SUM(size_bytes),0)::BIGINT FROM {table}"
+        "SELECT COALESCE(SUM(a.size_bytes),0)::BIGINT FROM {table} a JOIN {messages} m ON m.id=a.message_id WHERE COALESCE(m.metadata->>'upload_purpose','') <> 'wedding_photo_wall_preview'"
     ))
     .fetch_one(&mut **tx)
     .await?;

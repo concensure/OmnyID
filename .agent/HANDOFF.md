@@ -13625,3 +13625,11 @@ typecheck`, the focused Wedding menu test, line-budget test, `git diff --check`,
 `rustfmt --edition 2024` on changed Rust files and isolated-target `cargo check
 --lib` pass. The clean exact-head Workspace production build transformed 1,896
 modules. No Oracle deployment has occurred.
+
+Follow-up reservation checkpoint: preview `PhotoCommitted` events now reserve their
+actual encoded bytes and one slot under the PW-03 account lock before AFP append,
+then finalise only after AFP persistence. Photo Wall purpose-bound attachments are
+excluded from the ordinary-attachment term because committed wall usage accounts for
+them exactly once. `cargo check --lib` passed in isolated target
+`C:/temp/omnyid-wed425-target-pw04b`. The phase remains open for crash reconciliation
+and the 100-photo fixture; no Oracle deployment occurred.

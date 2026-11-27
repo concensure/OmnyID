@@ -10,9 +10,14 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use ulid::Ulid;
 
 use crate::{
+    db::{
+        PREVIEW_WALL_BYTES as DB_PREVIEW_WALL_BYTES, PhotoWallReservationError,
+        PhotoWallReservationRequest,
+    },
     message::AFPMessage,
     wedding_photo_wall::{
         CommandMeta, PHOTO_WALL_SCHEMA_VERSION, PhotoWallEvent, PhotoWallEventKind,
@@ -21,12 +26,40 @@ use crate::{
 };
 
 use super::{
-    AppState, auth::authenticated_user, file_upload_routes::build_download_url, proto_to_app,
-    status_to_http, store_private_app_message, wedding_scope::resolve_wedding_scope,
+    AppState, auth::authenticated_user, billing::storage_policy_for_account,
+    file_upload_routes::build_download_url, proto_to_app, status_to_http,
+    store_private_app_message, wedding_scope::resolve_wedding_scope,
 };
 
 const WALL_TAG: &str = "wedding_photo_wall";
 const PREVIEW_WALL_BYTES: u64 = 1_000_000;
+
+fn reservation_error(error: PhotoWallReservationError) -> (StatusCode, String) {
+    match error {
+        PhotoWallReservationError::Capacity => (
+            StatusCode::INSUFFICIENT_STORAGE,
+            "Photo Wall capacity changed. Refresh and try again.".into(),
+        ),
+        PhotoWallReservationError::Conflict => (
+            StatusCode::CONFLICT,
+            "Photo Wall import conflicts with an earlier request. Refresh and try again.".into(),
+        ),
+        PhotoWallReservationError::InvalidRequest => {
+            (StatusCode::BAD_REQUEST, "Invalid Photo Wall import.".into())
+        }
+        PhotoWallReservationError::Sql(_) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Photo Wall capacity is unavailable right now. Please retry.".into(),
+        ),
+    }
+}
+
+fn reservation_id(owner: &str, operation: &str) -> String {
+    format!(
+        "pw-{}",
+        hex::encode(Sha256::digest(format!("{owner}:{operation}").as_bytes()))
+    )
+}
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/photo-wall", get(get_wall).post(append_event))
@@ -265,6 +298,41 @@ async fn append_event(
                 .into(),
         ));
     }
+    let reservation = if let PhotoWallEventKind::PhotoCommitted { photo } = &event.kind {
+        let billing = state
+            .db
+            .get_billing_status(&scope.owner_user_id)
+            .await
+            .map_err(database_error)?;
+        let policy = storage_policy_for_account(
+            billing
+                .get("plan")
+                .and_then(Value::as_str)
+                .unwrap_or("free"),
+            &actor.email,
+        );
+        let requested_bytes = i64::try_from(photo.variant.charged_bytes)
+            .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+        let id = reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
+        state
+            .db
+            .reserve_wedding_photo_wall_capacity(&PhotoWallReservationRequest {
+                reservation_id: id.clone(),
+                owner_user_id: scope.owner_user_id.clone(),
+                wall_id: projected.wall_id.clone(),
+                operation_id: event.command.idempotency_key.clone(),
+                requested_bytes,
+                requested_slots: 1,
+                wall_allowance_bytes: DB_PREVIEW_WALL_BYTES,
+                account_quota_bytes: policy.quota_bytes,
+                ttl_seconds: 300,
+            })
+            .await
+            .map_err(reservation_error)?;
+        Some((id, requested_bytes))
+    } else {
+        None
+    };
     let now = chrono::Utc::now().to_rfc3339();
     let message = AFPMessage {
         protocol: "afp-v1".into(),
@@ -305,5 +373,12 @@ async fn append_event(
     )
     .await
     .map_err(status_to_http)?;
+    if let Some((reservation_id, bytes)) = reservation {
+        state
+            .db
+            .commit_wedding_photo_wall_reservation(&scope.owner_user_id, &reservation_id, bytes, 1)
+            .await
+            .map_err(reservation_error)?;
+    }
     Ok(Json(response(&state, &scope, &check).await?))
 }
