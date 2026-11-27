@@ -78,6 +78,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [editing, setEditing] = createSignal(false);
   const [newChapterTitle, setNewChapterTitle] = createSignal("");
   const [detailsPhotoId, setDetailsPhotoId] = createSignal<string | null>(null);
+  const [removalPhotoId, setRemovalPhotoId] = createSignal<string | null>(null);
   const [draftCaption, setDraftCaption] = createSignal("");
   const [draftAltText, setDraftAltText] = createSignal("");
   const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
@@ -247,6 +248,22 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
   }
 
+  async function removePhoto(photoId: string) {
+    const current = wall();
+    if (!current) return;
+    try {
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: current.revision,
+        idempotencyKey: randomId("photo-remove"),
+        kind: { kind: "photo_removed", photo_id: photoId },
+      }));
+      setRemovalPhotoId(null);
+      setNotice("Preview removed from your private Photo Wall.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Preview could not be removed. Please retry.");
+    }
+  }
+
   async function importFiles(fileList: FileList | File[]) {
     const epoch = ++importEpoch;
     const incoming = Array.from(fileList).slice(0, remainingSlots());
@@ -316,8 +333,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} later`} onClick={() => void movePhoto(photo.photo_id, 1)}>Later</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => void saveArrangement([], photo.photo_id)}>Set cover</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setDetailsPhotoId(photo.photo_id); setDraftCaption(photo.caption); setDraftAltText(photo.alt_text); }}>Details</button>
+            <button type="button" class="min-h-9 rounded-lg border border-rose-300 px-2 text-xs font-semibold text-rose-900" onClick={() => setRemovalPhotoId(photo.photo_id)}>Remove</button>
             <Show when={(wall()?.chapters.length ?? 0) > 1}><label class="sr-only" for={`photo-wall-chapter-${photo.photo_id}`}>Move {photo.alt_text || photo.photo_id} to chapter</label><select id={`photo-wall-chapter-${photo.photo_id}`} class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs" value={photo.chapter_id} onChange={(event) => void moveToChapter(photo.photo_id, event.currentTarget.value)}><For each={wall()?.chapters}>{(chapter) => <option value={chapter.chapter_id}>{chapter.title}</option>}</For></select></Show>
           </div></Show>
+          <Show when={removalPhotoId() === photo.photo_id}><div class="space-y-2 border-t border-rose-100 p-2 text-xs text-rose-950"><p>Remove this preview from your private Photo Wall? It cannot be restored from the soft preview.</p><div class="flex gap-2"><button type="button" class="min-h-9 rounded-lg bg-rose-800 px-2 text-xs font-semibold text-white" onClick={() => void removePhoto(photo.photo_id)}>Remove preview</button><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => setRemovalPhotoId(null)}>Cancel</button></div></div></Show>
           <Show when={detailsPhotoId() === photo.photo_id}><form class="space-y-2 border-t border-rose-100 p-2" onSubmit={(event) => { event.preventDefault(); void saveDetails(photo.photo_id); }}>
             <label class="block text-xs font-semibold" for={`photo-wall-caption-${photo.photo_id}`}>Caption</label><input id={`photo-wall-caption-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftCaption()} onInput={(event) => setDraftCaption(event.currentTarget.value)} />
             <label class="block text-xs font-semibold" for={`photo-wall-alt-${photo.photo_id}`}>Alt text</label><input id={`photo-wall-alt-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftAltText()} onInput={(event) => setDraftAltText(event.currentTarget.value)} />

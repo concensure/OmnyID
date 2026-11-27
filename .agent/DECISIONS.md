@@ -5100,3 +5100,19 @@ The generic attachment write and the operational PW-03 reservation finalisation 
 not yet one transaction/crash-recovery workflow. PW-04 therefore remains in progress
 and cannot be released or described as atomic until that integration is implemented
 and tested.
+
+## 2026-11-28 — Preview removal settles after canonical AFP mutation (WED-425 PW-05)
+
+A preview removal remains an immutable `PhotoRemoved` AFP event. Its object bytes
+and private attachment record are operational material, so the route performs their
+cleanup only for the purpose-bound preview referenced by the preceding replay state.
+Only after cleanup does the account-serialised settlement release the committed
+charged bytes and exactly one Photo Wall slot.
+
+Because AFP persistence can succeed before operational cleanup, the settlement has
+a per-owner deterministic operation ID and a database journal. Retrying the same
+idempotency key can finish object/attachment cleanup and settlement, but can never
+release capacity twice. Until the retry succeeds, capacity stays conservatively
+charged and the deleted preview is no longer returned by the projection. This is a
+deliberate availability-over-overcommit choice. Media replacement remains disabled
+until equivalent atomic reservation and old-variant settlement semantics are added.

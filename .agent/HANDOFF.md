@@ -13669,3 +13669,15 @@ and the 100-photo fixture; no Oracle deployment occurred.
   The existing Wedding-home restriction remains unchanged and
   `node wedding/tests/wedding-website-smoke.mjs` now explicitly guards the Blog
   restriction. This is a local static change only; no Oracle deployment occurred.
+
+  PW-05 preview-removal checkpoint: `PhotoRemoved` is now admitted by the scoped
+  Photo Wall route. It replays the prior state to locate exactly the purpose-bound
+  preview attachment, deletes its private object and attachment record, then
+  atomically journals and releases that preview's one slot and charged bytes. A
+  deterministic settlement key makes a retry after AFP-before-cleanup safe: it
+  completes cleanup without a second capacity release. The edit UI requires an
+  explicit removal confirmation, and the 100-photo Playwright fixture covers it.
+  `npm run typecheck`, the focused Photo Wall Playwright suite and a clean-head
+  isolated-target `cargo check --lib` pass. Replacement remains gated until its
+  positive/negative storage-delta protocol is designed. No deployment or Oracle
+  action occurred.

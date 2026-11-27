@@ -242,6 +242,47 @@ impl Db {
         Ok(())
     }
 
+    /// Applies one completed preview deletion after its object bytes and
+    /// attachment record have both gone away. The idempotency journal makes an
+    /// AFP-before-cleanup interruption safe to retry without double-releasing
+    /// quota.
+    pub async fn settle_wedding_photo_wall_preview_removal(
+        &self,
+        owner: &str,
+        wall: &str,
+        operation_id: &str,
+        removed_bytes: i64,
+    ) -> Result<(), PhotoWallReservationError> {
+        if !valid_id(owner, 1)
+            || !valid_id(wall, 1)
+            || !valid_id(operation_id, 1)
+            || removed_bytes <= 0
+        {
+            return Err(PhotoWallReservationError::InvalidRequest);
+        }
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+            .bind(owner)
+            .execute(&mut *tx)
+            .await?;
+        if sqlx::query_scalar::<_, i64>("SELECT 1 FROM wedding_photo_wall_removal_settlements WHERE owner_user_id=$1 AND operation_id=$2")
+            .bind(owner).bind(operation_id).fetch_optional(&mut *tx).await?.is_some()
+        {
+            tx.commit().await?;
+            return Ok(());
+        }
+        let usage = usage_locked(&mut tx, owner, wall).await?;
+        if usage.photo_count < 1 || usage.charged_bytes < removed_bytes {
+            return Err(PhotoWallReservationError::Conflict);
+        }
+        sqlx::query("UPDATE wedding_photo_wall_usage SET photo_count=photo_count-1,charged_bytes=charged_bytes-$3,revision=revision+1,updated_at=NOW() WHERE owner_user_id=$1 AND wall_id=$2")
+            .bind(owner).bind(wall).bind(removed_bytes).execute(&mut *tx).await?;
+        sqlx::query("INSERT INTO wedding_photo_wall_removal_settlements (owner_user_id,wall_id,operation_id,removed_bytes,removed_slots) VALUES ($1,$2,$3,$4,1)")
+            .bind(owner).bind(wall).bind(operation_id).bind(removed_bytes).execute(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     pub async fn release_expired_wedding_photo_wall_reservations(
         &self,
     ) -> Result<u64, sqlx::Error> {

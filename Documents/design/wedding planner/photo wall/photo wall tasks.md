@@ -211,7 +211,7 @@ remain deferred until all phases and release gates are complete.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 
-Status: in progress (metadata and arrangement commands are now admitted; media replacement/removal still needs quota-delta finalisation)
+Status: in progress (metadata, arrangement and retry-safe preview removal are admitted; quality replacement still needs positive/negative quota-delta finalisation)
 Terra suitability: yes.
 
 Tasks:
@@ -235,8 +235,13 @@ Implementation checkpoint: an explicit edit mode now adds chapters, selects a
 destination chapter, moves photos earlier/later within a chapter, selects a cover,
 and updates caption/alt text through expected-revision AFP commands. These actions
 have keyboard/touch controls and persist only after the route's scope and replay
-checks. Media replacement and deletion remain intentionally unavailable until their
-storage deltas can be finalised atomically.
+checks. Removing a preview now writes the canonical `PhotoRemoved` AFP event, then
+removes only its purpose-bound private object and attachment record before a
+per-operation settlement journal releases one slot and its charged bytes. A retry
+of the same idempotency key completes an interrupted cleanup without releasing
+capacity twice. The UI requires an explicit removal confirmation. Quality replacement
+remains intentionally unavailable until its positive/negative storage delta can be
+reserved and settled atomically.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
