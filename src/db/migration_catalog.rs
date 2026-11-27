@@ -909,4 +909,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Least-privilege editor and viewer roles limited to canonical Wedding seating projections",
         include_str!("../../postgres/migrations/0178_wedding_seating_collaborator_roles.sql"),
     ),
+    (
+        "0179_wedding_photo_wall",
+        "Atomic account-scoped Wedding Photo Wall usage, reservations and idempotent commands",
+        include_str!("../../postgres/migrations/0179_wedding_photo_wall.sql"),
+    ),
 ];

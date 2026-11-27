@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use axum::{
     Json,
     extract::State,
@@ -6,6 +5,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::Value;
+use std::sync::Arc;
 
 use super::{
     AppState, auth::authenticated_user, internal_error, load_runtime_operational_guidance,
@@ -22,10 +22,20 @@ const MIB_BYTES: i64 = 1024 * 1024;
 // Wedding accounts start with 50 MiB; the one-off Wedding upgrade grants 100 MiB.
 const FREE_STORAGE_BYTES: i64 = 50 * MIB_BYTES;
 const PAID_STORAGE_BYTES: i64 = 100 * MIB_BYTES;
+/// Decimal entitlement used by the account-scoped Wedding Photo Wall. It is a
+/// real server policy rather than client-side upgrade copy.
+pub(crate) const WEDDING_PHOTO_WALL_STORAGE_BYTES: i64 = 1_000_000_000;
 const FREE_MAX_UPLOAD_BYTES: i64 = 25 * 1024 * 1024;
 const PAID_MAX_UPLOAD_BYTES: i64 = 100 * 1024 * 1024;
 pub(crate) fn storage_policy_for_plan(plan: &str) -> StoragePolicy {
     let raw = plan.trim().to_ascii_lowercase();
+    if raw == "wedding_photo_wall" {
+        return StoragePolicy {
+            quota_bytes: WEDDING_PHOTO_WALL_STORAGE_BYTES,
+            max_upload_bytes: PAID_MAX_UPLOAD_BYTES,
+            addon_count: 1,
+        };
+    }
     let is_free = raw.is_empty()
         || matches!(raw.as_str(), "free" | "trial" | "starter" | "inactive")
         || raw.contains("free")
@@ -747,7 +757,11 @@ pub(super) async fn billing_webhook_http(
         .map_err(status_to_http)?;
 
     if !inserted {
-        if let Err(error) = state.db.project_growth_payment_payload(&event_id, &payload).await {
+        if let Err(error) = state
+            .db
+            .project_growth_payment_payload(&event_id, &payload)
+            .await
+        {
             tracing::warn!(%error, %event_id, "Growth payment projection remains queued for reconciliation");
         }
         return Ok(Json(serde_json::json!({
@@ -774,7 +788,11 @@ pub(super) async fn billing_webhook_http(
             .map_err(status_to_http)?;
     }
 
-    if let Err(error) = state.db.project_growth_payment_payload(&event_id, &payload).await {
+    if let Err(error) = state
+        .db
+        .project_growth_payment_payload(&event_id, &payload)
+        .await
+    {
         tracing::warn!(%error, %event_id, "Growth payment projection remains queued for reconciliation");
     }
 
@@ -1113,10 +1131,16 @@ pub(super) async fn billing_checkout_http(
                 "Stripe checkout is not configured for the requested plan.".to_string(),
             )
         })?;
-    let wedding_plan_id = state.db
-        .resolve_growth_checkout_wedding_plan(&user.id, body.wedding_plan_id.as_deref()).await
-        .map_err(internal_error).map_err(status_to_http)?
-        .ok_or((StatusCode::CONFLICT, "Save one Wedding plan before starting Wedding checkout.".to_string()))?;
+    let wedding_plan_id = state
+        .db
+        .resolve_growth_checkout_wedding_plan(&user.id, body.wedding_plan_id.as_deref())
+        .await
+        .map_err(internal_error)
+        .map_err(status_to_http)?
+        .ok_or((
+            StatusCode::CONFLICT,
+            "Save one Wedding plan before starting Wedding checkout.".to_string(),
+        ))?;
     let status = state
         .db
         .get_billing_status(&user.id)
@@ -1419,6 +1443,13 @@ mod tests {
         assert_eq!(addon.quota_bytes, PAID_STORAGE_BYTES);
         assert_eq!(addon.max_upload_bytes, PAID_MAX_UPLOAD_BYTES);
         assert_eq!(addon.addon_count, 0);
+    }
+
+    #[test]
+    fn photo_wall_entitlement_has_a_real_decimal_gigabyte_quota() {
+        let policy = storage_policy_for_plan("wedding_photo_wall");
+        assert_eq!(policy.quota_bytes, WEDDING_PHOTO_WALL_STORAGE_BYTES);
+        assert_eq!(policy.addon_count, 1);
     }
 
     #[test]

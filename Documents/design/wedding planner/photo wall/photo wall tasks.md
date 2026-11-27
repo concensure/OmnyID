@@ -131,7 +131,7 @@ Acceptance:
 
 6. PW-03 — Add atomic account and Photo Wall reservations
 
-Status: blocked on PW-01 and PW-02
+Status: complete (commit pending)
 Terra suitability: yes; database review required.
 
 Tasks:
@@ -148,6 +148,15 @@ Tasks:
 - Count preview, zoom, optional original, placeholder, persisted manifest and encryption-envelope bytes once.
 - Reconcile object storage, AFP references, projection rows and quota after crash/retry.
 - Return one typed capacity response consumed by billing, local upload and link upload UI.
+
+Implementation: migration 0179 stores only operational wall usage and bounded
+reservation records; AFP remains canonical for wall content. Reservation admission
+serialises by account with a transaction-scoped PostgreSQL advisory lock, then checks
+existing attachment bytes, committed wall bytes, every live reservation, the selected
+wall allowance and the 100-photo cap before it creates a reservation. Finalisation
+uses verified actual bytes/slots, is idempotent, and releases unused reservation
+headroom. Expired operations transition to `expired`; no committed object is removed.
+The typed DB result exposes wall, account and slot remainder for the route/UI slice.
 
 Acceptance:
 

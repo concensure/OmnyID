@@ -13574,3 +13574,20 @@ this task. `cargo test wedding_photo_wall --lib` could not begin tests because t
 Windows rustc test build exited with `STATUS_ACCESS_VIOLATION` (0xc0000005), after
 compilation began; no failing Photo Wall assertion was reported. Next: PW-03 atomic
 account/Photo Wall reservation persistence.
+
+## WED-425 Photo Wall PW-03 atomic quota reservations (2026-11-28)
+
+Migration 0179 introduces operational-only Photo Wall usage and reservation rows;
+the canonical wall remains the AFP replay stream. `Db` now reserves capacity under
+an account-scoped PostgreSQL advisory lock, counting ordinary tenant attachments,
+committed Photo Wall bytes, and every active reservation before granting a bounded
+operation. This prevents two partners or devices from exceeding account bytes, wall
+bytes, or the 100-photo cap. Commit records verified actual bytes/slots and is
+idempotent; abandoned reservations expire without touching committed media.
+
+`wedding_photo_wall` is now a server-recognised billing plan with exactly
+1,000,000,000 bytes total capacity, rather than upgrade-only UI wording. `cargo
+check --lib` passes (with a pre-existing/corrupt incremental-artifact warning).
+The Rust test binary still fails before executing tests with Windows rustc
+`STATUS_ACCESS_VIOLATION`; no test assertion failed. Next: PW-04 authenticated
+preview upload/API and Wedding surface.
