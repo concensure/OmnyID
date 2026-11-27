@@ -123,6 +123,26 @@ async fn account_remaining(
 }
 
 impl Db {
+    /// Returns the durable lifecycle state for a known reservation. Callers use
+    /// this to complete the narrow crash window after AFP persistence but
+    /// before quota finalisation.
+    pub async fn wedding_photo_wall_reservation_state(
+        &self,
+        owner: &str,
+        reservation_id: &str,
+    ) -> Result<Option<String>, PhotoWallReservationError> {
+        if !valid_id(owner, 1) || !valid_id(reservation_id, 1) {
+            return Err(PhotoWallReservationError::InvalidRequest);
+        }
+        Ok(sqlx::query_scalar(
+            "SELECT state FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND reservation_id=$2",
+        )
+        .bind(owner)
+        .bind(reservation_id)
+        .fetch_optional(&self.pool)
+        .await?)
+    }
+
     pub async fn wedding_photo_wall_usage(
         &self,
         owner: &str,

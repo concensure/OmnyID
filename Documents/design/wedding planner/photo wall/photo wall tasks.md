@@ -168,7 +168,7 @@ Acceptance:
 
 7. PW-04 — Deliver the 1 MB preview wall vertical slice
 
-Status: in progress (preview UI and private delivery checkpoint committed; atomic reservation finalisation remains)
+Status: in progress (preview UI and private delivery checkpoints committed; fixture and browser verification remain)
 Terra suitability: yes.
 
 Tasks:
@@ -200,8 +200,12 @@ to two at a time, and stores a per-file retry state. Only a persisted attachment
 marked `wedding_photo_wall_preview` may be referenced by a preview AFP event. GET
 rebuilds fresh signed media URLs only after authenticating and resolving the Wedding
 scope; the opaque attachment identity remains the only media reference in AFP.
-This checkpoint still needs the PW-03 reservation lifecycle joined to object
-persistence before the phase can claim crash-safe, multi-device atomic admission.
+The route reserves final preview bytes and a photo slot before AFP persistence,
+finalises only after persistence, and retries the same idempotency key to recover
+an active reservation exactly once. A missing reservation is a legacy event; an
+expired or released reservation requires refresh rather than silently charging
+twice. The 100-photo fixture and browser coverage remain before this phase can
+claim completion.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 

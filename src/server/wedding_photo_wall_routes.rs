@@ -61,6 +61,41 @@ fn reservation_id(owner: &str, operation: &str) -> String {
     )
 }
 
+/// A request may be interrupted after its immutable AFP event is stored but
+/// before its capacity reservation is finalised. Retrying the same idempotency
+/// key finishes that reservation exactly once. A missing reservation belongs to
+/// an event created before reservations were introduced and is left unchanged.
+async fn finalise_replayed_preview_reservation(
+    state: &AppState,
+    scope: &super::wedding_scope::WeddingScope,
+    event: &PhotoWallEvent,
+) -> Result<(), (StatusCode, String)> {
+    let PhotoWallEventKind::PhotoCommitted { photo } = &event.kind else {
+        return Ok(());
+    };
+    let bytes = i64::try_from(photo.variant.charged_bytes)
+        .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+    let id = reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
+    match state
+        .db
+        .wedding_photo_wall_reservation_state(&scope.owner_user_id, &id)
+        .await
+        .map_err(reservation_error)?
+    {
+        None => Ok(()),
+        Some(ref reservation_state) if reservation_state == "committed" => Ok(()),
+        Some(reservation_state) if reservation_state == "active" => state
+            .db
+            .commit_wedding_photo_wall_reservation(&scope.owner_user_id, &id, bytes, 1)
+            .await
+            .map_err(reservation_error),
+        Some(_) => Err((
+            StatusCode::CONFLICT,
+            "This Photo Wall import needs a refresh before it can be retried.".into(),
+        )),
+    }
+}
+
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/photo-wall", get(get_wall).post(append_event))
 }
@@ -241,10 +276,11 @@ async fn append_event(
     )
     .await?;
     let existing = scoped_events(&state, &scope).await?;
-    if existing
+    if let Some(existing_event) = existing
         .iter()
-        .any(|event| event.command.idempotency_key == command.idempotency_key)
+        .find(|event| event.command.idempotency_key == command.idempotency_key)
     {
+        finalise_replayed_preview_reservation(&state, &scope, existing_event).await?;
         return Ok(Json(response(&state, &scope, &existing).await?));
     }
     if !preview_command_is_persisted(&state, &scope, &command.kind).await? {

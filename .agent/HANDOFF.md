@@ -13633,3 +13633,11 @@ excluded from the ordinary-attachment term because committed wall usage accounts
 them exactly once. `cargo check --lib` passed in isolated target
 `C:/temp/omnyid-wed425-target-pw04b`. The phase remains open for crash reconciliation
 and the 100-photo fixture; no Oracle deployment occurred.
+
+  Retry recovery checkpoint: a duplicate `PhotoCommitted` idempotency key now reads
+  its deterministic reservation state. It finalises an active reservation after an
+  AFP-before-finalisation interruption, treats an already committed reservation as
+  idempotent, and rejects expired/released reservations for an explicit refresh.
+  `cargo check --lib` passed in isolated target
+  `C:/temp/omnyid-wed425-target-recovery`. PW-04 remains open for the 100-photo
+  fixture and browser verification; no Oracle deployment occurred.
