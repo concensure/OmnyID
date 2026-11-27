@@ -6138,3 +6138,21 @@ tasks:
       - PW-04 now reserves the final encoded preview bytes/slot immediately before append and commits that reservation only after AFP persistence; operational account accounting excludes purpose-bound preview attachments because their committed wall usage is counted once
       - PW-05 started after the PW-04 browser checkpoint: scope-authorised AFP admission now permits non-media chapter rename, arrangement and photo-text commands; replacement/removal remains gated on atomic negative/positive quota deltas
       - PW-05 arrangement checkpoint adds an explicit Photo Wall edit mode with accessible chapter creation, within-chapter earlier/later controls, chapter selection, cover choice and caption/alt-text editing. The 100-photo browser fixture verifies edit controls at desktop without introducing mobile overflow
+  - id: WED-426
+    title: Remove the public Blog Ask Sprout control
+    status: complete
+    owner: codex
+    branch: agent/codex/WED-425
+    depends_on: []
+    files:
+      - wedding/blog.html
+      - wedding/tests/wedding-website-smoke.mjs
+      - .agent/TASKS.yaml
+      - .agent/HANDOFF.md
+    acceptance:
+      - the public Wedding blog cannot load wedding-agent.js or render Ask Sprout
+      - the existing public Wedding home restriction and all other blog controls remain unchanged
+      - public Wedding smoke coverage protects the blog restriction
+    progress:
+      - user-requested 2026-11-28; removed the blog-only wedding-agent asset so no Ask Sprout button or dialog can render there
+      - `node wedding/tests/wedding-website-smoke.mjs` passes with an explicit blog regression check; no Oracle deployment was attempted

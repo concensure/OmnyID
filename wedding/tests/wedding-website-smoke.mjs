@@ -358,6 +358,9 @@ if (weddingHome.includes('wedding-agent.js') || weddingHome.includes('weddingAge
   failures.push('index.html: public Wedding home must not load or expose the Ask Sprout control');
 }
 const blogHome = htmlByPath.get(normalize(resolve(root, 'blog.html'))) ?? '';
+if (blogHome.includes('wedding-agent.js') || blogHome.includes('weddingAgentButton') || blogHome.includes('Ask Sprout')) {
+  failures.push('blog.html: public Wedding blog must not load or expose the Ask Sprout control');
+}
 for (const required of [
   'data-blog-search',
   'fake-wedding-exit-is-it-worth-it.html',

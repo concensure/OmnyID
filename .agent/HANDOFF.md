@@ -13663,3 +13663,9 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `agent/codex/WED-425`, commit `a19692fef1f8cf7b66b7a73be02d14bf8778f7c4`.
   Next: extend the operational reservation ledger to make media replacement and
   removal byte/slot deltas crash-recoverable, then expose those media controls.
+
+  WED-426: removed `/wedding/assets/js/wedding-agent.js` from the public
+  `wedding/blog.html`, so the Blog cannot render the Ask Sprout button or dialog.
+  The existing Wedding-home restriction remains unchanged and
+  `node wedding/tests/wedding-website-smoke.mjs` now explicitly guards the Blog
+  restriction. This is a local static change only; no Oracle deployment occurred.
