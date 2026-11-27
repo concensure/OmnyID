@@ -1,0 +1,326 @@
+OmnyID Wedding — Photo Wall Implementation Tasks
+Status: proposed, dependency-ordered implementation plan
+Date: 28 November 2026
+Source: photo wall spec.md
+Task owner: unassigned
+Recommended implementation model: Terra is suitable when each phase is handled as a bounded task and security-sensitive phases receive independent review.
+
+1. Outcome and implementation rule
+
+Deliver one account-scoped Wedding photo wall that:
+
+- allows up to 100 preview photos within a 1,000,000-byte Photo Wall sub-allocation;
+- offers a 1,000,000,000-byte Photo Wall upgrade;
+- stores upgraded zoom renditions at no more than 10,000,000 bytes and 24 megapixels each;
+- preserves existing account data and reduces the allowable new-photo count when account headroom is smaller than the wall allowance;
+- supports local and link import with an accurate, versioned format matrix, including bounded support for common photographer formats;
+- preserves AFP as canonical wall state and extends existing storage, Wedding scope, navigation and sharing patterns;
+- never represents a soft preview as an original, a converted RAW as the source original, private server-readable storage as E2EE, or a public object URL as a scoped share.
+
+Do not create a parallel wedding store, browser-only canonical wall, new account identity model, public media bucket, duplicate guest model or new cryptography primitives.
+
+2. Current repository baseline
+
+Reuse or extend:
+
+- Wedding scope and partner authority: `src/server/wedding_scope.rs`, `src/server/wedding_partner_sharing_routes.rs`.
+- Private AFP append: `src/server/auth.rs::store_private_app_message` and established Wedding `weddingPlanId` / `responseWorkspaceId` metadata.
+- File/object path: `src/server/file_upload_routes.rs`, `src/daemon_runtime.rs`, `AfpFileLedgerContent`.
+- Account quota: `src/server/billing.rs`, `attachment_storage_bytes_for_user`, and upload admission.
+- Opaque public projection pattern: `src/server/wedding_rsvp_invitation_site_routes.rs` and migration 0177.
+- Existing image helpers: `solid-ui/src/lib/imageCardCompression.ts`, bounded server image decode/encode helpers used by RSVP invitation assets.
+- Wedding shell: `solid-ui/src/components/ResponseQueueView.tsx`, Wedding navigation and lazy workspace components.
+
+Known gaps that tasks must not hide:
+
+- current free-like and paid account quotas are 50 MiB and 100 MiB in code, so the requested 1 GB Photo Wall upgrade cannot ship as UI copy alone;
+- `/api/files/upload` currently records `encryption.scheme: none`;
+- the existing upload check has no batch reservation protecting concurrent partner uploads;
+- the image-card compressor targets about 2.2 MB per image and cannot satisfy a 1 MB whole-wall budget;
+- there is no Photo Wall event contract, replay projector, quota sub-allocation, format-capability endpoint or scoped Photo Wall share;
+- public RSVP invitation assets are a useful projection pattern but not encrypted Photo Wall storage authority.
+
+3. Delivery dependencies
+
+```text
+PW-01 product/security gates
+  -> PW-02 AFP and projection contracts
+     -> PW-03 atomic dual-quota reservations
+        -> PW-04 1 MB preview vertical slice
+           -> PW-05 arrangement and replacement
+           -> PW-06 1 GB zoom upgrade
+              -> PW-07 photographer-format conversion
+              -> PW-08 hardened link/provider import
+                 -> PW-09 scoped E2EE sharing
+                    -> PW-10 hardening and rollout
+```
+
+PW-09 may be deferred while private owner-only walls ship behind a separate flag. Public sharing must remain unavailable until PW-09 passes.
+
+4. PW-01 — Resolve product, quota and security gates
+
+Status: not started
+Terra suitability: yes for discovery and code mapping; independent architecture/security review required before closing.
+
+Tasks:
+
+- Reconcile the contradictory storage records in current architecture documents with runtime code. Treat `src/server/billing.rs` and authenticated billing status as runtime truth.
+- Define a commercial entitlement that makes the 1 GB Photo Wall allocation real. Decide whether the upgraded account quota becomes at least 1 GB or whether Photo Wall gets a separately metered object budget in addition to ordinary storage.
+- Preserve the binding rule that existing non-wall bytes reduce available Photo Wall capacity. No plan may advertise more usable bytes than the account can authorise.
+- Freeze decimal UI units: 1 MB = 1,000,000 bytes; 1 GB = 1,000,000,000 bytes. Keep internal byte accounting exact.
+- Decide the initial private-media trust stage:
+  - Stage A: account-scoped, server-readable private media with explicit disclosure and no public sharing; or
+  - Stage B: audited client-encrypted media and scoped recipient key envelopes.
+- Define downgrade behaviour: read/export remains available, imports and upgrades block while over allowance, and committed photos are never silently deleted.
+- Define exact-original retention as a separate opt-in. The default upgraded asset is a 24 MP / 10 MB maximum zoom rendition, not necessarily the original file.
+- Record decisions in `.agent/DECISIONS.md` and add a migration/rollback plan.
+
+Acceptance:
+
+- one written entitlement table covers default preview, Photo Wall upgrade, account-wide quota, existing usage, downgrade and original retention;
+- worked examples include 0 B, 135 MB, 995 MB and over-quota existing usage;
+- the user-visible capacity for each example equals server-authorised bytes;
+- E2EE/public-share claims are impossible in Stage A.
+
+5. PW-02 — Define AFP wall, photo and import contracts
+
+Status: blocked on PW-01
+Terra suitability: yes.
+
+Tasks:
+
+- Add versioned message schemas for wall creation/update, media commit/replacement/removal, chapter/order commit, cover selection and share-grant lifecycle.
+- Bind every event to owner user, Wedding plan, response workspace, wall ID, expected revision, idempotency key and actor.
+- Keep binary bytes out of AFP. Store opaque object/attachment identity, variant role, format provenance, dimensions, exact charged bytes, quality authority and lifecycle state.
+- Model preview-to-zoom as an immutable successor/replacement of media variants under the same stable photo ID.
+- Add a pure replay projector with shuffled-order, successor, removal and stale-revision tests.
+- Add a small projection/idempotency table only where opaque public lookup, reservations or command dedupe require it. Document why it is rebuildable or operational rather than canonical.
+- Resolve owner/co-owner authority through `resolve_wedding_scope`; test revoked partner, wrong plan and cross-tenant denial.
+
+Acceptance:
+
+- replay reconstructs the same wall, chapters, order, cover and active variants;
+- a stale or divergent retry cannot overwrite a partner's accepted change;
+- upgrading quality preserves photo identity and arrangement;
+- no image bytes, source URL secrets or account keys appear in AFP.
+
+6. PW-03 — Add atomic account and Photo Wall reservations
+
+Status: blocked on PW-01 and PW-02
+Terra suitability: yes; database review required.
+
+Tasks:
+
+- Add a server-authoritative Photo Wall usage query and active reservation state.
+- Calculate:
+  - Photo Wall remaining bytes;
+  - account-wide remaining bytes after all charged existing data;
+  - remaining photo slots out of 100;
+  - conservative zoom slots using a 10,000,000-byte reservation per requested photo.
+- Reserve photo count and maximum encoded bytes atomically for a bounded operation ID.
+- Recheck actual ciphertext/object bytes at finalisation and release unused reservation bytes.
+- Expire abandoned reservations and garbage-collect uncommitted objects without touching committed photos.
+- Count preview, zoom, optional original, placeholder, persisted manifest and encryption-envelope bytes once.
+- Reconcile object storage, AFP references, projection rows and quota after crash/retry.
+- Return one typed capacity response consumed by billing, local upload and link upload UI.
+
+Acceptance:
+
+- simultaneous imports by both partners cannot exceed photo count, wall tier or account quota;
+- existing account files are never deleted, resized or made unavailable;
+- if account headroom is 865,000,000 bytes, conservative admission returns at most 86 new zoom slots before actual encoding;
+- if headroom is zero or negative, new zoom admission is zero and current content remains readable;
+- retries neither double-charge nor duplicate a photo.
+
+7. PW-04 — Deliver the 1 MB preview wall vertical slice
+
+Status: blocked on PW-02 and PW-03
+Terra suitability: yes.
+
+Tasks:
+
+- Add Memories / Photo Wall to the existing Wedding navigation and lazy-load a focused component.
+- Add empty, loading, partial failure and over-capacity states in the existing Wedding visual system.
+- Show “Up to 100 preview photos in 1 MB”, current wall usage and account remaining storage.
+- Build a worker-based adaptive batch compressor. Allocate the remaining preview budget across the batch, encode iteratively and fall back to a tiny blurred preview/colour placeholder when required.
+- Correct orientation, preserve aspect ratio, avoid upscaling and remove GPS/device EXIF from persisted previews.
+- Accept required direct formats only when the runtime capability contract says they decode: JPEG/JPG/JFIF, PNG, WebP and AVIF.
+- Process a bounded number concurrently; cancel stale work and release decoded bitmaps/object URLs.
+- Finalise visible photos only after object persistence and AFP commit; show per-file retry without duplicating successful items.
+- Label wall/viewer images “Preview quality” and use a soft zoom/upgrade explanation rather than pretending detail exists.
+- Add accessible list/grid semantics, keyboard controls, reduced motion, alt text and phone-only vertical page reflow.
+
+Acceptance:
+
+- a representative 100-photo fixture persists within 1,000,000 charged bytes;
+- preview composition/orientation is recognisable and intentionally soft at viewer scale;
+- normal browsing requests only previews;
+- corrupt, unsupported and pixel-bomb fixtures fail independently;
+- reload and a second device show the AFP-projected wall;
+- no ordinary mobile page horizontal overflow is introduced.
+
+8. PW-05 — Add arrangement, chapters and quality replacement
+
+Status: blocked on PW-04
+Terra suitability: yes.
+
+Tasks:
+
+- Add explicit edit mode with drag handles and non-drag move controls.
+- Support move within/between chapters, bulk move, chapter rename/reorder, cover selection and caption/alt text.
+- Commit one expected-revision command per completed move/batch; roll back optimistic UI on failure.
+- Keep mobile browse gestures separate from edit gestures.
+- Add “Add zoom quality” to a preview. Re-select local source or re-import source link and bind the new variant to the same photo ID.
+- Preserve position, chapter, caption, cover state and selected share scope across replacement.
+- Never imply that a deleted local source can be reconstructed from the 1 MB preview.
+
+Acceptance:
+
+- AFP replay and refresh preserve every accepted arrangement;
+- two concurrent editors receive deterministic rebase/refresh behaviour rather than last-write-wins;
+- keyboard and touch alternatives can perform every arrangement;
+- replacement changes only the active media variant revision.
+
+9. PW-06 — Implement the 1 GB / 24 MP zoom tier
+
+Status: blocked on PW-01, PW-03 and PW-04
+Terra suitability: yes; billing and image-quality review required.
+
+Tasks:
+
+- Wire the reviewed Photo Wall entitlement to server billing status and checkout/activation.
+- Add a zoom preparation worker: orient, colour-manage within supported policy, downscale sources over 24 MP, never upscale smaller sources, and encode to at most 10,000,000 bytes.
+- Use actual persisted bytes for final admission. Offer an explicit deselection list when a batch does not fit.
+- Display both Photo Wall and account-wide meters, plus the exact current admissible count.
+- Add progressive viewer loading, zoom/pan, bounded adjacent prefetch and decoded-memory cleanup.
+- Implement optional exact-original retention only if PW-01 approved it and quota includes every source byte.
+- Add downgrade/read-export behaviour and over-capacity recovery without destructive automation.
+
+Acceptance:
+
+- 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;
+- every zoom rendition is at most 10,000,000 bytes;
+- a 100-photo maximum-size request is reduced by manifest/preview/envelope bytes and existing account usage;
+- viewer labels distinguish Preview quality, Zoom quality and Original file;
+- upgrading never changes an independent account attachment.
+
+10. PW-07 — Add capability-driven photographer formats
+
+Status: blocked on PW-04 and PW-06
+Terra suitability: yes for integration and fixtures; decoder sandbox review required.
+
+Tasks:
+
+- Publish one versioned format-capability contract used by picker copy, link import and server admission.
+- Add tested HEIC/HEIF support where a safe client codec exists.
+- Add a sandboxed, resource-bounded conversion worker for TIFF/TIF and DNG.
+- Add camera-RAW fixtures and decoder gates for CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2 and PEF. Advertise only families whose fixtures pass.
+- Treat DNG/RAW conversions as renditions, not originals. Preserve exact originals only under the explicit retention policy.
+- Consider bounded BMP and static-frame GIF/APNG conversion. Require confirmation before discarding animation.
+- Reject SVG, PSD/PSB, AI/EPS, PDF and video in v1 with actionable copy.
+- Enforce signature/MIME/decode checks, incoming source limit, decompressed pixels, memory, CPU time and output bytes.
+- Delete quarantined plaintext work files on success, failure and timeout.
+
+Acceptance:
+
+- UI support text is generated from the same contract as admission;
+- extension spoofing, malformed headers, huge dimensions and codec bombs fail closed;
+- unsupported camera variants return a per-file export-to-JPEG/TIFF instruction;
+- no broken photo record is committed after conversion failure.
+
+11. PW-08 — Harden direct-link and provider import
+
+Status: blocked on PW-03, PW-04 and PW-07
+Terra suitability: yes for provider UI; security review required for any server fetch.
+
+Tasks:
+
+- Show supported formats and limits before the URL field.
+- Prefer browser/provider-authorised download and the same local preparation path.
+- Add at least direct HTTPS image URL support and one explicitly selected provider adapter if existing OAuth scopes permit.
+- Reject HTML album/sign-in pages accurately; offer download-then-upload fallback.
+- If a server relay is required, implement host/provider allowlists, DNS and redirect revalidation, IPv4/IPv6 private/link-local/metadata blocking, byte/time/redirect/pagination/concurrency limits and content-signature validation.
+- Prevent DNS rebinding and do not expose an unrestricted proxy.
+- Keep provider tokens, source URLs and share secrets out of AFP projections, logs and telemetry.
+- Recheck quota from actual downloaded/encoded bytes.
+
+Acceptance:
+
+- SSRF corpus covers redirects, alternate IP notation, IPv6, metadata endpoints and DNS rebinding;
+- expired link, permission denied, CORS limitation, provider limit and unsupported page have distinct messages;
+- selected provider pagination and retry do not duplicate charges/photos.
+
+12. PW-09 — Add read-only encrypted sharing
+
+Status: blocked on PW-02, PW-05 and a Stage B security decision
+Terra suitability: implementation is possible, but independent cryptography/security review is mandatory.
+
+Tasks:
+
+- Reuse audited platform primitives; do not invent encryption.
+- Create a random share key independent of account/root keys and wrap only selected media keys/manifest.
+- Put the decryption secret in the URL fragment and keep it out of requests, logs, telemetry, referrers and exception reports.
+- Enforce opaque capability, selected variant allowlist, expiry, revision and revocation on every media request.
+- Isolate the recipient page from third-party scripts, analytics and service-worker caching; apply strict CSP and no-referrer.
+- Default sharing to preview quality. Require explicit selection for zoom/original variants.
+- Keep additions private until “Update shared wall”; removal/revocation blocks fresh retrieval but does not claim to erase recipient copies.
+
+Acceptance:
+
+- cross-grant and object-ID enumeration tests fail;
+- an object/database dump has no plaintext photo in E2EE mode;
+- share secret never appears in captured requests or logs;
+- revocation and expiry block manifest and media access within the documented residual URL window;
+- Stage A builds render the sharing control unavailable with accurate explanation.
+
+13. PW-10 — Hardening, observability and rollout
+
+Status: blocked on all released phases
+Terra suitability: yes for automation; production release requires the normal exact-SHA review/deploy gate.
+
+Tasks:
+
+- Add unit/property tests for replay, byte math, slot math, replacements, idempotency and reservation races.
+- Add disposable-Postgres tests for scope, quota, concurrent partners, crashes and cleanup.
+- Add decoder corpus tests and fuzz malformed headers/dimensions.
+- Add responsive/Axe/browser tests at 320, 375, 390 and desktop widths; include 200% text, keyboard, reduced motion and touch.
+- Benchmark a 100-photo 1 MB wall and representative upgraded wall on supported iOS Safari and Android Chrome.
+- Instrument counts, timing and typed errors only; no URLs, captions, keys or photo content.
+- Put preview wall, zoom tier, conversion, link import and public sharing behind separate fail-closed flags.
+- Build/deploy from a clean exact-SHA worktree only. Validate migration rollback, storage reconciliation, Caddy policy and hosted tenant isolation before expanding rollout.
+
+Acceptance:
+
+- relevant focused tests, all Wedding tests, typecheck, production build, line budgets, Rust checks and migration catalog pass;
+- no new file exceeds the repository line budget;
+- staged failure injection leaves no orphaned visible records or stuck reservations;
+- rollout evidence reports the exact supported formats and security stage rather than future intent.
+
+14. Required scenario suite
+
+- Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.
+- A preview-only photo opens soft with a clear upgrade/re-select path.
+- An upgraded user replaces one preview with a 30 MP source; result is at most 24 MP and 10 MB while card/order/caption stay unchanged.
+- Existing non-wall usage leaves 865 MB; UI initially offers no more than 86 conservative zoom slots.
+- Existing usage already exceeds 1 GB; no new upload is accepted and no existing object is removed.
+- Two partners upload concurrently at the final slot/byte boundary; one valid commit wins and the other gets a refreshable capacity result.
+- CR3 passes only if its tested decoder capability is active; an unsupported CR3 variant receives a JPEG/TIFF export fallback.
+- A direct URL redirects to a private/metadata address and is blocked before any response body reaches the converter.
+- A revoked partner cannot arrange, replace, import or share.
+- Stage A cannot create a public link. Stage B shares only explicitly selected photos and selected quality variants.
+
+15. Terra handoff guidance
+
+Terra can implement this plan. Give it one task/phase at a time on a new task branch based on the latest committed Wedding line, with the spec and this document in context. PW-02, PW-04, PW-05 and most of PW-06 are especially suitable implementation slices.
+
+Do not ask one uninterrupted Terra run to decide and ship billing, RAW conversion, SSRF fetching and E2EE sharing together. Require an independent review before closing:
+
+- PW-01 commercial quota and downgrade policy;
+- PW-03 database reservation/concurrency contract;
+- PW-07 native/RAW decoder sandbox and dependency licences;
+- PW-08 SSRF/network boundary;
+- PW-09 cryptography, key lifecycle, CSP and revocation;
+- PW-10 Oracle production release.
+
+Terra should update `.agent/TASKS.yaml`, `.agent/DECISIONS.md` and `.agent/HANDOFF.md`, keep rollout flags off by default, and report unresolved gates rather than marking a partially wired feature complete.
+

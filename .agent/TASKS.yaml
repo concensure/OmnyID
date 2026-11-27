@@ -6095,3 +6095,30 @@ tasks:
       - separated enquiry, hold, quotation, booking and payment evidence state; defined obvious mobile/desktop navigation, authority boundaries, security, accessibility, AI limits and dark rollout gates
       - produced a dependency-ordered WED-275 through WED-284 task plan with reuse-first slices, scenario coverage, verification after each slice and new-file line limits; mirrored both documents to the exact requested root Documents path
       - documentation validation passes: both new files are below 1000 lines, root/worktree content matches after newline normalization and git diff --check passes for the scoped changes
+  - id: WED-425
+    title: Specify the account-scoped Wedding Photo Wall and implementation plan
+    status: complete
+    owner: codex
+    branch: agent/codex/WED-425
+    depends_on:
+      - WED-413
+      - WED-424
+    files:
+      - Documents/design/wedding planner/photo wall/photo wall spec.md
+      - Documents/design/wedding planner/photo wall/photo wall tasks.md
+      - .agent/TASKS.yaml
+      - .agent/DECISIONS.md
+      - .agent/HANDOFF.md
+    acceptance:
+      - the specification defines a 1,000,000-byte default preview wall for up to 100 photos and a 1,000,000,000-byte upgrade with at most 10,000,000 bytes and 24 megapixels per zoom rendition
+      - account-wide existing usage always reduces new Photo Wall capacity and no unrelated user data is deleted, resized or displaced
+      - preview, zoom rendition and exact original are separate truthful quality states, including the requirement to re-select a source when a preview is upgraded later
+      - local and link import disclose a capability-driven format matrix covering common browser images, HEIC/HEIF, TIFF/DNG and best-effort tested camera RAW families with bounded conversion and actionable fallback
+      - the task plan extends Wedding scope, AFP, SeaweedFS, quota and navigation paths without a parallel system and includes atomic reservations, SSRF, decoder, E2EE, accessibility and rollout gates
+      - Terra suitability and the phases requiring independent billing, database, decoder, network and cryptography review are explicit
+    progress:
+      - created from the latest WED-424 Oracle release-record SHA c00ff823dd9f3db2ed6cba30138c7a5aa96ed94f rather than the dirty primary checkout
+      - inspected runtime quota, file-ledger, Wedding scope, partner, navigation, RSVP public-projection and image-preparation contracts before updating the previously untracked draft
+      - identified that current account quotas are 50 MiB/100 MiB and general uploads declare encryption.scheme none, so the 1 GB entitlement and E2EE public sharing are explicit implementation gates rather than UI promises
+      - produced dependency-ordered PW-01 through PW-10 tasks and a scenario suite suitable for bounded Terra implementation
+      - documentation checks pass with both files below 1000 lines and git diff --check clean

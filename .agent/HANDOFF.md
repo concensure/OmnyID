@@ -13476,6 +13476,39 @@ ten services remain active. Rollback is retained under
 Full evidence is in
 `Documents/verification/WED-418-private-seating-extensions-release.md`. Nothing was
 uploaded to GitHub.
+
+## WED-425 Photo Wall specification and task plan (2026-11-28)
+
+Worktree `C:/temp/wt/omnyid-wed425`, branch `agent/codex/WED-425`, starts
+from the latest WED-424 Oracle release-record SHA
+`c00ff823dd9f3db2ed6cba30138c7a5aa96ed94f`. The original Photo Wall draft
+existed only as an untracked file in the dirty primary checkout; it was brought
+onto this clean lineage and reconciled with current source.
+
+The updated specification defines up to 100 soft previews in a decimal 1 MB
+Photo Wall allocation, an optional decimal 1 GB allocation, and zoom renditions
+bounded to 10 MB and 24 MP without upscaling smaller sources. Existing account
+usage reduces capacity; the UI must show the admissible count and must never
+displace existing data. Preview, zoom and exact-original states are kept
+separate, so a later quality upgrade requires source re-selection.
+
+The companion plan contains PW-01 through PW-10: product/security gates, AFP
+contracts, atomic dual-quota reservations, preview wall, arrangement/replacement,
+zoom tier, capability-driven HEIC/TIFF/DNG/RAW conversion, hardened link import,
+E2EE sharing and rollout. It maps to current Wedding scope, private AFP, file
+ledger, SeaweedFS, billing, RSVP projection and navigation paths instead of
+creating a parallel system.
+
+Important blockers are explicit: runtime account quotas are currently 50 MiB and
+100 MiB, and general uploads declare `encryption.scheme: none`. The 1 GB product
+entitlement and encrypted public sharing therefore require implementation and
+review before they can be promised. Terra can implement bounded phases, with
+independent review required for billing, reservation concurrency, native
+decoders, SSRF fetching, cryptography and Oracle release.
+
+Validation: both documents are below 1000 lines and `git diff --check` passes.
+No application code, database, provider, deployment or GitHub action was
+performed.
 ## WED-424 broader Wedding mobile hardening (complete, 2026-11-27)
 
 Development is on `agent/codex/WED-424` in `C:/temp/wt/omnyid-wed424`, based on

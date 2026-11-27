@@ -5038,3 +5038,27 @@ labelled vertical records. The planner shell clips lateral page movement. The
 seating canvas remains a bounded spatial drag/pan surface, but it cannot make the
 browser page move sideways. Desktop comparison tables retain their existing
 wide layout.
+
+## 2026-11-28 — Photo Wall quality and quota are explicit nested authorities (WED-425)
+
+The Wedding Photo Wall extends the existing account-scoped Wedding ledger and
+private media path. AFP is canonical for wall identity, order, captions, active
+variants and grants; binary media remains outside the ledger. A default wall has
+a decimal 1,000,000-byte sub-allocation and at most 100 deliberately soft
+previews. The proposed upgrade has a decimal 1,000,000,000-byte sub-allocation,
+with each zoom rendition at most 10,000,000 bytes and 24 megapixels. Images
+smaller than 24 MP are not upscaled.
+
+Photo Wall capacity is nested inside server-authoritative account capacity.
+Existing non-wall usage and active reservations reduce what can be added, and
+no unrelated object is evicted or recompressed. The current runtime's 50 MiB
+free-like and 100 MiB paid limits cannot support the 1 GB promise, so a reviewed
+billing/entitlement migration is a release prerequisite.
+
+A preview, zoom rendition and exact original are distinct quality authorities.
+A 1 MB preview cannot later be expanded into 24 MP; upgrading it requires the
+source to be re-selected or re-imported while retaining the stable photo ID and
+arrangement. Current general uploads declare `encryption.scheme: none`; private
+access-controlled storage must not be called E2EE. Public Photo Wall sharing
+remains unavailable until an audited client-encryption and scoped-key-envelope
+path passes its own gate.
