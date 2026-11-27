@@ -323,4 +323,3 @@ Do not ask one uninterrupted Terra run to decide and ship billing, RAW conversio
 - PW-10 Oracle production release.
 
 Terra should update `.agent/TASKS.yaml`, `.agent/DECISIONS.md` and `.agent/HANDOFF.md`, keep rollout flags off by default, and report unresolved gates rather than marking a partially wired feature complete.
-

@@ -13508,7 +13508,8 @@ decoders, SSRF fetching, cryptography and Oracle release.
 
 Validation: both documents are below 1000 lines and `git diff --check` passes.
 No application code, database, provider, deployment or GitHub action was
-performed.
+performed. The frozen documentation implementation is
+`7d386d284b36726f8f528e07049431eb382cc53f`.
 ## WED-424 broader Wedding mobile hardening (complete, 2026-11-27)
 
 Development is on `agent/codex/WED-424` in `C:/temp/wt/omnyid-wed424`, based on
