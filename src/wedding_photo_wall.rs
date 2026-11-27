@@ -353,7 +353,7 @@ impl ReplayState {
         Ok(())
     }
 
-    fn projection(mut self) -> Result<PhotoWallProjection, ReplayError> {
+    fn projection(self) -> Result<PhotoWallProjection, ReplayError> {
         let scope = self.scope.ok_or(ReplayError::WallMissing)?;
         let wall_id = self.wall_id.ok_or(ReplayError::WallMissing)?;
         let mut chapters: Vec<_> = self.chapters.into_values().collect();
