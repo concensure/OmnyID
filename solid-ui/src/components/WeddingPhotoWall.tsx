@@ -1,0 +1,248 @@
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+
+import {
+  appendPhotoWallEvent,
+  getAccountStorageRemaining,
+  getPhotoWall,
+  uploadPhotoWallPreview,
+  type PhotoWallProjection,
+  type PhotoWallResponse,
+} from "@/lib/photoWallApi";
+
+const PREVIEW_BYTES = 1_000_000;
+const MAX_PHOTOS = 100;
+const DIRECT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+
+type ImportStatus = "preparing" | "ready" | "uploading" | "saving" | "saved" | "failed";
+type ImportJob = {
+  id: string;
+  originalName: string;
+  preview: File;
+  width: number;
+  height: number;
+  attachmentId?: string;
+  status: ImportStatus;
+  error?: string;
+};
+type WorkerResult = { blob?: Blob; width?: number; height?: number; error?: string };
+
+function randomId(prefix: string): string {
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+}
+
+function readableBytes(bytes: number): string {
+  return bytes < 1_000 ? `${bytes} B` : `${(bytes / 1_000).toFixed(bytes < 10_000 ? 1 : 0)} kB`;
+}
+
+function displayName(fileName: string): string {
+  return fileName.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim() || "Wedding memory";
+}
+
+function supportedSource(file: File): boolean {
+  return DIRECT_IMAGE_TYPES.has(file.type.toLowerCase());
+}
+
+function workerPreview(file: File, targetBytes: number): Promise<{ preview: File; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("../workers/photoWallPreviewWorker.ts", import.meta.url), { type: "module" });
+    const id = randomId("preview");
+    const finish = () => worker.terminate();
+    worker.onerror = () => {
+      finish();
+      reject(new Error("Photo preparation could not start in this browser."));
+    };
+    worker.onmessage = (event: MessageEvent<WorkerResult & { id: string }>) => {
+      if (event.data.id !== id) return;
+      finish();
+      if (event.data.error || !event.data.blob || !event.data.width || !event.data.height) {
+        reject(new Error(event.data.error || "Photo preparation failed."));
+        return;
+      }
+      const preview = new File([event.data.blob], `${displayName(file.name)}.webp`, {
+        type: event.data.blob.type || "image/webp",
+      });
+      resolve({ preview, width: event.data.width, height: event.data.height });
+    };
+    worker.postMessage({ id, file, targetBytes: Math.max(1_500, targetBytes) });
+  });
+}
+
+export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspaceId: string }) {
+  let input: HTMLInputElement | undefined;
+  let importEpoch = 0;
+  const [response, setResponse] = createSignal<PhotoWallResponse | null>(null);
+  const [loading, setLoading] = createSignal(true);
+  const [notice, setNotice] = createSignal<string | null>(null);
+  const [jobs, setJobs] = createSignal<ImportJob[]>([]);
+  const [accountRemainingBytes, setAccountRemainingBytes] = createSignal<number | null>(null);
+  const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
+  const wall = (): PhotoWallProjection | null => response()?.wall ?? null;
+  const usedBytes = () => wall()?.photos.reduce((total, photo) => total + photo.active_variant.charged_bytes, 0) ?? 0;
+  const remainingBytes = () => Math.max(0, PREVIEW_BYTES - usedBytes());
+  const remainingSlots = () => Math.max(0, MAX_PHOTOS - (wall()?.photos.length ?? 0));
+
+  async function refresh() {
+    setLoading(true);
+    try {
+      setResponse(await getPhotoWall(scope()));
+      void getAccountStorageRemaining().then(setAccountRemainingBytes).catch(() => setAccountRemainingBytes(null));
+      setNotice(null);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Photo Wall could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  onMount(() => { void refresh(); });
+  onCleanup(() => { importEpoch += 1; });
+
+  async function ensureWall() {
+    let current = wall();
+    if (!current) {
+      const wallId = randomId("wall");
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: 0,
+        idempotencyKey: `wall:${wallId}`,
+        kind: { kind: "wall_created", wall_id: wallId, title: "Memories" },
+      }));
+      current = wall();
+    }
+    if (!current?.chapters.length) {
+      const chapterId = randomId("chapter");
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: current?.revision ?? 0,
+        idempotencyKey: `chapter:${chapterId}`,
+        kind: { kind: "chapter_created", chapter_id: chapterId, title: "All memories", position: 0 },
+      }));
+    }
+  }
+
+  async function prepareOne(file: File, targetBytes: number, epoch: number): Promise<ImportJob> {
+    const prepared = await workerPreview(file, targetBytes);
+    if (epoch !== importEpoch) throw new Error("Import cancelled.");
+    return {
+      id: randomId("photo"), originalName: file.name, preview: prepared.preview,
+      width: prepared.width, height: prepared.height, status: "ready",
+    };
+  }
+
+  function updateJob(id: string, change: Partial<ImportJob>) {
+    setJobs((current) => current.map((job) => job.id === id ? { ...job, ...change } : job));
+  }
+
+  async function commitJob(id: string) {
+    const job = jobs().find((entry) => entry.id === id);
+    const currentWall = wall();
+    if (!job || !currentWall) return;
+    try {
+      let attachmentId = job.attachmentId;
+      if (!attachmentId) {
+        updateJob(id, { status: "uploading", error: undefined });
+        const uploaded = await uploadPhotoWallPreview(job.preview);
+        attachmentId = uploaded.attachmentId;
+        setAccountRemainingBytes(uploaded.accountRemainingBytes);
+        updateJob(id, { attachmentId, status: "saving" });
+      } else {
+        updateJob(id, { status: "saving", error: undefined });
+      }
+      const chapterId = wall()?.chapters[0]?.chapter_id;
+      if (!chapterId) throw new Error("The Photo Wall needs a refresh before this preview can be saved.");
+      const saved = await appendPhotoWallEvent(scope(), {
+        expectedRevision: wall()?.revision ?? currentWall.revision,
+        idempotencyKey: `photo:${id}`,
+        kind: {
+          kind: "photo_committed",
+          photo: {
+            photo_id: id,
+            chapter_id: chapterId,
+            caption: "",
+            alt_text: displayName(job.originalName),
+            variant: {
+              object_ref: attachmentId,
+              charged_bytes: job.preview.size,
+              width: job.width,
+              height: job.height,
+              format: job.preview.type || "image/webp",
+              quality: "preview",
+            },
+          },
+        },
+      });
+      setResponse(saved);
+      updateJob(id, { status: "saved" });
+    } catch (error) {
+      updateJob(id, { status: "failed", error: error instanceof Error ? error.message : "Preview could not be saved." });
+    }
+  }
+
+  async function importFiles(fileList: FileList | File[]) {
+    const epoch = ++importEpoch;
+    const incoming = Array.from(fileList).slice(0, remainingSlots());
+    const unsupported = incoming.filter((file) => !supportedSource(file));
+    const accepted = incoming.filter(supportedSource);
+    if (!accepted.length) {
+      setNotice("Choose JPEG, PNG, WebP or AVIF photos. Each unsupported file was left untouched.");
+      return;
+    }
+    try {
+      await ensureWall();
+      const targetBytes = Math.floor(remainingBytes() / accepted.length);
+      const prepared: ImportJob[] = [];
+      for (let index = 0; index < accepted.length; index += 2) {
+        const pair = accepted.slice(index, index + 2);
+        const results = await Promise.all(pair.map((file) => prepareOne(file, targetBytes, epoch)));
+        prepared.push(...results);
+      }
+      if (epoch !== importEpoch) return;
+      setJobs((current) => [...current, ...prepared]);
+      for (const job of prepared) {
+        if (epoch !== importEpoch) return;
+        await commitJob(job.id);
+      }
+      setNotice(`${prepared.length} preview${prepared.length === 1 ? "" : "s"} prepared. ${unsupported.length ? `${unsupported.length} unsupported file${unsupported.length === 1 ? " was" : "s were"} skipped.` : ""}`);
+    } catch (error) {
+      if (epoch === importEpoch) setNotice(error instanceof Error ? error.message : "Photo import could not start.");
+    }
+  }
+
+  return (
+    <section class="rounded-[24px] border border-rose-100 bg-rose-50/60 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none" aria-labelledby="photo-wall-title">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-rose-900/65">Memories</p>
+          <h3 id="photo-wall-title" class="mt-1 text-lg font-semibold text-rose-950">Photo Wall</h3>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 preview photos in 1 MB. Previews are intentionally soft; add zoom quality later by re-selecting the original photo.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
+          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
+        </div>
+      </div>
+      <input ref={input} class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of 1 MB previews</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
+      </div>
+      <Show when={notice()}>{(message) => <p class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status">{message()}</p>}</Show>
+      <Show when={loading()}><p class="mt-4 text-sm text-rose-950/70" role="status">Loading private Photo Wall…</p></Show>
+      <Show when={!loading() && !wall()?.photos.length}><div class="mt-4 rounded-2xl border border-dashed border-rose-200 bg-white/70 p-5 text-sm leading-6 text-rose-950/75">Your Photo Wall is private and empty. Add a few favourite moments; the preview-only wall keeps browsing fast and gentle on mobile.</div></Show>
+      <Show when={wall()?.photos.length}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
+        <For each={wall()?.photos}>{(photo) => <figure class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
+          <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
+            <img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" />
+          </Show>
+          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">Preview quality</figcaption>
+        </figure>}</For>
+      </div></Show>
+      <Show when={jobs().some((job) => job.status !== "saved")}><ul class="mt-4 space-y-2" aria-label="Photo import progress">
+        <For each={jobs().filter((job) => job.status !== "saved")}>{(job) => <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">
+          <span class="min-w-0 truncate">{job.originalName} · {job.status}</span>
+          <Show when={job.status === "failed"}><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => void commitJob(job.id)}>Retry</button></Show>
+          <Show when={job.error}><span class="w-full text-xs text-rose-800/80">{job.error}</span></Show>
+        </li>}</For>
+      </ul></Show>
+    </section>
+  );
+}

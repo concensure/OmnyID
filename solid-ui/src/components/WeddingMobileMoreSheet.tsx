@@ -27,6 +27,7 @@ export function WeddingMobileMoreSheet(props: {
     ] },
     { label: "Files", items: [
       { label: "Documents", icon: "table-cells", menu: "documents" },
+      { label: "Memories", icon: "camera", menu: "memories" },
     ] },
   ];
 

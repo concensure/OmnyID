@@ -5084,3 +5084,19 @@ accounting. A downgrade or over-quota state is read/export-only; it blocks new
 writes and never deletes, recompresses, or replaces committed wall or unrelated
 account files. The entitlement migration is additive and its rollback disables
 new reservations/features while retaining committed content.
+
+## 2026-11-28 — Preview attachments are purpose-bound before AFP reference (WED-425 PW-04)
+
+The Stage-A Photo Wall uses the existing authenticated private attachment ledger for
+preview objects, but a wall event can name only an attachment whose storing AFP
+message has `upload_purpose: wedding_photo_wall_preview`. The resolver rechecks that
+purpose, exact charged bytes and an allowed image MIME before returning a fresh
+signed attachment URL after Wedding-scope authorisation. AFP continues to retain an
+opaque attachment ID only; URLs, storage keys, bytes and source metadata remain out
+of the wall stream. This is a private server-readable boundary, not a public link or
+an E2EE claim.
+
+The generic attachment write and the operational PW-03 reservation finalisation are
+not yet one transaction/crash-recovery workflow. PW-04 therefore remains in progress
+and cannot be released or described as atomic until that integration is implemented
+and tested.

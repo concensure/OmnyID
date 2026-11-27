@@ -96,6 +96,31 @@ impl Db {
         row.map(stored_attachment_from_row).transpose()
     }
 
+    /// Resolves only a preview that entered through the bounded Photo Wall
+    /// import path.  A wall event must not be able to turn an arbitrary
+    /// account attachment into a gallery item merely by naming its ID.
+    pub async fn private_photo_wall_preview_attachment(
+        &self,
+        owner_user_id: &str,
+        attachment_id: &str,
+    ) -> Result<Option<StoredMessageAttachment>, sqlx::Error> {
+        self.ensure_user_private_schema(owner_user_id).await?;
+        let attachments = tenant_attachments_table(owner_user_id);
+        let messages = tenant_messages_table(owner_user_id);
+        let row = sqlx::query(&format!(
+            r#"SELECT a.id, a.name, a.mime_type, a.size_bytes, a.storage, a.sha256
+               FROM {attachments} a
+               JOIN {messages} m ON m.id = a.message_id
+               WHERE a.id = $1
+                 AND m.metadata->>'upload_purpose' = 'wedding_photo_wall_preview'
+               LIMIT 1"#,
+        ))
+        .bind(attachment_id)
+        .fetch_optional(&self.pool)
+        .await?;
+        row.map(stored_attachment_from_row).transpose()
+    }
+
     pub async fn stored_message_attachments_for_account_deletion(
         &self,
         owner_user_id: &str,

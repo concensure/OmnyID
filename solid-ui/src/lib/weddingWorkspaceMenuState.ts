@@ -17,6 +17,7 @@ export type WeddingWorkspaceMenuId =
   | "budget"
   | "guests"
   | "inspiration"
+  | "memories"
   | "seating"
   | "helpers"
   | "response_queue"
@@ -33,6 +34,7 @@ const WEDDING_WORKSPACE_MENU_IDS: readonly WeddingWorkspaceMenuId[] = [
   "budget",
   "guests",
   "inspiration",
+  "memories",
   "seating",
   "helpers",
   "response_queue",

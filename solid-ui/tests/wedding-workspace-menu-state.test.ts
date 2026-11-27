@@ -52,6 +52,7 @@ test("isWeddingWorkspaceMenuId accepts only known menu ids", () => {
   assert.equal(isWeddingWorkspaceMenuId("vision"), true);
   assert.equal(isWeddingWorkspaceMenuId("documents"), true);
   assert.equal(isWeddingWorkspaceMenuId("inspiration"), true);
+  assert.equal(isWeddingWorkspaceMenuId("memories"), true);
   assert.equal(isWeddingWorkspaceMenuId("helpers"), true);
   assert.equal(isWeddingWorkspaceMenuId("advanced"), true);
   assert.equal(isWeddingWorkspaceMenuId("not-a-menu"), false);
@@ -111,6 +112,7 @@ test("loadWeddingWorkspaceMenuFromUrl accepts query or hash tabs", () => {
   assert.equal(loadWeddingWorkspaceMenuFromUrl("?weddingMenu=documents"), "documents");
   assert.equal(loadWeddingWorkspaceMenuFromUrl("?weddingMenu=helpers"), "helpers");
   assert.equal(loadWeddingWorkspaceMenuFromUrl("?weddingMenu=inspiration"), "plan");
+  assert.equal(loadWeddingWorkspaceMenuFromUrl("?weddingMenu=memories"), "memories");
   assert.equal(loadWeddingWorkspaceMenuFromUrl("", "#weddingMenu=timeline"), "timeline");
   assert.equal(loadWeddingWorkspaceMenuFromUrl("?weddingMenu=bad"), null);
 });

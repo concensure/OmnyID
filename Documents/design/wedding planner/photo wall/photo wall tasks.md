@@ -168,7 +168,7 @@ Acceptance:
 
 7. PW-04 — Deliver the 1 MB preview wall vertical slice
 
-Status: blocked on PW-02 and PW-03
+Status: in progress (preview UI and private delivery checkpoint committed; atomic reservation finalisation remains)
 Terra suitability: yes.
 
 Tasks:
@@ -192,6 +192,16 @@ Acceptance:
 - corrupt, unsupported and pixel-bomb fixtures fail independently;
 - reload and a second device show the AFP-projected wall;
 - no ordinary mobile page horizontal overflow is introduced.
+
+Implementation checkpoint: the Wedding **Memories** destination now prepares JPEG,
+PNG, WebP and runtime-decodable AVIF sources in a dedicated worker. It orients and
+re-encodes them as bounded, EXIF-free previews, does not upscale, limits preparation
+to two at a time, and stores a per-file retry state. Only a persisted attachment
+marked `wedding_photo_wall_preview` may be referenced by a preview AFP event. GET
+rebuilds fresh signed media URLs only after authenticating and resolving the Wedding
+scope; the opaque attachment identity remains the only media reference in AFP.
+This checkpoint still needs the PW-03 reservation lifecycle joined to object
+persistence before the phase can claim crash-safe, multi-device atomic admission.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 

@@ -13592,7 +13592,7 @@ The Rust test binary still fails before executing tests with Windows rustc
 `STATUS_ACCESS_VIOLATION`; no test assertion failed. Next: PW-04 authenticated
 preview upload/API and Wedding surface.
 
-## WED-425 Photo Wall PW-04 API foundation (in progress, 2026-11-28)
+## WED-425 Photo Wall PW-04 preview UI checkpoint (in progress, 2026-11-28)
 
 The uncommitted PW-04 foundation adds `/wedding/photo-wall`. Both GET and POST
 authenticate, resolve the existing `resolve_wedding_scope` authority, select only
@@ -13601,8 +13601,23 @@ through the pure replay contract before append. The endpoint contains no binary
 media, source links, keys, or public sharing capability; its response truthfully
 states that the current storage is private and sharing is unavailable.
 
-This is deliberately not yet marked PW-04 complete: the adaptive preview worker,
-private media delivery, per-file import/retry state and visible Wedding Memories
-surface still need to consume the route. Cargo's original target directory remains
-stuck behind an unrelated stale build lock following the earlier Windows rustc
-access violation; source formatting and `git diff --check` are clean.
+The authenticated route now accepts only a persisted `wedding_photo_wall_preview`
+attachment for a preview `PhotoCommitted` event, checks exact charged bytes and
+allowed image MIME, keeps the opaque attachment ID out of public surfaces, and
+returns a fresh signed private media URL only after Wedding-scope authorisation.
+The responsive Wedding **Memories** destination is available from desktop and both
+mobile menus. Its dedicated worker uses `createImageBitmap` orientation handling and
+canvas re-encoding to strip source EXIF/GPS, preserve aspect ratio without upscaling,
+adaptively fit each batch into the remaining 1 MB wall budget, and fall back to a
+small deliberately soft colour preview. Imports prepare two at a time, retain
+per-file retry state after a successful object upload, and label all visible media
+as Preview quality. It displays empty, loading, partial-failure and over-capacity
+states plus current wall and account remaining storage.
+
+This is deliberately not yet PW-04 complete: generic private attachment persistence
+currently enforces account quota, but it does not finalise the PW-03 reservation in
+the same crash-safe workflow. The 100-photo fixture, atomic reservation/object
+integration, and browser coverage remain before the phase can close. `npm run
+typecheck`, the focused Wedding menu test, line-budget test, `git diff --check`,
+`rustfmt --edition 2024` on changed Rust files and isolated-target `cargo check
+--lib` pass. No Oracle deployment has occurred.

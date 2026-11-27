@@ -1,0 +1,96 @@
+import { API_BASE, apiFetch, sessionBearerToken } from "@/lib/api";
+
+export type PhotoWallMedia = { url: string; mime_type: string };
+export type PhotoWallVariant = {
+  object_ref: string;
+  charged_bytes: number;
+  width: number;
+  height: number;
+  format: string;
+  quality: "preview" | "zoom";
+};
+export type PhotoWallPhoto = {
+  photo_id: string;
+  chapter_id: string;
+  position: number;
+  caption: string;
+  alt_text: string;
+  active_variant: PhotoWallVariant;
+};
+export type PhotoWallProjection = {
+  wall_id: string;
+  title: string;
+  revision: number;
+  chapters: Array<{ chapter_id: string; title: string; position: number }>;
+  photos: PhotoWallPhoto[];
+};
+export type PhotoWallResponse = {
+  wall: PhotoWallProjection | null;
+  media: Record<string, PhotoWallMedia>;
+  sharing_available: boolean;
+  storage_disclosure: string;
+};
+
+type WallScope = { weddingPlanId: string; responseWorkspaceId: string };
+
+function scopeQuery(scope: WallScope): string {
+  return `wedding_plan_id=${encodeURIComponent(scope.weddingPlanId)}&response_workspace_id=${encodeURIComponent(scope.responseWorkspaceId)}`;
+}
+
+export function getPhotoWall(scope: WallScope): Promise<PhotoWallResponse> {
+  return apiFetch<PhotoWallResponse>(`/wedding/photo-wall?${scopeQuery(scope)}`);
+}
+
+export async function getAccountStorageRemaining(): Promise<number | null> {
+  const status = await apiFetch<{ storage_remaining_bytes?: unknown }>("/billing/status");
+  return typeof status.storage_remaining_bytes === "number" ? Math.max(0, status.storage_remaining_bytes) : null;
+}
+
+export function appendPhotoWallEvent(scope: WallScope, input: {
+  expectedRevision: number;
+  idempotencyKey: string;
+  kind: Record<string, unknown>;
+}): Promise<PhotoWallResponse> {
+  return apiFetch<PhotoWallResponse>("/wedding/photo-wall", {
+    method: "POST",
+    bodyJson: {
+      wedding_plan_id: scope.weddingPlanId,
+      response_workspace_id: scope.responseWorkspaceId,
+      expected_revision: input.expectedRevision,
+      idempotency_key: input.idempotencyKey,
+      kind: input.kind,
+    },
+  });
+}
+
+export async function uploadPhotoWallPreview(file: File): Promise<{
+  attachmentId: string;
+  sizeBytes: number;
+  accountRemainingBytes: number | null;
+}> {
+  const form = new FormData();
+  form.append("purpose", "wedding_photo_wall_preview");
+  form.append("file", file, file.name);
+  const headers = new Headers();
+  const token = sessionBearerToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API_BASE}/api/files/upload`, {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: form,
+  });
+  const text = await response.text();
+  let value: Record<string, unknown> | null = null;
+  try { value = text ? JSON.parse(text) as Record<string, unknown> : null; } catch { value = null; }
+  if (!response.ok || !value || typeof value.attachment_id !== "string" || typeof value.size_bytes !== "number") {
+    throw new Error((typeof value?.error === "string" && value.error) || text || "Preview upload could not be completed.");
+  }
+  return {
+    attachmentId: value.attachment_id,
+    sizeBytes: value.size_bytes,
+    accountRemainingBytes: typeof value.storage_quota_bytes === "number" && typeof value.storage_used_bytes === "number"
+      ? Math.max(0, value.storage_quota_bytes - value.storage_used_bytes)
+      : null,
+  };
+}

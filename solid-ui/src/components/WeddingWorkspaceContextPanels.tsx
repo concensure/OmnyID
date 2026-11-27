@@ -30,6 +30,7 @@ import { WeddingHomeOverviewGrid } from "@/components/WeddingHomeOverviewGrid";
 import { WeddingImportantDetailsPanel } from "@/components/WeddingImportantDetailsPanel";
 import { WeddingInspirationPanel } from "@/components/WeddingInspirationPanel";
 import { WeddingMealChoiceCataloguePanel } from "@/components/WeddingMealChoiceCataloguePanel";
+import { WeddingPhotoWall } from "@/components/WeddingPhotoWall";
 import { WeddingNextStepCard } from "@/components/WeddingNextStepCard";
 import { WeddingPlanningTasksPanel } from "@/components/WeddingPlanningTasksPanel";
 import { WeddingPeopleHub } from "@/components/WeddingPeopleHub";
@@ -492,6 +493,13 @@ export function WeddingWorkspaceContextPanels(props: {
           onRefreshWorkspace={props.onRefreshWorkspace}
           metadata={props.state.workspace.metadata}
           contactUserId={props.contactUserId}
+        />
+      </Show>
+
+      <Show when={activeMenu() === "memories"}>
+        <WeddingPhotoWall
+          weddingPlanId={props.state.workspace.metadata.weddingPlanId}
+          responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId}
         />
       </Show>
 

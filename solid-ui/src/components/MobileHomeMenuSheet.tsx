@@ -40,7 +40,7 @@ const WEDDING_MENU: WeddingMenuDestination[] = [
   { id: "home", label: "Live vendor research", sectionId: "vendor_search", mode: "overview" },
   { id: "people", label: "People" }, { id: "plan", label: "Plan" },
   { id: "budget", label: "Budget" }, { id: "documents", label: "Documents" },
-  { id: "inspiration", label: "Inspiration" }, { id: "timeline", label: "Timeline" },
+  { id: "memories", label: "Memories" }, { id: "inspiration", label: "Inspiration" }, { id: "timeline", label: "Timeline" },
 ];
 
 export function MobileHomeMenuSheet(props: {

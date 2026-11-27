@@ -15,17 +15,18 @@ use ulid::Ulid;
 use crate::{
     message::AFPMessage,
     wedding_photo_wall::{
-        CommandMeta, PHOTO_WALL_SCHEMA_VERSION, PhotoWallEvent, PhotoWallEventKind, PhotoWallScope,
-        replay_photo_wall,
+        CommandMeta, PHOTO_WALL_SCHEMA_VERSION, PhotoWallEvent, PhotoWallEventKind,
+        PhotoWallProjection, PhotoWallScope, QualityAuthority, replay_photo_wall,
     },
 };
 
 use super::{
-    AppState, auth::authenticated_user, proto_to_app, status_to_http, store_private_app_message,
-    wedding_scope::resolve_wedding_scope,
+    AppState, auth::authenticated_user, file_upload_routes::build_download_url, proto_to_app,
+    status_to_http, store_private_app_message, wedding_scope::resolve_wedding_scope,
 };
 
 const WALL_TAG: &str = "wedding_photo_wall";
+const PREVIEW_WALL_BYTES: u64 = 1_000_000;
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/photo-wall", get(get_wall).post(append_event))
@@ -93,21 +94,87 @@ async fn scoped_events(
         .collect())
 }
 
-fn response(events: &[PhotoWallEvent]) -> Result<Value, (StatusCode, String)> {
+fn replay(events: &[PhotoWallEvent]) -> Result<Option<PhotoWallProjection>, (StatusCode, String)> {
     if events.is_empty() {
-        return Ok(
-            json!({"wall": Value::Null, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
-        );
+        return Ok(None);
     }
-    let wall = replay_photo_wall(events).map_err(|_| {
+    replay_photo_wall(events).map(Some).map_err(|_| {
         (
             StatusCode::CONFLICT,
             "Photo Wall needs a refresh before it can be updated.".into(),
         )
-    })?;
+    })
+}
+
+async fn response(
+    state: &AppState,
+    scope: &super::wedding_scope::WeddingScope,
+    events: &[PhotoWallEvent],
+) -> Result<Value, (StatusCode, String)> {
+    let Some(wall) = replay(events)? else {
+        return Ok(
+            json!({"wall": Value::Null, "media": {}, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        );
+    };
+    let mut media = serde_json::Map::new();
+    for photo in &wall.photos {
+        let variant = &photo.active_variant;
+        let Some(attachment) = state
+            .db
+            .private_photo_wall_preview_attachment(&scope.owner_user_id, &variant.object_ref)
+            .await
+            .map_err(database_error)?
+        else {
+            continue;
+        };
+        if attachment.size_bytes != i64::try_from(variant.charged_bytes).unwrap_or(-1) {
+            continue;
+        }
+        let Ok(url) = build_download_url(
+            &attachment.id,
+            &attachment.storage_backend,
+            &attachment.storage_key,
+            &attachment.name,
+            &attachment.mime_type,
+        ) else {
+            continue;
+        };
+        media.insert(
+            photo.photo_id.clone(),
+            json!({"url": url, "mime_type": attachment.mime_type}),
+        );
+    }
     Ok(
-        json!({"wall": wall, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        json!({"wall": wall, "media": media, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
     )
+}
+
+async fn preview_command_is_persisted(
+    state: &AppState,
+    scope: &super::wedding_scope::WeddingScope,
+    kind: &PhotoWallEventKind,
+) -> Result<bool, (StatusCode, String)> {
+    let PhotoWallEventKind::PhotoCommitted { photo } = kind else {
+        return Ok(matches!(
+            kind,
+            PhotoWallEventKind::WallCreated { .. } | PhotoWallEventKind::ChapterCreated { .. }
+        ));
+    };
+    if photo.variant.quality != QualityAuthority::Preview {
+        return Ok(false);
+    }
+    let attachment = state
+        .db
+        .private_photo_wall_preview_attachment(&scope.owner_user_id, &photo.variant.object_ref)
+        .await
+        .map_err(database_error)?;
+    Ok(attachment.is_some_and(|item| {
+        item.size_bytes == i64::try_from(photo.variant.charged_bytes).unwrap_or(-1)
+            && matches!(
+                item.mime_type.as_str(),
+                "image/jpeg" | "image/png" | "image/webp" | "image/avif"
+            )
+    }))
 }
 
 async fn get_wall(
@@ -123,7 +190,8 @@ async fn get_wall(
         &query.response_workspace_id,
     )
     .await?;
-    Ok(Json(response(&scoped_events(&state, &scope).await?)?))
+    let events = scoped_events(&state, &scope).await?;
+    Ok(Json(response(&state, &scope, &events).await?))
 }
 
 async fn append_event(
@@ -144,7 +212,14 @@ async fn append_event(
         .iter()
         .any(|event| event.command.idempotency_key == command.idempotency_key)
     {
-        return Ok(Json(response(&existing)?));
+        return Ok(Json(response(&state, &scope, &existing).await?));
+    }
+    if !preview_command_is_persisted(&state, &scope, &command.kind).await? {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Photo Wall accepts only persisted preview imports while preview quality is active."
+                .into(),
+        ));
     }
     let sequence = existing
         .iter()
@@ -170,12 +245,26 @@ async fn append_event(
     };
     let mut check = existing.clone();
     check.push(event.clone());
-    replay_photo_wall(&check).map_err(|_| {
+    let projected = replay_photo_wall(&check).map_err(|_| {
         (
             StatusCode::CONFLICT,
             "This Photo Wall changed. Refresh and try again.".into(),
         )
     })?;
+    if projected
+        .photos
+        .iter()
+        .try_fold(0u64, |total, photo| {
+            total.checked_add(photo.active_variant.charged_bytes)
+        })
+        .is_none_or(|total| total > PREVIEW_WALL_BYTES)
+    {
+        return Err((
+            StatusCode::INSUFFICIENT_STORAGE,
+            "The 1 MB preview wall is full. Remove a preview or wait for the Photo Wall upgrade."
+                .into(),
+        ));
+    }
     let now = chrono::Utc::now().to_rfc3339();
     let message = AFPMessage {
         protocol: "afp-v1".into(),
@@ -216,5 +305,5 @@ async fn append_event(
     )
     .await
     .map_err(status_to_http)?;
-    Ok(Json(response(&check)?))
+    Ok(Json(response(&state, &scope, &check).await?))
 }
