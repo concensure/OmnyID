@@ -13659,7 +13659,7 @@ and the 100-photo fixture; no Oracle deployment occurred.
   100-photo Playwright fixture passes across 320px, 390px and desktop after these
   controls were added. No Oracle deployment occurred.
 
-  Current clean handoff: `C:/temp/wt/omnyid-wed425`, branch
+  PW-05 implementation checkpoint: `C:/temp/wt/omnyid-wed425`, branch
   `agent/codex/WED-425`, commit `a19692fef1f8cf7b66b7a73be02d14bf8778f7c4`.
   Next: extend the operational reservation ledger to make media replacement and
   removal byte/slot deltas crash-recoverable, then expose those media controls.
