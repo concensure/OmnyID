@@ -13594,6 +13594,9 @@ preview upload/API and Wedding surface.
 
 ## WED-425 Photo Wall PW-04 preview UI checkpoint (in progress, 2026-11-28)
 
+Checkpoint commit: `0c5066f437112d5dc1454089e528b8d18ce10e88` in
+`C:/temp/wt/omnyid-wed425` on `agent/codex/WED-425`.
+
 The uncommitted PW-04 foundation adds `/wedding/photo-wall`. Both GET and POST
 authenticate, resolve the existing `resolve_wedding_scope` authority, select only
 that owner/plan/workspace's private AFP events, and reject stale/replayed commands
