@@ -13649,3 +13649,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   chooser, now labelled `Choose photo previews`. This completes the local PW-04
   slice; it is not the requested production seed set, which remains deferred until
   all Photo Wall phases complete. No Oracle deployment occurred.
+
+  PW-05 arrangement checkpoint: the authenticated route now admits only the
+  zero-storage `ChapterRenamed`, `ArrangementCommitted`, and `PhotoTextUpdated`
+  commands in addition to PW-04 imports. The UI has an explicit edit mode with
+  chapter creation, destination selection, earlier/later controls, cover selection,
+  and caption/alt-text edits. Replacements and removals remain blocked until the
+  quota subsystem can settle their negative/positive byte deltas atomically. The
+  100-photo Playwright fixture passes across 320px, 390px and desktop after these
+  controls were added. No Oracle deployment occurred.

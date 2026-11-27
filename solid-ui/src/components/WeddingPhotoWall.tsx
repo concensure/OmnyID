@@ -75,6 +75,11 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [notice, setNotice] = createSignal<string | null>(null);
   const [jobs, setJobs] = createSignal<ImportJob[]>([]);
   const [accountRemainingBytes, setAccountRemainingBytes] = createSignal<number | null>(null);
+  const [editing, setEditing] = createSignal(false);
+  const [newChapterTitle, setNewChapterTitle] = createSignal("");
+  const [detailsPhotoId, setDetailsPhotoId] = createSignal<string | null>(null);
+  const [draftCaption, setDraftCaption] = createSignal("");
+  const [draftAltText, setDraftAltText] = createSignal("");
   const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
   const wall = (): PhotoWallProjection | null => response()?.wall ?? null;
   const usedBytes = () => wall()?.photos.reduce((total, photo) => total + photo.active_variant.charged_bytes, 0) ?? 0;
@@ -176,6 +181,72 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
   }
 
+  async function saveArrangement(moves: Array<{ photo_id: string; chapter_id: string; position: number }>, coverPhotoId = wall()?.cover_photo_id ?? null) {
+    const current = wall();
+    if (!current) return;
+    try {
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: current.revision,
+        idempotencyKey: randomId("arrangement"),
+        kind: { kind: "arrangement_committed", moves, cover_photo_id: coverPhotoId },
+      }));
+      setNotice("Photo Wall arrangement saved.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Photo Wall arrangement could not be saved.");
+    }
+  }
+
+  async function movePhoto(photoId: string, offset: -1 | 1) {
+    const current = wall();
+    const photo = current?.photos.find((item) => item.photo_id === photoId);
+    if (!current || !photo) return;
+    const inChapter = current.photos.filter((item) => item.chapter_id === photo.chapter_id).sort((a, b) => a.position - b.position);
+    const index = inChapter.findIndex((item) => item.photo_id === photoId);
+    const target = index + offset;
+    if (target < 0 || target >= inChapter.length) return;
+    [inChapter[index], inChapter[target]] = [inChapter[target], inChapter[index]];
+    await saveArrangement(inChapter.map((item, position) => ({ photo_id: item.photo_id, chapter_id: item.chapter_id, position })));
+  }
+
+  async function moveToChapter(photoId: string, chapterId: string) {
+    const current = wall();
+    if (!current || current.photos.find((item) => item.photo_id === photoId)?.chapter_id === chapterId) return;
+    await saveArrangement([{ photo_id: photoId, chapter_id: chapterId, position: current.photos.filter((item) => item.chapter_id === chapterId).length }]);
+  }
+
+  async function addChapter() {
+    const current = wall();
+    const title = newChapterTitle().trim();
+    if (!current || !title) return;
+    try {
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: current.revision,
+        idempotencyKey: randomId("chapter"),
+        kind: { kind: "chapter_created", chapter_id: randomId("chapter"), title, position: current.chapters.length },
+      }));
+      setNewChapterTitle("");
+      setNotice("Chapter added.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Chapter could not be added.");
+    }
+  }
+
+  async function saveDetails(photoId: string) {
+    const current = wall();
+    if (!current) return;
+    try {
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: current.revision,
+        idempotencyKey: randomId("photo-text"),
+        kind: { kind: "photo_text_updated", photo_id: photoId, caption: draftCaption(), alt_text: draftAltText() },
+      }));
+      setDetailsPhotoId(null);
+      setNotice("Photo details saved.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Photo details could not be saved.");
+    }
+  }
+
   async function importFiles(fileList: FileList | File[]) {
     const epoch = ++importEpoch;
     const incoming = Array.from(fileList).slice(0, remainingSlots());
@@ -216,6 +287,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
+          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" disabled={!wall()} onClick={() => setEditing((value) => !value)}>{editing() ? "Finish editing" : "Edit wall"}</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
         </div>
       </div>
@@ -227,13 +299,30 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       </div>
       <Show when={notice()}>{(message) => <p class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status">{message()}</p>}</Show>
       <Show when={loading()}><p class="mt-4 text-sm text-rose-950/70" role="status">Loading private Photo Wall…</p></Show>
+      <Show when={editing() && wall()}><form class="mt-4 flex flex-wrap gap-2 rounded-2xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void addChapter(); }}>
+        <label class="sr-only" for="photo-wall-chapter-title">New chapter title</label>
+        <input id="photo-wall-chapter-title" class="min-h-11 min-w-0 flex-1 rounded-xl border border-rose-200 bg-white px-3 text-sm" value={newChapterTitle()} onInput={(event) => setNewChapterTitle(event.currentTarget.value)} placeholder="New chapter name" />
+        <button type="submit" class="min-h-11 rounded-xl border border-rose-200 px-3 text-sm font-semibold hover:bg-rose-50">Add chapter</button>
+      </form></Show>
       <Show when={!loading() && !wall()?.photos.length}><div class="mt-4 rounded-2xl border border-dashed border-rose-200 bg-white/70 p-5 text-sm leading-6 text-rose-950/75">Your Photo Wall is private and empty. Add a few favourite moments; the preview-only wall keeps browsing fast and gentle on mobile.</div></Show>
       <Show when={wall()?.photos.length}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
         <For each={wall()?.photos}>{(photo) => <figure class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
           <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
             <img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" />
           </Show>
-          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">Preview quality</figcaption>
+          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">Preview quality{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
+          <Show when={editing()}><div class="flex flex-wrap gap-1 border-t border-rose-100 p-2">
+            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} earlier`} onClick={() => void movePhoto(photo.photo_id, -1)}>Earlier</button>
+            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} later`} onClick={() => void movePhoto(photo.photo_id, 1)}>Later</button>
+            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => void saveArrangement([], photo.photo_id)}>Set cover</button>
+            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setDetailsPhotoId(photo.photo_id); setDraftCaption(photo.caption); setDraftAltText(photo.alt_text); }}>Details</button>
+            <Show when={(wall()?.chapters.length ?? 0) > 1}><label class="sr-only" for={`photo-wall-chapter-${photo.photo_id}`}>Move {photo.alt_text || photo.photo_id} to chapter</label><select id={`photo-wall-chapter-${photo.photo_id}`} class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs" value={photo.chapter_id} onChange={(event) => void moveToChapter(photo.photo_id, event.currentTarget.value)}><For each={wall()?.chapters}>{(chapter) => <option value={chapter.chapter_id}>{chapter.title}</option>}</For></select></Show>
+          </div></Show>
+          <Show when={detailsPhotoId() === photo.photo_id}><form class="space-y-2 border-t border-rose-100 p-2" onSubmit={(event) => { event.preventDefault(); void saveDetails(photo.photo_id); }}>
+            <label class="block text-xs font-semibold" for={`photo-wall-caption-${photo.photo_id}`}>Caption</label><input id={`photo-wall-caption-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftCaption()} onInput={(event) => setDraftCaption(event.currentTarget.value)} />
+            <label class="block text-xs font-semibold" for={`photo-wall-alt-${photo.photo_id}`}>Alt text</label><input id={`photo-wall-alt-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftAltText()} onInput={(event) => setDraftAltText(event.currentTarget.value)} />
+            <div class="flex gap-2"><button type="submit" class="min-h-9 rounded-lg bg-rose-700 px-2 text-xs font-semibold text-white">Save details</button><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => setDetailsPhotoId(null)}>Cancel</button></div>
+          </form></Show>
         </figure>}</For>
       </div></Show>
       <Show when={jobs().some((job) => job.status !== "saved")}><ul class="mt-4 space-y-2" aria-label="Photo import progress">

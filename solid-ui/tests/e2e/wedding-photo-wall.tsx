@@ -25,6 +25,7 @@ const photoWall = {
     wall_id: "fixture-wall",
     title: "Memories",
     revision: 102,
+    cover_photo_id: "photo-1",
     chapters: [{ chapter_id: "chapter-all", title: "All memories", position: 0 }],
     photos,
   },

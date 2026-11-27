@@ -15,6 +15,13 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     await expect(page.getByText("Preview quality")).toHaveCount(100);
     await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
 
+    if (viewport.width === 1280) {
+      await page.getByRole("button", { name: "Edit wall" }).click();
+      await expect(page.getByLabel("New chapter title")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Move Wedding memory 1 later" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Set cover" })).toHaveCount(100);
+    }
+
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     const accessibility = await new AxeBuilder({ page }).analyze();
     expect(accessibility.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);

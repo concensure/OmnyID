@@ -231,6 +231,13 @@ Acceptance:
 - keyboard and touch alternatives can perform every arrangement;
 - replacement changes only the active media variant revision.
 
+Implementation checkpoint: an explicit edit mode now adds chapters, selects a
+destination chapter, moves photos earlier/later within a chapter, selects a cover,
+and updates caption/alt text through expected-revision AFP commands. These actions
+have keyboard/touch controls and persist only after the route's scope and replay
+checks. Media replacement and deletion remain intentionally unavailable until their
+storage deltas can be finalised atomically.
+
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
 Status: blocked on PW-01, PW-03 and PW-04

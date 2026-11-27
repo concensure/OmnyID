@@ -21,6 +21,7 @@ export type PhotoWallProjection = {
   wall_id: string;
   title: string;
   revision: number;
+  cover_photo_id: string | null;
   chapters: Array<{ chapter_id: string; title: string; position: number }>;
   photos: PhotoWallPhoto[];
 };
