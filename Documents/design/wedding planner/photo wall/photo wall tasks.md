@@ -168,7 +168,7 @@ Acceptance:
 
 7. PW-04 — Deliver the 1 MB preview wall vertical slice
 
-Status: in progress (preview UI and private delivery checkpoints committed; fixture and browser verification remain)
+Status: complete locally (preview UI, private delivery and browser checkpoints committed; production remains off)
 Terra suitability: yes.
 
 Tasks:
@@ -204,8 +204,10 @@ The route reserves final preview bytes and a photo slot before AFP persistence,
 finalises only after persistence, and retries the same idempotency key to recover
 an active reservation exactly once. A missing reservation is a legacy event; an
 expired or released reservation requires refresh rather than silently charging
-twice. The 100-photo fixture and browser coverage remain before this phase can
-claim completion.
+twice. The 100-photo/1,000,000-byte persisted-projection browser fixture passes
+accessibility and no-horizontal-overflow checks at 320px, 390px and desktop. It is
+a test fixture, not production seed media; the real 100 royalty-free seed photos
+remain deferred until all phases and release gates are complete.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 

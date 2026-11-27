@@ -1,0 +1,22 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test(`a full Photo Wall remains accessible and bounded at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/workspace/e2e/wedding-photo-wall.html", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("heading", { name: "Photo Wall" })).toBeVisible();
+    await expect(page.getByText("1000 kB of 1 MB previews")).toBeVisible();
+    await expect(page.getByText("0 photo slots remain")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(100);
+    await expect(page.getByAltText("Wedding memory 1", { exact: true })).toBeVisible();
+    await expect(page.getByAltText("Wedding memory 100", { exact: true })).toBeAttached();
+    await expect(page.getByText("Preview quality")).toHaveCount(100);
+    await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    const accessibility = await new AxeBuilder({ page }).analyze();
+    expect(accessibility.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
+  });
+}

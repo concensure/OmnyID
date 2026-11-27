@@ -1,0 +1,43 @@
+import { render } from "solid-js/web";
+
+import "../../src/index.css";
+import { WeddingPhotoWall } from "../../src/components/WeddingPhotoWall";
+
+const preview = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Crect width='2' height='2' fill='%23fda4af'/%3E%3C/svg%3E";
+const photos = Array.from({ length: 100 }, (_, index) => ({
+  photo_id: `photo-${index + 1}`,
+  chapter_id: "chapter-all",
+  position: index,
+  caption: "",
+  alt_text: `Wedding memory ${index + 1}`,
+  active_variant: {
+    object_ref: `preview-${index + 1}`,
+    charged_bytes: 10_000,
+    width: 48,
+    height: 48,
+    format: "image/webp",
+    quality: "preview" as const,
+  },
+}));
+
+const photoWall = {
+  wall: {
+    wall_id: "fixture-wall",
+    title: "Memories",
+    revision: 102,
+    chapters: [{ chapter_id: "chapter-all", title: "All memories", position: 0 }],
+    photos,
+  },
+  media: Object.fromEntries(photos.map((photo) => [photo.photo_id, { url: preview, mime_type: "image/webp" }])),
+  sharing_available: false,
+  storage_disclosure: "Private storage — encrypted sharing is not available yet.",
+};
+
+window.fetch = async (input) => {
+  const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
+  if (url.pathname === "/wedding/photo-wall") return Response.json(photoWall);
+  if (url.pathname === "/billing/status") return Response.json({ storage_remaining_bytes: 48_000_000 });
+  return new Response("Not found", { status: 404 });
+};
+
+render(() => <div class="mx-auto max-w-6xl p-4 phone:p-0"><WeddingPhotoWall weddingPlanId="fixture-plan" responseWorkspaceId="fixture-workspace" /></div>, document.getElementById("root")!);

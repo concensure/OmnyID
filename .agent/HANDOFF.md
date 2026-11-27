@@ -13641,3 +13641,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `cargo check --lib` passed in isolated target
   `C:/temp/omnyid-wed425-target-recovery`. PW-04 remains open for the 100-photo
   fixture and browser verification; no Oracle deployment occurred.
+
+  PW-04 browser checkpoint: `wedding-photo-wall` provides a mocked, already
+  persisted 100-photo projection charged to exactly 1,000,000 bytes. Playwright
+  confirms the complete wall has no horizontal overflow and no serious/critical Axe
+  findings at 320px, 390px and desktop. That check exposed an unnamed hidden file
+  chooser, now labelled `Choose photo previews`. This completes the local PW-04
+  slice; it is not the requested production seed set, which remains deferred until
+  all Photo Wall phases complete. No Oracle deployment occurred.
