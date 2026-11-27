@@ -6131,3 +6131,4 @@ tasks:
       - documentation checks pass with both files below 1000 lines and git diff --check clean
       - committed specification and task plan as 7d386d284b36726f8f528e07049431eb382cc53f; no application or deployment change was made
       - implementation authorised 2026-11-28 from clean handoff commit 62281793fa8bef6c5c77a81ff16d5152a11c31c4; PW-01 selects decimal nested quota, a real 1 GB `wedding_photo_wall` entitlement, no exact-original v1 retention, and accurately disclosed Stage-A private server-readable storage with sharing unavailable
+      - PW-02 adds the versioned byte-free Photo Wall event/replay contract with deterministic shuffled replay, active/superseded variants, expected-revision conflict rejection, scoped identity and bounded quality validation; route-level scope enforcement follows in the vertical slice

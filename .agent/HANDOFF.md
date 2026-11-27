@@ -13556,3 +13556,21 @@ not E2EE. Public/anonymous sharing remains unavailable until a separately audite
 Stage-B key-envelope design. The rollback plan only disables feature flags and new
 reservations—never committed media. No application code, build, deploy, or Oracle
 change has occurred in this phase. Next: PW-02 AFP wall/replay contracts.
+
+## WED-425 Photo Wall PW-02 AFP/replay contract (2026-11-28)
+
+`src/wedding_photo_wall.rs` establishes the v1, byte-free canonical event contract
+and pure replay projection. It records opaque object references, quality/dimension/
+charged-byte facts and immutable predecessor variants, never source URLs, keys or
+media bytes. Shuffled transport delivery remains deterministic; stale revisions,
+cross-scope commands, malformed variants, invalid arrangements, and duplicate
+commands are rejected. The stable photo identity survives a preview-to-zoom
+replacement. The future route layer must resolve the existing Wedding scope before
+appending these messages.
+
+`rustfmt --edition 2024 src/wedding_photo_wall.rs` and `git diff --check` pass.
+`cargo fmt --check` reports pre-existing whole-repository formatting drift outside
+this task. `cargo test wedding_photo_wall --lib` could not begin tests because the
+Windows rustc test build exited with `STATUS_ACCESS_VIOLATION` (0xc0000005), after
+compilation began; no failing Photo Wall assertion was reported. Next: PW-03 atomic
+account/Photo Wall reservation persistence.

@@ -100,7 +100,7 @@ Acceptance:
 
 5. PW-02 — Define AFP wall, photo and import contracts
 
-Status: blocked on PW-01
+Status: complete (commit pending)
 Terra suitability: yes.
 
 Tasks:
@@ -112,6 +112,15 @@ Tasks:
 - Add a pure replay projector with shuffled-order, successor, removal and stale-revision tests.
 - Add a small projection/idempotency table only where opaque public lookup, reservations or command dedupe require it. Document why it is rebuildable or operational rather than canonical.
 - Resolve owner/co-owner authority through `resolve_wedding_scope`; test revoked partner, wrong plan and cross-tenant denial.
+
+Implementation: `src/wedding_photo_wall.rs` is the versioned, byte-free contract.
+Each event carries owner/plan/workspace scope, actor, expected revision,
+idempotency key, and a monotonic replay sequence. It admits only opaque object
+references and bounded rendition facts; source URLs, keys and binary payloads have
+no representation. Its pure projector orders shuffled delivery deterministically,
+preserves a stable photo ID across preview-to-zoom replacement, and rejects stale,
+cross-scope, duplicate and invalid-quality changes. The route layer must still call
+`resolve_wedding_scope` before it appends a contract event (implemented in PW-04).
 
 Acceptance:
 
