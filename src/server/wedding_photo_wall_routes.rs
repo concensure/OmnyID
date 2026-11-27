@@ -225,7 +225,11 @@ async fn preview_command_is_persisted(
     let PhotoWallEventKind::PhotoCommitted { photo } = kind else {
         return Ok(matches!(
             kind,
-            PhotoWallEventKind::WallCreated { .. } | PhotoWallEventKind::ChapterCreated { .. }
+            PhotoWallEventKind::WallCreated { .. }
+                | PhotoWallEventKind::ChapterCreated { .. }
+                | PhotoWallEventKind::ChapterRenamed { .. }
+                | PhotoWallEventKind::ArrangementCommitted { .. }
+                | PhotoWallEventKind::PhotoTextUpdated { .. }
         ));
     };
     if photo.variant.quality != QualityAuthority::Preview {

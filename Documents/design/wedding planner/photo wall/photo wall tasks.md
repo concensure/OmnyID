@@ -211,7 +211,7 @@ remain deferred until all phases and release gates are complete.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 
-Status: blocked on PW-04
+Status: in progress (metadata and arrangement commands are now admitted; media replacement/removal still needs quota-delta finalisation)
 Terra suitability: yes.
 
 Tasks:
