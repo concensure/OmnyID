@@ -5062,3 +5062,25 @@ arrangement. Current general uploads declare `encryption.scheme: none`; private
 access-controlled storage must not be called E2EE. Public Photo Wall sharing
 remains unavailable until an audited client-encryption and scoped-key-envelope
 path passes its own gate.
+
+## 2026-11-28 — Photo Wall v1 starts private and account-metered (WED-425 PW-01)
+
+The first releasable Photo Wall uses the existing authenticated private-storage
+boundary, accurately named **Private storage**. It is not E2EE and has no anonymous
+or public sharing route. The UI must keep sharing unavailable and explain that
+encrypted link sharing is not available yet. This makes the Stage-A product useful
+without making a claim the current `encryption.scheme: none` upload path cannot
+support.
+
+The preview allowance is 1,000,000 decimal bytes and the paid
+`wedding_photo_wall` entitlement supplies a 1,000,000,000 decimal-byte account
+quota. Photo Wall admission always applies the smaller of remaining wall capacity
+and account headroom, so existing account data is neither evicted nor silently
+reduced. The entitlement is a server-side billing decision, not a client flag.
+
+V1 stores preview and bounded zoom renditions only. Exact-original retention is
+deferred: it needs an explicit retention entitlement and full original-byte
+accounting. A downgrade or over-quota state is read/export-only; it blocks new
+writes and never deletes, recompresses, or replaces committed wall or unrelated
+account files. The entitlement migration is additive and its rollback disables
+new reservations/features while retaining committed content.

@@ -1,5 +1,5 @@
 OmnyID Wedding — Photo Wall Implementation Tasks
-Status: proposed, dependency-ordered implementation plan
+Status: implementation in progress; PW-01 complete
 Date: 28 November 2026
 Source: photo wall spec.md
 Task owner: unassigned
@@ -59,7 +59,7 @@ PW-09 may be deferred while private owner-only walls ship behind a separate flag
 
 4. PW-01 — Resolve product, quota and security gates
 
-Status: not started
+Status: complete (commit pending)
 Terra suitability: yes for discovery and code mapping; independent architecture/security review required before closing.
 
 Tasks:
@@ -74,6 +74,22 @@ Tasks:
 - Define downgrade behaviour: read/export remains available, imports and upgrades block while over allowance, and committed photos are never silently deleted.
 - Define exact-original retention as a separate opt-in. The default upgraded asset is a 24 MP / 10 MB maximum zoom rendition, not necessarily the original file.
 - Record decisions in `.agent/DECISIONS.md` and add a migration/rollback plan.
+
+PW-01 implementation decision (28 November 2026):
+
+| State | Wall allowance | Account quota and admission | Retention / sharing |
+| --- | ---: | --- | --- |
+| Preview | 1,000,000 decimal bytes, max. 100 photos | The existing account quota remains authoritative. The wall can reserve only `min(wall remaining, account remaining)` bytes. | Persisted previews remain readable; private account-scoped, server-readable storage is explicitly labelled **Private storage**, never E2EE. No public share route is enabled. |
+| Photo Wall upgrade | 1,000,000,000 decimal bytes, max. 100 photos | A new paid `wedding_photo_wall` entitlement raises total account quota to 1,000,000,000 decimal bytes; existing non-wall use and all reservations reduce admission. The feature cannot be activated merely by client copy. | Default upgrade stores only a bounded zoom rendition (maximum 24 MP and 10,000,000 bytes). Exact original retention is out of v1 and cannot be inferred from a rendition. |
+| Downgraded / over quota | No destructive reconciliation | Existing committed media stays readable/exportable; imports, replacements which add bytes, and zoom preparation are blocked until capacity is restored or the entitlement returns. | No automatic deletion, recompression, displacement, or quality downgrade of any account object. |
+
+The migration is additive: a `wedding_photo_wall` entitlement is interpreted by the
+server billing policy before any wall route can issue a reservation. Rollback turns
+the flags off and stops new reservations; it does not drop wall metadata, storage,
+or quota records. Stage A is the initial trust stage. PW-09 therefore implements a
+truthful unavailable sharing control and regression coverage; an anonymous share
+route, E2EE claim, or encrypted-key protocol is explicitly deferred pending a
+separate audited Stage-B decision.
 
 Acceptance:
 

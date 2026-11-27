@@ -13540,3 +13540,19 @@ homeserver and Caddy restart counts are zero. Rollback is retained under
 Full evidence is in
 `Documents/verification/WED-424-wedding-mobile-viewport-hardening-release.md`.
 This was static-only and nothing was uploaded to GitHub.
+## WED-425 Photo Wall PW-01 product/security gates (2026-11-28)
+
+Development continues in `C:/temp/wt/omnyid-wed425` on
+`agent/codex/WED-425`, beginning at clean handoff SHA
+`62281793fa8bef6c5c77a81ff16d5152a11c31c4`. PW-01 is complete locally: the
+binding v1 choice is a decimal 1 MB preview sub-allocation (up to 100 photos)
+inside the existing account quota, and a real server-side `wedding_photo_wall`
+entitlement that raises the account quota to 1 GB decimal. Existing bytes always
+reduce new admission. V1 holds bounded preview/zoom renditions, not retained
+originals; downgrade is read/export-only.
+
+The initial privacy stage is honestly labelled private server-readable storage,
+not E2EE. Public/anonymous sharing remains unavailable until a separately audited
+Stage-B key-envelope design. The rollback plan only disables feature flags and new
+reservations—never committed media. No application code, build, deploy, or Oracle
+change has occurred in this phase. Next: PW-02 AFP wall/replay contracts.

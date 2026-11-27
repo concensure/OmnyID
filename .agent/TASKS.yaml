@@ -6096,8 +6096,8 @@ tasks:
       - produced a dependency-ordered WED-275 through WED-284 task plan with reuse-first slices, scenario coverage, verification after each slice and new-file line limits; mirrored both documents to the exact requested root Documents path
       - documentation validation passes: both new files are below 1000 lines, root/worktree content matches after newline normalization and git diff --check passes for the scoped changes
   - id: WED-425
-    title: Specify the account-scoped Wedding Photo Wall and implementation plan
-    status: complete
+    title: Build the account-scoped Wedding Photo Wall in dependency-ordered phases
+    status: in_progress
     owner: codex
     branch: agent/codex/WED-425
     depends_on:
@@ -6106,6 +6106,12 @@ tasks:
     files:
       - Documents/design/wedding planner/photo wall/photo wall spec.md
       - Documents/design/wedding planner/photo wall/photo wall tasks.md
+      - src/server/billing.rs
+      - src/server/wedding_photo_wall*.rs
+      - src/wedding_photo_wall*.rs
+      - postgres/migrations/0179_wedding_photo_wall.sql
+      - solid-ui/src/components/WeddingPhotoWall*.tsx
+      - solid-ui/src/lib/weddingPhotoWall*.ts
       - .agent/TASKS.yaml
       - .agent/DECISIONS.md
       - .agent/HANDOFF.md
@@ -6116,6 +6122,7 @@ tasks:
       - local and link import disclose a capability-driven format matrix covering common browser images, HEIC/HEIF, TIFF/DNG and best-effort tested camera RAW families with bounded conversion and actionable fallback
       - the task plan extends Wedding scope, AFP, SeaweedFS, quota and navigation paths without a parallel system and includes atomic reservations, SSRF, decoder, E2EE, accessibility and rollout gates
       - Terra suitability and the phases requiring independent billing, database, decoder, network and cryptography review are explicit
+      - each PW phase is committed independently; Oracle deployment occurs only after PW-10 and seed-photo verification
     progress:
       - created from the latest WED-424 Oracle release-record SHA c00ff823dd9f3db2ed6cba30138c7a5aa96ed94f rather than the dirty primary checkout
       - inspected runtime quota, file-ledger, Wedding scope, partner, navigation, RSVP public-projection and image-preparation contracts before updating the previously untracked draft
@@ -6123,3 +6130,4 @@ tasks:
       - produced dependency-ordered PW-01 through PW-10 tasks and a scenario suite suitable for bounded Terra implementation
       - documentation checks pass with both files below 1000 lines and git diff --check clean
       - committed specification and task plan as 7d386d284b36726f8f528e07049431eb382cc53f; no application or deployment change was made
+      - implementation authorised 2026-11-28 from clean handoff commit 62281793fa8bef6c5c77a81ff16d5152a11c31c4; PW-01 selects decimal nested quota, a real 1 GB `wedding_photo_wall` entitlement, no exact-original v1 retention, and accurately disclosed Stage-A private server-readable storage with sharing unavailable
