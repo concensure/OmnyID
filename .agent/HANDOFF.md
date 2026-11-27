@@ -13591,3 +13591,18 @@ check --lib` passes (with a pre-existing/corrupt incremental-artifact warning).
 The Rust test binary still fails before executing tests with Windows rustc
 `STATUS_ACCESS_VIOLATION`; no test assertion failed. Next: PW-04 authenticated
 preview upload/API and Wedding surface.
+
+## WED-425 Photo Wall PW-04 API foundation (in progress, 2026-11-28)
+
+The uncommitted PW-04 foundation adds `/wedding/photo-wall`. Both GET and POST
+authenticate, resolve the existing `resolve_wedding_scope` authority, select only
+that owner/plan/workspace's private AFP events, and reject stale/replayed commands
+through the pure replay contract before append. The endpoint contains no binary
+media, source links, keys, or public sharing capability; its response truthfully
+states that the current storage is private and sharing is unavailable.
+
+This is deliberately not yet marked PW-04 complete: the adaptive preview worker,
+private media delivery, per-file import/retry state and visible Wedding Memories
+surface still need to consume the route. Cargo's original target directory remains
+stuck behind an unrelated stale build lock following the earlier Windows rustc
+access violation; source formatting and `git diff --check` are clean.

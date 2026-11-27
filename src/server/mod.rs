@@ -187,6 +187,7 @@ mod wedding_seating_projection_routes;
 mod wedding_preference_routes; mod wedding_quote_decoder_routes; mod wedding_quote_study_routes; mod wedding_rsvp_capability_routes; mod wedding_rsvp_invitation_site_routes; mod wedding_rsvp_reminder_routes; mod wedding_rsvp_response_routes; mod wedding_runsheet_projection_routes; mod wedding_runsheet_share_routes;
 mod wedding_review_routes;
 mod wedding_partner_sharing_routes;
+mod wedding_photo_wall_routes;
 mod wedding_scope;
 mod wedding_review_evidence_routes;
 mod wedding_review_evidence_operator_routes;
@@ -1461,6 +1462,7 @@ pub async fn run() {
         .merge(wedding_preference_routes::routes())
         .merge(wedding_review_routes::routes())
         .merge(wedding_partner_sharing_routes::routes())
+        .merge(wedding_photo_wall_routes::routes())
         .merge(wedding_review_evidence_routes::routes())
         .merge(wedding_review_evidence_operator_routes::routes())
         .merge(wedding_review_eligibility_routes::routes())
@@ -1648,6 +1650,7 @@ pub async fn build_test_router(database_url: &str) -> Router {
         .merge(wedding_vendor_portal_routes::routes())
         .merge(wedding_review_routes::routes())
         .merge(wedding_partner_sharing_routes::routes())
+        .merge(wedding_photo_wall_routes::routes())
         .merge(wedding_review_evidence_routes::routes())
         .merge(wedding_review_evidence_operator_routes::routes())
         .merge(wedding_review_eligibility_routes::routes())
