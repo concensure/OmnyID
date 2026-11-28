@@ -9,11 +9,11 @@ import {
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
+import { PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceAccepted } from "@/lib/photoWallFormatCapabilities";
 
 const PREVIEW_BYTES = 1_000_000;
 const MAX_ZOOM_BYTES = 10_000_000;
 const MAX_PHOTOS = 100;
-const DIRECT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
 type ImportStatus = "preparing" | "ready" | "uploading" | "saving" | "saved" | "failed";
 type ImportJob = {
@@ -42,7 +42,7 @@ function displayName(fileName: string): string {
 }
 
 function supportedSource(file: File): boolean {
-  return DIRECT_IMAGE_TYPES.has(file.type.toLowerCase());
+  return photoWallSourceAccepted(file);
 }
 
 function workerPreview(file: File, targetBytes: number): Promise<{ preview: File; width: number; height: number }> {
@@ -529,7 +529,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-rose-900/65">Memories</p>
           <h3 id="photo-wall-title" class="mt-1 text-lg font-semibold text-rose-950">Photo Wall</h3>
-          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 private memories. Previews stay intentionally soft; the Photo Wall upgrade can add a bounded zoom rendition when you re-select the source photo.</p>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 private memories. Previews stay intentionally soft; the Photo Wall upgrade can add a bounded zoom rendition when you re-select the source photo.</p><p class="mt-1 max-w-2xl text-xs leading-5 text-rose-950/65">{PHOTO_WALL_SOURCE_SUPPORT_TEXT}</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
