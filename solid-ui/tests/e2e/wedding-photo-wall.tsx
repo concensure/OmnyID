@@ -30,6 +30,8 @@ const photoWall = {
     photos,
   },
   media: Object.fromEntries(photos.map((photo) => [photo.photo_id, { url: preview, mime_type: "image/webp" }])),
+  wall_allowance_bytes: 1_000_000,
+  zoom_available: false,
   sharing_available: false,
   storage_disclosure: "Private storage — encrypted sharing is not available yet.",
 };

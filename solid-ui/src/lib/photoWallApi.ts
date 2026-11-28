@@ -28,6 +28,8 @@ export type PhotoWallProjection = {
 export type PhotoWallResponse = {
   wall: PhotoWallProjection | null;
   media: Record<string, PhotoWallMedia>;
+  wall_allowance_bytes: number;
+  zoom_available: boolean;
   sharing_available: boolean;
   storage_disclosure: string;
 };
@@ -64,13 +66,15 @@ export function appendPhotoWallEvent(scope: WallScope, input: {
   });
 }
 
-export async function uploadPhotoWallPreview(file: File): Promise<{
+export type PhotoWallRenditionQuality = "preview" | "zoom";
+
+export async function uploadPhotoWallRendition(file: File, quality: PhotoWallRenditionQuality): Promise<{
   attachmentId: string;
   sizeBytes: number;
   accountRemainingBytes: number | null;
 }> {
   const form = new FormData();
-  form.append("purpose", "wedding_photo_wall_preview");
+  form.append("purpose", `wedding_photo_wall_${quality}`);
   form.append("file", file, file.name);
   const headers = new Headers();
   const token = sessionBearerToken();
@@ -85,7 +89,7 @@ export async function uploadPhotoWallPreview(file: File): Promise<{
   let value: Record<string, unknown> | null = null;
   try { value = text ? JSON.parse(text) as Record<string, unknown> : null; } catch { value = null; }
   if (!response.ok || !value || typeof value.attachment_id !== "string" || typeof value.size_bytes !== "number") {
-    throw new Error((typeof value?.error === "string" && value.error) || text || "Preview upload could not be completed.");
+    throw new Error((typeof value?.error === "string" && value.error) || text || "Photo Wall upload could not be completed.");
   }
   return {
     attachmentId: value.attachment_id,
@@ -94,4 +98,8 @@ export async function uploadPhotoWallPreview(file: File): Promise<{
       ? Math.max(0, value.storage_quota_bytes - value.storage_used_bytes)
       : null,
   };
+}
+
+export function uploadPhotoWallPreview(file: File) {
+  return uploadPhotoWallRendition(file, "preview");
 }

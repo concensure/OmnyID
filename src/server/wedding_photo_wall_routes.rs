@@ -49,6 +49,10 @@ fn wall_allowance_bytes(policy: super::billing::StoragePolicy) -> i64 {
     }
 }
 
+fn zoom_allowed(policy: super::billing::StoragePolicy) -> bool {
+    wall_allowance_bytes(policy) == UPGRADED_WALL_BYTES
+}
+
 fn reservation_error(error: PhotoWallReservationError) -> (StatusCode, String) {
     match error {
         PhotoWallReservationError::Capacity => (
@@ -371,10 +375,12 @@ async fn response(
     state: &AppState,
     scope: &super::wedding_scope::WeddingScope,
     events: &[PhotoWallEvent],
+    allowance_bytes: i64,
+    zoom_available: bool,
 ) -> Result<Value, (StatusCode, String)> {
     let Some(wall) = replay(events)? else {
         return Ok(
-            json!({"wall": Value::Null, "media": {}, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+            json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
         );
     };
     let mut media = serde_json::Map::new();
@@ -410,7 +416,7 @@ async fn response(
         );
     }
     Ok(
-        json!({"wall": wall, "media": media, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
     )
 }
 
@@ -469,8 +475,29 @@ async fn get_wall(
         &query.response_workspace_id,
     )
     .await?;
+    let billing = state
+        .db
+        .get_billing_status(&scope.owner_user_id)
+        .await
+        .map_err(database_error)?;
+    let policy = storage_policy_for_account(
+        billing
+            .get("plan")
+            .and_then(Value::as_str)
+            .unwrap_or("free"),
+        &actor.email,
+    );
     let events = scoped_events(&state, &scope).await?;
-    Ok(Json(response(&state, &scope, &events).await?))
+    Ok(Json(
+        response(
+            &state,
+            &scope,
+            &events,
+            wall_allowance_bytes(policy),
+            zoom_allowed(policy),
+        )
+        .await?,
+    ))
 }
 
 async fn append_event(
@@ -486,14 +513,6 @@ async fn append_event(
         &command.response_workspace_id,
     )
     .await?;
-    let existing = scoped_events(&state, &scope).await?;
-    if let Some(existing_event) = existing
-        .iter()
-        .find(|event| event.command.idempotency_key == command.idempotency_key)
-    {
-        finalise_replayed_wall_operation(&state, &scope, existing_event, &existing).await?;
-        return Ok(Json(response(&state, &scope, &existing).await?));
-    }
     let billing = state
         .db
         .get_billing_status(&scope.owner_user_id)
@@ -507,14 +526,18 @@ async fn append_event(
         &actor.email,
     );
     let allowance = wall_allowance_bytes(policy);
-    if !rendition_command_is_persisted(
-        &state,
-        &scope,
-        &command.kind,
-        allowance == UPGRADED_WALL_BYTES,
-    )
-    .await?
+    let zoom_available = zoom_allowed(policy);
+    let existing = scoped_events(&state, &scope).await?;
+    if let Some(existing_event) = existing
+        .iter()
+        .find(|event| event.command.idempotency_key == command.idempotency_key)
     {
+        finalise_replayed_wall_operation(&state, &scope, existing_event, &existing).await?;
+        return Ok(Json(
+            response(&state, &scope, &existing, allowance, zoom_available).await?,
+        ));
+    }
+    if !rendition_command_is_persisted(&state, &scope, &command.kind, zoom_available).await? {
         return Err((
             StatusCode::BAD_REQUEST,
             "Photo Wall accepts only newly persisted preview renditions, or zoom renditions with the Photo Wall upgrade."
@@ -675,7 +698,9 @@ async fn append_event(
     .await
     .map_err(status_to_http)?;
     finalise_replayed_wall_operation(&state, &scope, &event, &check).await?;
-    Ok(Json(response(&state, &scope, &check).await?))
+    Ok(Json(
+        response(&state, &scope, &check, allowance, zoom_available).await?,
+    ))
 }
 
 #[cfg(test)]
@@ -709,5 +734,7 @@ mod tests {
 
         assert_eq!(wall_allowance_bytes(preview), DB_PREVIEW_WALL_BYTES);
         assert_eq!(wall_allowance_bytes(upgraded), UPGRADED_WALL_BYTES);
+        assert!(!zoom_allowed(preview));
+        assert!(zoom_allowed(upgraded));
     }
 }

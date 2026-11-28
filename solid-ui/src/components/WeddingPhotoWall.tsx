@@ -4,12 +4,14 @@ import {
   appendPhotoWallEvent,
   getAccountStorageRemaining,
   getPhotoWall,
+  uploadPhotoWallRendition,
   uploadPhotoWallPreview,
   type PhotoWallProjection,
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 
 const PREVIEW_BYTES = 1_000_000;
+const MAX_ZOOM_BYTES = 10_000_000;
 const MAX_PHOTOS = 100;
 const DIRECT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
@@ -67,9 +69,35 @@ function workerPreview(file: File, targetBytes: number): Promise<{ preview: File
   });
 }
 
+function workerZoom(file: File, targetBytes: number): Promise<{ zoom: File; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("../workers/photoWallZoomWorker.ts", import.meta.url), { type: "module" });
+    const id = randomId("zoom");
+    const finish = () => worker.terminate();
+    worker.onerror = () => {
+      finish();
+      reject(new Error("Zoom preparation could not start in this browser."));
+    };
+    worker.onmessage = (event: MessageEvent<WorkerResult & { id: string }>) => {
+      if (event.data.id !== id) return;
+      finish();
+      if (event.data.error || !event.data.blob || !event.data.width || !event.data.height) {
+        reject(new Error(event.data.error || "Zoom preparation failed."));
+        return;
+      }
+      const zoom = new File([event.data.blob], `${displayName(file.name)}.webp`, {
+        type: event.data.blob.type || "image/webp",
+      });
+      resolve({ zoom, width: event.data.width, height: event.data.height });
+    };
+    worker.postMessage({ id, file, targetBytes: Math.min(MAX_ZOOM_BYTES, Math.max(1, targetBytes)) });
+  });
+}
+
 export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspaceId: string }) {
   let input: HTMLInputElement | undefined;
   let replacementInput: HTMLInputElement | undefined;
+  let zoomInput: HTMLInputElement | undefined;
   let importEpoch = 0;
   const [response, setResponse] = createSignal<PhotoWallResponse | null>(null);
   const [loading, setLoading] = createSignal(true);
@@ -81,13 +109,24 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [detailsPhotoId, setDetailsPhotoId] = createSignal<string | null>(null);
   const [removalPhotoId, setRemovalPhotoId] = createSignal<string | null>(null);
   const [replacementPhotoId, setReplacementPhotoId] = createSignal<string | null>(null);
+  const [zoomPhotoId, setZoomPhotoId] = createSignal<string | null>(null);
   const [draftCaption, setDraftCaption] = createSignal("");
   const [draftAltText, setDraftAltText] = createSignal("");
   const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
   const wall = (): PhotoWallProjection | null => response()?.wall ?? null;
   const usedBytes = () => wall()?.photos.reduce((total, photo) => total + photo.active_variant.charged_bytes, 0) ?? 0;
-  const remainingBytes = () => Math.max(0, PREVIEW_BYTES - usedBytes());
+  const wallAllowanceBytes = () => response()?.wall_allowance_bytes ?? PREVIEW_BYTES;
+  const remainingBytes = () => Math.max(0, wallAllowanceBytes() - usedBytes());
   const remainingSlots = () => Math.max(0, MAX_PHOTOS - (wall()?.photos.length ?? 0));
+  const zoomAvailable = () => response()?.zoom_available === true;
+  const zoomSlots = () => {
+    if (!zoomAvailable() || accountRemainingBytes() === null) return null;
+    return Math.max(0, Math.min(
+      remainingSlots(),
+      Math.floor(remainingBytes() / MAX_ZOOM_BYTES),
+      Math.floor((accountRemainingBytes() ?? 0) / MAX_ZOOM_BYTES),
+    ));
+  };
 
   async function refresh() {
     setLoading(true);
@@ -127,7 +166,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   }
 
   async function prepareOne(file: File, targetBytes: number, epoch: number): Promise<ImportJob> {
-    const prepared = await workerPreview(file, targetBytes);
+    const prepared = await workerPreview(file, Math.min(PREVIEW_BYTES, targetBytes));
     if (epoch !== importEpoch) throw new Error("Import cancelled.");
     return {
       id: randomId("photo"), originalName: file.name, preview: prepared.preview,
@@ -277,7 +316,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
     const epoch = ++importEpoch;
     try {
-      const prepared = await workerPreview(file, remainingBytes() + photo.active_variant.charged_bytes);
+      const prepared = await workerPreview(file, Math.min(PREVIEW_BYTES, remainingBytes() + photo.active_variant.charged_bytes));
       if (epoch !== importEpoch) return;
       const uploaded = await uploadPhotoWallPreview(prepared.preview);
       if (epoch !== importEpoch) return;
@@ -302,6 +341,58 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       setNotice("Preview replaced. The earlier soft preview was retired from private storage.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Replacement preview could not be saved. Please retry.");
+    }
+  }
+
+  async function addZoomQuality(file: File) {
+    const photoId = zoomPhotoId();
+    const current = wall();
+    const photo = current?.photos.find((item) => item.photo_id === photoId);
+    if (!photoId || !current || !photo) return;
+    if (!zoomAvailable()) {
+      setNotice("Zoom quality is available after the Photo Wall upgrade is active. Your previews stay private and unchanged.");
+      return;
+    }
+    if (!supportedSource(file)) {
+      setNotice("Choose a JPEG, PNG, WebP or AVIF source for zoom quality.");
+      return;
+    }
+    const targetBytes = Math.min(
+      MAX_ZOOM_BYTES,
+      remainingBytes() + photo.active_variant.charged_bytes,
+      accountRemainingBytes() ?? MAX_ZOOM_BYTES,
+    );
+    if (targetBytes < 1_500) {
+      setNotice("There is not enough available Photo Wall and account storage to prepare zoom quality.");
+      return;
+    }
+    const epoch = ++importEpoch;
+    try {
+      const prepared = await workerZoom(file, targetBytes);
+      if (epoch !== importEpoch) return;
+      const uploaded = await uploadPhotoWallRendition(prepared.zoom, "zoom");
+      if (epoch !== importEpoch) return;
+      setAccountRemainingBytes(uploaded.accountRemainingBytes);
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: wall()?.revision ?? current.revision,
+        idempotencyKey: randomId("photo-zoom"),
+        kind: {
+          kind: "photo_replaced",
+          photo_id: photoId,
+          variant: {
+            object_ref: uploaded.attachmentId,
+            charged_bytes: prepared.zoom.size,
+            width: prepared.width,
+            height: prepared.height,
+            format: prepared.zoom.type || "image/webp",
+            quality: "zoom",
+          },
+        },
+      }));
+      setZoomPhotoId(null);
+      setNotice("Zoom quality saved. The previous rendition was retired from private storage.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Zoom quality could not be saved. Your current rendition is unchanged.");
     }
   }
 
@@ -341,7 +432,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-rose-900/65">Memories</p>
           <h3 id="photo-wall-title" class="mt-1 text-lg font-semibold text-rose-950">Photo Wall</h3>
-          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 preview photos in 1 MB. Previews are intentionally soft; add zoom quality later by re-selecting the original photo.</p>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 private memories. Previews stay intentionally soft; the Photo Wall upgrade can add a bounded zoom rendition when you re-select the source photo.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
@@ -351,10 +442,11 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       </div>
       <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
       <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
+      <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
-        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of 1 MB previews</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
-        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
       </div>
       <Show when={notice()}>{(message) => <p class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status">{message()}</p>}</Show>
       <Show when={loading()}><p class="mt-4 text-sm text-rose-950/70" role="status">Loading private Photo Wall…</p></Show>
@@ -369,13 +461,14 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
           <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
             <img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" />
           </Show>
-          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">Preview quality{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
+          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">{photo.active_variant.quality === "zoom" ? "Zoom quality" : "Preview quality"}{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
           <Show when={editing()}><div class="flex flex-wrap gap-1 border-t border-rose-100 p-2">
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} earlier`} onClick={() => void movePhoto(photo.photo_id, -1)}>Earlier</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} later`} onClick={() => void movePhoto(photo.photo_id, 1)}>Later</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => void saveArrangement([], photo.photo_id)}>Set cover</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setDetailsPhotoId(photo.photo_id); setDraftCaption(photo.caption); setDraftAltText(photo.alt_text); }}>Details</button>
-            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setReplacementPhotoId(photo.photo_id); replacementInput?.click(); }}>Replace preview</button>
+            <Show when={photo.active_variant.quality === "preview"}><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setReplacementPhotoId(photo.photo_id); replacementInput?.click(); }}>Replace preview</button></Show>
+            <Show when={photo.active_variant.quality === "preview"}><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50" disabled={!zoomAvailable()} title={zoomAvailable() ? "Prepare a private zoom rendition from a re-selected source" : "The Photo Wall upgrade is required for zoom quality"} onClick={() => { setZoomPhotoId(photo.photo_id); zoomInput?.click(); }}>Add zoom quality</button></Show>
             <button type="button" class="min-h-9 rounded-lg border border-rose-300 px-2 text-xs font-semibold text-rose-900" onClick={() => setRemovalPhotoId(photo.photo_id)}>Remove</button>
             <Show when={(wall()?.chapters.length ?? 0) > 1}><label class="sr-only" for={`photo-wall-chapter-${photo.photo_id}`}>Move {photo.alt_text || photo.photo_id} to chapter</label><select id={`photo-wall-chapter-${photo.photo_id}`} class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs" value={photo.chapter_id} onChange={(event) => void moveToChapter(photo.photo_id, event.currentTarget.value)}><For each={wall()?.chapters}>{(chapter) => <option value={chapter.chapter_id}>{chapter.title}</option>}</For></select></Show>
           </div></Show>
