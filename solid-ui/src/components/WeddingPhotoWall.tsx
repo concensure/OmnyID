@@ -1,4 +1,4 @@
-import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 
 import {
   appendPhotoWallEvent,
@@ -110,6 +110,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [removalPhotoId, setRemovalPhotoId] = createSignal<string | null>(null);
   const [replacementPhotoId, setReplacementPhotoId] = createSignal<string | null>(null);
   const [zoomPhotoId, setZoomPhotoId] = createSignal<string | null>(null);
+  const [viewerPhotoId, setViewerPhotoId] = createSignal<string | null>(null);
+  const [viewerScale, setViewerScale] = createSignal(1);
+  const [viewerLoadedPhotoId, setViewerLoadedPhotoId] = createSignal<string | null>(null);
   const [draftCaption, setDraftCaption] = createSignal("");
   const [draftAltText, setDraftAltText] = createSignal("");
   const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
@@ -143,6 +146,37 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
 
   onMount(() => { void refresh(); });
   onCleanup(() => { importEpoch += 1; });
+
+  createEffect(() => {
+    const selectedPhotoId = viewerPhotoId();
+    const photos = wall()?.photos ?? [];
+    if (!selectedPhotoId || typeof Image === "undefined") return;
+    const index = photos.findIndex((photo) => photo.photo_id === selectedPhotoId);
+    if (index < 0) return;
+    const prefetches = [photos[index - 1], photos[index + 1]]
+      .filter((photo): photo is NonNullable<typeof photo> => !!photo)
+      .map((photo) => response()?.media[photo.photo_id]?.url)
+      .filter((url): url is string => !!url)
+      .map((url) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = url;
+        return image;
+      });
+    onCleanup(() => prefetches.forEach((image) => { image.src = ""; }));
+  });
+
+  function openViewer(photoId: string) {
+    setViewerPhotoId(photoId);
+    setViewerLoadedPhotoId(null);
+    setViewerScale(1);
+  }
+
+  function closeViewer() {
+    setViewerPhotoId(null);
+    setViewerLoadedPhotoId(null);
+    setViewerScale(1);
+  }
 
   async function ensureWall() {
     let current = wall();
@@ -459,7 +493,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       <Show when={wall()?.photos.length}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
         <For each={wall()?.photos}>{(photo) => <figure class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
           <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
-            <img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" />
+            <button type="button" class="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500" aria-label={`Open ${photo.alt_text || "Wedding memory"}`} onClick={() => openViewer(photo.photo_id)}><img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" decoding="async" /></button>
           </Show>
           <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">{photo.active_variant.quality === "zoom" ? "Zoom quality" : "Preview quality"}{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
           <Show when={editing()}><div class="flex flex-wrap gap-1 border-t border-rose-100 p-2">
@@ -480,6 +514,24 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
           </form></Show>
         </figure>}</For>
       </div></Show>
+      <Show when={viewerPhotoId()}>{(selectedPhotoId) => {
+        const photo = () => wall()?.photos.find((item) => item.photo_id === selectedPhotoId());
+        const mediaUrl = () => response()?.media[selectedPhotoId()]?.url;
+        return <div class="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/70 p-3 phone:p-0" role="dialog" aria-modal="true" aria-label="Photo Wall viewer" onClick={(event) => { if (event.target === event.currentTarget) closeViewer(); }}>
+          <section class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl phone:rounded-none">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 px-3 py-2">
+              <div><p class="text-sm font-semibold text-rose-950">{photo()?.alt_text || "Wedding memory"}</p><p class="text-xs text-rose-950/70">{photo()?.active_variant.quality === "zoom" ? "Zoom quality" : "Preview quality"} · private storage</p></div>
+              <div class="flex flex-wrap gap-1"><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" disabled={viewerScale() <= 1} onClick={() => setViewerScale((value) => Math.max(1, value - 0.5))}>Zoom out</button><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" disabled={viewerScale() === 1} onClick={() => setViewerScale(1)}>Reset view</button><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" disabled={viewerScale() >= 3} onClick={() => setViewerScale((value) => Math.min(3, value + 0.5))}>Zoom in</button><button type="button" class="min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white" onClick={closeViewer}>Close viewer</button></div>
+            </header>
+            <div class="min-h-0 flex-1 overflow-auto bg-rose-950/5 p-3" aria-label="Zoomable photo; pan with touch or scroll when enlarged">
+              <Show when={mediaUrl()} fallback={<p class="p-6 text-sm text-rose-950/70">This rendition is still syncing. Close the viewer and refresh before trying again.</p>}>
+                <img class="mx-auto h-auto max-w-none object-contain" style={{ width: `${viewerScale() * 100}%` }} src={mediaUrl()} alt={photo()?.alt_text || "Wedding memory"} loading="eager" decoding="async" onLoad={() => setViewerLoadedPhotoId(selectedPhotoId())} />
+              </Show>
+              <Show when={viewerLoadedPhotoId() !== selectedPhotoId()}><p class="mt-2 text-center text-xs text-rose-950/70" role="status">Loading private {photo()?.active_variant.quality === "zoom" ? "zoom" : "preview"} rendition…</p></Show>
+            </div>
+          </section>
+        </div>;
+      }}</Show>
       <Show when={jobs().some((job) => job.status !== "saved")}><ul class="mt-4 space-y-2" aria-label="Photo import progress">
         <For each={jobs().filter((job) => job.status !== "saved")}>{(job) => <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">
           <span class="min-w-0 truncate">{job.originalName} · {job.status}</span>
