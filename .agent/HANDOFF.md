@@ -13706,6 +13706,13 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `15039cf72c06cee381806d8d01be19d456ebe22e` passed `npm run typecheck` and the
   focused format-capability test (2/2). No deployment or Oracle action occurred.
 
+  PW-07 recovery-copy checkpoint: rejected files now resolve their instruction
+  by MIME before filename extension. Thus a PDF renamed to `.jpg` receives the
+  still-image export instruction, while an untyped `.jpg` is told to choose a
+  browser-direct source; both remain rejected. Exact clean SHA
+  `da3fb22ba4d62069e624b31308f149d77ee7fa8a` passed `npm run typecheck` and the
+  focused format-capability test (3/3). No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

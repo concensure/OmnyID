@@ -377,6 +377,11 @@ and its matching MIME type. A renamed PDF or blank-MIME `.jpg` fails closed in t
 local picker rather than passing based on extension alone; prepared uploads remain
 independently signature/decoder-validated at the server boundary.
 
+Recovery-copy checkpoint: MIME recognition takes precedence over filename extension
+when choosing a rejection instruction. A PDF renamed to `.jpg` now receives the
+still-image export instruction, while a blank-MIME `.jpg` receives the direct
+browser-format instruction; neither can enter preparation or upload.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07
