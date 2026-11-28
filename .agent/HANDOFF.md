@@ -13776,3 +13776,9 @@ and the 100-photo fixture; no Oracle deployment occurred.
   typecheck` and `node --import ./tests/node-ts-specifier-hooks.mjs
   --experimental-strip-types --test tests/photo-wall-zoom.test.ts` (3/3). No
   deployment or Oracle action occurred.
+
+  PW-06 byte-ceiling checkpoint: zoom encoding now gets its target through a pure
+  helper that floors fractional inputs and clamps the request to 1 through
+  10,000,000 bytes, matching the existing upload-route limit. Exact clean SHA
+  `9abc512a0566fe0c339c78bb4322408f5653a807` passed `npm run typecheck` and the
+  Photo Wall zoom fixture test (4/4). No deployment or Oracle action occurred.

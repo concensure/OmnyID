@@ -320,6 +320,12 @@ that never upscales. The 12 MP fixture remains 12 MP, while representative 30 MP
 and 60 MP fixtures are floored to no more than 24 MP before canvas encoding. The
 server continues to validate decoded dimensions and byte size before persistence.
 
+Byte-ceiling checkpoint: the worker’s requested encoder budget is normalised by a
+shared helper to an integer between one byte and 10,000,000 bytes before any WebP
+encoding attempt. A successful worker result is already no larger than that target;
+the upload route independently rejects any persisted zoom payload over the same
+ceiling.
+
 Acceptance:
 
 - 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;
