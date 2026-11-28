@@ -35,3 +35,15 @@ test("Photo Wall TIFF decoder rejects multi-page and oversized declarations befo
   assert.throws(() => decodePhotoWallTiff(littleEndianTiffWithPages(2)), /multiple pages/);
   assert.throws(() => decodePhotoWallTiff(littleEndianTiffWithDimensions(6_000, 5_000)), /24 MP conversion limit/);
 });
+
+test("Photo Wall TIFF decoder rejects malformed container directories before UTIF runs", () => {
+  const truncatedDirectory = new Uint8Array([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0xff, 0xff]);
+  const bigTiff = new Uint8Array([0x49, 0x49, 0x2b, 0x00, 0x08, 0x00, 0x00, 0x00]);
+  const subimage = new Uint8Array(26);
+  subimage.set([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00]);
+  subimage.set([0x4a, 0x01, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], 10);
+
+  assert.throws(() => decodePhotoWallTiff(truncatedDirectory.buffer), /truncated image directory/);
+  assert.throws(() => decodePhotoWallTiff(bigTiff.buffer), /conventional TIFF container/);
+  assert.throws(() => decodePhotoWallTiff(subimage.buffer), /subimages/);
+});
