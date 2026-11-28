@@ -28,7 +28,8 @@ export function photoWallSourceCapability(file: Pick<File, "name" | "type">): Ph
 }
 
 export function photoWallSourceAccepted(file: Pick<File, "name" | "type">): boolean {
-  return photoWallSourceCapability(file)?.admission === "browser_direct";
+  const capability = photoWallSourceCapability(file);
+  return capability?.admission === "browser_direct" && capability.mimeTypes.includes(file.type.toLowerCase());
 }
 
 export function photoWallSourceFallback(file: Pick<File, "name" | "type">): string {

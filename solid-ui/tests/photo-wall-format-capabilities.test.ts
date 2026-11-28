@@ -5,6 +5,8 @@ import { PHOTO_WALL_FORMAT_CAPABILITY_VERSION, photoWallSourceAccepted, photoWal
 test("Photo Wall format contract admits only current browser-direct sources", () => {
   assert.equal(PHOTO_WALL_FORMAT_CAPABILITY_VERSION, 1);
   assert.equal(photoWallSourceAccepted({ name: "memory.jpg", type: "image/jpeg" }), true);
+  assert.equal(photoWallSourceAccepted({ name: "renamed.jpg", type: "application/pdf" }), false);
+  assert.equal(photoWallSourceAccepted({ name: "unknown.jpg", type: "" }), false);
   assert.equal(photoWallSourceAccepted({ name: "memory.heic", type: "image/heic" }), false);
   assert.equal(photoWallSourceAccepted({ name: "camera.CR3", type: "" }), false);
 });
