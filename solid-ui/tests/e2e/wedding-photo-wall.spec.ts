@@ -20,6 +20,7 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
       await expect(page.getByLabel("New chapter title")).toBeVisible();
       await expect(page.getByRole("button", { name: "Move Wedding memory 1 later" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Set cover" })).toHaveCount(100);
+      await expect(page.getByRole("button", { name: "Replace preview" })).toHaveCount(100);
       await page.getByRole("button", { name: "Remove" }).first().click();
       await expect(page.getByText("Remove this preview from your private Photo Wall? It cannot be restored from the soft preview.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Remove preview" })).toBeVisible();

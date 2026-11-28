@@ -69,6 +69,7 @@ function workerPreview(file: File, targetBytes: number): Promise<{ preview: File
 
 export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspaceId: string }) {
   let input: HTMLInputElement | undefined;
+  let replacementInput: HTMLInputElement | undefined;
   let importEpoch = 0;
   const [response, setResponse] = createSignal<PhotoWallResponse | null>(null);
   const [loading, setLoading] = createSignal(true);
@@ -79,6 +80,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [newChapterTitle, setNewChapterTitle] = createSignal("");
   const [detailsPhotoId, setDetailsPhotoId] = createSignal<string | null>(null);
   const [removalPhotoId, setRemovalPhotoId] = createSignal<string | null>(null);
+  const [replacementPhotoId, setReplacementPhotoId] = createSignal<string | null>(null);
   const [draftCaption, setDraftCaption] = createSignal("");
   const [draftAltText, setDraftAltText] = createSignal("");
   const scope = () => ({ weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId });
@@ -264,6 +266,45 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
   }
 
+  async function replacePreview(file: File) {
+    const photoId = replacementPhotoId();
+    const current = wall();
+    const photo = current?.photos.find((item) => item.photo_id === photoId);
+    if (!photoId || !current || !photo) return;
+    if (!supportedSource(file)) {
+      setNotice("Choose a JPEG, PNG, WebP or AVIF source for the replacement preview.");
+      return;
+    }
+    const epoch = ++importEpoch;
+    try {
+      const prepared = await workerPreview(file, remainingBytes() + photo.active_variant.charged_bytes);
+      if (epoch !== importEpoch) return;
+      const uploaded = await uploadPhotoWallPreview(prepared.preview);
+      if (epoch !== importEpoch) return;
+      setAccountRemainingBytes(uploaded.accountRemainingBytes);
+      setResponse(await appendPhotoWallEvent(scope(), {
+        expectedRevision: wall()?.revision ?? current.revision,
+        idempotencyKey: randomId("photo-replace"),
+        kind: {
+          kind: "photo_replaced",
+          photo_id: photoId,
+          variant: {
+            object_ref: uploaded.attachmentId,
+            charged_bytes: prepared.preview.size,
+            width: prepared.width,
+            height: prepared.height,
+            format: prepared.preview.type || "image/webp",
+            quality: "preview",
+          },
+        },
+      }));
+      setReplacementPhotoId(null);
+      setNotice("Preview replaced. The earlier soft preview was retired from private storage.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Replacement preview could not be saved. Please retry.");
+    }
+  }
+
   async function importFiles(fileList: FileList | File[]) {
     const epoch = ++importEpoch;
     const incoming = Array.from(fileList).slice(0, remainingSlots());
@@ -309,6 +350,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         </div>
       </div>
       <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of 1 MB previews</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
@@ -333,6 +375,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} later`} onClick={() => void movePhoto(photo.photo_id, 1)}>Later</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => void saveArrangement([], photo.photo_id)}>Set cover</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setDetailsPhotoId(photo.photo_id); setDraftCaption(photo.caption); setDraftAltText(photo.alt_text); }}>Details</button>
+            <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => { setReplacementPhotoId(photo.photo_id); replacementInput?.click(); }}>Replace preview</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-300 px-2 text-xs font-semibold text-rose-900" onClick={() => setRemovalPhotoId(photo.photo_id)}>Remove</button>
             <Show when={(wall()?.chapters.length ?? 0) > 1}><label class="sr-only" for={`photo-wall-chapter-${photo.photo_id}`}>Move {photo.alt_text || photo.photo_id} to chapter</label><select id={`photo-wall-chapter-${photo.photo_id}`} class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs" value={photo.chapter_id} onChange={(event) => void moveToChapter(photo.photo_id, event.currentTarget.value)}><For each={wall()?.chapters}>{(chapter) => <option value={chapter.chapter_id}>{chapter.title}</option>}</For></select></Show>
           </div></Show>

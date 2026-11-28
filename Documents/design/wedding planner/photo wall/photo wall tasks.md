@@ -244,7 +244,10 @@ accepts only a newly persisted, distinct preview attachment for the same photo I
 It reserves only an upward byte delta (with zero slot change) before AFP persistence;
 after retiring the old private object it finalises that reservation, or journals a
 downward byte release exactly once. The later user-facing zoom-quality preparation,
-entitlement and viewer workflow remains PW-06 work.
+entitlement and viewer workflow remains PW-06 work. The edit mode can re-select a
+new JPEG, PNG, WebP or AVIF source for a preview replacement; it uses the same
+orientation-safe, EXIF-stripping worker and budgets against the free wall bytes plus
+the preview it is retiring.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 

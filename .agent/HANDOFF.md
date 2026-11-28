@@ -13692,3 +13692,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `STATUS_ACCESS_VIOLATION` (0xc0000005); it did not report a test assertion. The
   user-facing zoom-quality replacement workflow remains PW-06 work. No deployment
   or Oracle action occurred.
+
+  PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
+  preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
+  the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
+  preview against free wall capacity plus the retiring preview's bytes. A successful
+  `PhotoReplaced` preserves the photo's identity and arrangement; it does not claim
+  to recover an original from the soft preview. `npm run typecheck` and the focused
+  100-photo Playwright/Axe suite pass. No deployment or Oracle action occurred.
