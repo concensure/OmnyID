@@ -1,6 +1,11 @@
 export const MAX_PHOTO_WALL_ZOOM_BYTES = 10_000_000;
 export const MAX_PHOTO_WALL_ZOOM_PIXELS = 24_000_000;
 
+/** Bounds a caller's requested encoder budget to the server-enforced ceiling. */
+export function boundedPhotoWallZoomTargetBytes(requestedBytes: number): number {
+  return Math.min(MAX_PHOTO_WALL_ZOOM_BYTES, Math.max(1, Math.floor(requestedBytes)));
+}
+
 /** Never upscales; scales a decoded source to the active Photo Wall pixel cap. */
 export function boundedPhotoWallZoomDimensions(width: number, height: number, additionalScale = 1) {
   const safeWidth = Math.max(1, width);

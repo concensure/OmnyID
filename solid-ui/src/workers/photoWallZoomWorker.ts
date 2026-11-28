@@ -1,6 +1,6 @@
 export {};
 
-import { boundedPhotoWallZoomDimensions, MAX_PHOTO_WALL_ZOOM_BYTES } from "../lib/photoWallZoom";
+import { boundedPhotoWallZoomDimensions, boundedPhotoWallZoomTargetBytes } from "../lib/photoWallZoom";
 
 type PrepareRequest = { id: string; file: File; targetBytes: number };
 type PrepareResult = { id: string; blob?: Blob; width?: number; height?: number; error?: string };
@@ -19,7 +19,7 @@ async function encode(canvas: OffscreenCanvas, quality: number): Promise<Blob | 
 
 self.onmessage = async (event: MessageEvent<PrepareRequest>) => {
   const { id, file } = event.data;
-  const targetBytes = Math.min(MAX_PHOTO_WALL_ZOOM_BYTES, Math.max(1, event.data.targetBytes));
+  const targetBytes = boundedPhotoWallZoomTargetBytes(event.data.targetBytes);
   let bitmap: ImageBitmap | undefined;
   try {
     // `from-image` applies supported EXIF orientation. Drawing into the new
