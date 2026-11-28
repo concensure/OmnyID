@@ -5207,6 +5207,15 @@ those gates pass, each source stays local and receives the explicit JPEG/TIFF ex
 instruction. This is a fail-closed product decision, not a claim that the formats
 are unsupported in principle.
 
+## 2026-11-29 — TIFF container structure is validated before codec parsing (WED-425 PW-07)
+
+The TIFF worker accepts only a single classic-TIFF image directory. Before it calls
+`utif`, it bounds source bytes at 50 MB and validates byte order, the classic TIFF
+marker, IFD table bounds, absence of SubIFD entries and a zero next-IFD pointer.
+This makes BigTIFF, truncated directories, subimage pyramids and page chains fail
+before decoder/pixel work. It complements rather than replaces the 24 MP
+pre-decompression limit, output byte check and 30-second host-side worker deadline.
+
 ## 2026-11-29 — Direct Photo Wall sources have a bounded local preflight (WED-425 PW-07)
 
 Browser-direct JPEG, PNG, WebP and AVIF sources are capped at 50 MB and must match

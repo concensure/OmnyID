@@ -433,6 +433,12 @@ demosaic; each family needs a redistributable representative fixture and indepen
 codec/licence approval before it can be advertised. No codec package or capability
 was enabled by this checkpoint.
 
+TIFF-container checkpoint: before `utif` receives a conventional TIFF, the worker
+now validates its bounded source size, byte order, classic-TIFF marker, complete
+first IFD, no SubIFD tag and no next-IFD chain. BigTIFF, truncated directory,
+subimage and multipage inputs fail before the decoder begins pixel work. The existing
+24 MP pre-decompression and 30-second host timeout bounds remain in force.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

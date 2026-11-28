@@ -13777,6 +13777,14 @@ and the 100-photo fixture; no Oracle deployment occurred.
   redistributable fixture and independent codec/licence review. No package or
   capability was enabled and no Oracle action occurred.
 
+  PW-07 TIFF-container checkpoint: `photoWallTiffDecoder` now validates bounded
+  source size, byte order, classic TIFF marker, IFD table bounds, no SubIFD tag and
+  a zero next-IFD pointer before calling UTIF. This rejects BigTIFF, truncated IFD,
+  subimage and multipage containers before pixel decoding. Exact clean SHA
+  `f30f0234360d18ce0ea44922aec8e63c310f658c` passed `npm run typecheck` and the
+  focused format/integrity/TIFF fixtures (9/9). No deployment or Oracle action
+  occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
