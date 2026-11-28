@@ -366,6 +366,12 @@ an unsupported codec claim; SVG, design/PDF and video formats require an exporte
 still image. Conversion support remains disabled until a sandboxed codec and
 fixtures exist.
 
+Fallback-copy checkpoint: preview replacement, zoom selection and batch import all
+resolve rejected sources through that same contract. A recognised HEIC/HEIF,
+TIFF/DNG or RAW file names the file and gives its JPEG/TIFF export instruction;
+generic unknown files receive the direct-browser source list. Rejected files stay
+local and are never uploaded or converted implicitly.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

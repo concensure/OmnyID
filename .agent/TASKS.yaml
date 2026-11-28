@@ -6154,6 +6154,7 @@ tasks:
       - PW-06 dimension-fixture checkpoint moves no-upscale/24 MP bounding math into a pure shared helper used by the zoom worker and verifies 12 MP preservation plus 30 MP and 60 MP cap cases
       - PW-06 byte-ceiling checkpoint normalises every browser zoom encoder target to the server's 10,000,000-byte ceiling and adds a pure fixture for oversized, fractional and zero requested budgets
       - PW-07 format-capability checkpoint provides a versioned browser-source contract consumed by Photo Wall picker copy and local admission: JPEG/PNG/WebP/AVIF are direct, while HEIC/HEIF, TIFF/DNG and named RAW families receive an explicit JPEG/TIFF export fallback pending sandboxed codec support
+      - PW-07 fallback-copy checkpoint uses that exact source contract in preview replacement, zoom selection and batch-import rejection notices so unsupported files receive a per-file export instruction and are not uploaded implicitly
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

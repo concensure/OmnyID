@@ -13693,6 +13693,13 @@ and the 100-photo fixture; no Oracle deployment occurred.
   user-facing zoom-quality replacement workflow remains PW-06 work. No deployment
   or Oracle action occurred.
 
+  PW-07 fallback-copy checkpoint: recognised unsupported professional source files
+  now yield their per-file export instruction in preview replacement, zoom and
+  batch-import paths; unknown types receive the direct-browser list. Rejected files
+  are never uploaded. Exact clean SHA `32b752caf94874051b8f7c928ae2e9d9fe5a1277`
+  passed `npm run typecheck` and the focused format-capability test (2/2). No
+  deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
