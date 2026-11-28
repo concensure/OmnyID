@@ -1262,6 +1262,7 @@ pub(super) async fn billing_archive_only_http(
 mod tests {
     use super::{
         FREE_MAX_UPLOAD_BYTES, FREE_STORAGE_BYTES, PAID_MAX_UPLOAD_BYTES, PAID_STORAGE_BYTES,
+        WEDDING_PHOTO_WALL_STORAGE_BYTES,
         STRIPE_WEBHOOK_TIMESTAMP_TOLERANCE_SECS, StripeCheckoutReference,
         billing_event_updates_entitlement, billing_self_serve_config, billing_workspace_return_url,
         checkout_available_for_plan,
