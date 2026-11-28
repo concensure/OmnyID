@@ -39,7 +39,7 @@ const photoWall = {
 window.fetch = async (input) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
   if (url.pathname === "/wedding/photo-wall") return Response.json(photoWall);
-  if (url.pathname === "/billing/status") return Response.json({ storage_remaining_bytes: 48_000_000 });
+  if (url.pathname === "/billing/status") return Response.json({ storage_remaining_bytes: 48_000_000, photo_wall_checkout_available: false });
   return new Response("Not found", { status: 404 });
 };
 

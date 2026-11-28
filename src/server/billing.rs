@@ -98,6 +98,7 @@ pub(crate) fn enrich_billing_status_with_storage(
     });
     let self_serve = billing_self_serve_config();
     status["checkout_available"] = serde_json::json!(self_serve.checkout_enabled);
+    status["photo_wall_checkout_available"] = serde_json::json!(checkout_available_for_plan("wedding_photo_wall"));
     status["billing_portal_available"] = serde_json::json!(self_serve.portal_enabled);
     policy
 }
@@ -370,6 +371,16 @@ fn billing_self_serve_config() -> BillingSelfServeConfig {
         portal_enabled: secret_present && return_url_ready,
     }
 }
+
+fn checkout_available_for_plan(plan: &str) -> bool {
+    stripe_secret_key_value().is_some()
+        && stripe_webhook_secret_value().is_some()
+        && billing_workspace_base_url_is_configured()
+        && stripe_checkout_reference_for_plan(plan)
+            .as_ref()
+            .map(stripe_checkout_reference_looks_valid)
+            .unwrap_or(false)
+}
 fn stripe_secret_key_configured() -> Result<String, (StatusCode, String)> {
     stripe_secret_key_value().ok_or_else(|| {
         (
@@ -389,6 +400,11 @@ pub(crate) fn stripe_checkout_reference_for_plan(plan: &str) -> Option<StripeChe
             "STRIPE_PRODUCT_ID",
         ]),
         "team" => stripe_config_value(&["OMNYID_STRIPE_TEAM_PRICE_ID", "STRIPE_TEAM_PRICE_ID"]),
+        "wedding_photo_wall" => stripe_config_value(&[
+            "OMNYID_STRIPE_WEDDING_PHOTO_WALL_PRICE_ID",
+            "OMNYID_STRIPE_PHOTO_WALL_PRICE_ID",
+            "STRIPE_WEDDING_PHOTO_WALL_PRICE_ID",
+        ]),
         _ => None,
     }?;
     if stripe_price_id_looks_valid(&value) {
@@ -454,6 +470,7 @@ async fn create_stripe_checkout_session(
     customer_email: Option<&str>,
     account_id: &str,
     wedding_plan_id: &str,
+    plan: &str,
     checkout_reference: &StripeCheckoutReference,
 ) -> Result<String, (StatusCode, String)> {
     let price_id = resolve_stripe_checkout_price_id(secret_key, checkout_reference).await?;
@@ -473,7 +490,7 @@ async fn create_stripe_checkout_session(
         ("client_reference_id".to_string(), account_id.to_string()),
         ("allow_promotion_codes".to_string(), "true".to_string()),
         ("metadata[account_id]".to_string(), account_id.to_string()),
-        ("metadata[omnyid_plan]".to_string(), "pro".to_string()),
+        ("metadata[omnyid_plan]".to_string(), plan.to_string()),
         (
             "metadata[billing_product]".to_string(),
             "omnyid_wedding".to_string(),
@@ -1170,6 +1187,7 @@ pub(super) async fn billing_checkout_http(
         Some(&user.email),
         &user.id,
         &wedding_plan_id,
+        &requested_plan,
         &checkout_reference,
     )
     .await?;
@@ -1246,6 +1264,7 @@ mod tests {
         FREE_MAX_UPLOAD_BYTES, FREE_STORAGE_BYTES, PAID_MAX_UPLOAD_BYTES, PAID_STORAGE_BYTES,
         STRIPE_WEBHOOK_TIMESTAMP_TOLERANCE_SECS, StripeCheckoutReference,
         billing_event_updates_entitlement, billing_self_serve_config, billing_workspace_return_url,
+        checkout_available_for_plan,
         checkout_payment_is_paid, connected_tool_billing_json,
         enrich_billing_status_with_external_tool_usage,
         enrich_billing_status_with_operational_guidance, enrich_billing_status_with_storage,
@@ -1271,10 +1290,13 @@ mod tests {
             "OMNYID_STRIPE_CHECKOUT_PRICE_ID",
             "OMNYID_STRIPE_TEAM_PRICE_ID",
             "OMNYID_STRIPE_WEDDING_PRODUCT_ID",
+            "OMNYID_STRIPE_WEDDING_PHOTO_WALL_PRICE_ID",
+            "OMNYID_STRIPE_PHOTO_WALL_PRICE_ID",
             "STRIPE_SECRET_KEY",
             "STRIPE_PRO_PRICE_ID",
             "STRIPE_CHECKOUT_PRICE_ID",
             "STRIPE_PRODUCT_ID",
+            "STRIPE_WEDDING_PHOTO_WALL_PRICE_ID",
             "OMNYID_WORKSPACE_BASE_URL",
             "OMNYID_UI_BASE_URL",
             "OMNYID_HOMESERVER_URL",
@@ -1606,6 +1628,28 @@ mod tests {
         let config = billing_self_serve_config();
         assert!(!config.checkout_enabled);
         assert!(config.portal_enabled);
+        clear_billing_env();
+    }
+
+    #[test]
+    fn photo_wall_checkout_requires_its_own_configured_price() {
+        let _guard = billing_env_lock().lock().expect("lock billing env");
+        clear_billing_env();
+        unsafe {
+            std::env::set_var("OMNYID_STRIPE_SECRET_KEY", "sk_test_123");
+            std::env::set_var("OMNYID_STRIPE_WEBHOOK_SECRET", "whsec_123");
+            std::env::set_var("OMNYID_STRIPE_PRO_PRICE_ID", "price_pro");
+            std::env::set_var("OMNYID_WORKSPACE_BASE_URL", "https://app.omnyid.com");
+        }
+        assert!(!checkout_available_for_plan("wedding_photo_wall"));
+        unsafe {
+            std::env::set_var("OMNYID_STRIPE_WEDDING_PHOTO_WALL_PRICE_ID", "price_photo_wall");
+        }
+        assert!(checkout_available_for_plan("wedding_photo_wall"));
+        assert_eq!(
+            stripe_checkout_reference_for_plan("wedding_photo_wall"),
+            Some(StripeCheckoutReference::Price("price_photo_wall".to_string()))
+        );
         clear_billing_env();
     }
 

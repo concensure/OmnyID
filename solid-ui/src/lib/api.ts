@@ -6635,6 +6635,7 @@ export type BillingStatus = {
   stripe_subscription_id?: string | null;
   current_period_end?: string | null;
   checkout_available?: boolean;
+  photo_wall_checkout_available?: boolean;
   billing_portal_available?: boolean;
   archive_only_enabled?: boolean;
   storage_quota_bytes?: number;
@@ -6873,6 +6874,7 @@ export function normalizeBillingStatus(value: unknown): BillingStatus {
     stripe_subscription_id: typeof record.stripe_subscription_id === "string" || record.stripe_subscription_id === null ? record.stripe_subscription_id : undefined,
     current_period_end: typeof record.current_period_end === "string" || record.current_period_end === null ? record.current_period_end : undefined,
     checkout_available: typeof record.checkout_available === "boolean" ? record.checkout_available : undefined,
+    photo_wall_checkout_available: typeof record.photo_wall_checkout_available === "boolean" ? record.photo_wall_checkout_available : undefined,
     billing_portal_available: typeof record.billing_portal_available === "boolean" ? record.billing_portal_available : undefined,
     archive_only_enabled: typeof record.archive_only_enabled === "boolean" ? record.archive_only_enabled : undefined,
     storage_quota_bytes: apiNumber(record.storage_quota_bytes),
@@ -6899,10 +6901,10 @@ export const getBillingStatus = () =>
 export const setArchiveOnlyMode = (enabled: boolean) =>
   apiFetch<unknown>("/billing/archive-only", { method: "POST", bodyJson: { enabled } }).then(normalizeBillingStatus);
 
-export const createBillingCheckoutSession = (plan = "pro") =>
+export const createBillingCheckoutSession = (plan = "pro", weddingPlanId?: string) =>
   apiFetch<unknown>("/billing/checkout", {
     method: "POST",
-    bodyJson: { plan },
+    bodyJson: { plan, ...(weddingPlanId ? { wedding_plan_id: weddingPlanId } : {}) },
   }).then(normalizeBillingCheckoutResponse);
 
 export const createBillingPortalSession = () =>
