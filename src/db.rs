@@ -54,7 +54,7 @@ mod wedding_onboarding_state;
 mod wedding_photo_wall;
 pub use wedding_photo_wall::{
     PREVIEW_WALL_BYTES, PhotoWallReservation, PhotoWallReservationError,
-    PhotoWallReservationRequest, PhotoWallUsage,
+    PhotoWallReservationRequest, PhotoWallUsage, UPGRADED_WALL_BYTES,
 };
 mod wedding_runsheet_projection;
 pub use wedding_runsheet_projection::{
