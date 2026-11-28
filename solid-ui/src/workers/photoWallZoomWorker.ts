@@ -1,3 +1,5 @@
+export {};
+
 type PrepareRequest = { id: string; file: File; targetBytes: number };
 type PrepareResult = { id: string; blob?: Blob; width?: number; height?: number; error?: string };
 
