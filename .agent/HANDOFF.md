@@ -13783,7 +13783,10 @@ and the 100-photo fixture; no Oracle deployment occurred.
   subimage and multipage containers before pixel decoding. Exact clean SHA
   `f30f0234360d18ce0ea44922aec8e63c310f658c` passed `npm run typecheck` and the
   focused format/integrity/TIFF fixtures (9/9). No deployment or Oracle action
-  occurred.
+  occurred. The documentation follow-up SHA
+  `48925a15614db2202944627c2e2f308595d14324` also passed the clean exact-SHA
+  production build (1,898 modules); the TIFF helpers remain isolated in the two
+  Photo Wall worker chunks. No Oracle action occurred.
 
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
