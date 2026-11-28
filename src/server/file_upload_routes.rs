@@ -1,4 +1,6 @@
+use image::{GenericImageView, ImageFormat, ImageReader, Limits};
 use std::{
+    io::Cursor,
     path::{Component, Path, PathBuf},
     sync::{Arc, OnceLock},
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -28,6 +30,7 @@ use crate::{
     daemon_runtime::{
         delete_object_payload, download_object_payload, seaweedfs_client, upload_object_payload,
     },
+    db::UPGRADED_WALL_BYTES,
     message::{AFPMessage, AfpFileLedgerContent, AfpFileLedgerEntry},
 };
 
@@ -46,6 +49,12 @@ const MAX_ATTACHMENT_STORAGE_KEY_LEN: usize = 512;
 const MAX_ATTACHMENT_FILE_NAME_LEN: usize = 255;
 const MAX_ATTACHMENT_MIME_TYPE_LEN: usize = 128;
 const WEDDING_SEATING_VENUE_PLAN_PURPOSE: &str = "wedding_seating_venue_plan";
+const PHOTO_WALL_PREVIEW_PURPOSE: &str = "wedding_photo_wall_preview";
+const PHOTO_WALL_ZOOM_PURPOSE: &str = "wedding_photo_wall_zoom";
+const MAX_PHOTO_WALL_ZOOM_BYTES: usize = 10_000_000;
+const MAX_PHOTO_WALL_ZOOM_PIXELS: u64 = 24_000_000;
+const MAX_PHOTO_WALL_IMAGE_EDGE: u32 = 24_000;
+const MAX_PHOTO_WALL_DECODED_BYTES: u64 = 128 * 1024 * 1024;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -72,6 +81,52 @@ fn validate_wedding_seating_venue_plan(
         return Err((
             StatusCode::UNSUPPORTED_MEDIA_TYPE,
             "Use a PDF, PNG, JPEG or WebP venue plan.".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_photo_wall_rendition_upload(
+    purpose: &str,
+    mime_type: &str,
+    bytes: &[u8],
+) -> Result<(), (StatusCode, String)> {
+    let max_bytes = match purpose {
+        PHOTO_WALL_PREVIEW_PURPOSE => 1_000_000,
+        PHOTO_WALL_ZOOM_PURPOSE => MAX_PHOTO_WALL_ZOOM_BYTES,
+        _ => return Ok(()),
+    };
+    if bytes.len() > max_bytes {
+        return Err((
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "This Photo Wall rendition exceeds its storage limit.".to_string(),
+        ));
+    }
+    if mime_type != "image/webp" || image::guess_format(bytes).ok() != Some(ImageFormat::WebP) {
+        return Err((
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "Photo Wall renditions must be browser-prepared WebP images.".to_string(),
+        ));
+    }
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_PHOTO_WALL_IMAGE_EDGE);
+    limits.max_image_height = Some(MAX_PHOTO_WALL_IMAGE_EDGE);
+    limits.max_alloc = Some(MAX_PHOTO_WALL_DECODED_BYTES);
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), ImageFormat::WebP);
+    reader.limits(limits);
+    let image = reader.decode().map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            "This Photo Wall rendition is not a readable WebP image.".to_string(),
+        )
+    })?;
+    let (width, height) = image.dimensions();
+    if purpose == PHOTO_WALL_ZOOM_PURPOSE
+        && u64::from(width) * u64::from(height) > MAX_PHOTO_WALL_ZOOM_PIXELS
+    {
+        return Err((
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "Zoom quality is limited to 24 megapixels.".to_string(),
         ));
     }
     Ok(())
@@ -207,6 +262,24 @@ async fn upload_file_http(
         == Some(super::wedding_message_attachment::WEDDING_MESSAGE_UPLOAD_PURPOSE);
     let wedding_seating_venue_plan =
         upload_purpose.as_deref() == Some(WEDDING_SEATING_VENUE_PLAN_PURPOSE);
+    let photo_wall_rendition = upload_purpose.as_deref().filter(|purpose| {
+        matches!(
+            *purpose,
+            PHOTO_WALL_PREVIEW_PURPOSE | PHOTO_WALL_ZOOM_PURPOSE
+        )
+    });
+    if photo_wall_rendition == Some(PHOTO_WALL_ZOOM_PURPOSE)
+        && policy.quota_bytes < UPGRADED_WALL_BYTES
+    {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "The Photo Wall upgrade must be active before zoom quality can be uploaded."
+                .to_string(),
+        ));
+    }
+    if let Some(purpose) = photo_wall_rendition {
+        validate_photo_wall_rendition_upload(purpose, &mime_type, &bytes)?;
+    }
     if wedding_message_upload {
         super::wedding_message_attachment::validate_wedding_message_attachment(
             &file_name,

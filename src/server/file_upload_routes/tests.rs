@@ -1,16 +1,22 @@
 use super::{
     AttachmentDownloadToken, DOWNLOAD_TOKEN_TTL_SECS, MAX_ATTACHMENT_FILE_NAME_LEN,
-    MAX_ATTACHMENT_TOKEN_CLOCK_SKEW_SECS, UploadAdmission, apply_attachment_download_headers,
-    build_download_url, evaluate_upload_admission, guess_mime_from_name, is_safe_storage_key,
+    MAX_ATTACHMENT_TOKEN_CLOCK_SKEW_SECS, PHOTO_WALL_PREVIEW_PURPOSE, PHOTO_WALL_ZOOM_PURPOSE,
+    UploadAdmission, apply_attachment_download_headers, build_download_url,
+    evaluate_upload_admission, guess_mime_from_name, is_safe_storage_key,
     normalize_upload_mime_type, sanitize_upload_file_name, sign_download_token,
-    validate_wedding_seating_venue_plan, verify_download_token,
+    validate_photo_wall_rendition_upload, validate_wedding_seating_venue_plan,
+    verify_download_token,
 };
 use axum::{
     body::Body,
     http::{HeaderValue, Response, header},
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use image::{DynamicImage, ImageFormat};
+use std::{
+    io::Cursor,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
 
 const TEST_FREE_STORAGE_BYTES: i64 = 1024 * 1024 * 1024;
 const TEST_PAID_STORAGE_BYTES: i64 = 2 * 1024 * 1024 * 1024;
@@ -27,6 +33,27 @@ fn seating_venue_plan_accepts_only_private_preview_formats() {
     )
     .is_err());
     assert!(validate_wedding_seating_venue_plan("room.pdf", "application/pdf", b"").is_err());
+}
+
+#[test]
+fn photo_wall_renditions_are_real_bounded_webp_images() {
+    let mut encoded = Cursor::new(Vec::new());
+    DynamicImage::new_rgb8(2, 2)
+        .write_to(&mut encoded, ImageFormat::WebP)
+        .expect("encode test WebP");
+    let webp = encoded.into_inner();
+
+    assert!(
+        validate_photo_wall_rendition_upload(PHOTO_WALL_PREVIEW_PURPOSE, "image/webp", &webp,)
+            .is_ok()
+    );
+    assert!(
+        validate_photo_wall_rendition_upload(PHOTO_WALL_ZOOM_PURPOSE, "image/webp", &webp,).is_ok()
+    );
+    assert!(
+        validate_photo_wall_rendition_upload(PHOTO_WALL_ZOOM_PURPOSE, "image/jpeg", &webp,)
+            .is_err()
+    );
 }
 
 #[test]
