@@ -25,11 +25,12 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
       await expect(page.getByRole("button", { name: "Add zoom quality" }).first()).toBeDisabled();
       await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
       await expect(page.getByRole("dialog", { name: "Photo Wall viewer" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Download rendition" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
       await page.getByRole("button", { name: "Close viewer" }).click();
       await page.getByRole("button", { name: "Remove" }).first().click();
-      await expect(page.getByText("Remove this preview from your private Photo Wall? It cannot be restored from the soft preview.")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Remove preview" })).toBeVisible();
+      await expect(page.getByText("Remove this preview from your private Photo Wall? It cannot be restored after removal.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Remove rendition" })).toBeVisible();
     }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -37,3 +38,16 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     expect(accessibility.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
   });
 }
+
+test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?recovery=1", { waitUntil: "networkidle" });
+
+  await expect(page.getByRole("status", { name: "Photo Wall recovery" })).toContainText("Nothing will be deleted or recompressed automatically.");
+  await page.getByRole("button", { name: "Edit wall" }).click();
+  await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Photo Wall viewer" }).getByRole("link", { name: "Download rendition" })).toBeVisible();
+  await page.getByRole("button", { name: "Close viewer" }).click();
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  await expect(page.getByText("Remove this zoom rendition from your private Photo Wall? It cannot be restored after removal.")).toBeVisible();
+});

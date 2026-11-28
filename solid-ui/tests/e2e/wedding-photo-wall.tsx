@@ -36,9 +36,20 @@ const photoWall = {
   storage_disclosure: "Private storage — encrypted sharing is not available yet.",
 };
 
+const recoveryPhotoWall = {
+  ...photoWall,
+  wall: {
+    ...photoWall.wall,
+    photos: photoWall.wall.photos.map((photo, index) => index === 0 ? {
+      ...photo,
+      active_variant: { ...photo.active_variant, object_ref: "zoom-1", charged_bytes: 10_000_000, quality: "zoom" as const },
+    } : photo),
+  },
+};
+
 window.fetch = async (input) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
-  if (url.pathname === "/wedding/photo-wall") return Response.json(photoWall);
+  if (url.pathname === "/wedding/photo-wall") return Response.json(new URLSearchParams(window.location.search).get("recovery") === "1" ? recoveryPhotoWall : photoWall);
   if (url.pathname === "/billing/status") return Response.json({ storage_remaining_bytes: 48_000_000, photo_wall_checkout_available: false });
   return new Response("Not found", { status: 404 });
 };
