@@ -274,6 +274,16 @@ Wall usage accounts for them exactly once. Active rendition delivery and retired
 rendition cleanup recheck the exact matching purpose, so a preview event cannot
 reference a zoom attachment (or vice versa).
 
+Zoom-preparation checkpoint: the authenticated Wall response exposes the
+server-derived allowance and zoom availability; the browser cannot infer it from
+plan text. When the entitlement is available, a source re-selected for a preview
+is orientation-corrected, stripped of EXIF/GPS by canvas re-encoding, never
+upscaled, constrained to 24 MP, and repeatedly encoded/downscaled until it is at
+most 10,000,000 bytes. It is uploaded with the distinct zoom purpose and replaces
+the preview only after the canonical command succeeds. The UI shows the current
+Photo Wall/account meters and the conservative count of additional maximum-size
+zoom slots; the route remains authoritative for every admission decision.
+
 Acceptance:
 
 - 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;

@@ -13709,5 +13709,16 @@ and the 100-photo fixture; no Oracle deployment occurred.
   A clean-head isolated-target `cargo check --lib` for
   `686987dec5d225d0d1cb4bfc9d3d14802cd0159b` could not complete because Windows
   `rustc` crashed while compiling the library with `STATUS_ACCESS_VIOLATION`
-  (0xc0000005), without a source diagnostic. Zoom image preparation, progressive
-  viewing and recovery UI remain. No deployment or Oracle action occurred.
+  (0xc0000005), without a source diagnostic. Progressive viewing and recovery UI
+  remain. No deployment or Oracle action occurred.
+
+  PW-06 zoom-preparation checkpoint: the authenticated Wall response now carries
+  server-derived allowance and zoom availability. The UI uses that policy to gate
+  “Add zoom quality”; it re-selects the source into an orientation-safe,
+  EXIF/GPS-stripping worker that preserves smaller dimensions, caps output at
+  24 MP/10 MB, uploads only as `wedding_photo_wall_zoom`, and keeps the stable
+  photo identity through replacement. The ordinary fixture verifies the control
+  remains disabled without entitlement. Exact clean SHA
+  `05709d892a930280b7acf74acf7a41a8353ecc5b` passed `npm run typecheck` and the
+  focused three-viewport Photo Wall Playwright/Axe suite (3/3). No deployment or
+  Oracle action occurred.
