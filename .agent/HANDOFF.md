@@ -13754,6 +13754,9 @@ and the 100-photo fixture; no Oracle deployment occurred.
   remain private/viewable/downloadable, imports stop while the wall is over its
   active allowance, and the UI offers explicit rendition removal or entitlement
   restoration; no media is auto-deleted, recompressed or downgraded. Exact clean
-  SHA pending final Rust test completion: `577a19bdd4b4be92eab5e092e9d0cb192c5c78b9`.
-  `npm run typecheck` and the focused Photo Wall Playwright/Axe suite pass (4/4,
-  including downgrade recovery). No deployment or Oracle action occurred.
+  SHA `b0d7de6ea0cfc40be3c20299b72a46a584662b72` passed `npm run typecheck`, the
+  focused Photo Wall Playwright/Axe suite (4/4, including downgrade recovery), and
+  `cargo test --lib server::billing::tests::photo_wall_checkout_requires_its_own_configured_price -- --exact`
+  with `CARGO_INCREMENTAL=0` and isolated target
+  `C:/temp/omnyid-wed425-target-pw06-recovery`. No deployment or Oracle action
+  occurred.
