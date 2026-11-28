@@ -24,7 +24,7 @@ test("Photo Wall source preflight accepts matching direct image signatures", asy
 
 test("Photo Wall source preflight fails closed for spoofed, empty and oversized sources", async () => {
   assert.match(await photoWallSourcePreflightError(source("spoofed.jpg", "image/jpeg", [0x25, 0x50, 0x44, 0x46])), /contents do not match/);
-  assert.match(await photoWallSourcePreflightError(source("renamed.jpg", "image/tiff", [0x49, 0x49, 0x2a, 0x00])), /Choose a JPEG, PNG, WebP, AVIF or TIFF/);
+  assert.match(await photoWallSourcePreflightError(source("renamed.jpg", "image/tiff", [0x49, 0x49, 0x2a, 0x00])), /filename extension does not match this TIFF source/);
   assert.match(await photoWallSourcePreflightError(source("camera.dng", "image/tiff", [0x49, 0x49, 0x2a, 0x00])), /Export this file to JPEG or TIFF/);
   assert.match(await photoWallSourcePreflightError(source("empty.png", "image/png", [])), /empty/);
   assert.match(await photoWallSourcePreflightError(source("large.png", "image/png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], MAX_PHOTO_WALL_SOURCE_BYTES + 1)), /larger than 50 MB/);

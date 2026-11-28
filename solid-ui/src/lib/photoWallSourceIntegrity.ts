@@ -1,4 +1,4 @@
-import { photoWallSourceAccepted, photoWallSourceFallback } from "./photoWallFormatCapabilities";
+import { photoWallSourceAccepted, photoWallSourceCapability, photoWallSourceFallback } from "./photoWallFormatCapabilities";
 
 export const MAX_PHOTO_WALL_SOURCE_BYTES = 50_000_000;
 export const MAX_PHOTO_WALL_SOURCE_PIXELS = 64_000_000;
@@ -44,7 +44,16 @@ function signatureMatches(mimeType: string, bytes: Uint8Array): boolean {
  * Server validation of the prepared WebP remains authoritative.
  */
 export async function photoWallSourcePreflightError(file: PhotoWallSourceFile): Promise<string | null> {
-  if (!photoWallSourceAccepted(file)) return photoWallSourceFallback(file);
+  if (!photoWallSourceAccepted(file)) {
+    const capability = photoWallSourceCapability(file);
+    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+    if ((capability?.admission === "browser_direct" || capability?.admission === "worker_conversion")
+      && capability.mimeTypes.includes(file.type.toLowerCase())
+      && !capability.extensions.includes(extension)) {
+      return `The .${extension || "(missing)"} filename extension does not match this ${capability.label} source. Rename it with a matching extension or export a new image before adding it.`;
+    }
+    return photoWallSourceFallback(file);
+  }
   if (!Number.isFinite(file.size) || file.size <= 0) return "This image is empty. Choose a JPEG, PNG, WebP, AVIF or TIFF photo with image data.";
   if (file.size > MAX_PHOTO_WALL_SOURCE_BYTES) return "This source is larger than 50 MB. Export a smaller JPEG, PNG, WebP, AVIF or TIFF before adding it.";
   try {
