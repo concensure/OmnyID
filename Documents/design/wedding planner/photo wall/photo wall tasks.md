@@ -372,6 +372,11 @@ TIFF/DNG or RAW file names the file and gives its JPEG/TIFF export instruction;
 generic unknown files receive the direct-browser source list. Rejected files stay
 local and are never uploaded or converted implicitly.
 
+Spoofing checkpoint: a direct source must match both a browser-direct capability
+and its matching MIME type. A renamed PDF or blank-MIME `.jpg` fails closed in the
+local picker rather than passing based on extension alone; prepared uploads remain
+independently signature/decoder-validated at the server boundary.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

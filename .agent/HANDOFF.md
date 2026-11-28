@@ -13700,6 +13700,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   passed `npm run typecheck` and the focused format-capability test (2/2). No
   deployment or Oracle action occurred.
 
+  PW-07 spoofing checkpoint: local direct-format admission now requires matching
+  MIME rather than accepting a direct extension alone, so renamed PDFs and
+  blank-MIME `.jpg` files fail closed before worker preparation. Exact clean SHA
+  `15039cf72c06cee381806d8d01be19d456ebe22e` passed `npm run typecheck` and the
+  focused format-capability test (2/2). No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

@@ -6155,6 +6155,7 @@ tasks:
       - PW-06 byte-ceiling checkpoint normalises every browser zoom encoder target to the server's 10,000,000-byte ceiling and adds a pure fixture for oversized, fractional and zero requested budgets
       - PW-07 format-capability checkpoint provides a versioned browser-source contract consumed by Photo Wall picker copy and local admission: JPEG/PNG/WebP/AVIF are direct, while HEIC/HEIF, TIFF/DNG and named RAW families receive an explicit JPEG/TIFF export fallback pending sandboxed codec support
       - PW-07 fallback-copy checkpoint uses that exact source contract in preview replacement, zoom selection and batch-import rejection notices so unsupported files receive a per-file export instruction and are not uploaded implicitly
+      - PW-07 spoofing checkpoint requires a matching browser-direct MIME type as well as capability identity, rejecting renamed or blank-MIME direct-image extensions before worker preparation
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
