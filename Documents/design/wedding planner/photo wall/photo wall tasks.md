@@ -336,7 +336,7 @@ Acceptance:
 
 10. PW-07 — Add capability-driven photographer formats
 
-Status: in progress (versioned picker/local-admission capability contract is implemented; safe conversion codecs and fixtures remain)
+Status: in progress (versioned picker/local-admission contract and bounded TIFF worker conversion are implemented; safe HEIC/DNG/RAW codecs and fixtures remain)
 Terra suitability: yes for integration and fixtures; decoder sandbox review required.
 
 Tasks:
@@ -360,15 +360,15 @@ Acceptance:
 
 Implementation checkpoint: `photoWallFormatCapabilities` is a versioned source
 capability contract consumed by both picker copy and the local admission check.
-Only JPEG, PNG, WebP and AVIF are browser-direct today. HEIC/HEIF, TIFF/DNG and
-listed camera RAW families receive a truthful JPEG/TIFF export fallback instead of
-an unsupported codec claim; SVG, design/PDF and video formats require an exported
-still image. Conversion support remains disabled until a sandboxed codec and
-fixtures exist.
+Only JPEG, PNG, WebP and AVIF are browser-direct today. HEIC/HEIF, DNG and listed
+camera RAW families receive a truthful JPEG/TIFF export fallback instead of an
+unsupported codec claim; SVG, design/PDF and video formats require an exported
+still image. Conversion support remains disabled for those formats until a sandboxed
+codec and fixtures exist.
 
 Fallback-copy checkpoint: preview replacement, zoom selection and batch import all
-resolve rejected sources through that same contract. A recognised HEIC/HEIF,
-TIFF/DNG or RAW file names the file and gives its JPEG/TIFF export instruction;
+resolve rejected sources through that same contract. A recognised HEIC/HEIF, DNG
+or RAW file names the file and gives its JPEG/TIFF export instruction;
 generic unknown files receive the direct-browser source list. Rejected files stay
 local and are never uploaded or converted implicitly.
 
@@ -382,8 +382,9 @@ when choosing a rejection instruction. A PDF renamed to `.jpg` now receives the
 still-image export instruction, while a blank-MIME `.jpg` receives the direct
 browser-format instruction; neither can enter preparation or upload.
 
-Source-integrity checkpoint: browser-direct files are locally capped at 50 MB and
-must match the magic bytes for their declared JPEG, PNG, WebP or AVIF MIME type
+Source-integrity checkpoint: browser-direct and worker-conversion files are locally
+capped at 50 MB and must match the magic bytes for their declared JPEG, PNG, WebP,
+AVIF or TIFF MIME type
 before a worker begins decoding. The worker is terminated after 30 seconds and
 rejects a decoded source over 64 MP; neither invalid source can produce an upload.
 The server still validates the final prepared WebP independently.
@@ -392,6 +393,15 @@ Picker-contract checkpoint: support text and the file chooser's MIME `accept`
 attribute are derived from the versioned browser-direct capabilities, rather than
 duplicating the direct-format list in component markup. Admission remains the same
 MIME-and-signature checked contract.
+
+TIFF checkpoint: TIFF/TIF is now a distinct worker-conversion capability, using
+MIT-licensed `utif` 3.1.0 only in the two isolated Photo Wall workers. It accepts
+only a one-page conventional `image/tiff` source and reads width/height before
+decompression, rejecting anything over 24 MP. It then creates a private prepared
+WebP rendition through the existing preview/zoom pipelines; no TIFF original is
+uploaded or retained. DNG remains rejected even when reported as `image/tiff`.
+This is not the PW-07 native/RAW decoder closure and remains subject to its
+independent dependency and sandbox review.
 
 11. PW-08 — Harden direct-link and provider import
 

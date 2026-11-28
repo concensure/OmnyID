@@ -13727,6 +13727,18 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `3daff8ec3b2fd5e6be17ebfff6c102ded08ec374` passed `npm run typecheck` and the
   focused format/integrity fixtures (5/5). No deployment or Oracle action occurred.
 
+  PW-07 TIFF checkpoint: `image/tiff` has an isolated, rendition-only conversion
+  path using MIT-licensed `utif` 3.1.0 in the two Photo Wall workers. Magic bytes,
+  one-page-only policy and a 24 MP pre-decompression bound are enforced before
+  pixels enter the existing prepared-WebP path; DNG remains export-only even when
+  it reports `image/tiff`. Exact clean SHA
+  `a16a44f552e4094fc93a2352f46c94c2f01aa923` passed `npm run typecheck`, focused
+  format/integrity/TIFF fixtures (6/6), and `npm run build` (1,898 modules). The
+  npm audit reported 39 existing dependency advisories (38 moderate, 1 high); no
+  broad audit update was applied in this scoped change. The independent native/RAW
+  decoder and dependency review remains before PW-07 closure. No deployment or
+  Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

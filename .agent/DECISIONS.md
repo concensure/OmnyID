@@ -5173,14 +5173,25 @@ reservation checks remain the final authority, including for stale clients.
 
 ## 2026-11-29 — Photo Wall source formats are capability-led (WED-425 PW-07)
 
-The current browser pipeline truthfully admits only JPEG, PNG, WebP and AVIF
-source files. A versioned capability contract is shared by picker copy and local
-admission so unsupported HEIC/HEIF, TIFF/DNG and camera RAW files receive a
-specific JPEG/TIFF export fallback rather than an unimplemented conversion promise.
-SVG, design/PDF and video remain non-image source formats in v1. Server-side Photo
-Wall persistence still accepts only its prepared WebP rendition and verifies its
-actual decoded properties; no RAW/TIFF decoder is enabled without the PW-07 sandbox
-and fixture gate.
+The current browser pipeline truthfully admits JPEG, PNG, WebP and AVIF source
+files directly. A versioned capability contract is shared by picker copy and local
+admission so unsupported HEIC/HEIF, DNG and camera RAW files receive a specific
+JPEG/TIFF export fallback rather than an unimplemented conversion promise. TIFF is
+an explicit worker-conversion capability with its own limits, not browser-direct
+admission. SVG, design/PDF and video remain non-image source formats in v1.
+Server-side Photo Wall persistence still accepts only its prepared WebP rendition
+and verifies its actual decoded properties; no RAW/DNG decoder is enabled without
+the PW-07 sandbox and fixture gate.
+
+## 2026-11-29 — TIFF conversion is isolated, bounded and rendition-only (WED-425 PW-07)
+
+`utif` 3.1.0 (MIT) is loaded only by the Photo Wall preview and zoom workers. TIFF
+must declare `image/tiff`, pass TIFF magic-byte validation, contain exactly one
+page, and declare no more than 24 MP before its pixels are decompressed. The worker
+then supplies pixels to the existing EXIF-stripping WebP preparation path; neither
+the TIFF original nor its raw pixels are persisted. DNG is explicitly kept out of
+this path even when browsers label it `image/tiff`. The remaining HEIC/DNG/RAW
+decoder and dependency review is still required before PW-07 can close.
 
 ## 2026-11-29 — Direct Photo Wall sources have a bounded local preflight (WED-425 PW-07)
 
