@@ -504,7 +504,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       return;
     }
     setPendingImports([]);
-    setSelectedPendingImportIds(new Set());
+    setSelectedPendingImportIds(new Set<string>());
     void importFiles(selected);
   }
 
@@ -555,7 +555,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <legend class="px-1 text-sm font-semibold text-rose-950">Choose up to {admissiblePreviewCount()} previews to prepare</legend>
         <p class="mt-1 text-xs leading-5 text-rose-950/70">No file has been uploaded yet. Final storage admission uses each encoded preview’s actual bytes.</p>
         <ul class="mt-2 max-h-48 space-y-1 overflow-auto" aria-label="Import candidates"><For each={pendingImports()}>{(entry) => <li><label class="flex min-h-9 items-center gap-2 text-sm text-rose-950"><input type="checkbox" checked={selectedPendingImportIds().has(entry.id)} disabled={!selectedPendingImportIds().has(entry.id) && selectedPendingImportIds().size >= admissiblePreviewCount()} onChange={() => togglePendingImport(entry.id)} /> <span class="truncate">{entry.file.name}</span></label></li>}</For></ul>
-        <div class="mt-3 flex flex-wrap gap-2"><button type="button" class="min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white" onClick={beginSelectedImports}>Prepare selected ({selectedPendingImportIds().size})</button><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" onClick={() => { setPendingImports([]); setSelectedPendingImportIds(new Set()); setNotice("Import selection dismissed. No file was uploaded."); }}>Dismiss</button></div>
+        <div class="mt-3 flex flex-wrap gap-2"><button type="button" class="min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white" onClick={beginSelectedImports}>Prepare selected ({selectedPendingImportIds().size})</button><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" onClick={() => { setPendingImports([]); setSelectedPendingImportIds(new Set<string>()); setNotice("Import selection dismissed. No file was uploaded."); }}>Dismiss</button></div>
       </fieldset></Show>
       <Show when={notice()}>{(message) => <p class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status">{message()}</p>}</Show>
       <Show when={loading()}><p class="mt-4 text-sm text-rose-950/70" role="status">Loading private Photo Wall…</p></Show>
