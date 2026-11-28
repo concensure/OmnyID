@@ -6147,6 +6147,7 @@ tasks:
       - PW-06 entitlement-admission checkpoint derives 1 MB versus 1 GB Wall allowance solely from the server billing policy, permits zoom renditions only with the real wedding_photo_wall entitlement, and purpose-binds each persisted rendition as preview or zoom across admission, delivery and retired-media cleanup
       - PW-06 zoom-preparation checkpoint returns the server-derived allowance and entitlement state to the authenticated Wall, prepares a re-selected source in an EXIF-stripping orientation-safe worker at no more than 24 MP and 10 MB without upscaling, and keeps the UI control disabled unless the server confirms zoom access
       - PW-06 upload-verification checkpoint denies zoom-purpose uploads without the real entitlement and validates both rendition purposes as actual bounded WebP images before private persistence, including a decoded 24 MP cap for zoom payloads
+      - PW-06 private-viewer checkpoint opens the active private rendition only on selection, labels preview versus zoom quality, supports keyboard-visible zoom controls with native touch/scroll panning, and bounds adjacent prefetch to two images that are cleared on selection cleanup
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

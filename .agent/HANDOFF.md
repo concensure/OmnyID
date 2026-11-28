@@ -13732,3 +13732,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   incremental compilation disabled. The focused Rust test process was stopped after
   it ceased making progress while holding the target lock, so it produced no result
   and is not recorded as a pass. No deployment or Oracle action occurred.
+
+  PW-06 private-viewer checkpoint: cards now open an accessible private viewer with
+  quality label, eager selected-rendition loading, zoom controls and native
+  touch/scroll panning. Only immediate adjacent image URLs are prefetched and their
+  references are cleared when the selected viewer closes or changes. Exact clean
+  SHA `83b64db5c385907074402ca27a2dd617401e9311` passed the focused
+  three-viewport Photo Wall Playwright/Axe suite (3/3), including the new
+  open/zoom/close path. No deployment or Oracle action occurred.

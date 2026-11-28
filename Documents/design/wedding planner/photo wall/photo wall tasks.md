@@ -291,6 +291,12 @@ WebP at the relevant byte ceiling. Zoom payloads are decoded with bounded memory
 and checked against the actual 24 MP limit before storage, so an event cannot make
 an unrelated or disguised attachment a zoom rendition.
 
+Private-viewer checkpoint: every private card opens an accessible viewer that
+labels the active rendition, loads it eagerly only after selection, and supports
+zoom with native touch/scroll panning. At most the immediate previous and next
+media URLs are prefetched; those image references are cleared when the viewer
+selection changes or closes so the browser can reclaim decoded memory.
+
 Acceptance:
 
 - 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;
