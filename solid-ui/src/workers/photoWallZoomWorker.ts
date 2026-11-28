@@ -1,10 +1,10 @@
 export {};
 
+import { boundedPhotoWallZoomDimensions, MAX_PHOTO_WALL_ZOOM_BYTES } from "../lib/photoWallZoom";
+
 type PrepareRequest = { id: string; file: File; targetBytes: number };
 type PrepareResult = { id: string; blob?: Blob; width?: number; height?: number; error?: string };
 
-const MAX_ZOOM_BYTES = 10_000_000;
-const MAX_ZOOM_PIXELS = 24_000_000;
 const report = (result: PrepareResult) => (self as unknown as {
   postMessage: (message: PrepareResult) => void;
 }).postMessage(result);
@@ -17,18 +17,9 @@ async function encode(canvas: OffscreenCanvas, quality: number): Promise<Blob | 
   }
 }
 
-function boundedDimensions(width: number, height: number, additionalScale = 1) {
-  const pixels = width * height;
-  const scale = Math.min(1, additionalScale, Math.sqrt(MAX_ZOOM_PIXELS / pixels));
-  return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale)),
-  };
-}
-
 self.onmessage = async (event: MessageEvent<PrepareRequest>) => {
   const { id, file } = event.data;
-  const targetBytes = Math.min(MAX_ZOOM_BYTES, Math.max(1, event.data.targetBytes));
+  const targetBytes = Math.min(MAX_PHOTO_WALL_ZOOM_BYTES, Math.max(1, event.data.targetBytes));
   let bitmap: ImageBitmap | undefined;
   try {
     // `from-image` applies supported EXIF orientation. Drawing into the new
@@ -37,7 +28,7 @@ self.onmessage = async (event: MessageEvent<PrepareRequest>) => {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const source = bitmap;
     for (const additionalScale of [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) {
-      const size = boundedDimensions(source.width, source.height, additionalScale);
+      const size = boundedPhotoWallZoomDimensions(source.width, source.height, additionalScale);
       const canvas = new OffscreenCanvas(size.width, size.height);
       const context = canvas.getContext("2d", { alpha: false });
       if (!context) throw new Error("Image processing is unavailable in this browser.");
