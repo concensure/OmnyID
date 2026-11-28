@@ -418,6 +418,11 @@ the filename extension conflicts with its declared format and asks the owner to
 rename it correctly or export a new image. It does not offer an implicit conversion
 or fall back to a generic picker message.
 
+Animation-policy checkpoint: GIF, APNG and BMP are explicitly export-only in v1.
+GIF/APNG copy states that the Wall will not discard animation automatically and asks
+the owner to export the exact still frame they want; BMP receives the same bounded
+still-image route rather than an untested conversion claim.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

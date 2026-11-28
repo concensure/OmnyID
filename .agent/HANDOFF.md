@@ -13759,6 +13759,14 @@ and the 100-photo fixture; no Oracle deployment occurred.
   focused format/integrity/TIFF fixtures (7/7). No deployment or Oracle action
   occurred.
 
+  PW-07 animation-policy checkpoint: GIF, APNG and BMP are now explicitly
+  export-only. Animated-source copy says the Wall will not discard animation
+  automatically and asks the owner to choose a still frame, rather than flattening
+  it or claiming an untested converter. Exact clean SHA
+  `c01751b2f9082f78a04f69d0fc85b8c77e5fb4b1` passed `npm run typecheck` and the
+  focused format/integrity/TIFF fixtures (8/8). No deployment or Oracle action
+  occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
