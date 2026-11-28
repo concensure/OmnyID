@@ -31,4 +31,8 @@ export function photoWallSourceAccepted(file: Pick<File, "name" | "type">): bool
   return photoWallSourceCapability(file)?.admission === "browser_direct";
 }
 
+export function photoWallSourceFallback(file: Pick<File, "name" | "type">): string {
+  return photoWallSourceCapability(file)?.fallback || "Choose a JPEG, PNG, WebP or AVIF source for the Photo Wall.";
+}
+
 export const PHOTO_WALL_SOURCE_SUPPORT_TEXT = "Add JPEG, PNG, WebP or AVIF. HEIC/HEIF, TIFF/DNG and camera RAW need a JPEG or TIFF export in this release.";

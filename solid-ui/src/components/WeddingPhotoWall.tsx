@@ -9,7 +9,7 @@ import {
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
-import { PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceAccepted } from "@/lib/photoWallFormatCapabilities";
+import { PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceAccepted, photoWallSourceFallback } from "@/lib/photoWallFormatCapabilities";
 
 const PREVIEW_BYTES = 1_000_000;
 const MAX_ZOOM_BYTES = 10_000_000;
@@ -361,7 +361,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     const photo = current?.photos.find((item) => item.photo_id === photoId);
     if (!photoId || !current || !photo) return;
     if (!supportedSource(file)) {
-      setNotice("Choose a JPEG, PNG, WebP or AVIF source for the replacement preview.");
+      setNotice(`${file.name}: ${photoWallSourceFallback(file)}`);
       return;
     }
     const epoch = ++importEpoch;
@@ -404,7 +404,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       return;
     }
     if (!supportedSource(file)) {
-      setNotice("Choose a JPEG, PNG, WebP or AVIF source for zoom quality.");
+      setNotice(`${file.name}: ${photoWallSourceFallback(file)}`);
       return;
     }
     const targetBytes = Math.min(
@@ -455,8 +455,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     const incoming = Array.from(fileList);
     const unsupported = incoming.filter((file) => !supportedSource(file));
     const accepted = incoming.filter(supportedSource);
+    const unsupportedNotice = unsupported.slice(0, 3).map((file) => `${file.name}: ${photoWallSourceFallback(file)}`).join(" ");
     if (!accepted.length) {
-      setNotice("Choose JPEG, PNG, WebP or AVIF photos. Each unsupported file was left untouched.");
+      setNotice(unsupportedNotice || "Choose JPEG, PNG, WebP or AVIF photos. Each unsupported file was left untouched.");
       return;
     }
     const admissibleCount = admissiblePreviewCount();
@@ -482,7 +483,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         if (epoch !== importEpoch) return;
         await commitJob(job.id);
       }
-      setNotice(`${prepared.length} preview${prepared.length === 1 ? "" : "s"} prepared. ${unsupported.length ? `${unsupported.length} unsupported file${unsupported.length === 1 ? " was" : "s were"} skipped.` : ""}`);
+      setNotice(`${prepared.length} preview${prepared.length === 1 ? "" : "s"} prepared. ${unsupported.length ? `${unsupported.length} unsupported file${unsupported.length === 1 ? " was" : "s were"} skipped. ${unsupportedNotice}` : ""}`);
     } catch (error) {
       if (epoch === importEpoch) setNotice(error instanceof Error ? error.message : "Photo import could not start.");
     }
