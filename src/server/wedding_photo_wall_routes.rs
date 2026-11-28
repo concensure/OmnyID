@@ -68,10 +68,66 @@ fn removal_settlement_id(owner: &str, operation: &str) -> String {
     )
 }
 
+fn replacement_settlement_id(owner: &str, operation: &str) -> String {
+    format!(
+        "pw-replace-{}",
+        hex::encode(Sha256::digest(format!("{owner}:{operation}").as_bytes()))
+    )
+}
+
+fn projection_before_event(
+    events: &[PhotoWallEvent],
+    event: &PhotoWallEvent,
+) -> Result<PhotoWallProjection, (StatusCode, String)> {
+    let preceding: Vec<_> = events
+        .iter()
+        .filter(|candidate| candidate.sequence < event.sequence)
+        .cloned()
+        .collect();
+    replay_photo_wall(&preceding).map_err(|_| {
+        (
+            StatusCode::CONFLICT,
+            "This Photo Wall change needs a refresh before it can be retried.".into(),
+        )
+    })
+}
+
+async fn remove_retired_preview_attachment(
+    state: &AppState,
+    scope: &super::wedding_scope::WeddingScope,
+    object_ref: &str,
+) -> Result<(), (StatusCode, String)> {
+    let Some(attachment) = state
+        .db
+        .private_photo_wall_preview_attachment(&scope.owner_user_id, object_ref)
+        .await
+        .map_err(database_error)?
+    else {
+        return Ok(());
+    };
+    super::file_upload_routes::delete_uploaded_file(
+        &attachment.storage_backend,
+        &attachment.storage_key,
+    )
+    .await
+    .map_err(|_| {
+        (
+            StatusCode::BAD_GATEWAY,
+            "The retired preview could not be removed from private storage. Please retry.".into(),
+        )
+    })?;
+    state
+        .db
+        .delete_private_attachment_by_id(&scope.owner_user_id, &attachment.id)
+        .await
+        .map_err(database_error)?;
+    Ok(())
+}
+
 /// An immutable AFP mutation may be stored before its operational capacity work
 /// finishes. Retrying the same idempotency key completes its reservation or
-/// removal cleanup exactly once. A missing import reservation belongs to an
-/// event created before reservations were introduced and is left unchanged.
+/// retired-preview cleanup exactly once. A missing import reservation belongs to
+/// an event created before reservations were introduced and is left unchanged.
 async fn finalise_replayed_preview_operation(
     state: &AppState,
     scope: &super::wedding_scope::WeddingScope,
@@ -103,54 +159,20 @@ async fn finalise_replayed_preview_operation(
             }
         }
         PhotoWallEventKind::PhotoRemoved { photo_id } => {
-            let preceding: Vec<_> = events
-                .iter()
-                .filter(|candidate| candidate.sequence < event.sequence)
-                .cloned()
-                .collect();
-            let previous = replay_photo_wall(&preceding).map_err(|_| {
-                (
-                    StatusCode::CONFLICT,
-                    "This Photo Wall removal needs a refresh before it can be retried.".into(),
-                )
-            })?;
+            let previous = projection_before_event(events, event)?;
             let removed = previous
                 .photos
                 .iter()
                 .find(|photo| photo.photo_id == *photo_id)
+                .cloned()
                 .ok_or_else(|| {
                     (
                         StatusCode::CONFLICT,
                         "This Photo Wall removal needs a refresh before it can be retried.".into(),
                     )
                 })?;
-            if let Some(attachment) = state
-                .db
-                .private_photo_wall_preview_attachment(
-                    &scope.owner_user_id,
-                    &removed.active_variant.object_ref,
-                )
-                .await
-                .map_err(database_error)?
-            {
-                super::file_upload_routes::delete_uploaded_file(
-                    &attachment.storage_backend,
-                    &attachment.storage_key,
-                )
-                .await
-                .map_err(|_| {
-                    (
-                        StatusCode::BAD_GATEWAY,
-                        "The preview could not be removed from private storage. Please retry."
-                            .into(),
-                    )
-                })?;
-                state
-                    .db
-                    .delete_private_attachment_by_id(&scope.owner_user_id, &attachment.id)
-                    .await
-                    .map_err(database_error)?;
-            }
+            remove_retired_preview_attachment(state, scope, &removed.active_variant.object_ref)
+                .await?;
             let removed_bytes = i64::try_from(removed.active_variant.charged_bytes)
                 .map_err(|_| (StatusCode::CONFLICT, "Invalid stored preview size.".into()))?;
             state
@@ -163,6 +185,70 @@ async fn finalise_replayed_preview_operation(
                 )
                 .await
                 .map_err(reservation_error)
+        }
+        PhotoWallEventKind::PhotoReplaced { photo_id, variant } => {
+            let previous = projection_before_event(events, event)?;
+            let retired = previous
+                .photos
+                .iter()
+                .find(|photo| photo.photo_id == *photo_id)
+                .cloned()
+                .ok_or_else(|| {
+                    (
+                        StatusCode::CONFLICT,
+                        "This Photo Wall replacement needs a refresh before it can be retried."
+                            .into(),
+                    )
+                })?;
+            remove_retired_preview_attachment(state, scope, &retired.active_variant.object_ref)
+                .await?;
+            let old_bytes = i64::try_from(retired.active_variant.charged_bytes)
+                .map_err(|_| (StatusCode::CONFLICT, "Invalid stored preview size.".into()))?;
+            let new_bytes = i64::try_from(variant.charged_bytes)
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+            if new_bytes > old_bytes {
+                let reservation_id =
+                    reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
+                match state
+                    .db
+                    .wedding_photo_wall_reservation_state(&scope.owner_user_id, &reservation_id)
+                    .await
+                    .map_err(reservation_error)?
+                {
+                    Some(ref reservation_state) if reservation_state == "committed" => Ok(()),
+                    Some(reservation_state) if reservation_state == "active" => state
+                        .db
+                        .commit_wedding_photo_wall_reservation(
+                            &scope.owner_user_id,
+                            &reservation_id,
+                            new_bytes - old_bytes,
+                            0,
+                        )
+                        .await
+                        .map_err(reservation_error),
+                    _ => Err((
+                        StatusCode::CONFLICT,
+                        "This Photo Wall replacement needs a refresh before it can be retried."
+                            .into(),
+                    )),
+                }
+            } else if old_bytes > new_bytes {
+                state
+                    .db
+                    .settle_wedding_photo_wall_preview_replacement_reduction(
+                        &scope.owner_user_id,
+                        &previous.wall_id,
+                        &replacement_settlement_id(
+                            &scope.owner_user_id,
+                            &event.command.idempotency_key,
+                        ),
+                        old_bytes - new_bytes,
+                    )
+                    .await
+                    .map_err(reservation_error)
+            } else {
+                Ok(())
+            }
         }
         _ => Ok(()),
     }
@@ -294,27 +380,31 @@ async fn preview_command_is_persisted(
     scope: &super::wedding_scope::WeddingScope,
     kind: &PhotoWallEventKind,
 ) -> Result<bool, (StatusCode, String)> {
-    let PhotoWallEventKind::PhotoCommitted { photo } = kind else {
-        return Ok(matches!(
-            kind,
-            PhotoWallEventKind::WallCreated { .. }
-                | PhotoWallEventKind::ChapterCreated { .. }
-                | PhotoWallEventKind::ChapterRenamed { .. }
-                | PhotoWallEventKind::ArrangementCommitted { .. }
-                | PhotoWallEventKind::PhotoTextUpdated { .. }
-                | PhotoWallEventKind::PhotoRemoved { .. }
-        ));
+    let variant = match kind {
+        PhotoWallEventKind::PhotoCommitted { photo } => &photo.variant,
+        PhotoWallEventKind::PhotoReplaced { variant, .. } => variant,
+        _ => {
+            return Ok(matches!(
+                kind,
+                PhotoWallEventKind::WallCreated { .. }
+                    | PhotoWallEventKind::ChapterCreated { .. }
+                    | PhotoWallEventKind::ChapterRenamed { .. }
+                    | PhotoWallEventKind::ArrangementCommitted { .. }
+                    | PhotoWallEventKind::PhotoTextUpdated { .. }
+                    | PhotoWallEventKind::PhotoRemoved { .. }
+            ));
+        }
     };
-    if photo.variant.quality != QualityAuthority::Preview {
+    if variant.quality != QualityAuthority::Preview {
         return Ok(false);
     }
     let attachment = state
         .db
-        .private_photo_wall_preview_attachment(&scope.owner_user_id, &photo.variant.object_ref)
+        .private_photo_wall_preview_attachment(&scope.owner_user_id, &variant.object_ref)
         .await
         .map_err(database_error)?;
     Ok(attachment.is_some_and(|item| {
-        item.size_bytes == i64::try_from(photo.variant.charged_bytes).unwrap_or(-1)
+        item.size_bytes == i64::try_from(variant.charged_bytes).unwrap_or(-1)
             && matches!(
                 item.mime_type.as_str(),
                 "image/jpeg" | "image/png" | "image/webp" | "image/avif"
@@ -363,7 +453,7 @@ async fn append_event(
     if !preview_command_is_persisted(&state, &scope, &command.kind).await? {
         return Err((
             StatusCode::BAD_REQUEST,
-            "Photo Wall accepts only persisted preview imports while preview quality is active."
+            "Photo Wall accepts only newly persisted previews while preview quality is active."
                 .into(),
         ));
     }
@@ -411,7 +501,54 @@ async fn append_event(
                 .into(),
         ));
     }
-    let reservation = if let PhotoWallEventKind::PhotoCommitted { photo } = &event.kind {
+    let reservation_request = match &event.kind {
+        PhotoWallEventKind::PhotoCommitted { photo } => Some((
+            i64::try_from(photo.variant.charged_bytes)
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?,
+            1,
+        )),
+        PhotoWallEventKind::PhotoReplaced { photo_id, variant } => {
+            let previous = replay_photo_wall(&existing).map_err(|_| {
+                (
+                    StatusCode::CONFLICT,
+                    "This Photo Wall changed. Refresh and try again.".into(),
+                )
+            })?;
+            let previous_photo = previous
+                .photos
+                .iter()
+                .find(|photo| photo.photo_id == *photo_id)
+                .ok_or_else(|| {
+                    (
+                        StatusCode::CONFLICT,
+                        "This Photo Wall changed. Refresh and try again.".into(),
+                    )
+                })?;
+            if previous_photo.active_variant.object_ref == variant.object_ref
+                || previous.photos.iter().any(|photo| {
+                    photo.photo_id != *photo_id
+                        && photo.active_variant.object_ref == variant.object_ref
+                })
+            {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    "Replacement preview must be a newly persisted preview.".into(),
+                ));
+            }
+            let old_bytes =
+                i64::try_from(previous_photo.active_variant.charged_bytes).map_err(|_| {
+                    (
+                        StatusCode::CONFLICT,
+                        "This Photo Wall changed. Refresh and try again.".into(),
+                    )
+                })?;
+            let new_bytes = i64::try_from(variant.charged_bytes)
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+            (new_bytes > old_bytes).then_some((new_bytes - old_bytes, 0))
+        }
+        _ => None,
+    };
+    let _reservation = if let Some((requested_bytes, requested_slots)) = reservation_request {
         let billing = state
             .db
             .get_billing_status(&scope.owner_user_id)
@@ -424,8 +561,6 @@ async fn append_event(
                 .unwrap_or("free"),
             &actor.email,
         );
-        let requested_bytes = i64::try_from(photo.variant.charged_bytes)
-            .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
         let id = reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
         state
             .db
@@ -435,14 +570,14 @@ async fn append_event(
                 wall_id: projected.wall_id.clone(),
                 operation_id: event.command.idempotency_key.clone(),
                 requested_bytes,
-                requested_slots: 1,
+                requested_slots,
                 wall_allowance_bytes: DB_PREVIEW_WALL_BYTES,
                 account_quota_bytes: policy.quota_bytes,
                 ttl_seconds: 300,
             })
             .await
             .map_err(reservation_error)?;
-        Some((id, requested_bytes))
+        Some((id, requested_bytes, requested_slots))
     } else {
         None
     };
@@ -486,13 +621,6 @@ async fn append_event(
     )
     .await
     .map_err(status_to_http)?;
-    if let Some((reservation_id, bytes)) = reservation {
-        state
-            .db
-            .commit_wedding_photo_wall_reservation(&scope.owner_user_id, &reservation_id, bytes, 1)
-            .await
-            .map_err(reservation_error)?;
-    }
     finalise_replayed_preview_operation(&state, &scope, &event, &check).await?;
     Ok(Json(response(&state, &scope, &check).await?))
 }

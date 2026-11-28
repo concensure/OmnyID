@@ -13681,3 +13681,14 @@ and the 100-photo fixture; no Oracle deployment occurred.
   isolated-target `cargo check --lib` pass. Replacement remains gated until its
   positive/negative storage-delta protocol is designed. No deployment or Oracle
   action occurred.
+
+  PW-05 replacement quota checkpoint: a `PhotoReplaced` command now accepts only
+  a newly persisted, distinct preview attachment. It preserves the photo ID and
+  slot, reserves only a positive byte delta before AFP persistence, removes the
+  retired preview after the canonical event, and then commits that delta or journals
+  a smaller replacement's byte release exactly once. `cargo check --lib` passes in
+  `C:/temp/omnyid-wed425-target-replacement`. The focused DB unit test could not
+  start because Windows rustc crashed while compiling dependency `time` with
+  `STATUS_ACCESS_VIOLATION` (0xc0000005); it did not report a test assertion. The
+  user-facing zoom-quality replacement workflow remains PW-06 work. No deployment
+  or Oracle action occurred.

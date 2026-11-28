@@ -211,7 +211,7 @@ remain deferred until all phases and release gates are complete.
 
 8. PW-05 — Add arrangement, chapters and quality replacement
 
-Status: in progress (metadata, arrangement and retry-safe preview removal are admitted; quality replacement still needs positive/negative quota-delta finalisation)
+Status: in progress (metadata, arrangement, preview removal and server-side preview replacement are admitted; the user-facing zoom-quality workflow remains PW-06 work)
 Terra suitability: yes.
 
 Tasks:
@@ -240,8 +240,11 @@ removes only its purpose-bound private object and attachment record before a
 per-operation settlement journal releases one slot and its charged bytes. A retry
 of the same idempotency key completes an interrupted cleanup without releasing
 capacity twice. The UI requires an explicit removal confirmation. Quality replacement
-remains intentionally unavailable until its positive/negative storage delta can be
-reserved and settled atomically.
+accepts only a newly persisted, distinct preview attachment for the same photo ID.
+It reserves only an upward byte delta (with zero slot change) before AFP persistence;
+after retiring the old private object it finalises that reservation, or journals a
+downward byte release exactly once. The later user-facing zoom-quality preparation,
+entitlement and viewer workflow remains PW-06 work.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 

@@ -5116,3 +5116,18 @@ release capacity twice. Until the retry succeeds, capacity stays conservatively
 charged and the deleted preview is no longer returned by the projection. This is a
 deliberate availability-over-overcommit choice. Media replacement remains disabled
 until equivalent atomic reservation and old-variant settlement semantics are added.
+
+## 2026-11-29 — Preview replacement charges only the net byte delta (WED-425 PW-05)
+
+A replacement keeps the same Photo Wall photo ID and therefore never reserves or
+releases a slot. It must name a newly persisted purpose-bound preview attachment
+that is distinct from every currently active preview; this prevents a replacement
+from deleting its own new media or another photo's active media.
+
+For a larger preview, the route reserves precisely `new_bytes - old_bytes` before
+the immutable AFP replacement event is stored. For an equal or smaller preview it
+does not reserve. After AFP storage, it removes the retired private attachment and
+then either commits the positive reservation or writes a separately journaled,
+idempotent negative-byte settlement. A retry may finish operational cleanup but
+cannot create an extra charge or release. The user-facing zoom preparation and
+upgrade experience is deliberately still PW-06 work.

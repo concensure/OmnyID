@@ -6111,6 +6111,7 @@ tasks:
       - src/wedding_photo_wall*.rs
       - postgres/migrations/0179_wedding_photo_wall.sql
       - postgres/migrations/0180_wedding_photo_wall_removal_settlements.sql
+      - postgres/migrations/0181_wedding_photo_wall_replacement_settlements.sql
       - solid-ui/src/components/WeddingPhotoWall*.tsx
       - solid-ui/src/lib/weddingPhotoWall*.ts
       - .agent/TASKS.yaml
@@ -6141,6 +6142,7 @@ tasks:
       - PW-05 arrangement checkpoint adds an explicit Photo Wall edit mode with accessible chapter creation, within-chapter earlier/later controls, chapter selection, cover choice and caption/alt-text editing. The 100-photo browser fixture verifies edit controls at desktop without introducing mobile overflow
       - PW-05 removal checkpoint admits a canonical PhotoRemoved event only after replay validation, removes only the matching purpose-bound private preview object/attachment, and journals the corresponding one-slot/charged-byte quota release so AFP-before-cleanup retries cannot double-release capacity; preview replacement remains gated on its positive/negative delta workflow
       - PW-05 removal checkpoint verification passes: TypeScript typecheck; the focused 100-photo Playwright suite at 320px, 390px and desktop; clean-head isolated-target cargo check; and public Wedding smoke coverage
+      - PW-05 replacement quota checkpoint admits only a newly persisted, distinct preview attachment for the existing photo ID; it reserves only positive byte deltas with zero slots, deletes the retired private preview after AFP persistence, then finalises the upward reservation or journals a downward byte release exactly once. The later user-facing zoom-quality preparation remains PW-06 work
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

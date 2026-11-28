@@ -78,7 +78,7 @@ fn valid_request(request: &PhotoWallReservationRequest) -> bool {
         && valid_id(&request.wall_id, 1)
         && valid_id(&request.operation_id, 16)
         && request.requested_bytes > 0
-        && request.requested_slots > 0
+        && request.requested_slots >= 0
         && request.requested_slots <= MAX_WALL_PHOTOS
         && matches!(
             request.wall_allowance_bytes,
@@ -216,7 +216,7 @@ impl Db {
         bytes: i64,
         slots: i64,
     ) -> Result<(), PhotoWallReservationError> {
-        if !valid_id(owner, 1) || !valid_id(reservation_id, 1) || bytes <= 0 || slots <= 0 {
+        if !valid_id(owner, 1) || !valid_id(reservation_id, 1) || bytes <= 0 || slots < 0 {
             return Err(PhotoWallReservationError::InvalidRequest);
         }
         let mut tx = self.pool.begin().await?;
@@ -283,6 +283,47 @@ impl Db {
         Ok(())
     }
 
+    /// Releases only the byte reduction from a replacement once its retired
+    /// preview object and attachment record have been removed. Slots are stable
+    /// across a replacement, and the journal makes AFP-before-cleanup retries
+    /// safe without releasing the same reduction twice.
+    pub async fn settle_wedding_photo_wall_preview_replacement_reduction(
+        &self,
+        owner: &str,
+        wall: &str,
+        operation_id: &str,
+        released_bytes: i64,
+    ) -> Result<(), PhotoWallReservationError> {
+        if !valid_id(owner, 1)
+            || !valid_id(wall, 1)
+            || !valid_id(operation_id, 1)
+            || released_bytes <= 0
+        {
+            return Err(PhotoWallReservationError::InvalidRequest);
+        }
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+            .bind(owner)
+            .execute(&mut *tx)
+            .await?;
+        if sqlx::query_scalar::<_, i64>("SELECT 1 FROM wedding_photo_wall_replacement_settlements WHERE owner_user_id=$1 AND operation_id=$2")
+            .bind(owner).bind(operation_id).fetch_optional(&mut *tx).await?.is_some()
+        {
+            tx.commit().await?;
+            return Ok(());
+        }
+        let usage = usage_locked(&mut tx, owner, wall).await?;
+        if usage.charged_bytes < released_bytes {
+            return Err(PhotoWallReservationError::Conflict);
+        }
+        sqlx::query("UPDATE wedding_photo_wall_usage SET charged_bytes=charged_bytes-$3,revision=revision+1,updated_at=NOW() WHERE owner_user_id=$1 AND wall_id=$2")
+            .bind(owner).bind(wall).bind(released_bytes).execute(&mut *tx).await?;
+        sqlx::query("INSERT INTO wedding_photo_wall_replacement_settlements (owner_user_id,wall_id,operation_id,released_bytes) VALUES ($1,$2,$3,$4)")
+            .bind(owner).bind(wall).bind(operation_id).bind(released_bytes).execute(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     pub async fn release_expired_wedding_photo_wall_reservations(
         &self,
     ) -> Result<u64, sqlx::Error> {
@@ -307,6 +348,10 @@ mod tests {
             ttl_seconds: 300,
         };
         assert!(valid_request(&request));
+        assert!(valid_request(&PhotoWallReservationRequest {
+            requested_slots: 0,
+            ..request.clone()
+        }));
         assert!(!valid_request(&PhotoWallReservationRequest {
             account_quota_bytes: 999_999,
             ..request
