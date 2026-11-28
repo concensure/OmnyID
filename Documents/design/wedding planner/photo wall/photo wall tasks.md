@@ -423,6 +423,16 @@ GIF/APNG copy states that the Wall will not discard animation automatically and 
 the owner to export the exact still frame they want; BMP receives the same bounded
 still-image route rather than an untested conversion claim.
 
+Codec-dependency review checkpoint: the dependency review record is
+`Documents/verification/WED-425-PW07-codec-dependency-review.md`. It keeps
+HEIC/HEIF export-only: the worker-oriented candidate requires LGPL-3.0 distribution
+review, while the MIT alternative is an older DOM/browser-oriented bundle that does
+not satisfy the caller-controlled isolated-worker boundary. DNG and named camera
+RAW remain export-only because a TIFF-ish parser is not evidence of a correct RAW
+demosaic; each family needs a redistributable representative fixture and independent
+codec/licence approval before it can be advertised. No codec package or capability
+was enabled by this checkpoint.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

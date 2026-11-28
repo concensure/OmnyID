@@ -6164,6 +6164,7 @@ tasks:
       - PW-07 triple-match checkpoint requires source filename extension MIME and magic signature to agree on the same direct or worker-conversion capability, rejecting cross-format renames before worker preparation
       - PW-07 extension-conflict copy checkpoint gives cross-format renames a per-file filename-versus-format instruction instead of generic picker guidance or implicit conversion
       - PW-07 animation-policy checkpoint explicitly rejects GIF APNG and BMP, requiring a chosen still-frame export rather than silently flattening animation or claiming an untested converter
+      - PW-07 codec-dependency review checkpoint records why HEIC/HEIF DNG and named camera RAW remain export-only: the worker-oriented HEIC candidate needs LGPL-3.0 distribution review, the MIT alternative does not meet the isolated-worker contract, and RAW needs representative fixtures plus independent codec/licence approval before advertising support
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

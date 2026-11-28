@@ -5193,6 +5193,20 @@ the TIFF original nor its raw pixels are persisted. DNG is explicitly kept out o
 this path even when browsers label it `image/tiff`. The remaining HEIC/DNG/RAW
 decoder and dependency review is still required before PW-07 can close.
 
+## 2026-11-29 — Unsupported professional codecs stay export-only pending independent approval (WED-425 PW-07)
+
+The review preparation record at
+`Documents/verification/WED-425-PW07-codec-dependency-review.md` rejects adding a
+HEIC/HEIF package by default. The current worker-oriented candidate is LGPL-3.0 and
+needs explicit distribution/licence review; the MIT alternative is an older
+DOM/browser-oriented bundle without the required caller-controlled isolated worker
+and timeout boundary. DNG and camera RAW are also not enabled merely because a
+TIFF-ish parser can inspect them: a trustworthy rendition requires a real fixture,
+resource-bounded worker behaviour, and an independent codec/licence review. Until
+those gates pass, each source stays local and receives the explicit JPEG/TIFF export
+instruction. This is a fail-closed product decision, not a claim that the formats
+are unsupported in principle.
+
 ## 2026-11-29 — Direct Photo Wall sources have a bounded local preflight (WED-425 PW-07)
 
 Browser-direct JPEG, PNG, WebP and AVIF sources are capped at 50 MB and must match

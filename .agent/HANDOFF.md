@@ -13767,6 +13767,16 @@ and the 100-photo fixture; no Oracle deployment occurred.
   focused format/integrity/TIFF fixtures (8/8). No deployment or Oracle action
   occurred.
 
+  PW-07 codec-dependency review checkpoint: the review preparation record is
+  `Documents/verification/WED-425-PW07-codec-dependency-review.md`. It documents
+  why HEIC/HEIF stays export-only pending independent approval: the current
+  worker-oriented candidate is LGPL-3.0, and the MIT alternative is an older
+  DOM/browser-oriented bundle that does not meet the isolated worker/timeout
+  contract. DNG and named camera RAW also stay export-only: TIFF-ish parser support
+  is not evidence of a correct RAW rendition, so each advertised family needs a
+  redistributable fixture and independent codec/licence review. No package or
+  capability was enabled and no Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
