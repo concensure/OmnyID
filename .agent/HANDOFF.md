@@ -13739,6 +13739,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   decoder and dependency review remains before PW-07 closure. No deployment or
   Oracle action occurred.
 
+  PW-07 TIFF-boundary fixture checkpoint: the decoder fixture now proves a valid
+  one-page TIFF becomes an RGBA still, and that both a multi-page IFD chain and a
+  30 MP declared image reject before pixel decompression. Exact clean SHA
+  `65115c5b33a7316904a5cb8afd9385eb1b6e5d33` passed the TIFF fixture test (2/2).
+  No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

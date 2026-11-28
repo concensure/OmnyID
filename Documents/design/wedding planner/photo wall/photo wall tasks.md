@@ -403,6 +403,11 @@ uploaded or retained. DNG remains rejected even when reported as `image/tiff`.
 This is not the PW-07 native/RAW decoder closure and remains subject to its
 independent dependency and sandbox review.
 
+TIFF-boundary fixture checkpoint: a valid one-page TIFF decodes to an RGBA still;
+an IFD chain with more than one page and a 30 MP dimension declaration both reject
+before any pixel decompression. These fixtures keep static/animated-style page loss
+and decompression-bomb paths closed.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

@@ -6160,6 +6160,7 @@ tasks:
       - PW-07 source-integrity checkpoint caps direct sources at 50 MB, requires JPEG/PNG/WebP/AVIF magic bytes to match the declared MIME before worker decode, and terminates over-30-second or decoded-over-64-MP preparations without an upload
       - PW-07 picker-contract checkpoint derives all chooser support copy and its MIME accept attribute from the versioned browser-direct capability set, preventing admission/display drift
       - PW-07 TIFF checkpoint adds a separate worker-conversion capability for single-page conventional image/tiff only, validates its TIFF magic bytes and pre-decompression dimensions, caps it at 24 MP, and makes a prepared WebP rendition without retaining the source; DNG/RAW remain export-only pending independent review
+      - PW-07 TIFF-boundary fixtures prove one-page decode while rejecting multi-page IFD chains and a 30 MP declaration before any pixel decompression
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
