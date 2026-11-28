@@ -27,6 +27,7 @@ type ImportJob = {
   error?: string;
 };
 type WorkerResult = { blob?: Blob; width?: number; height?: number; error?: string };
+type PendingImport = { id: string; file: File };
 
 function randomId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
@@ -103,6 +104,8 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [loading, setLoading] = createSignal(true);
   const [notice, setNotice] = createSignal<string | null>(null);
   const [jobs, setJobs] = createSignal<ImportJob[]>([]);
+  const [pendingImports, setPendingImports] = createSignal<PendingImport[]>([]);
+  const [selectedPendingImportIds, setSelectedPendingImportIds] = createSignal<Set<string>>(new Set());
   const [accountRemainingBytes, setAccountRemainingBytes] = createSignal<number | null>(null);
   const [photoWallCheckoutAvailable, setPhotoWallCheckoutAvailable] = createSignal(false);
   const [photoWallCheckoutStarting, setPhotoWallCheckoutStarting] = createSignal(false);
@@ -126,6 +129,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const zoomAvailable = () => response()?.zoom_available === true;
   const wallOverAllowance = () => usedBytes() > wallAllowanceBytes();
   const hasDowngradedZoom = () => !zoomAvailable() && (wall()?.photos.some((photo) => photo.active_variant.quality === "zoom") ?? false);
+  const admissiblePreviewCount = () => Math.max(0, Math.min(remainingSlots(), Math.floor(remainingBytes() / 1_500)));
   const zoomSlots = () => {
     if (!zoomAvailable() || accountRemainingBytes() === null) return null;
     return Math.max(0, Math.min(
@@ -448,11 +452,19 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       return;
     }
     const epoch = ++importEpoch;
-    const incoming = Array.from(fileList).slice(0, remainingSlots());
+    const incoming = Array.from(fileList);
     const unsupported = incoming.filter((file) => !supportedSource(file));
     const accepted = incoming.filter(supportedSource);
     if (!accepted.length) {
       setNotice("Choose JPEG, PNG, WebP or AVIF photos. Each unsupported file was left untouched.");
+      return;
+    }
+    const admissibleCount = admissiblePreviewCount();
+    if (accepted.length > admissibleCount) {
+      const pending = accepted.map((file, index) => ({ id: randomId(`import-${index}`), file }));
+      setPendingImports(pending);
+      setSelectedPendingImportIds(new Set(pending.slice(0, admissibleCount).map((entry) => entry.id)));
+      setNotice(`This selection has ${accepted.length} supported photos but only ${admissibleCount} can be prepared with current slots and private storage. Choose the previews to continue; final admission uses their actual encoded bytes.`);
       return;
     }
     try {
@@ -474,6 +486,26 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     } catch (error) {
       if (epoch === importEpoch) setNotice(error instanceof Error ? error.message : "Photo import could not start.");
     }
+  }
+
+  function togglePendingImport(id: string) {
+    setSelectedPendingImportIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < admissiblePreviewCount()) next.add(id);
+      return next;
+    });
+  }
+
+  function beginSelectedImports() {
+    const selected = pendingImports().filter((entry) => selectedPendingImportIds().has(entry.id)).map((entry) => entry.file);
+    if (!selected.length) {
+      setNotice("Choose at least one preview to prepare.");
+      return;
+    }
+    setPendingImports([]);
+    setSelectedPendingImportIds(new Set());
+    void importFiles(selected);
   }
 
   async function startPhotoWallCheckout() {
@@ -519,6 +551,12 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <Show when={photoWallCheckoutAvailable()}><button type="button" class="mt-2 min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60" disabled={photoWallCheckoutStarting()} onClick={() => void startPhotoWallCheckout()}>{photoWallCheckoutStarting() ? "Opening secure checkout…" : "Restore Photo Wall upgrade"}</button></Show>
       </aside></Show>
       <Show when={!zoomAvailable() && !hasDowngradedZoom() && photoWallCheckoutAvailable()}><button type="button" class="mt-3 min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60" disabled={photoWallCheckoutStarting()} onClick={() => void startPhotoWallCheckout()}>{photoWallCheckoutStarting() ? "Opening secure checkout…" : "Unlock zoom quality"}</button></Show>
+      <Show when={pendingImports().length}><fieldset class="mt-3 rounded-xl border border-rose-200 bg-white/80 p-3" aria-label="Choose previews to import">
+        <legend class="px-1 text-sm font-semibold text-rose-950">Choose up to {admissiblePreviewCount()} previews to prepare</legend>
+        <p class="mt-1 text-xs leading-5 text-rose-950/70">No file has been uploaded yet. Final storage admission uses each encoded preview’s actual bytes.</p>
+        <ul class="mt-2 max-h-48 space-y-1 overflow-auto" aria-label="Import candidates"><For each={pendingImports()}>{(entry) => <li><label class="flex min-h-9 items-center gap-2 text-sm text-rose-950"><input type="checkbox" checked={selectedPendingImportIds().has(entry.id)} disabled={!selectedPendingImportIds().has(entry.id) && selectedPendingImportIds().size >= admissiblePreviewCount()} onChange={() => togglePendingImport(entry.id)} /> <span class="truncate">{entry.file.name}</span></label></li>}</For></ul>
+        <div class="mt-3 flex flex-wrap gap-2"><button type="button" class="min-h-10 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white" onClick={beginSelectedImports}>Prepare selected ({selectedPendingImportIds().size})</button><button type="button" class="min-h-10 rounded-lg border border-rose-200 px-3 text-sm font-semibold" onClick={() => { setPendingImports([]); setSelectedPendingImportIds(new Set()); setNotice("Import selection dismissed. No file was uploaded."); }}>Dismiss</button></div>
+      </fieldset></Show>
       <Show when={notice()}>{(message) => <p class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status">{message()}</p>}</Show>
       <Show when={loading()}><p class="mt-4 text-sm text-rose-950/70" role="status">Loading private Photo Wall…</p></Show>
       <Show when={editing() && wall()}><form class="mt-4 flex flex-wrap gap-2 rounded-2xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void addChapter(); }}>
