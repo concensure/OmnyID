@@ -1,6 +1,7 @@
 export {};
 
 import { MAX_PHOTO_WALL_SOURCE_PIXELS } from "../lib/photoWallSourceIntegrity";
+import { decodePhotoWallWorkerSource } from "./photoWallSourceDecoder";
 
 type PrepareRequest = { id: string; file: File; targetBytes: number };
 type PrepareResult = { id: string; blob?: Blob; width?: number; height?: number; error?: string };
@@ -14,7 +15,7 @@ self.onmessage = async (event: MessageEvent<PrepareRequest>) => {
   const { id, file, targetBytes } = event.data;
   let bitmap: ImageBitmap | undefined;
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    bitmap = await decodePhotoWallWorkerSource(file);
     const source = bitmap;
     if (source.width * source.height > MAX_PHOTO_WALL_SOURCE_PIXELS) {
       throw new Error("This image exceeds the 64 MP source limit. Export a smaller image and try again.");
