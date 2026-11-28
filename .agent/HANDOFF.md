@@ -13713,6 +13713,14 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `da3fb22ba4d62069e624b31308f149d77ee7fa8a` passed `npm run typecheck` and the
   focused format-capability test (3/3). No deployment or Oracle action occurred.
 
+  PW-07 source-integrity checkpoint: direct sources are capped at 50 MB and must
+  have JPEG/PNG/WebP/AVIF bytes matching their declared MIME before a worker may
+  decode them. The host terminates preparation after 30 seconds; workers reject
+  decoded sources over 64 MP. Exact clean SHA
+  `a38e146c75c593d7ebc01f1cae9ac6e533606126` passed `npm run typecheck`, the
+  focused format/integrity fixtures (5/5), and the focused Photo Wall Playwright
+  suite (exit 0). No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

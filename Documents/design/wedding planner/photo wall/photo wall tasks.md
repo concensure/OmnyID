@@ -382,6 +382,12 @@ when choosing a rejection instruction. A PDF renamed to `.jpg` now receives the
 still-image export instruction, while a blank-MIME `.jpg` receives the direct
 browser-format instruction; neither can enter preparation or upload.
 
+Source-integrity checkpoint: browser-direct files are locally capped at 50 MB and
+must match the magic bytes for their declared JPEG, PNG, WebP or AVIF MIME type
+before a worker begins decoding. The worker is terminated after 30 seconds and
+rejects a decoded source over 64 MP; neither invalid source can produce an upload.
+The server still validates the final prepared WebP independently.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

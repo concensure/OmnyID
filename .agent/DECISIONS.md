@@ -5181,3 +5181,12 @@ SVG, design/PDF and video remain non-image source formats in v1. Server-side Pho
 Wall persistence still accepts only its prepared WebP rendition and verifies its
 actual decoded properties; no RAW/TIFF decoder is enabled without the PW-07 sandbox
 and fixture gate.
+
+## 2026-11-29 — Direct Photo Wall sources have a bounded local preflight (WED-425 PW-07)
+
+Browser-direct JPEG, PNG, WebP and AVIF sources are capped at 50 MB and must match
+their declared MIME's magic bytes before any worker decode. Workers are bounded by a
+30-second host timeout and reject decoded sources above 64 MP. This is a
+defence-in-depth browser boundary, not a replacement for server validation: only the
+prepared WebP is uploadable and the server independently verifies its signature,
+decoder result, dimensions and byte limits.

@@ -6157,6 +6157,7 @@ tasks:
       - PW-07 fallback-copy checkpoint uses that exact source contract in preview replacement, zoom selection and batch-import rejection notices so unsupported files receive a per-file export instruction and are not uploaded implicitly
       - PW-07 spoofing checkpoint requires a matching browser-direct MIME type as well as capability identity, rejecting renamed or blank-MIME direct-image extensions before worker preparation
       - PW-07 recovery-copy checkpoint gives rejected spoofed files MIME-first instructions: a PDF renamed to .jpg gets the still-image export route while a blank-MIME .jpg gets the direct browser-format route, with neither eligible for preparation
+      - PW-07 source-integrity checkpoint caps direct sources at 50 MB, requires JPEG/PNG/WebP/AVIF magic bytes to match the declared MIME before worker decode, and terminates over-30-second or decoded-over-64-MP preparations without an upload
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
