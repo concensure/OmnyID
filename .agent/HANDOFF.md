@@ -13760,3 +13760,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   with `CARGO_INCREMENTAL=0` and isolated target
   `C:/temp/omnyid-wed425-target-pw06-recovery`. No deployment or Oracle action
   occurred.
+
+  PW-06 batch-fit checkpoint: supported local imports that exceed the current
+  slot/minimum-preview-byte count now stop before preparation or upload and offer
+  an explicit bounded deselection checklist. The owner can prepare only their
+  selected files or dismiss the list with no upload; final admission remains based
+  on actual encoded bytes at the server. Exact clean SHA
+  `fc0637746140cf3cd2ebc2278451ad28c57f85ee` passed `npm run typecheck`.
+  No deployment or Oracle action occurred.

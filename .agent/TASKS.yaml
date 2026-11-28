@@ -6150,6 +6150,7 @@ tasks:
       - PW-06 private-viewer checkpoint opens the active private rendition only on selection, labels preview versus zoom quality, supports keyboard-visible zoom controls with native touch/scroll panning, and bounds adjacent prefetch to two images that are cleared on selection cleanup
       - PW-06 recovery and activation checkpoint gives wedding_photo_wall its own server-configured Stripe price and webhook entitlement metadata, exposes only its real checkout capability to the authenticated UI, preserves inactive-tier zoom renditions for private viewing/download, blocks new imports while over allowance, and requires explicit removal or entitlement restoration with no automatic deletion or recompression
       - PW-06 recovery and activation verification passes: TypeScript typecheck, focused Photo Wall Playwright/Axe coverage at 320px, 390px and desktop plus the downgrade fixture (4/4), and the isolated-target billing checkout policy test
+      - PW-06 batch-fit checkpoint presents a client-side deselection checklist before any supported local import that exceeds the currently admissible photo-slot/minimum-preview-byte count; no pending candidate is uploaded until chosen, and server actual-byte admission remains authoritative
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

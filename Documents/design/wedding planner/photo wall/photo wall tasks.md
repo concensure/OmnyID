@@ -251,7 +251,7 @@ the preview it is retiring.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
-Status: in progress (entitlement-gated admission, checkout activation, rendition preparation/verification, private viewing and non-destructive downgrade recovery are implemented; batch deselection remains)
+Status: in progress (entitlement-gated admission, checkout activation, rendition preparation/verification, private viewing, explicit batch selection and non-destructive downgrade recovery are implemented; fixture and release gates remain)
 Terra suitability: yes; billing and image-quality review required.
 
 Tasks:
@@ -307,6 +307,13 @@ viewable/downloadable and a recovery notice explains that nothing is deleted or
 recompressed automatically. Imports are stopped while the wall exceeds its current
 allowance, and the user can explicitly remove a rendition or restore the
 entitlement. The server remains authoritative for all admission decisions.
+
+Batch-fit checkpoint: when a supported local selection exceeds the currently
+admissible combination of free photo slots and the minimum preview budget, the
+browser shows an explicit checklist before it prepares or uploads anything. It
+preselects only the bounded count, lets the owner deselect/reselect within that
+limit, and states that the server will make final admission from actual encoded
+bytes. Dismissing the chooser uploads no file.
 
 Acceptance:
 
