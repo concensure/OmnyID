@@ -13706,6 +13706,8 @@ and the 100-photo fixture; no Oracle deployment occurred.
   real `wedding_photo_wall` entitlement, and requires the matching private upload
   purpose for preview versus zoom at admission, signed delivery, replacement and
   removal. Both purpose-bound types are accounted once through committed Wall usage.
-  Isolated-target `cargo check --lib` completed for this checkpoint. Zoom image
-  preparation, progressive viewing and recovery UI remain. No deployment or Oracle
-  action occurred.
+  A clean-head isolated-target `cargo check --lib` for
+  `686987dec5d225d0d1cb4bfc9d3d14802cd0159b` could not complete because Windows
+  `rustc` crashed while compiling the library with `STATUS_ACCESS_VIOLATION`
+  (0xc0000005), without a source diagnostic. Zoom image preparation, progressive
+  viewing and recovery UI remain. No deployment or Oracle action occurred.
