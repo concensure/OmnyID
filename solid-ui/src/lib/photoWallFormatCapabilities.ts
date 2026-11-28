@@ -24,7 +24,8 @@ export const PHOTO_WALL_DIRECT_IMAGE_TYPES = new Set(
 export function photoWallSourceCapability(file: Pick<File, "name" | "type">): PhotoWallFormatCapability | undefined {
   const type = file.type.toLowerCase();
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  return PHOTO_WALL_FORMAT_CAPABILITIES.find((capability) => capability.mimeTypes.includes(type) || capability.extensions.includes(extension));
+  return PHOTO_WALL_FORMAT_CAPABILITIES.find((capability) => capability.mimeTypes.includes(type))
+    ?? PHOTO_WALL_FORMAT_CAPABILITIES.find((capability) => capability.extensions.includes(extension));
 }
 
 export function photoWallSourceAccepted(file: Pick<File, "name" | "type">): boolean {
@@ -33,7 +34,10 @@ export function photoWallSourceAccepted(file: Pick<File, "name" | "type">): bool
 }
 
 export function photoWallSourceFallback(file: Pick<File, "name" | "type">): string {
-  return photoWallSourceCapability(file)?.fallback || "Choose a JPEG, PNG, WebP or AVIF source for the Photo Wall.";
+  const capability = photoWallSourceCapability(file);
+  return capability?.admission === "export_required"
+    ? capability.fallback
+    : "Choose a JPEG, PNG, WebP or AVIF source for the Photo Wall.";
 }
 
 export const PHOTO_WALL_SOURCE_SUPPORT_TEXT = "Add JPEG, PNG, WebP or AVIF. HEIC/HEIF, TIFF/DNG and camera RAW need a JPEG or TIFF export in this release.";

@@ -11,6 +11,11 @@ test("Photo Wall format contract admits only current browser-direct sources", ()
   assert.equal(photoWallSourceAccepted({ name: "camera.CR3", type: "" }), false);
 });
 
+test("Photo Wall format contract gives spoofed sources a useful recovery path", () => {
+  assert.match(photoWallSourceFallback({ name: "renamed.jpg", type: "application/pdf" }), /Export a still JPEG/);
+  assert.match(photoWallSourceFallback({ name: "unknown.jpg", type: "" }), /Choose a JPEG, PNG, WebP or AVIF/);
+});
+
 test("Photo Wall format contract gives a camera RAW export fallback", () => {
   assert.match(photoWallSourceCapability({ name: "camera.CR3", type: "" })?.fallback ?? "", /Export this file to JPEG or TIFF/);
   assert.match(photoWallSourceFallback({ name: "camera.CR3", type: "" }), /Export this file to JPEG or TIFF/);
