@@ -5131,3 +5131,18 @@ then either commits the positive reservation or writes a separately journaled,
 idempotent negative-byte settlement. A retry may finish operational cleanup but
 cannot create an extra charge or release. The user-facing zoom preparation and
 upgrade experience is deliberately still PW-06 work.
+
+## 2026-11-29 — Zoom admission requires both entitlement and rendition purpose (WED-425 PW-06)
+
+The 1 GB tier is not a browser flag. The route derives the wall allowance from the
+server billing policy: only the `wedding_photo_wall` entitlement can use the
+1,000,000,000-byte allowance or append a `Zoom` rendition. Every attachment remains
+private and must carry the exact upload purpose for its active rendition
+(`wedding_photo_wall_preview` or `wedding_photo_wall_zoom`). The resolver, removal
+and replacement paths all recheck that binding.
+
+The two purposes are excluded from generic attachment accounting because the
+operational Wall usage ledger charges their committed bytes exactly once. This avoids
+double charging without allowing an arbitrary account attachment to enter the Wall.
+Downgrade stays read-only: existing zoom renditions can be viewed/exported, but a
+non-entitled account cannot append another zoom rendition.

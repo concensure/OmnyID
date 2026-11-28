@@ -251,7 +251,7 @@ the preview it is retiring.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
-Status: blocked on PW-01, PW-03 and PW-04
+Status: in progress (entitlement-gated zoom rendition admission is implemented; preparation, viewer and recovery UI remain)
 Terra suitability: yes; billing and image-quality review required.
 
 Tasks:
@@ -263,6 +263,16 @@ Tasks:
 - Add progressive viewer loading, zoom/pan, bounded adjacent prefetch and decoded-memory cleanup.
 - Implement optional exact-original retention only if PW-01 approved it and quota includes every source byte.
 - Add downgrade/read-export behaviour and over-capacity recovery without destructive automation.
+
+Implementation checkpoint: the route derives the wall allowance only from the
+server-authoritative billing policy: the ordinary tier remains 1,000,000 bytes and
+the `wedding_photo_wall` entitlement permits 1,000,000,000 bytes. A zoom rendition
+is accepted only for that entitlement and only when its private attachment was
+uploaded with the distinct `wedding_photo_wall_zoom` purpose. Preview and zoom
+attachments are both excluded from the generic attachment term because committed
+Wall usage accounts for them exactly once. Active rendition delivery and retired
+rendition cleanup recheck the exact matching purpose, so a preview event cannot
+reference a zoom attachment (or vice versa).
 
 Acceptance:
 

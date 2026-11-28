@@ -16,7 +16,7 @@ use ulid::Ulid;
 use crate::{
     db::{
         PREVIEW_WALL_BYTES as DB_PREVIEW_WALL_BYTES, PhotoWallReservationError,
-        PhotoWallReservationRequest,
+        PhotoWallReservationRequest, UPGRADED_WALL_BYTES,
     },
     message::AFPMessage,
     wedding_photo_wall::{
@@ -33,6 +33,21 @@ use super::{
 
 const WALL_TAG: &str = "wedding_photo_wall";
 const PREVIEW_WALL_BYTES: u64 = 1_000_000;
+
+fn upload_purpose(quality: QualityAuthority) -> &'static str {
+    match quality {
+        QualityAuthority::Preview => "wedding_photo_wall_preview",
+        QualityAuthority::Zoom => "wedding_photo_wall_zoom",
+    }
+}
+
+fn wall_allowance_bytes(policy: super::billing::StoragePolicy) -> i64 {
+    if policy.quota_bytes >= UPGRADED_WALL_BYTES {
+        UPGRADED_WALL_BYTES
+    } else {
+        DB_PREVIEW_WALL_BYTES
+    }
+}
 
 fn reservation_error(error: PhotoWallReservationError) -> (StatusCode, String) {
     match error {
@@ -92,14 +107,15 @@ fn projection_before_event(
     })
 }
 
-async fn remove_retired_preview_attachment(
+async fn remove_retired_rendition_attachment(
     state: &AppState,
     scope: &super::wedding_scope::WeddingScope,
     object_ref: &str,
+    quality: QualityAuthority,
 ) -> Result<(), (StatusCode, String)> {
     let Some(attachment) = state
         .db
-        .private_photo_wall_preview_attachment(&scope.owner_user_id, object_ref)
+        .private_photo_wall_attachment(&scope.owner_user_id, object_ref, upload_purpose(quality))
         .await
         .map_err(database_error)?
     else {
@@ -113,7 +129,7 @@ async fn remove_retired_preview_attachment(
     .map_err(|_| {
         (
             StatusCode::BAD_GATEWAY,
-            "The retired preview could not be removed from private storage. Please retry.".into(),
+            "The retired rendition could not be removed from private storage. Please retry.".into(),
         )
     })?;
     state
@@ -128,7 +144,7 @@ async fn remove_retired_preview_attachment(
 /// finishes. Retrying the same idempotency key completes its reservation or
 /// retired-preview cleanup exactly once. A missing import reservation belongs to
 /// an event created before reservations were introduced and is left unchanged.
-async fn finalise_replayed_preview_operation(
+async fn finalise_replayed_wall_operation(
     state: &AppState,
     scope: &super::wedding_scope::WeddingScope,
     event: &PhotoWallEvent,
@@ -137,7 +153,7 @@ async fn finalise_replayed_preview_operation(
     match &event.kind {
         PhotoWallEventKind::PhotoCommitted { photo } => {
             let bytes = i64::try_from(photo.variant.charged_bytes)
-                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Rendition is too large.".into()))?;
             let id = reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
             match state
                 .db
@@ -171,10 +187,20 @@ async fn finalise_replayed_preview_operation(
                         "This Photo Wall removal needs a refresh before it can be retried.".into(),
                     )
                 })?;
-            remove_retired_preview_attachment(state, scope, &removed.active_variant.object_ref)
-                .await?;
-            let removed_bytes = i64::try_from(removed.active_variant.charged_bytes)
-                .map_err(|_| (StatusCode::CONFLICT, "Invalid stored preview size.".into()))?;
+            remove_retired_rendition_attachment(
+                state,
+                scope,
+                &removed.active_variant.object_ref,
+                removed.active_variant.quality,
+            )
+            .await?;
+            let removed_bytes =
+                i64::try_from(removed.active_variant.charged_bytes).map_err(|_| {
+                    (
+                        StatusCode::CONFLICT,
+                        "Invalid stored rendition size.".into(),
+                    )
+                })?;
             state
                 .db
                 .settle_wedding_photo_wall_preview_removal(
@@ -200,12 +226,21 @@ async fn finalise_replayed_preview_operation(
                             .into(),
                     )
                 })?;
-            remove_retired_preview_attachment(state, scope, &retired.active_variant.object_ref)
-                .await?;
-            let old_bytes = i64::try_from(retired.active_variant.charged_bytes)
-                .map_err(|_| (StatusCode::CONFLICT, "Invalid stored preview size.".into()))?;
+            remove_retired_rendition_attachment(
+                state,
+                scope,
+                &retired.active_variant.object_ref,
+                retired.active_variant.quality,
+            )
+            .await?;
+            let old_bytes = i64::try_from(retired.active_variant.charged_bytes).map_err(|_| {
+                (
+                    StatusCode::CONFLICT,
+                    "Invalid stored rendition size.".into(),
+                )
+            })?;
             let new_bytes = i64::try_from(variant.charged_bytes)
-                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Rendition is too large.".into()))?;
             if new_bytes > old_bytes {
                 let reservation_id =
                     reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
@@ -347,7 +382,11 @@ async fn response(
         let variant = &photo.active_variant;
         let Some(attachment) = state
             .db
-            .private_photo_wall_preview_attachment(&scope.owner_user_id, &variant.object_ref)
+            .private_photo_wall_attachment(
+                &scope.owner_user_id,
+                &variant.object_ref,
+                upload_purpose(variant.quality),
+            )
             .await
             .map_err(database_error)?
         else {
@@ -375,10 +414,11 @@ async fn response(
     )
 }
 
-async fn preview_command_is_persisted(
+async fn rendition_command_is_persisted(
     state: &AppState,
     scope: &super::wedding_scope::WeddingScope,
     kind: &PhotoWallEventKind,
+    zoom_allowed: bool,
 ) -> Result<bool, (StatusCode, String)> {
     let variant = match kind {
         PhotoWallEventKind::PhotoCommitted { photo } => &photo.variant,
@@ -395,12 +435,16 @@ async fn preview_command_is_persisted(
             ));
         }
     };
-    if variant.quality != QualityAuthority::Preview {
+    if variant.quality == QualityAuthority::Zoom && !zoom_allowed {
         return Ok(false);
     }
     let attachment = state
         .db
-        .private_photo_wall_preview_attachment(&scope.owner_user_id, &variant.object_ref)
+        .private_photo_wall_attachment(
+            &scope.owner_user_id,
+            &variant.object_ref,
+            upload_purpose(variant.quality),
+        )
         .await
         .map_err(database_error)?;
     Ok(attachment.is_some_and(|item| {
@@ -447,13 +491,33 @@ async fn append_event(
         .iter()
         .find(|event| event.command.idempotency_key == command.idempotency_key)
     {
-        finalise_replayed_preview_operation(&state, &scope, existing_event, &existing).await?;
+        finalise_replayed_wall_operation(&state, &scope, existing_event, &existing).await?;
         return Ok(Json(response(&state, &scope, &existing).await?));
     }
-    if !preview_command_is_persisted(&state, &scope, &command.kind).await? {
+    let billing = state
+        .db
+        .get_billing_status(&scope.owner_user_id)
+        .await
+        .map_err(database_error)?;
+    let policy = storage_policy_for_account(
+        billing
+            .get("plan")
+            .and_then(Value::as_str)
+            .unwrap_or("free"),
+        &actor.email,
+    );
+    let allowance = wall_allowance_bytes(policy);
+    if !rendition_command_is_persisted(
+        &state,
+        &scope,
+        &command.kind,
+        allowance == UPGRADED_WALL_BYTES,
+    )
+    .await?
+    {
         return Err((
             StatusCode::BAD_REQUEST,
-            "Photo Wall accepts only newly persisted previews while preview quality is active."
+            "Photo Wall accepts only newly persisted preview renditions, or zoom renditions with the Photo Wall upgrade."
                 .into(),
         ));
     }
@@ -487,24 +551,25 @@ async fn append_event(
             "This Photo Wall changed. Refresh and try again.".into(),
         )
     })?;
+    let allowance_u64 = u64::try_from(allowance).unwrap_or(PREVIEW_WALL_BYTES);
     if projected
         .photos
         .iter()
         .try_fold(0u64, |total, photo| {
             total.checked_add(photo.active_variant.charged_bytes)
         })
-        .is_none_or(|total| total > PREVIEW_WALL_BYTES)
+        .is_none_or(|total| total > allowance_u64)
     {
         return Err((
             StatusCode::INSUFFICIENT_STORAGE,
-            "The 1 MB preview wall is full. Remove a preview or wait for the Photo Wall upgrade."
+            "Photo Wall storage is full. Remove a rendition or increase available Photo Wall capacity."
                 .into(),
         ));
     }
     let reservation_request = match &event.kind {
         PhotoWallEventKind::PhotoCommitted { photo } => Some((
             i64::try_from(photo.variant.charged_bytes)
-                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?,
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Rendition is too large.".into()))?,
             1,
         )),
         PhotoWallEventKind::PhotoReplaced { photo_id, variant } => {
@@ -532,7 +597,7 @@ async fn append_event(
             {
                 return Err((
                     StatusCode::BAD_REQUEST,
-                    "Replacement preview must be a newly persisted preview.".into(),
+                    "Replacement rendition must be newly persisted.".into(),
                 ));
             }
             let old_bytes =
@@ -543,24 +608,12 @@ async fn append_event(
                     )
                 })?;
             let new_bytes = i64::try_from(variant.charged_bytes)
-                .map_err(|_| (StatusCode::BAD_REQUEST, "Preview is too large.".into()))?;
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Rendition is too large.".into()))?;
             (new_bytes > old_bytes).then_some((new_bytes - old_bytes, 0))
         }
         _ => None,
     };
     let _reservation = if let Some((requested_bytes, requested_slots)) = reservation_request {
-        let billing = state
-            .db
-            .get_billing_status(&scope.owner_user_id)
-            .await
-            .map_err(database_error)?;
-        let policy = storage_policy_for_account(
-            billing
-                .get("plan")
-                .and_then(Value::as_str)
-                .unwrap_or("free"),
-            &actor.email,
-        );
         let id = reservation_id(&scope.owner_user_id, &event.command.idempotency_key);
         state
             .db
@@ -571,7 +624,7 @@ async fn append_event(
                 operation_id: event.command.idempotency_key.clone(),
                 requested_bytes,
                 requested_slots,
-                wall_allowance_bytes: DB_PREVIEW_WALL_BYTES,
+                wall_allowance_bytes: allowance,
                 account_quota_bytes: policy.quota_bytes,
                 ttl_seconds: 300,
             })
@@ -621,6 +674,40 @@ async fn append_event(
     )
     .await
     .map_err(status_to_http)?;
-    finalise_replayed_preview_operation(&state, &scope, &event, &check).await?;
+    finalise_replayed_wall_operation(&state, &scope, &event, &check).await?;
     Ok(Json(response(&state, &scope, &check).await?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rendition_purposes_are_quality_specific() {
+        assert_eq!(
+            upload_purpose(QualityAuthority::Preview),
+            "wedding_photo_wall_preview"
+        );
+        assert_eq!(
+            upload_purpose(QualityAuthority::Zoom),
+            "wedding_photo_wall_zoom"
+        );
+    }
+
+    #[test]
+    fn only_upgraded_policy_selects_zoom_allowance() {
+        let preview = super::super::billing::StoragePolicy {
+            quota_bytes: DB_PREVIEW_WALL_BYTES,
+            max_upload_bytes: 1,
+            addon_count: 0,
+        };
+        let upgraded = super::super::billing::StoragePolicy {
+            quota_bytes: UPGRADED_WALL_BYTES,
+            max_upload_bytes: 1,
+            addon_count: 1,
+        };
+
+        assert_eq!(wall_allowance_bytes(preview), DB_PREVIEW_WALL_BYTES);
+        assert_eq!(wall_allowance_bytes(upgraded), UPGRADED_WALL_BYTES);
+    }
 }

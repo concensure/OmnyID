@@ -113,7 +113,7 @@ async fn account_remaining(
     let table = tenant_attachments_table(owner);
     let messages = tenant_messages_table(owner);
     let attachments: i64 = sqlx::query_scalar(&format!(
-        "SELECT COALESCE(SUM(a.size_bytes),0)::BIGINT FROM {table} a JOIN {messages} m ON m.id=a.message_id WHERE COALESCE(m.metadata->>'upload_purpose','') <> 'wedding_photo_wall_preview'"
+        "SELECT COALESCE(SUM(a.size_bytes),0)::BIGINT FROM {table} a JOIN {messages} m ON m.id=a.message_id WHERE COALESCE(m.metadata->>'upload_purpose','') NOT IN ('wedding_photo_wall_preview','wedding_photo_wall_zoom')"
     ))
     .fetch_one(&mut **tx)
     .await?;

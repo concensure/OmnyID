@@ -13700,3 +13700,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `PhotoReplaced` preserves the photo's identity and arrangement; it does not claim
   to recover an original from the soft preview. `npm run typecheck` and the focused
   100-photo Playwright/Axe suite pass. No deployment or Oracle action occurred.
+
+  PW-06 entitlement-admission checkpoint: the route now derives a 1 MB or 1 GB
+  Wall allowance from server billing policy, permits `Zoom` variants only for the
+  real `wedding_photo_wall` entitlement, and requires the matching private upload
+  purpose for preview versus zoom at admission, signed delivery, replacement and
+  removal. Both purpose-bound types are accounted once through committed Wall usage.
+  Isolated-target `cargo check --lib` completed for this checkpoint. Zoom image
+  preparation, progressive viewing and recovery UI remain. No deployment or Oracle
+  action occurred.
