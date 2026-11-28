@@ -13768,3 +13768,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   on actual encoded bytes at the server. Exact clean SHA
   `fc0637746140cf3cd2ebc2278451ad28c57f85ee` passed `npm run typecheck`.
   No deployment or Oracle action occurred.
+
+  PW-06 dimension-fixture checkpoint: shared zoom dimension math now floors at
+  the pixel boundary so canvas preparation cannot round beyond 24 MP. It is used
+  by the worker and has fixtures for unscaled 12 MP and capped 30/60 MP sources.
+  Exact clean SHA `92e4ccf79b1753295e0a1d907fbcdf990f4d5daa` passed `npm run
+  typecheck` and `node --import ./tests/node-ts-specifier-hooks.mjs
+  --experimental-strip-types --test tests/photo-wall-zoom.test.ts` (3/3). No
+  deployment or Oracle action occurred.

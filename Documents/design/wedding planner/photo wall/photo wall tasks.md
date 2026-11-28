@@ -315,6 +315,11 @@ preselects only the bounded count, lets the owner deselect/reselect within that
 limit, and states that the server will make final admission from actual encoded
 bytes. Dismissing the chooser uploads no file.
 
+Dimension-fixture checkpoint: the zoom worker uses shared pure dimension math
+that never upscales. The 12 MP fixture remains 12 MP, while representative 30 MP
+and 60 MP fixtures are floored to no more than 24 MP before canvas encoding. The
+server continues to validate decoded dimensions and byte size before persistence.
+
 Acceptance:
 
 - 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;
