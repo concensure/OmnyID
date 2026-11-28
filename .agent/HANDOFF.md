@@ -13721,6 +13721,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   focused format/integrity fixtures (5/5), and the focused Photo Wall Playwright
   suite (exit 0). No deployment or Oracle action occurred.
 
+  PW-07 picker-contract checkpoint: chooser support copy and every chooser MIME
+  `accept` attribute now derive from the same versioned browser-direct capability
+  set used by admission. Exact clean SHA
+  `3daff8ec3b2fd5e6be17ebfff6c102ded08ec374` passed `npm run typecheck` and the
+  focused format/integrity fixtures (5/5). No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

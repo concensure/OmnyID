@@ -388,6 +388,11 @@ before a worker begins decoding. The worker is terminated after 30 seconds and
 rejects a decoded source over 64 MP; neither invalid source can produce an upload.
 The server still validates the final prepared WebP independently.
 
+Picker-contract checkpoint: support text and the file chooser's MIME `accept`
+attribute are derived from the versioned browser-direct capabilities, rather than
+duplicating the direct-format list in component markup. Admission remains the same
+MIME-and-signature checked contract.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07
