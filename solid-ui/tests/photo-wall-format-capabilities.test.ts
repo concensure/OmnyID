@@ -16,6 +16,7 @@ test("Photo Wall format contract admits only current browser-direct sources", ()
   assert.equal(photoWallSourceAccepted({ name: "scan.tiff", type: "image/tiff" }), true);
   assert.equal(photoWallSourceAccepted({ name: "camera.dng", type: "image/tiff" }), false);
   assert.equal(photoWallSourceAccepted({ name: "camera.CR3", type: "" }), false);
+  assert.equal(photoWallSourceAccepted({ name: "moment.gif", type: "image/gif" }), false);
 });
 
 test("Photo Wall format contract gives spoofed sources a useful recovery path", () => {
@@ -26,4 +27,9 @@ test("Photo Wall format contract gives spoofed sources a useful recovery path", 
 test("Photo Wall format contract gives a camera RAW export fallback", () => {
   assert.match(photoWallSourceCapability({ name: "camera.CR3", type: "" })?.fallback ?? "", /Export this file to JPEG or TIFF/);
   assert.match(photoWallSourceFallback({ name: "camera.CR3", type: "" }), /Export this file to JPEG or TIFF/);
+});
+
+test("Photo Wall format contract never silently flattens an animated source", () => {
+  assert.match(photoWallSourceFallback({ name: "moment.gif", type: "image/gif" }), /does not discard animation automatically/);
+  assert.match(photoWallSourceFallback({ name: "moment.apng", type: "image/apng" }), /Export the still frame you want/);
 });

@@ -15,6 +15,7 @@ export const PHOTO_WALL_FORMAT_CAPABILITIES: readonly PhotoWallFormatCapability[
   { label: "AVIF", extensions: ["avif"], mimeTypes: ["image/avif"], admission: "browser_direct", fallback: "" },
   { label: "TIFF", extensions: ["tif", "tiff"], mimeTypes: ["image/tiff"], admission: "worker_conversion", fallback: "" },
   { label: "HEIC/HEIF, DNG and camera RAW", extensions: ["heic", "heif", "dng", "cr2", "cr3", "nef", "nrw", "arw", "raf", "orf", "rw2", "pef"], mimeTypes: [], admission: "export_required", fallback: "Export this file to JPEG or TIFF in your photo editor, then choose the exported image." },
+  { label: "GIF/APNG and BMP", extensions: ["gif", "apng", "bmp"], mimeTypes: ["image/gif", "image/apng", "image/bmp", "image/x-ms-bmp"], admission: "export_required", fallback: "Photo Wall does not discard animation automatically. Export the still frame you want as JPEG, PNG, WebP, AVIF or TIFF before adding it." },
   { label: "SVG, PSD/PSB, AI/EPS, PDF and video", extensions: ["svg", "psd", "psb", "ai", "eps", "pdf", "mp4", "mov"], mimeTypes: ["image/svg+xml", "application/pdf", "video/mp4", "video/quicktime"], admission: "export_required", fallback: "Export a still JPEG, PNG, WebP or AVIF before adding it to the Photo Wall." },
 ];
 
