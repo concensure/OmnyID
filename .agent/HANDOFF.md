@@ -13745,6 +13745,13 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `65115c5b33a7316904a5cb8afd9385eb1b6e5d33` passed the TIFF fixture test (2/2).
   No deployment or Oracle action occurred.
 
+  PW-07 triple-match checkpoint: direct and worker-conversion source admission now
+  requires matching filename extension, MIME and magic signature. A TIFF renamed
+  to `.jpg` and a JPEG renamed to `.tiff` remain local rather than entering a
+  decoder. Exact clean SHA `5a3025554fa08321ac4cd0a82d54dccde9a70030` passed
+  `npm run typecheck` and the focused format/integrity/TIFF fixtures (7/7). No
+  deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

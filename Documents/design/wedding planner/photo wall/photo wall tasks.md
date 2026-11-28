@@ -408,6 +408,11 @@ an IFD chain with more than one page and a 30 MP dimension declaration both reje
 before any pixel decompression. These fixtures keep static/animated-style page loss
 and decompression-bomb paths closed.
 
+Triple-match checkpoint: admission now requires the filename extension, declared
+MIME and validated source signature to refer to the same supported capability. A
+TIFF renamed to `.jpg`, or a JPEG renamed to `.tiff`, stays local and never reaches
+the worker; this complements the MIME-first recovery copy for other spoofed files.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07
