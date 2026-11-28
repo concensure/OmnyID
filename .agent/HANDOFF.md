@@ -13782,3 +13782,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   10,000,000 bytes, matching the existing upload-route limit. Exact clean SHA
   `9abc512a0566fe0c339c78bb4322408f5653a807` passed `npm run typecheck` and the
   Photo Wall zoom fixture test (4/4). No deployment or Oracle action occurred.
+
+  PW-07 format-capability checkpoint: `photoWallFormatCapabilities` now supplies
+  the same versioned direct-format policy to picker copy and local admission.
+  JPEG/PNG/WebP/AVIF are direct; HEIC/HEIF, TIFF/DNG and named RAW families explain
+  the JPEG/TIFF export fallback, and unsupported design/video formats require an
+  exported still. Exact clean SHA `e006c1728a041d1f93e36f01dd831d4c06e72778`
+  passed `npm run typecheck` and the focused capability test (2/2). No deployment
+  or Oracle action occurred.

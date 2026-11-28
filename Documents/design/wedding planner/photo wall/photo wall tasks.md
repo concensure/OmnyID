@@ -251,7 +251,7 @@ the preview it is retiring.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
-Status: in progress (entitlement-gated admission, checkout activation, rendition preparation/verification, private viewing, explicit batch selection and non-destructive downgrade recovery are implemented; fixture and release gates remain)
+Status: complete locally (entitlement-gated admission, checkout activation, rendition preparation/verification, private viewing, explicit batch selection and non-destructive downgrade recovery are implemented; release gates remain in PW-10)
 Terra suitability: yes; billing and image-quality review required.
 
 Tasks:
@@ -336,7 +336,7 @@ Acceptance:
 
 10. PW-07 — Add capability-driven photographer formats
 
-Status: blocked on PW-04 and PW-06
+Status: in progress (versioned picker/local-admission capability contract is implemented; safe conversion codecs and fixtures remain)
 Terra suitability: yes for integration and fixtures; decoder sandbox review required.
 
 Tasks:
@@ -357,6 +357,14 @@ Acceptance:
 - extension spoofing, malformed headers, huge dimensions and codec bombs fail closed;
 - unsupported camera variants return a per-file export-to-JPEG/TIFF instruction;
 - no broken photo record is committed after conversion failure.
+
+Implementation checkpoint: `photoWallFormatCapabilities` is a versioned source
+capability contract consumed by both picker copy and the local admission check.
+Only JPEG, PNG, WebP and AVIF are browser-direct today. HEIC/HEIF, TIFF/DNG and
+listed camera RAW families receive a truthful JPEG/TIFF export fallback instead of
+an unsupported codec claim; SVG, design/PDF and video formats require an exported
+still image. Conversion support remains disabled until a sandboxed codec and
+fixtures exist.
 
 11. PW-08 — Harden direct-link and provider import
 
