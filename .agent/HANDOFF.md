@@ -13740,3 +13740,8 @@ and the 100-photo fixture; no Oracle deployment occurred.
   SHA `83b64db5c385907074402ca27a2dd617401e9311` passed the focused
   three-viewport Photo Wall Playwright/Axe suite (3/3), including the new
   open/zoom/close path. No deployment or Oracle action occurred.
+
+  Git commits on this worktree succeeded, but their automatic maintenance step
+  repeatedly reports `bad object refs/heads/agent/codex/WED-394.broken-20261123`
+  and cannot repack. This is outside WED-425's file scope; no ref repair, prune or
+  destructive Git action was attempted.
