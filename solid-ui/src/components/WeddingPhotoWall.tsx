@@ -9,7 +9,7 @@ import {
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
-import { PHOTO_WALL_SOURCE_SUPPORT_TEXT } from "@/lib/photoWallFormatCapabilities";
+import { PHOTO_WALL_DIRECT_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_SUPPORT_TEXT } from "@/lib/photoWallFormatCapabilities";
 import { photoWallSourcePreflightError } from "@/lib/photoWallSourceIntegrity";
 
 const PREVIEW_BYTES = 1_000_000;
@@ -553,9 +553,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
         </div>
       </div>
-      <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
-      <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
-      <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
+      <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept={PHOTO_WALL_DIRECT_IMAGE_ACCEPT} multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept={PHOTO_WALL_DIRECT_IMAGE_ACCEPT} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
+      <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept={PHOTO_WALL_DIRECT_IMAGE_ACCEPT} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>

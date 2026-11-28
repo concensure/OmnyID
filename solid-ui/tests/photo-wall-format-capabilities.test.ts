@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PHOTO_WALL_FORMAT_CAPABILITY_VERSION, photoWallSourceAccepted, photoWallSourceCapability, photoWallSourceFallback } from "../src/lib/photoWallFormatCapabilities.ts";
+import { PHOTO_WALL_DIRECT_IMAGE_ACCEPT, PHOTO_WALL_FORMAT_CAPABILITY_VERSION, PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceAccepted, photoWallSourceCapability, photoWallSourceFallback } from "../src/lib/photoWallFormatCapabilities.ts";
 
 test("Photo Wall format contract admits only current browser-direct sources", () => {
   assert.equal(PHOTO_WALL_FORMAT_CAPABILITY_VERSION, 1);
+  assert.equal(PHOTO_WALL_DIRECT_IMAGE_ACCEPT, "image/jpeg,image/png,image/webp,image/avif");
+  assert.match(PHOTO_WALL_SOURCE_SUPPORT_TEXT, /Add JPEG, PNG, WebP or AVIF/);
   assert.equal(photoWallSourceAccepted({ name: "memory.jpg", type: "image/jpeg" }), true);
   assert.equal(photoWallSourceAccepted({ name: "renamed.jpg", type: "application/pdf" }), false);
   assert.equal(photoWallSourceAccepted({ name: "unknown.jpg", type: "" }), false);

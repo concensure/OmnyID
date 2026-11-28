@@ -17,9 +17,16 @@ export const PHOTO_WALL_FORMAT_CAPABILITIES: readonly PhotoWallFormatCapability[
   { label: "SVG, PSD/PSB, AI/EPS, PDF and video", extensions: ["svg", "psd", "psb", "ai", "eps", "pdf", "mp4", "mov"], mimeTypes: ["image/svg+xml", "application/pdf", "video/mp4", "video/quicktime"], admission: "export_required", fallback: "Export a still JPEG, PNG, WebP or AVIF before adding it to the Photo Wall." },
 ];
 
-export const PHOTO_WALL_DIRECT_IMAGE_TYPES = new Set(
-  PHOTO_WALL_FORMAT_CAPABILITIES.filter((capability) => capability.admission === "browser_direct").flatMap((capability) => capability.mimeTypes),
-);
+const directCapabilities = PHOTO_WALL_FORMAT_CAPABILITIES.filter((capability) => capability.admission === "browser_direct");
+
+export const PHOTO_WALL_DIRECT_IMAGE_TYPES = new Set(directCapabilities.flatMap((capability) => capability.mimeTypes));
+export const PHOTO_WALL_DIRECT_IMAGE_ACCEPT = [...PHOTO_WALL_DIRECT_IMAGE_TYPES].join(",");
+
+function humanList(values: readonly string[]): string {
+  if (values.length < 2) return values[0] ?? "";
+  if (values.length === 2) return `${values[0]} or ${values[1]}`;
+  return `${values.slice(0, -1).join(", ")} or ${values.at(-1)}`;
+}
 
 export function photoWallSourceCapability(file: Pick<File, "name" | "type">): PhotoWallFormatCapability | undefined {
   const type = file.type.toLowerCase();
@@ -40,4 +47,7 @@ export function photoWallSourceFallback(file: Pick<File, "name" | "type">): stri
     : "Choose a JPEG, PNG, WebP or AVIF source for the Photo Wall.";
 }
 
-export const PHOTO_WALL_SOURCE_SUPPORT_TEXT = "Add JPEG, PNG, WebP or AVIF. HEIC/HEIF, TIFF/DNG and camera RAW need a JPEG or TIFF export in this release.";
+const exportRequiredPhotoCapabilities = PHOTO_WALL_FORMAT_CAPABILITIES.filter((capability) => capability.admission === "export_required");
+const cameraExportCapability = exportRequiredPhotoCapabilities.find((capability) => capability.extensions.includes("heic"));
+
+export const PHOTO_WALL_SOURCE_SUPPORT_TEXT = `Add ${humanList(directCapabilities.map((capability) => capability.label))}. ${cameraExportCapability?.label ?? "Professional camera formats"} need a JPEG or TIFF export in this release.`;
