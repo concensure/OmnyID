@@ -9,6 +9,8 @@ test("Photo Wall format contract admits only current browser-direct sources", ()
   assert.match(PHOTO_WALL_SOURCE_SUPPORT_TEXT, /Add JPEG, PNG, WebP, AVIF or TIFF/);
   assert.equal(photoWallSourceAccepted({ name: "memory.jpg", type: "image/jpeg" }), true);
   assert.equal(photoWallSourceAccepted({ name: "renamed.jpg", type: "application/pdf" }), false);
+  assert.equal(photoWallSourceAccepted({ name: "renamed.jpg", type: "image/tiff" }), false);
+  assert.equal(photoWallSourceAccepted({ name: "renamed.tiff", type: "image/jpeg" }), false);
   assert.equal(photoWallSourceAccepted({ name: "unknown.jpg", type: "" }), false);
   assert.equal(photoWallSourceAccepted({ name: "memory.heic", type: "image/heic" }), false);
   assert.equal(photoWallSourceAccepted({ name: "scan.tiff", type: "image/tiff" }), true);

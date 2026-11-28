@@ -42,8 +42,10 @@ export function photoWallSourceCapability(file: Pick<File, "name" | "type">): Ph
 
 export function photoWallSourceAccepted(file: Pick<File, "name" | "type">): boolean {
   const capability = photoWallSourceCapability(file);
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   return (capability?.admission === "browser_direct" || capability?.admission === "worker_conversion")
-    && capability.mimeTypes.includes(file.type.toLowerCase());
+    && capability.mimeTypes.includes(file.type.toLowerCase())
+    && capability.extensions.includes(extension);
 }
 
 export function photoWallSourceFallback(file: Pick<File, "name" | "type">): string {
