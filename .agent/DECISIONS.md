@@ -5156,3 +5156,17 @@ the Photo Wall entitlement. Both purposes must be a decodable WebP produced by t
 browser rendition pipeline and fit their byte limit; zoom also has its decoded
 dimensions checked against 24 megapixels under a bounded decoder allocation. This
 keeps the event's immutable rendition facts tied to an actual bounded media object.
+
+## 2026-11-29 — Photo Wall recovery requires an explicit entitlement or removal (WED-425 PW-06)
+
+The paid Photo Wall has a distinct configured Stripe Price ID and Checkout metadata
+of `wedding_photo_wall`; a checkout is never recorded as the ordinary `pro` plan.
+The UI receives only a server-derived capability signal and starts the existing
+authenticated Checkout route with the saved Wedding plan scope.
+
+On downgrade, committed zoom media is kept private and remains viewable and
+downloadable. The client makes the recovery state explicit, stops new imports when
+the active wall exceeds the current allowance, and offers only two deliberate
+recovery paths: restore the entitlement or remove a rendition. It never silently
+deletes, recompresses, displaces or downgrades an object. Server-side policy and
+reservation checks remain the final authority, including for stale clients.

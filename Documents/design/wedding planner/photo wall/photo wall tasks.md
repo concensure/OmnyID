@@ -251,7 +251,7 @@ the preview it is retiring.
 
 9. PW-06 — Implement the 1 GB / 24 MP zoom tier
 
-Status: in progress (entitlement-gated zoom rendition admission is implemented; preparation, viewer and recovery UI remain)
+Status: in progress (entitlement-gated admission, checkout activation, rendition preparation/verification, private viewing and non-destructive downgrade recovery are implemented; batch deselection remains)
 Terra suitability: yes; billing and image-quality review required.
 
 Tasks:
@@ -296,6 +296,17 @@ labels the active rendition, loads it eagerly only after selection, and supports
 zoom with native touch/scroll panning. At most the immediate previous and next
 media URLs are prefetched; those image references are cleared when the viewer
 selection changes or closes so the browser can reclaim decoded memory.
+
+Recovery and activation checkpoint: a distinct server-configured Photo Wall
+Stripe price creates a Checkout session stamped with the real
+`wedding_photo_wall` entitlement; it cannot silently activate the ordinary `pro`
+plan. The authenticated billing status reports Photo Wall checkout capability only
+when that exact price plus the existing secret, webhook and return URL are ready.
+When an entitlement is inactive, existing zoom renditions remain privately
+viewable/downloadable and a recovery notice explains that nothing is deleted or
+recompressed automatically. Imports are stopped while the wall exceeds its current
+allowance, and the user can explicitly remove a rendition or restore the
+entitlement. The server remains authoritative for all admission decisions.
 
 Acceptance:
 

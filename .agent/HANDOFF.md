@@ -13745,3 +13745,15 @@ and the 100-photo fixture; no Oracle deployment occurred.
   repeatedly reports `bad object refs/heads/agent/codex/WED-394.broken-20261123`
   and cannot repack. This is outside WED-425's file scope; no ref repair, prune or
   destructive Git action was attempted.
+
+  PW-06 recovery and activation checkpoint: a Photo Wall checkout now requires
+  its own configured Stripe Price ID and preserves `wedding_photo_wall` in the
+  signed paid Checkout metadata instead of hard-coding `pro`. Billing status exposes
+  a separate authenticated capability only when that exact price, webhook, secret
+  and return URL are configured. In recovery mode, inactive-tier zoom renditions
+  remain private/viewable/downloadable, imports stop while the wall is over its
+  active allowance, and the UI offers explicit rendition removal or entitlement
+  restoration; no media is auto-deleted, recompressed or downgraded. Exact clean
+  SHA pending final Rust test completion: `577a19bdd4b4be92eab5e092e9d0cb192c5c78b9`.
+  `npm run typecheck` and the focused Photo Wall Playwright/Axe suite pass (4/4,
+  including downgrade recovery). No deployment or Oracle action occurred.
