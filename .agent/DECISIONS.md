@@ -5146,3 +5146,13 @@ operational Wall usage ledger charges their committed bytes exactly once. This a
 double charging without allowing an arbitrary account attachment to enter the Wall.
 Downgrade stays read-only: existing zoom renditions can be viewed/exported, but a
 non-entitled account cannot append another zoom rendition.
+
+## 2026-11-29 — Rendition purpose is validated before private persistence (WED-425 PW-06)
+
+The upload endpoint treats `wedding_photo_wall_preview` and
+`wedding_photo_wall_zoom` as constrained rendition purposes, not ordinary file
+labels. It permits the zoom purpose only when the same server billing policy grants
+the Photo Wall entitlement. Both purposes must be a decodable WebP produced by the
+browser rendition pipeline and fit their byte limit; zoom also has its decoded
+dimensions checked against 24 megapixels under a bounded decoder allocation. This
+keeps the event's immutable rendition facts tied to an actual bounded media object.

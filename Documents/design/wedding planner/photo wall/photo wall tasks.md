@@ -284,6 +284,13 @@ the preview only after the canonical command succeeds. The UI shows the current
 Photo Wall/account meters and the conservative count of additional maximum-size
 zoom slots; the route remains authoritative for every admission decision.
 
+Upload-verification checkpoint: the general upload endpoint recognises the two
+Photo Wall purposes. It refuses zoom uploads until the server billing policy grants
+the entitlement, and accepts either purpose only as a decodable browser-prepared
+WebP at the relevant byte ceiling. Zoom payloads are decoded with bounded memory
+and checked against the actual 24 MP limit before storage, so an event cannot make
+an unrelated or disguised attachment a zoom rendition.
+
 Acceptance:
 
 - 30 MP and 60 MP fixtures become at most 24 MP; 12 MP stays 12 MP;

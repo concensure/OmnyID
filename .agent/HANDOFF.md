@@ -13722,3 +13722,13 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `05709d892a930280b7acf74acf7a41a8353ecc5b` passed `npm run typecheck` and the
   focused three-viewport Photo Wall Playwright/Axe suite (3/3). No deployment or
   Oracle action occurred.
+
+  PW-06 upload-verification checkpoint: the upload boundary now recognises the
+  preview and zoom purposes, denies zoom before the real entitlement is active,
+  and validates browser-prepared WebP bytes before persistence. Zoom uses a bounded
+  decoder and is rejected if its actual decoded dimensions exceed 24 MP; both
+  purposes enforce their respective byte ceiling. Exact clean SHA
+  `a6a138cf6bbda01cff392b38dab4fd08439017c2` passed `cargo check --lib` with
+  incremental compilation disabled. The focused Rust test process was stopped after
+  it ceased making progress while holding the target lock, so it produced no result
+  and is not recorded as a pass. No deployment or Oracle action occurred.
