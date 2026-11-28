@@ -1,6 +1,7 @@
 export {};
 
 import { boundedPhotoWallZoomDimensions, boundedPhotoWallZoomTargetBytes } from "../lib/photoWallZoom";
+import { MAX_PHOTO_WALL_SOURCE_PIXELS } from "../lib/photoWallSourceIntegrity";
 
 type PrepareRequest = { id: string; file: File; targetBytes: number };
 type PrepareResult = { id: string; blob?: Blob; width?: number; height?: number; error?: string };
@@ -27,6 +28,9 @@ self.onmessage = async (event: MessageEvent<PrepareRequest>) => {
     // for the canvas output; unsupported profiles are not represented as a claim.
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const source = bitmap;
+    if (source.width * source.height > MAX_PHOTO_WALL_SOURCE_PIXELS) {
+      throw new Error("This image exceeds the 64 MP source limit. Export a smaller image and try again.");
+    }
     for (const additionalScale of [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) {
       const size = boundedPhotoWallZoomDimensions(source.width, source.height, additionalScale);
       const canvas = new OffscreenCanvas(size.width, size.height);

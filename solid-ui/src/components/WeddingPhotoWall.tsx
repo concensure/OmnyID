@@ -9,7 +9,8 @@ import {
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
-import { PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceAccepted, photoWallSourceFallback } from "@/lib/photoWallFormatCapabilities";
+import { PHOTO_WALL_SOURCE_SUPPORT_TEXT } from "@/lib/photoWallFormatCapabilities";
+import { photoWallSourcePreflightError } from "@/lib/photoWallSourceIntegrity";
 
 const PREVIEW_BYTES = 1_000_000;
 const MAX_ZOOM_BYTES = 10_000_000;
@@ -41,15 +42,18 @@ function displayName(fileName: string): string {
   return fileName.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim() || "Wedding memory";
 }
 
-function supportedSource(file: File): boolean {
-  return photoWallSourceAccepted(file);
-}
-
 function workerPreview(file: File, targetBytes: number): Promise<{ preview: File; width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("../workers/photoWallPreviewWorker.ts", import.meta.url), { type: "module" });
     const id = randomId("preview");
-    const finish = () => worker.terminate();
+    const timeout = globalThis.setTimeout(() => {
+      finish();
+      reject(new Error("Photo preparation took too long. Export a smaller image and try again."));
+    }, 30_000);
+    const finish = () => {
+      globalThis.clearTimeout(timeout);
+      worker.terminate();
+    };
     worker.onerror = () => {
       finish();
       reject(new Error("Photo preparation could not start in this browser."));
@@ -74,7 +78,14 @@ function workerZoom(file: File, targetBytes: number): Promise<{ zoom: File; widt
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("../workers/photoWallZoomWorker.ts", import.meta.url), { type: "module" });
     const id = randomId("zoom");
-    const finish = () => worker.terminate();
+    const timeout = globalThis.setTimeout(() => {
+      finish();
+      reject(new Error("Zoom preparation took too long. Export a smaller image and try again."));
+    }, 30_000);
+    const finish = () => {
+      globalThis.clearTimeout(timeout);
+      worker.terminate();
+    };
     worker.onerror = () => {
       finish();
       reject(new Error("Zoom preparation could not start in this browser."));
@@ -360,8 +371,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     const current = wall();
     const photo = current?.photos.find((item) => item.photo_id === photoId);
     if (!photoId || !current || !photo) return;
-    if (!supportedSource(file)) {
-      setNotice(`${file.name}: ${photoWallSourceFallback(file)}`);
+    const sourceError = await photoWallSourcePreflightError(file);
+    if (sourceError) {
+      setNotice(`${file.name}: ${sourceError}`);
       return;
     }
     const epoch = ++importEpoch;
@@ -403,8 +415,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       setNotice("Zoom quality is available after the Photo Wall upgrade is active. Your previews stay private and unchanged.");
       return;
     }
-    if (!supportedSource(file)) {
-      setNotice(`${file.name}: ${photoWallSourceFallback(file)}`);
+    const sourceError = await photoWallSourcePreflightError(file);
+    if (sourceError) {
+      setNotice(`${file.name}: ${sourceError}`);
       return;
     }
     const targetBytes = Math.min(
@@ -453,9 +466,11 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
     const epoch = ++importEpoch;
     const incoming = Array.from(fileList);
-    const unsupported = incoming.filter((file) => !supportedSource(file));
-    const accepted = incoming.filter(supportedSource);
-    const unsupportedNotice = unsupported.slice(0, 3).map((file) => `${file.name}: ${photoWallSourceFallback(file)}`).join(" ");
+    const inspected = await Promise.all(incoming.map(async (file) => ({ file, error: await photoWallSourcePreflightError(file) })));
+    if (epoch !== importEpoch) return;
+    const unsupported = inspected.filter((entry) => entry.error !== null);
+    const accepted = inspected.filter((entry) => entry.error === null).map((entry) => entry.file);
+    const unsupportedNotice = unsupported.slice(0, 3).map((entry) => `${entry.file.name}: ${entry.error}`).join(" ");
     if (!accepted.length) {
       setNotice(unsupportedNotice || "Choose JPEG, PNG, WebP or AVIF photos. Each unsupported file was left untouched.");
       return;

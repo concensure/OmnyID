@@ -1,0 +1,55 @@
+import { photoWallSourceAccepted, photoWallSourceFallback } from "./photoWallFormatCapabilities";
+
+export const MAX_PHOTO_WALL_SOURCE_BYTES = 50_000_000;
+export const MAX_PHOTO_WALL_SOURCE_PIXELS = 64_000_000;
+
+type PhotoWallSourceFile = Pick<File, "name" | "size" | "slice" | "type">;
+
+function bytesMatch(bytes: Uint8Array, offset: number, expected: readonly number[]): boolean {
+  return expected.every((value, index) => bytes[offset + index] === value);
+}
+
+function fourCc(bytes: Uint8Array, offset: number): string {
+  return String.fromCharCode(...bytes.slice(offset, offset + 4));
+}
+
+function isAvif(bytes: Uint8Array): boolean {
+  if (bytes.length < 16 || fourCc(bytes, 4) !== "ftyp") return false;
+  for (let offset = 8; offset + 4 <= bytes.length; offset += 4) {
+    const brand = fourCc(bytes, offset);
+    if (brand === "avif" || brand === "avis") return true;
+  }
+  return false;
+}
+
+function signatureMatches(mimeType: string, bytes: Uint8Array): boolean {
+  switch (mimeType) {
+    case "image/jpeg":
+      return bytesMatch(bytes, 0, [0xff, 0xd8, 0xff]);
+    case "image/png":
+      return bytesMatch(bytes, 0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    case "image/webp":
+      return bytesMatch(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && fourCc(bytes, 8) === "WEBP";
+    case "image/avif":
+      return isAvif(bytes);
+    default:
+      return false;
+  }
+}
+
+/**
+ * Cheap local gate before a worker asks the browser to decode a source image.
+ * Server validation of the prepared WebP remains authoritative.
+ */
+export async function photoWallSourcePreflightError(file: PhotoWallSourceFile): Promise<string | null> {
+  if (!photoWallSourceAccepted(file)) return photoWallSourceFallback(file);
+  if (!Number.isFinite(file.size) || file.size <= 0) return "This image is empty. Choose a JPEG, PNG, WebP or AVIF photo with image data.";
+  if (file.size > MAX_PHOTO_WALL_SOURCE_BYTES) return "This source is larger than 50 MB. Export a smaller JPEG, PNG, WebP or AVIF before adding it.";
+  try {
+    const header = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    if (signatureMatches(file.type.toLowerCase(), header)) return null;
+  } catch {
+    // A failed local read must not continue into a browser decoder.
+  }
+  return "This file's contents do not match its declared image format. Export a new JPEG, PNG, WebP or AVIF before adding it.";
+}
