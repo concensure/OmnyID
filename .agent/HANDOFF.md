@@ -13752,6 +13752,13 @@ and the 100-photo fixture; no Oracle deployment occurred.
   `npm run typecheck` and the focused format/integrity/TIFF fixtures (7/7). No
   deployment or Oracle action occurred.
 
+  PW-07 extension-conflict copy checkpoint: a TIFF named `.jpg` (or equivalent
+  cross-format rename) now receives a per-file filename-versus-format remedy rather
+  than generic picker copy. Exact clean SHA
+  `25f287269ffbef758aecad54a7f3fc0dd41f7d44` passed `npm run typecheck` and the
+  focused format/integrity/TIFF fixtures (7/7). No deployment or Oracle action
+  occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

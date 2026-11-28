@@ -6162,6 +6162,7 @@ tasks:
       - PW-07 TIFF checkpoint adds a separate worker-conversion capability for single-page conventional image/tiff only, validates its TIFF magic bytes and pre-decompression dimensions, caps it at 24 MP, and makes a prepared WebP rendition without retaining the source; DNG/RAW remain export-only pending independent review
       - PW-07 TIFF-boundary fixtures prove one-page decode while rejecting multi-page IFD chains and a 30 MP declaration before any pixel decompression
       - PW-07 triple-match checkpoint requires source filename extension MIME and magic signature to agree on the same direct or worker-conversion capability, rejecting cross-format renames before worker preparation
+      - PW-07 extension-conflict copy checkpoint gives cross-format renames a per-file filename-versus-format instruction instead of generic picker guidance or implicit conversion
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

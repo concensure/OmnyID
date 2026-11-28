@@ -413,6 +413,11 @@ MIME and validated source signature to refer to the same supported capability. A
 TIFF renamed to `.jpg`, or a JPEG renamed to `.tiff`, stays local and never reaches
 the worker; this complements the MIME-first recovery copy for other spoofed files.
 
+Extension-conflict copy checkpoint: a rejected cross-format rename now says that
+the filename extension conflicts with its declared format and asks the owner to
+rename it correctly or export a new image. It does not offer an implicit conversion
+or fall back to a generic picker message.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07
