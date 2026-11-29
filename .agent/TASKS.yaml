@@ -6176,6 +6176,7 @@ tasks:
       - PW-08 closes as browser-only direct HTTPS v1: redirect, CORS, alternate-IPv4, IPv6 and metadata-literal failures are fail-closed and tested; no OmnyID server relay exists, and the available Gmail/Calendar/mail OAuth scopes do not permit a Photo/Dropbox/OneDrive file-provider adapter. Any future server fetch remains a separately reviewed network-security phase.
       - user confirmation on 2026-11-29 preserves the existing server policy: the wedding_photo_wall entitlement gives an account at least 1,000,000,000 decimal bytes (the current policy is exactly that amount)
       - PW-09 Stage-A checkpoint exposes a permanently disabled Share Photo Wall control and authenticated private-storage explanation, with no link-generation path; the 100-photo accessibility fixture verifies it at 320px, 390px and desktop while Stage-B encryption/revocation work remains blocked
+      - PW-10 rollout-gate checkpoint adds default-off server controls for preview Wall, zoom, conversion, direct-link import and reserved public sharing; disabled server paths return before data access/persistence, the UI receives only enabled conversion/link capabilities, and public sharing remains unavailable even when its reserved environment variable is truthy
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

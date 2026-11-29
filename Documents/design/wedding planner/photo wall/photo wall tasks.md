@@ -525,7 +525,7 @@ manifest, key or recipient-page work.
 
 13. PW-10 — Hardening, observability and rollout
 
-Status: blocked on all released phases
+Status: in progress — fail-closed rollout-gate checkpoint complete; final release remains blocked on Stage-B sharing, full hardening and seed verification
 Terra suitability: yes for automation; production release requires the normal exact-SHA review/deploy gate.
 
 Tasks:
@@ -545,6 +545,17 @@ Acceptance:
 - no new file exceeds the repository line budget;
 - staged failure injection leaves no orphaned visible records or stuck reservations;
 - rollout evidence reports the exact supported formats and security stage rather than future intent.
+
+Rollout-gate checkpoint: `OMNYID_WEDDING_PHOTO_WALL_ENABLED`,
+`OMNYID_WEDDING_PHOTO_WALL_ZOOM_ENABLED`,
+`OMNYID_WEDDING_PHOTO_WALL_CONVERSION_ENABLED` and
+`OMNYID_WEDDING_PHOTO_WALL_LINK_IMPORT_ENABLED` all default off. The server rejects
+disabled Wall reads/mutations and preview/zoom rendition uploads before access or
+persistence; the authenticated response controls client conversion and direct-link
+availability. The separately reserved
+`OMNYID_WEDDING_PHOTO_WALL_PUBLIC_SHARING_ENABLED` cannot make sharing available:
+the Stage-B implementation remains absent and hard-disabled. No Oracle environment
+variable has been changed.
 
 14. Required scenario suite
 

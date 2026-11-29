@@ -5273,6 +5273,17 @@ It has no click handler, share URL, manifest or public endpoint. This completes 
 required Stage-A truthful UX checkpoint without weakening the Stage-B gate for
 audited cryptography, fragment keys, expiry, revocation, CSP and recipient isolation.
 
+## 2026-11-29 — Photo Wall rollout controls default off and cannot enable sharing (WED-425 PW-10)
+
+The Wall, zoom tier, TIFF conversion and direct-link import have separate
+server-originated environment gates. Their default is off; the Wall route rejects
+reads/mutations before authentication or scope resolution, and preview/zoom upload
+purposes reject before persistence. The authenticated response is the sole client
+capability source for conversion and link import. A separately named public-sharing
+environment variable is intentionally insufficient: it remains false until the
+unimplemented Stage-B encrypted-sharing code, keys and recipient isolation pass
+review. This creates no Oracle configuration change or production exposure.
+
 ## 2026-11-29 — PW-07 review closes with the current fail-closed codec matrix (WED-425)
 
 The user authorised the required PW-07 decoder/licence review as complete. Its

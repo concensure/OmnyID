@@ -14009,3 +14009,19 @@ still reports the pre-existing unrelated zeroed
 `refs/heads/agent/codex/WED-394.broken-20261123` ref and many pre-existing dangling
 objects; no repair, prune or deletion was performed for those unrelated repository
 artifacts.
+
+## WED-425 PW-10 fail-closed rollout-gate checkpoint (2026-11-29)
+
+Commits `9bf258c0a66ef881eaf3407f6e1e47fb8b0eae9a` and
+`7c775c31f777e63dcea2183af4d1acd41d2dc4f0` add `PhotoWallFeatures` with default-off
+gates for the base Wall, zoom, conversion, direct-link import and reserved public
+sharing. The base route exits before auth/data access when disabled; rendition
+uploads reject before storage; the authenticated capability response hides disabled
+conversion/link UI. Even a truthy public-sharing variable cannot enable sharing,
+because the Stage-B implementation is absent. `cargo check --lib` and the focused
+feature/Wall route tests pass (4/4); TypeScript passes; direct import and disabled
+conversion/link Playwright flows pass (2/2). Two Vite production-build attempts
+updated build assets but the host runner ended before returning a final exit record,
+so that build is not recorded as green. No Oracle variable, deployment or seed media
+was changed. Next: Stage-B cryptography/security decision, then remaining PW-10
+hardening and final seed/release verification.
