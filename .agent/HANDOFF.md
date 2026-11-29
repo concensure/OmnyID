@@ -13949,8 +13949,9 @@ preparation and existing private upload/AFP command flow.
 
 Exact clean commit `a794d65cee5516700f2b7073b82eba1370573bb8` passes the focused
 direct HTTPS Playwright flow (1/1). The source checkpoint passed the 11 focused
-Photo Wall link/format/integrity/TIFF tests and `npm run typecheck`; the production
-build at that source checkpoint passed. PW-08 is still incomplete: do not add a
+Photo Wall link/format/integrity/TIFF tests and `npm run typecheck`. Exact clean
+commit `29979df78f5477877738b28ccc351df1125f6715` passed `npm run build` (1,898
+modules). PW-08 is still incomplete: do not add a
 server relay, provider adapter or declare its SSRF/DNS-rebinding corpus satisfied
 without the mandatory independent network/security review. PW-07's independent
 decoder/licence gate still also remains. No Oracle deployment or seed-media action
