@@ -19,6 +19,7 @@ use crate::{
         PhotoWallReservationRequest, UPGRADED_WALL_BYTES,
     },
     message::AFPMessage,
+    server::wedding_photo_wall_features::{PhotoWallFeatures, from_env as photo_wall_features},
     wedding_photo_wall::{
         CommandMeta, PHOTO_WALL_SCHEMA_VERSION, PhotoWallEvent, PhotoWallEventKind,
         PhotoWallProjection, PhotoWallScope, QualityAuthority, replay_photo_wall,
@@ -41,16 +42,23 @@ fn upload_purpose(quality: QualityAuthority) -> &'static str {
     }
 }
 
-fn wall_allowance_bytes(policy: super::billing::StoragePolicy) -> i64 {
-    if policy.quota_bytes >= UPGRADED_WALL_BYTES {
+fn wall_allowance_bytes(policy: super::billing::StoragePolicy, features: PhotoWallFeatures) -> i64 {
+    if features.zoom && policy.quota_bytes >= UPGRADED_WALL_BYTES {
         UPGRADED_WALL_BYTES
     } else {
         DB_PREVIEW_WALL_BYTES
     }
 }
 
-fn zoom_allowed(policy: super::billing::StoragePolicy) -> bool {
-    wall_allowance_bytes(policy) == UPGRADED_WALL_BYTES
+fn zoom_allowed(policy: super::billing::StoragePolicy, features: PhotoWallFeatures) -> bool {
+    wall_allowance_bytes(policy, features) == UPGRADED_WALL_BYTES
+}
+
+fn require_wall_enabled(features: PhotoWallFeatures) -> Result<(), (StatusCode, String)> {
+    features.wall.then_some(()).ok_or((
+        StatusCode::NOT_FOUND,
+        "Photo Wall is not enabled for this environment.".into(),
+    ))
 }
 
 fn reservation_error(error: PhotoWallReservationError) -> (StatusCode, String) {
@@ -377,10 +385,11 @@ async fn response(
     events: &[PhotoWallEvent],
     allowance_bytes: i64,
     zoom_available: bool,
+    features: PhotoWallFeatures,
 ) -> Result<Value, (StatusCode, String)> {
     let Some(wall) = replay(events)? else {
         return Ok(
-            json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+            json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
         );
     };
     let mut media = serde_json::Map::new();
@@ -416,7 +425,7 @@ async fn response(
         );
     }
     Ok(
-        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
     )
 }
 
@@ -467,6 +476,8 @@ async fn get_wall(
     headers: HeaderMap,
     Query(query): Query<WallQuery>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    let features = photo_wall_features();
+    require_wall_enabled(features)?;
     let actor = authenticated_user(&state.db, &headers).await?;
     let scope = resolve_wedding_scope(
         &state.db,
@@ -493,8 +504,9 @@ async fn get_wall(
             &state,
             &scope,
             &events,
-            wall_allowance_bytes(policy),
-            zoom_allowed(policy),
+            wall_allowance_bytes(policy, features),
+            zoom_allowed(policy, features),
+            features,
         )
         .await?,
     ))
@@ -505,6 +517,8 @@ async fn append_event(
     headers: HeaderMap,
     Json(command): Json<WallCommand>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    let features = photo_wall_features();
+    require_wall_enabled(features)?;
     let actor = authenticated_user(&state.db, &headers).await?;
     let scope = resolve_wedding_scope(
         &state.db,
@@ -525,8 +539,8 @@ async fn append_event(
             .unwrap_or("free"),
         &actor.email,
     );
-    let allowance = wall_allowance_bytes(policy);
-    let zoom_available = zoom_allowed(policy);
+    let allowance = wall_allowance_bytes(policy, features);
+    let zoom_available = zoom_allowed(policy, features);
     let existing = scoped_events(&state, &scope).await?;
     if let Some(existing_event) = existing
         .iter()
@@ -534,7 +548,15 @@ async fn append_event(
     {
         finalise_replayed_wall_operation(&state, &scope, existing_event, &existing).await?;
         return Ok(Json(
-            response(&state, &scope, &existing, allowance, zoom_available).await?,
+            response(
+                &state,
+                &scope,
+                &existing,
+                allowance,
+                zoom_available,
+                features,
+            )
+            .await?,
         ));
     }
     if !rendition_command_is_persisted(&state, &scope, &command.kind, zoom_available).await? {
@@ -699,7 +721,7 @@ async fn append_event(
     .map_err(status_to_http)?;
     finalise_replayed_wall_operation(&state, &scope, &event, &check).await?;
     Ok(Json(
-        response(&state, &scope, &check, allowance, zoom_available).await?,
+        response(&state, &scope, &check, allowance, zoom_available, features).await?,
     ))
 }
 
@@ -721,6 +743,16 @@ mod tests {
 
     #[test]
     fn only_upgraded_policy_selects_zoom_allowance() {
+        let all_enabled = PhotoWallFeatures {
+            wall: true,
+            zoom: true,
+            conversion: true,
+            link_import: true,
+        };
+        let zoom_disabled = PhotoWallFeatures {
+            zoom: false,
+            ..all_enabled
+        };
         let preview = super::super::billing::StoragePolicy {
             quota_bytes: DB_PREVIEW_WALL_BYTES,
             max_upload_bytes: 1,
@@ -732,9 +764,20 @@ mod tests {
             addon_count: 1,
         };
 
-        assert_eq!(wall_allowance_bytes(preview), DB_PREVIEW_WALL_BYTES);
-        assert_eq!(wall_allowance_bytes(upgraded), UPGRADED_WALL_BYTES);
-        assert!(!zoom_allowed(preview));
-        assert!(zoom_allowed(upgraded));
+        assert_eq!(
+            wall_allowance_bytes(preview, all_enabled),
+            DB_PREVIEW_WALL_BYTES
+        );
+        assert_eq!(
+            wall_allowance_bytes(upgraded, all_enabled),
+            UPGRADED_WALL_BYTES
+        );
+        assert_eq!(
+            wall_allowance_bytes(upgraded, zoom_disabled),
+            DB_PREVIEW_WALL_BYTES
+        );
+        assert!(!zoom_allowed(preview, all_enabled));
+        assert!(zoom_allowed(upgraded, all_enabled));
+        assert!(!zoom_allowed(upgraded, zoom_disabled));
     }
 }

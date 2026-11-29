@@ -5,6 +5,8 @@ import "../../src/index.css";
 import { WeddingPhotoWall } from "../../src/components/WeddingPhotoWall";
 
 const preview = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Crect width='2' height='2' fill='%23fda4af'/%3E%3C/svg%3E";
+const conversionAvailable = new URLSearchParams(window.location.search).get("conversion") !== "0";
+const linkImportAvailable = new URLSearchParams(window.location.search).get("link") !== "0";
 const photos = Array.from({ length: 100 }, (_, index) => ({
   photo_id: `photo-${index + 1}`,
   chapter_id: "chapter-all",
@@ -33,6 +35,8 @@ const photoWall = {
   media: Object.fromEntries(photos.map((photo) => [photo.photo_id, { url: preview, mime_type: "image/webp" }])),
   wall_allowance_bytes: 1_000_000,
   zoom_available: false,
+  conversion_available: conversionAvailable,
+  link_import_available: linkImportAvailable,
   sharing_available: false,
   storage_disclosure: "Private storage — encrypted sharing is not available yet.",
 };

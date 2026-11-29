@@ -268,6 +268,13 @@ async fn upload_file_http(
             PHOTO_WALL_PREVIEW_PURPOSE | PHOTO_WALL_ZOOM_PURPOSE
         )
     });
+    if let Some(purpose) = photo_wall_rendition {
+        super::wedding_photo_wall_features::rendition_upload_allowed(
+            purpose,
+            super::wedding_photo_wall_features::from_env(),
+        )
+        .map_err(|message| (StatusCode::NOT_FOUND, message.to_string()))?;
+    }
     if photo_wall_rendition == Some(PHOTO_WALL_ZOOM_PURPOSE)
         && policy.quota_bytes < UPGRADED_WALL_BYTES
     {

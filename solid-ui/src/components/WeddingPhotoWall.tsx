@@ -9,7 +9,7 @@ import {
   type PhotoWallResponse,
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
-import { PHOTO_WALL_SOURCE_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_SUPPORT_TEXT } from "@/lib/photoWallFormatCapabilities";
+import { PHOTO_WALL_DIRECT_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceCapability } from "@/lib/photoWallFormatCapabilities";
 import { downloadPhotoWallDirectLink } from "@/lib/photoWallDirectLink";
 import { photoWallSourcePreflightError } from "@/lib/photoWallSourceIntegrity";
 
@@ -141,6 +141,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const remainingBytes = () => Math.max(0, wallAllowanceBytes() - usedBytes());
   const remainingSlots = () => Math.max(0, MAX_PHOTOS - (wall()?.photos.length ?? 0));
   const zoomAvailable = () => response()?.zoom_available === true;
+  const conversionAvailable = () => response()?.conversion_available === true;
+  const linkImportAvailable = () => response()?.link_import_available === true;
+  const sourceImageAccept = () => conversionAvailable() ? PHOTO_WALL_SOURCE_IMAGE_ACCEPT : PHOTO_WALL_DIRECT_IMAGE_ACCEPT;
   const sharingDisclosure = () => response()?.storage_disclosure || "Private storage — encrypted sharing is not available yet.";
   const wallOverAllowance = () => usedBytes() > wallAllowanceBytes();
   const hasDowngradedZoom = () => !zoomAvailable() && (wall()?.photos.some((photo) => photo.active_variant.quality === "zoom") ?? false);
@@ -153,6 +156,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       Math.floor((accountRemainingBytes() ?? 0) / MAX_ZOOM_BYTES),
     ));
   };
+  const conversionUnavailableError = (file: File): string | null => !conversionAvailable() && photoWallSourceCapability(file)?.admission === "worker_conversion"
+    ? "TIFF conversion is not enabled for this environment. Export a JPEG, PNG, WebP or AVIF image before adding it."
+    : null;
 
   async function refresh() {
     setLoading(true);
@@ -375,7 +381,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     const current = wall();
     const photo = current?.photos.find((item) => item.photo_id === photoId);
     if (!photoId || !current || !photo) return;
-    const sourceError = await photoWallSourcePreflightError(file);
+    const sourceError = conversionUnavailableError(file) || await photoWallSourcePreflightError(file);
     if (sourceError) {
       setNotice(`${file.name}: ${sourceError}`);
       return;
@@ -419,7 +425,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       setNotice("Zoom quality is available after the Photo Wall upgrade is active. Your previews stay private and unchanged.");
       return;
     }
-    const sourceError = await photoWallSourcePreflightError(file);
+    const sourceError = conversionUnavailableError(file) || await photoWallSourcePreflightError(file);
     if (sourceError) {
       setNotice(`${file.name}: ${sourceError}`);
       return;
@@ -470,7 +476,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
     const epoch = ++importEpoch;
     const incoming = Array.from(fileList);
-    const inspected = await Promise.all(incoming.map(async (file) => ({ file, error: await photoWallSourcePreflightError(file) })));
+    const inspected = await Promise.all(incoming.map(async (file) => ({ file, error: conversionUnavailableError(file) || await photoWallSourcePreflightError(file) })));
     if (epoch !== importEpoch) return;
     const unsupported = inspected.filter((entry) => entry.error !== null);
     const accepted = inspected.filter((entry) => entry.error === null).map((entry) => entry.file);
@@ -573,9 +579,9 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
         </div>
       </div>
-      <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept={PHOTO_WALL_SOURCE_IMAGE_ACCEPT} multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
-      <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept={PHOTO_WALL_SOURCE_IMAGE_ACCEPT} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
-      <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept={PHOTO_WALL_SOURCE_IMAGE_ACCEPT} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
+      <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept={sourceImageAccept()} multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept={sourceImageAccept()} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
+      <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept={sourceImageAccept()} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
@@ -585,10 +591,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <p class="font-semibold">Sharing is unavailable in this private Photo Wall.</p>
         <p>{sharingDisclosure()} No public or encrypted share link can be created in this stage.</p>
       </aside>
-      <form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
+      <Show when={linkImportAvailable()}><form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
         <div class="min-w-0 flex-1"><label class="block text-xs font-semibold text-rose-950" for="photo-wall-direct-image-link">Add from a direct HTTPS image link</label><p class="mt-1 text-xs leading-5 text-rose-950/70">{PHOTO_WALL_SOURCE_SUPPORT_TEXT} Maximum source size: 50 MB. The browser downloads a CORS-authorised image directly; album, sign-in and redirect links stay local and are not sent to OmnyID.</p><input id="photo-wall-direct-image-link" class="mt-2 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-sm" type="url" inputMode="url" autocomplete="url" placeholder="https://images.example/photo.jpg" value={directImageLink()} onInput={(event) => setDirectImageLink(event.currentTarget.value)} /></div>
         <button type="submit" class="min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>
-      </form>
+      </form></Show>
       <Show when={hasDowngradedZoom()}><aside class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status" aria-label="Photo Wall recovery">
         <p class="font-semibold">Photo Wall upgrade inactive — recovery mode</p>
         <p>Your existing zoom renditions stay private, viewable and downloadable. Nothing will be deleted or recompressed automatically. Imports and zoom changes stay blocked until you restore the upgrade or remove enough media.</p>

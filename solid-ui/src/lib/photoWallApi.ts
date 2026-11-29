@@ -30,6 +30,8 @@ export type PhotoWallResponse = {
   media: Record<string, PhotoWallMedia>;
   wall_allowance_bytes: number;
   zoom_available: boolean;
+  conversion_available: boolean;
+  link_import_available: boolean;
   sharing_available: boolean;
   storage_disclosure: string;
 };

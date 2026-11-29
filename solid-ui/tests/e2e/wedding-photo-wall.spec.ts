@@ -66,7 +66,7 @@ test("a conventional TIFF becomes a private prepared preview through the worker"
     buffer: Buffer.from(tiff),
   });
 
-  await expect(page.getByRole("status")).toContainText("1 preview prepared");
+  await expect(page.getByRole("status").filter({ hasText: "1 preview prepared" })).toContainText("1 preview prepared");
   await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
   await expect(page.getByText("Preview quality")).toBeVisible();
 });
@@ -78,8 +78,17 @@ test("a direct HTTPS image uses the local private preparation path", async ({ pa
   await page.getByLabel("Add from a direct HTTPS image link").fill("https://images.example.test/wedding-memory.tiff");
   await page.getByRole("button", { name: "Import link" }).click();
 
-  await expect(page.getByRole("status")).toContainText("1 preview prepared");
+  await expect(page.getByRole("status").filter({ hasText: "1 preview prepared" })).toContainText("1 preview prepared");
   await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("disabled conversion and link import stay unavailable in the client", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1&conversion=0&link=0", { waitUntil: "networkidle" });
+
+  await expect(page.getByLabel("Add from a direct HTTPS image link")).toHaveCount(0);
+  await expect(page.getByLabel("Choose photo previews")).toHaveAttribute("accept", /image\/jpeg/);
+  await expect(page.getByLabel("Choose photo previews")).not.toHaveAttribute("accept", /image\/tiff/);
 });
 
 test("a malformed TIFF is rejected by the worker before private upload", async ({ page }) => {
@@ -92,7 +101,7 @@ test("a malformed TIFF is rejected by the worker before private upload", async (
     buffer: Buffer.from([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0xff, 0xff]),
   });
 
-  await expect(page.getByRole("status")).toContainText("truncated image directory");
+  await expect(page.getByRole("status").filter({ hasText: "truncated image directory" })).toContainText("truncated image directory");
   await expect(page.getByText("Your Photo Wall is private and empty.")).toBeVisible();
   await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
@@ -111,7 +120,7 @@ test("a DNG renamed as TIFF is rejected by the worker before private upload", as
     ]),
   });
 
-  await expect(page.getByRole("status")).toContainText("DNG camera raw data");
+  await expect(page.getByRole("status").filter({ hasText: "DNG camera raw data" })).toContainText("DNG camera raw data");
   await expect(page.getByText("Your Photo Wall is private and empty.")).toBeVisible();
   await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
