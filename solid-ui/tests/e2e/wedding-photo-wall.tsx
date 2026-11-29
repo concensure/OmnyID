@@ -60,7 +60,7 @@ window.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
   const method = init?.method ?? "GET";
   if (url.pathname === "/wedding/photo-wall" && method === "POST") {
-    const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: typeof photos[number] } } : {};
+    const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: Omit<typeof photos[number], "active_variant" | "position"> & { variant: typeof photos[number]["active_variant"] } } } : {};
     if (payload.kind?.kind === "photo_committed" && payload.kind.photo && activePhotoWall.wall) {
       const photo = payload.kind.photo;
       activePhotoWall = {
@@ -68,7 +68,7 @@ window.fetch = async (input, init) => {
         wall: {
           ...activePhotoWall.wall,
           revision: activePhotoWall.wall.revision + 1,
-          photos: [...activePhotoWall.wall.photos, { ...photo, position: activePhotoWall.wall.photos.length }],
+          photos: [...activePhotoWall.wall.photos, { ...photo, active_variant: photo.variant, position: activePhotoWall.wall.photos.length }],
         },
         media: { ...activePhotoWall.media, [photo.photo_id]: { url: preview, mime_type: "image/webp" } },
       };
