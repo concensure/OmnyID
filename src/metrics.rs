@@ -26,6 +26,11 @@ pub struct Metrics {
     wedding_quote_missed_critical_deadlines_total: AtomicU64,
     planning_cost_advice_accepted_total: AtomicU64,
     planning_cost_advice_corrected_total: AtomicU64,
+    wedding_photo_wall_reads_total: AtomicU64,
+    wedding_photo_wall_mutations_total: AtomicU64,
+    wedding_photo_wall_request_latency_ms_sum: AtomicU64,
+    wedding_photo_wall_request_latency_ms_count: AtomicU64,
+    wedding_photo_wall_request_latency_ms_max: AtomicU64,
 }
 
 impl Metrics {
@@ -129,6 +134,25 @@ impl Metrics {
             .fetch_add(1, Ordering::Relaxed);
     }
 
+    pub fn inc_wedding_photo_wall_reads(&self) {
+        self.wedding_photo_wall_reads_total
+            .fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn inc_wedding_photo_wall_mutations(&self) {
+        self.wedding_photo_wall_mutations_total
+            .fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn observe_wedding_photo_wall_request_latency_ms(&self, latency_ms: u64) {
+        self.wedding_photo_wall_request_latency_ms_sum
+            .fetch_add(latency_ms, Ordering::Relaxed);
+        self.wedding_photo_wall_request_latency_ms_count
+            .fetch_add(1, Ordering::Relaxed);
+        self.wedding_photo_wall_request_latency_ms_max
+            .fetch_max(latency_ms, Ordering::Relaxed);
+    }
+
     pub fn snapshot(&self) -> MetricsSnapshot {
         MetricsSnapshot {
             messages_stored_total: self.messages_stored_total.load(Ordering::Relaxed),
@@ -183,6 +207,21 @@ impl Metrics {
             planning_cost_advice_corrected_total: self
                 .planning_cost_advice_corrected_total
                 .load(Ordering::Relaxed),
+            wedding_photo_wall_reads_total: self
+                .wedding_photo_wall_reads_total
+                .load(Ordering::Relaxed),
+            wedding_photo_wall_mutations_total: self
+                .wedding_photo_wall_mutations_total
+                .load(Ordering::Relaxed),
+            wedding_photo_wall_request_latency_ms_sum: self
+                .wedding_photo_wall_request_latency_ms_sum
+                .load(Ordering::Relaxed),
+            wedding_photo_wall_request_latency_ms_count: self
+                .wedding_photo_wall_request_latency_ms_count
+                .load(Ordering::Relaxed),
+            wedding_photo_wall_request_latency_ms_max: self
+                .wedding_photo_wall_request_latency_ms_max
+                .load(Ordering::Relaxed),
         }
     }
 }
@@ -211,6 +250,11 @@ pub struct MetricsSnapshot {
     pub wedding_quote_missed_critical_deadlines_total: u64,
     pub planning_cost_advice_accepted_total: u64,
     pub planning_cost_advice_corrected_total: u64,
+    pub wedding_photo_wall_reads_total: u64,
+    pub wedding_photo_wall_mutations_total: u64,
+    pub wedding_photo_wall_request_latency_ms_sum: u64,
+    pub wedding_photo_wall_request_latency_ms_count: u64,
+    pub wedding_photo_wall_request_latency_ms_max: u64,
 }
 
 impl MetricsSnapshot {
@@ -323,6 +367,26 @@ impl MetricsSnapshot {
                 "Cost advice correction feedback events received",
                 self.planning_cost_advice_corrected_total,
             ),
+            (
+                "omnyid_wedding_photo_wall_reads_total",
+                "Successful authenticated Wedding Photo Wall reads",
+                self.wedding_photo_wall_reads_total,
+            ),
+            (
+                "omnyid_wedding_photo_wall_mutations_total",
+                "Successful authenticated Wedding Photo Wall mutations",
+                self.wedding_photo_wall_mutations_total,
+            ),
+            (
+                "omnyid_wedding_photo_wall_request_latency_ms_sum",
+                "Total successful Wedding Photo Wall request latency in milliseconds",
+                self.wedding_photo_wall_request_latency_ms_sum,
+            ),
+            (
+                "omnyid_wedding_photo_wall_request_latency_ms_count",
+                "Successful Wedding Photo Wall request latency observations",
+                self.wedding_photo_wall_request_latency_ms_count,
+            ),
         ];
         for (name, help, value) in fields {
             out.push_str(&format!(
@@ -332,6 +396,10 @@ impl MetricsSnapshot {
         out.push_str(&format!(
             "# HELP omnyid_wedding_quote_projection_latency_ms_max Maximum observed wedding quote projection latency in milliseconds\n# TYPE omnyid_wedding_quote_projection_latency_ms_max gauge\nomnyid_wedding_quote_projection_latency_ms_max {}\n",
             self.wedding_quote_projection_latency_ms_max
+        ));
+        out.push_str(&format!(
+            "# HELP omnyid_wedding_photo_wall_request_latency_ms_max Maximum successful Wedding Photo Wall request latency in milliseconds\n# TYPE omnyid_wedding_photo_wall_request_latency_ms_max gauge\nomnyid_wedding_photo_wall_request_latency_ms_max {}\n",
+            self.wedding_photo_wall_request_latency_ms_max
         ));
         out
     }
@@ -359,6 +427,10 @@ mod tests {
         metrics.inc_wedding_quote_missed_critical_deadlines();
         metrics.inc_planning_cost_advice_accepted();
         metrics.inc_planning_cost_advice_corrected();
+        metrics.inc_wedding_photo_wall_reads();
+        metrics.inc_wedding_photo_wall_mutations();
+        metrics.observe_wedding_photo_wall_request_latency_ms(40);
+        metrics.observe_wedding_photo_wall_request_latency_ms(10);
 
         assert_eq!(
             metrics.snapshot(),
@@ -385,6 +457,11 @@ mod tests {
                 wedding_quote_missed_critical_deadlines_total: 1,
                 planning_cost_advice_accepted_total: 1,
                 planning_cost_advice_corrected_total: 1,
+                wedding_photo_wall_reads_total: 1,
+                wedding_photo_wall_mutations_total: 1,
+                wedding_photo_wall_request_latency_ms_sum: 50,
+                wedding_photo_wall_request_latency_ms_count: 2,
+                wedding_photo_wall_request_latency_ms_max: 40,
             }
         );
     }

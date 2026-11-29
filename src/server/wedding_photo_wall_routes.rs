@@ -1,6 +1,6 @@
 //! Authenticated owner/co-owner API for the AFP-backed private Photo Wall.
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Instant};
 
 use axum::{
     Json, Router,
@@ -478,6 +478,7 @@ async fn get_wall(
     headers: HeaderMap,
     Query(query): Query<WallQuery>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    let started = Instant::now();
     let features = photo_wall_features();
     require_wall_enabled(features)?;
     let actor = authenticated_user(&state.db, &headers).await?;
@@ -501,17 +502,20 @@ async fn get_wall(
         &actor.email,
     );
     let events = scoped_events(&state, &scope).await?;
-    Ok(Json(
-        response(
-            &state,
-            &scope,
-            &events,
-            wall_allowance_bytes(policy, features),
-            zoom_allowed(policy, features),
-            features,
-        )
-        .await?,
-    ))
+    let wall = response(
+        &state,
+        &scope,
+        &events,
+        wall_allowance_bytes(policy, features),
+        zoom_allowed(policy, features),
+        features,
+    )
+    .await?;
+    state.metrics.inc_wedding_photo_wall_reads();
+    state.metrics.observe_wedding_photo_wall_request_latency_ms(
+        u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+    );
+    Ok(Json(wall))
 }
 
 async fn append_event(
@@ -519,6 +523,7 @@ async fn append_event(
     headers: HeaderMap,
     Json(command): Json<WallCommand>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    let started = Instant::now();
     let features = photo_wall_features();
     require_wall_enabled(features)?;
     let actor = authenticated_user(&state.db, &headers).await?;
@@ -549,17 +554,20 @@ async fn append_event(
         .find(|event| event.command.idempotency_key == command.idempotency_key)
     {
         finalise_replayed_wall_operation(&state, &scope, existing_event, &existing).await?;
-        return Ok(Json(
-            response(
-                &state,
-                &scope,
-                &existing,
-                allowance,
-                zoom_available,
-                features,
-            )
-            .await?,
-        ));
+        let wall = response(
+            &state,
+            &scope,
+            &existing,
+            allowance,
+            zoom_available,
+            features,
+        )
+        .await?;
+        state.metrics.inc_wedding_photo_wall_mutations();
+        state.metrics.observe_wedding_photo_wall_request_latency_ms(
+            u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+        );
+        return Ok(Json(wall));
     }
     if !rendition_command_is_persisted(&state, &scope, &command.kind, zoom_available).await? {
         return Err((
@@ -722,9 +730,12 @@ async fn append_event(
     .await
     .map_err(status_to_http)?;
     finalise_replayed_wall_operation(&state, &scope, &event, &check).await?;
-    Ok(Json(
-        response(&state, &scope, &check, allowance, zoom_available, features).await?,
-    ))
+    let wall = response(&state, &scope, &check, allowance, zoom_available, features).await?;
+    state.metrics.inc_wedding_photo_wall_mutations();
+    state.metrics.observe_wedding_photo_wall_request_latency_ms(
+        u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+    );
+    Ok(Json(wall))
 }
 
 #[cfg(test)]
