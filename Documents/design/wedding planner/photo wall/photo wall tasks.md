@@ -601,6 +601,13 @@ and large-chunk warnings remain. This local evidence is not an Oracle release:
 Stage-B sharing, hosted migration/storage/Caddy/tenant checks and seed verification
 remain required before deployment.
 
+Browser-regression checkpoint: clean SHA
+`bb40690c3918cab5e174730bddf69b4c20c9eaf9` passes the focused Photo Wall
+Playwright suite (11/11): all required widths, 200% text/keyboard/touch/reduced
+motion, downgrade recovery, TIFF/DNG decoder boundaries, direct-link import and
+disabled conversion/link states. It does not alter rollout flags or authorise Oracle
+deployment.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

@@ -14113,3 +14113,13 @@ deployment, production feature flag, migration, storage action or seed-media act
 occurred. Final rollout remains gated on the separate Stage-B sharing decision,
 hosted migration/storage/Caddy/tenant-isolation checks, and post-completion
 100-photo seed verification.
+
+## WED-425 PW-10 browser-regression checkpoint (2026-11-30)
+
+Clean exact SHA `bb40690c3918cab5e174730bddf69b4c20c9eaf9` passes `npx playwright
+test --config playwright.config.ts tests/e2e/wedding-photo-wall.spec.ts` (11/11).
+It covers 320px, 375px, 390px and desktop reflow; 200% text, keyboard, reduced
+motion and touch; downgrade recovery; TIFF/DNG decoder boundaries; direct-link
+import; and disabled conversion/link states. The existing Tailwind screen-variant
+warning remains. No Oracle deployment, feature-flag change or seed-media action
+occurred.
