@@ -574,6 +574,12 @@ formatting, retaining only the Photo Wall module declaration and re-exports; the
 reservation implementation stays in its focused module. This removes an accidental
 whole-file formatting expansion and restores the repository anti-monolith gate.
 
+Server-decoder corpus checkpoint: final rendition admission now has a focused test
+corpus for truncated and malformed WebP containers plus a preview byte-limit case.
+Both preview and zoom purposes must fail before persistence when the image decoder
+cannot read the bytes. The test-codegen process later hit a local Windows
+`STATUS_ACCESS_VIOLATION` before executing the test; that is not recorded as a pass.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

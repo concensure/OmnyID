@@ -14065,3 +14065,15 @@ removes the earlier incidental 92-line increase. `npm run test:line-budget` pass
 2/2 and `cargo check --lib` completed cleanly from the exact commit. Focused Cargo
 test compilation exceeded the local 30-second output window, so no final test result
 is claimed. No Oracle deployment or seed-media action occurred.
+
+## WED-425 PW-10 server WebP corpus checkpoint (2026-11-30)
+
+Commits `2eed51e55697c936114ce3e5f754b268a05a30f8` and
+`3f8a5a4e8b165cdb36141723bb521e1165466b05` add the final upload-boundary corpus:
+truncated/malformed WebP containers and an over-1-MB preview are rejected for both
+Photo Wall purposes. The corrective commit removes unrelated rustfmt churn; the
+net change against the prior file is 29 test lines only. `cargo test
+photo_wall_renditions_fail_closed_for_malformed_webp_and_byte_limits --lib` could
+not execute because rustc test codegen terminated with Windows `0xc0000005`
+(`STATUS_ACCESS_VIOLATION`). This is not a passing result. No Oracle deployment or
+seed-media action occurred.
