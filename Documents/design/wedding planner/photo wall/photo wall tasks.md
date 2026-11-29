@@ -617,12 +617,13 @@ with Windows `STATUS_ACCESS_VIOLATION` before diagnostics; it is not claimed as 
 passing test.
 
 Reservation-recovery checkpoint: an interrupted Photo Wall upload leaves an active
-reservation only until its TTL. The server now rejects finalisation after that TTL
-and its existing lifecycle starts a 60-second reconciler that records elapsed rows
-as expired. Capacity admission already ignores elapsed rows, so recovery does not
-release committed media or charge bytes twice. Clean `cargo check --lib` reached
-the compiler but terminated with Windows `STATUS_ACCESS_VIOLATION` before
-diagnostics; no compile pass is claimed.
+reservation only until its TTL. The server lifecycle starts a 60-second reconciler
+that records elapsed rows as expired; finalisation remains available until that
+durable transition so a narrowly delayed AFP retry can finish safely. Capacity
+continues to count an active row until the transition, so recovery does not release
+committed media, charge bytes twice or allow a late commit to oversubscribe capacity.
+Clean `cargo check --lib` reached the compiler but terminated with Windows
+`STATUS_ACCESS_VIOLATION` before diagnostics; no compile pass is claimed.
 
 14. Required scenario suite
 

@@ -14138,11 +14138,15 @@ seed-media action occurred.
 ## WED-425 PW-10 reservation-recovery checkpoint (2026-11-30)
 
 Commits `5042576850864bb2749c6d449534abb612f31001` and corrective
-`2f24a23be255d65464b736ba55882a8bdc5d6c4b` make elapsed Photo Wall reservations
-unfinalisable and reconcile them every 60 seconds in the live server worker loop.
-The correction moves the loop from an unmounted helper source file into
-`src/server/mod.rs`; the initial compile caught that missing live-module symbol
-before the correction. A later clean `cargo check --lib` reached rustc but ended in
-Windows `0xc0000005` (`STATUS_ACCESS_VIOLATION`) before diagnostics, so it is not
-recorded as passing. Git whitespace checks pass. No Oracle deployment, feature flag
-or seed-media action occurred.
+`2f24a23be255d65464b736ba55882a8bdc5d6c4b` add a 60-second live-server
+reconciler for elapsed Photo Wall reservations. Follow-up `77726176fdde1c41b07b481fdefb4382103287fd`
+keeps finalisation available until that worker durably records a row as expired, so
+a narrowly delayed AFP-persisted retry can still finish. Follow-up
+`1535df351eb7d5ee7eea5c2bfad180195d63a0d6` keeps every active row charged until
+that durable transition, preventing a late finalisation from oversubscribing capacity.
+The first correction moves the loop from an unmounted helper source file into
+`src/server/mod.rs`; compilation caught that missing live-module symbol before it
+was corrected. A later clean `cargo check --lib` reached rustc but ended in Windows `0xc0000005`
+(`STATUS_ACCESS_VIOLATION`) before diagnostics, so it is not recorded as passing.
+Git whitespace checks pass. No Oracle deployment, feature flag or seed-media action
+occurred.
