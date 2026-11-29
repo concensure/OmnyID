@@ -46,4 +46,9 @@ test("Photo Wall TIFF decoder rejects malformed container directories before UTI
   assert.throws(() => decodePhotoWallTiff(truncatedDirectory.buffer), /truncated image directory/);
   assert.throws(() => decodePhotoWallTiff(bigTiff.buffer), /conventional TIFF container/);
   assert.throws(() => decodePhotoWallTiff(subimage.buffer), /subimages/);
+
+  const dng = new Uint8Array(26);
+  dng.set([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00]);
+  dng.set([0x12, 0xc6, 0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00], 10);
+  assert.throws(() => decodePhotoWallTiff(dng.buffer), /DNG camera raw data/);
 });

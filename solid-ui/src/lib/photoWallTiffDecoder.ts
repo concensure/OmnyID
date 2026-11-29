@@ -2,6 +2,7 @@ import UTIF from "utif";
 
 export const MAX_PHOTO_WALL_TIFF_PIXELS = 24_000_000;
 export const MAX_PHOTO_WALL_TIFF_SOURCE_BYTES = 50_000_000;
+const TIFF_DNG_VERSION_TAG = 50706;
 
 type TiffPage = Record<string, number | number[] | Uint8Array | undefined>;
 
@@ -28,7 +29,9 @@ function validateSingleClassicTiff(buffer: ArrayBuffer): void {
   if (entriesEnd > buffer.byteLength - 4) throw new Error("This TIFF has a truncated image directory.");
 
   for (let entryOffset = firstIfdOffset + 2; entryOffset < entriesEnd; entryOffset += 12) {
-    if (view.getUint16(entryOffset, littleEndian) === 330) throw new Error("This TIFF has subimages. Export one still image and try again.");
+    const tag = view.getUint16(entryOffset, littleEndian);
+    if (tag === TIFF_DNG_VERSION_TAG) throw new Error("This TIFF declares DNG camera raw data. Export a JPEG or TIFF still image and try again.");
+    if (tag === 330) throw new Error("This TIFF has subimages. Export one still image and try again.");
   }
   if (view.getUint32(entriesEnd, littleEndian) !== 0) throw new Error("This TIFF has multiple pages. Export one still image and try again.");
 }

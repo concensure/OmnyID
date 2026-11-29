@@ -84,3 +84,22 @@ test("a malformed TIFF is rejected by the worker before private upload", async (
   await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
 });
+
+test("a DNG renamed as TIFF is rejected by the worker before private upload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+
+  await page.getByLabel("Choose photo previews").setInputFiles({
+    name: "renamed-camera.tiff",
+    mimeType: "image/tiff",
+    buffer: Buffer.from([
+      0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00,
+      0x12, 0xc6, 0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]),
+  });
+
+  await expect(page.getByRole("status")).toContainText("DNG camera raw data");
+  await expect(page.getByText("Your Photo Wall is private and empty.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
+});
