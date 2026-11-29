@@ -19,7 +19,9 @@ use crate::{
         PhotoWallReservationRequest, UPGRADED_WALL_BYTES,
     },
     message::AFPMessage,
-    server::wedding_photo_wall_features::{PhotoWallFeatures, from_env as photo_wall_features},
+    server::wedding_photo_wall_features::{
+        PhotoWallFeatures, from_env as photo_wall_features, public_sharing_available,
+    },
     wedding_photo_wall::{
         CommandMeta, PHOTO_WALL_SCHEMA_VERSION, PhotoWallEvent, PhotoWallEventKind,
         PhotoWallProjection, PhotoWallScope, QualityAuthority, replay_photo_wall,
@@ -389,7 +391,7 @@ async fn response(
 ) -> Result<Value, (StatusCode, String)> {
     let Some(wall) = replay(events)? else {
         return Ok(
-            json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+            json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": public_sharing_available(features), "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
         );
     };
     let mut media = serde_json::Map::new();
@@ -425,7 +427,7 @@ async fn response(
         );
     }
     Ok(
-        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": false, "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": public_sharing_available(features), "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
     )
 }
 
@@ -748,6 +750,7 @@ mod tests {
             zoom: true,
             conversion: true,
             link_import: true,
+            public_sharing: false,
         };
         let zoom_disabled = PhotoWallFeatures {
             zoom: false,
