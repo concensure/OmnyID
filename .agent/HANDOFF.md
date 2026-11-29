@@ -14041,3 +14041,17 @@ and real touch activation of the move control. The focused Playwright case passe
 1/1. Rollout flags remain default-off; no Oracle deployment or seed-media action
 occurred. The next action is the remaining PW-10 hardening/release evidence after
 the separate PW-09 Stage-B cryptography decision.
+
+## WED-425 PW-10 TIFF malformed-corpus checkpoint (2026-11-30)
+
+Commit `02ca770200d2d009e0ceeeaced7062e5d2dd8486` extends the reviewed TIFF-only
+decoder tests with malformed byte-order/header, unsafe-offset, truncated-directory
+and over-24-MP dimension cases. The focused Node test passed 4/4, each malformed
+case failing before pixel decode. It adds no RAW/DNG capability, does not change any
+rollout flag, and makes no Oracle or seed-media action.
+
+During this checkpoint the WED-425 branch ref and worktree index were found zeroed
+again before source changes. Their corrupt copies were retained at
+`C:\temp\wed425-git-recovery-20261130-002729`; the ref/index were restored to the
+verified reflog commit `fa0163419a0c8fad3a8cc1a968b87e86595a7830`, then all later
+commits were recreated normally. No source content was recovered from that backup.

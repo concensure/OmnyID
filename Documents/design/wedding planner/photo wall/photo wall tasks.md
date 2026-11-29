@@ -563,6 +563,12 @@ of edit mode, reduced-motion preference, and a real touch activation of the
 within-chapter move control. The test continues to require no document-level
 horizontal overflow; it does not enable a rollout flag or sharing.
 
+Decoder-corpus checkpoint: the TIFF-only worker decoder has a deterministic
+malformed-header and dimension corpus covering incomplete and invalid byte-order
+headers, zero/unsafe directory offsets, truncated directory counts, and dimensions
+above 24 MP. Every corpus input fails before image pixels are decoded. This is test
+hardening only; it does not add a RAW/DNG decoder or alter the reviewed format matrix.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.
