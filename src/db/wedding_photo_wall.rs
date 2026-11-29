@@ -42,6 +42,13 @@ pub struct PhotoWallUsage {
     pub active_reserved_slots: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct PhotoWallCapacity {
+    wall_remaining_bytes: i64,
+    account_remaining_bytes: i64,
+    remaining_slots: i64,
+}
+
 #[derive(Debug)]
 pub enum PhotoWallReservationError {
     Sql(sqlx::Error),
@@ -86,6 +93,37 @@ fn valid_request(request: &PhotoWallReservationRequest) -> bool {
         )
         && request.account_quota_bytes >= request.wall_allowance_bytes
         && (30..=3_600).contains(&request.ttl_seconds)
+}
+
+/// Produces non-negative capacity figures even if an operational row is stale
+/// or otherwise exceeds its current allowance. Admission callers must use this
+/// snapshot rather than subtracting unchecked counters inline.
+fn available_capacity(
+    usage: &PhotoWallUsage,
+    wall_allowance_bytes: i64,
+    account_remaining_bytes: i64,
+) -> PhotoWallCapacity {
+    PhotoWallCapacity {
+        wall_remaining_bytes: wall_allowance_bytes
+            .saturating_sub(usage.charged_bytes)
+            .saturating_sub(usage.active_reserved_bytes),
+        account_remaining_bytes: account_remaining_bytes.max(0),
+        remaining_slots: MAX_WALL_PHOTOS
+            .saturating_sub(usage.photo_count)
+            .saturating_sub(usage.active_reserved_slots),
+    }
+}
+
+fn capacity_allows(
+    capacity: PhotoWallCapacity,
+    requested_bytes: i64,
+    requested_slots: i64,
+) -> bool {
+    requested_bytes > 0
+        && requested_slots >= 0
+        && requested_bytes <= capacity.wall_remaining_bytes
+        && requested_bytes <= capacity.account_remaining_bytes
+        && requested_slots <= capacity.remaining_slots
 }
 
 async fn usage_locked(
@@ -180,19 +218,15 @@ impl Db {
             let usage = usage_locked(&mut tx, &request.owner_user_id, &request.wall_id).await?;
             let account = account_remaining(&mut tx, &request.owner_user_id, request.account_quota_bytes).await?;
             tx.commit().await?;
-            return Ok(PhotoWallReservation { reservation_id: request.reservation_id.clone(), reserved_bytes: row.get("reserved_bytes"), reserved_slots: row.get("reserved_slots"), wall_remaining_bytes: (request.wall_allowance_bytes - usage.charged_bytes - usage.active_reserved_bytes).max(0), account_remaining_bytes: account, remaining_slots: (MAX_WALL_PHOTOS - usage.photo_count - usage.active_reserved_slots).max(0), replayed: true });
+            let capacity = available_capacity(&usage, request.wall_allowance_bytes, account);
+            return Ok(PhotoWallReservation { reservation_id: request.reservation_id.clone(), reserved_bytes: row.get("reserved_bytes"), reserved_slots: row.get("reserved_slots"), wall_remaining_bytes: capacity.wall_remaining_bytes, account_remaining_bytes: capacity.account_remaining_bytes, remaining_slots: capacity.remaining_slots, replayed: true });
         }
         sqlx::query("INSERT INTO wedding_photo_wall_usage (owner_user_id,wall_id) VALUES ($1,$2) ON CONFLICT DO NOTHING").bind(&request.owner_user_id).bind(&request.wall_id).execute(&mut *tx).await?;
         let usage = usage_locked(&mut tx, &request.owner_user_id, &request.wall_id).await?;
         let account =
             account_remaining(&mut tx, &request.owner_user_id, request.account_quota_bytes).await?;
-        let wall_remaining =
-            request.wall_allowance_bytes - usage.charged_bytes - usage.active_reserved_bytes;
-        let slots_remaining = MAX_WALL_PHOTOS - usage.photo_count - usage.active_reserved_slots;
-        if request.requested_bytes > wall_remaining
-            || request.requested_bytes > account
-            || request.requested_slots > slots_remaining
-        {
+        let capacity = available_capacity(&usage, request.wall_allowance_bytes, account);
+        if !capacity_allows(capacity, request.requested_bytes, request.requested_slots) {
             return Err(PhotoWallReservationError::Capacity);
         }
         sqlx::query("INSERT INTO wedding_photo_wall_reservations (reservation_id,owner_user_id,wall_id,operation_id,reserved_bytes,reserved_slots,expires_at) VALUES ($1,$2,$3,$4,$5,$6,NOW()+($7 * INTERVAL '1 second'))").bind(&request.reservation_id).bind(&request.owner_user_id).bind(&request.wall_id).bind(&request.operation_id).bind(request.requested_bytes).bind(request.requested_slots).bind(request.ttl_seconds).execute(&mut *tx).await?;
@@ -201,9 +235,9 @@ impl Db {
             reservation_id: request.reservation_id.clone(),
             reserved_bytes: request.requested_bytes,
             reserved_slots: request.requested_slots,
-            wall_remaining_bytes: (wall_remaining - request.requested_bytes).max(0),
-            account_remaining_bytes: (account - request.requested_bytes).max(0),
-            remaining_slots: (slots_remaining - request.requested_slots).max(0),
+            wall_remaining_bytes: capacity.wall_remaining_bytes - request.requested_bytes,
+            account_remaining_bytes: capacity.account_remaining_bytes - request.requested_bytes,
+            remaining_slots: capacity.remaining_slots - request.requested_slots,
             replayed: false,
         })
     }
@@ -356,5 +390,65 @@ mod tests {
             account_quota_bytes: 999_999,
             ..request
         }));
+    }
+
+    #[test]
+    fn capacity_math_is_exact_at_boundaries_and_fail_closed_for_stale_counters() {
+        let empty = PhotoWallUsage::default();
+        let exact = available_capacity(&empty, PREVIEW_WALL_BYTES, PREVIEW_WALL_BYTES);
+        assert_eq!(
+            exact,
+            PhotoWallCapacity {
+                wall_remaining_bytes: PREVIEW_WALL_BYTES,
+                account_remaining_bytes: PREVIEW_WALL_BYTES,
+                remaining_slots: MAX_WALL_PHOTOS,
+            }
+        );
+        assert!(capacity_allows(exact, PREVIEW_WALL_BYTES, MAX_WALL_PHOTOS));
+        assert!(!capacity_allows(
+            exact,
+            PREVIEW_WALL_BYTES + 1,
+            MAX_WALL_PHOTOS
+        ));
+        assert!(!capacity_allows(
+            exact,
+            PREVIEW_WALL_BYTES,
+            MAX_WALL_PHOTOS + 1
+        ));
+
+        let reserved = available_capacity(
+            &PhotoWallUsage {
+                photo_count: 99,
+                charged_bytes: 900_000,
+                active_reserved_bytes: 99_999,
+                active_reserved_slots: 1,
+            },
+            PREVIEW_WALL_BYTES,
+            50,
+        );
+        assert_eq!(reserved.wall_remaining_bytes, 1);
+        assert_eq!(reserved.remaining_slots, 0);
+        assert!(capacity_allows(reserved, 1, 0));
+        assert!(!capacity_allows(reserved, 51, 0));
+
+        let stale = available_capacity(
+            &PhotoWallUsage {
+                photo_count: MAX_WALL_PHOTOS + 1,
+                charged_bytes: i64::MAX,
+                active_reserved_bytes: 1,
+                active_reserved_slots: 1,
+            },
+            PREVIEW_WALL_BYTES,
+            -1,
+        );
+        assert_eq!(
+            stale,
+            PhotoWallCapacity {
+                wall_remaining_bytes: 0,
+                account_remaining_bytes: 0,
+                remaining_slots: 0,
+            }
+        );
+        assert!(!capacity_allows(stale, 1, 0));
     }
 }
