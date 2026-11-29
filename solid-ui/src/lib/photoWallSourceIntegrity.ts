@@ -15,7 +15,9 @@ function fourCc(bytes: Uint8Array, offset: number): string {
 
 function isAvif(bytes: Uint8Array): boolean {
   if (bytes.length < 16 || fourCc(bytes, 4) !== "ftyp") return false;
-  for (let offset = 8; offset + 4 <= bytes.length; offset += 4) {
+  const ftypSize = (bytes[0] << 24) + (bytes[1] << 16) + (bytes[2] << 8) + bytes[3];
+  if (ftypSize < 16 || ftypSize > bytes.length) return false;
+  for (let offset = 8; offset + 4 <= ftypSize; offset += 4) {
     const brand = fourCc(bytes, offset);
     if (brand === "avif" || brand === "avis") return true;
   }
@@ -57,7 +59,7 @@ export async function photoWallSourcePreflightError(file: PhotoWallSourceFile): 
   if (!Number.isFinite(file.size) || file.size <= 0) return "This image is empty. Choose a JPEG, PNG, WebP, AVIF or TIFF photo with image data.";
   if (file.size > MAX_PHOTO_WALL_SOURCE_BYTES) return "This source is larger than 50 MB. Export a smaller JPEG, PNG, WebP, AVIF or TIFF before adding it.";
   try {
-    const header = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    const header = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
     if (signatureMatches(file.type.toLowerCase(), header)) return null;
   } catch {
     // A failed local read must not continue into a browser decoder.
