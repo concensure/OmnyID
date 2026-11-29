@@ -133,7 +133,7 @@ async fn usage_locked(
 ) -> Result<PhotoWallUsage, sqlx::Error> {
     let row = sqlx::query("SELECT photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2 FOR UPDATE")
         .bind(owner).bind(wall).fetch_one(&mut **tx).await?;
-    let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active' AND expires_at>NOW()")
+    let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active'")
         .bind(owner).bind(wall).fetch_one(&mut **tx).await?;
     Ok(PhotoWallUsage {
         photo_count: row.get("photo_count"),
@@ -156,7 +156,7 @@ async fn account_remaining(
     .fetch_one(&mut **tx)
     .await?;
     let committed: i64 = sqlx::query_scalar("SELECT COALESCE(SUM(charged_bytes),0)::BIGINT FROM wedding_photo_wall_usage WHERE owner_user_id=$1").bind(owner).fetch_one(&mut **tx).await?;
-    let reserved: i64 = sqlx::query_scalar("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND state='active' AND expires_at>NOW()").bind(owner).fetch_one(&mut **tx).await?;
+    let reserved: i64 = sqlx::query_scalar("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND state='active'").bind(owner).fetch_one(&mut **tx).await?;
     Ok((quota - attachments.max(0) - committed.max(0) - reserved.max(0)).max(0))
 }
 
@@ -190,7 +190,7 @@ impl Db {
             return Err(PhotoWallReservationError::InvalidRequest);
         }
         let row = sqlx::query("SELECT photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2").bind(owner).bind(wall).fetch_optional(&self.pool).await?;
-        let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active' AND expires_at>NOW()").bind(owner).bind(wall).fetch_one(&self.pool).await?;
+        let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active'").bind(owner).bind(wall).fetch_one(&self.pool).await?;
         Ok(PhotoWallUsage {
             photo_count: row.as_ref().map(|r| r.get("photo_count")).unwrap_or(0),
             charged_bytes: row.as_ref().map(|r| r.get("charged_bytes")).unwrap_or(0),
