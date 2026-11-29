@@ -52,3 +52,27 @@ test("Photo Wall TIFF decoder rejects malformed container directories before UTI
   dng.set([0x12, 0xc6, 0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00], 10);
   assert.throws(() => decodePhotoWallTiff(dng.buffer), /DNG camera raw data/);
 });
+
+test("Photo Wall TIFF decoder fails closed for a malformed-header and dimension corpus", () => {
+  const malformedHeaders = [
+    new Uint8Array(),
+    new Uint8Array([0x49, 0x49, 0x2a]),
+    new Uint8Array([0x58, 0x58, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00]),
+    new Uint8Array([0x49, 0x49, 0x2a, 0x00, 0x00, 0x00, 0x00, 0x00]),
+    new Uint8Array([0x49, 0x49, 0x2a, 0x00, 0xff, 0xff, 0xff, 0xff]),
+  ];
+  for (let length = 8; length <= 24; length += 1) {
+    const truncated = new Uint8Array(length);
+    truncated.set([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00]);
+    truncated[8] = 0xff;
+    if (length > 9) truncated[9] = 0xff;
+    malformedHeaders.push(truncated);
+  }
+
+  for (const header of malformedHeaders) {
+    assert.throws(() => decodePhotoWallTiff(header.buffer));
+  }
+  for (const [width, height] of [[24_000_001, 1], [1, 24_000_001], [0xffff_ffff, 1], [6_001, 4_000]]) {
+    assert.throws(() => decodePhotoWallTiff(littleEndianTiffWithDimensions(width, height)), /24 MP conversion limit/);
+  }
+});
