@@ -68,3 +68,19 @@ test("a conventional TIFF becomes a private prepared preview through the worker"
   await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
   await expect(page.getByText("Preview quality")).toBeVisible();
 });
+
+test("a malformed TIFF is rejected by the worker before private upload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+
+  await page.getByLabel("Choose photo previews").setInputFiles({
+    name: "truncated-memory.tiff",
+    mimeType: "image/tiff",
+    buffer: Buffer.from([0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0xff, 0xff]),
+  });
+
+  await expect(page.getByRole("status")).toContainText("truncated image directory");
+  await expect(page.getByText("Your Photo Wall is private and empty.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
+});
