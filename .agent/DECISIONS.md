@@ -5224,3 +5224,11 @@ their declared MIME's magic bytes before any worker decode. Workers are bounded 
 defence-in-depth browser boundary, not a replacement for server validation: only the
 prepared WebP is uploadable and the server independently verifies its signature,
 decoder result, dimensions and byte limits.
+
+## 2026-11-29 — A DNG may not enter through the TIFF worker (WED-425 PW-07)
+
+DNG uses a TIFF container, so extension, MIME and TIFF magic checks alone cannot
+distinguish a camera RAW source renamed to `.tiff`. The worker now rejects the
+standard DNGVersion IFD tag before `utif` receives the container. This preserves the
+export-only DNG/RAW policy even for a deliberately relabelled source; it does not
+pretend that generic TIFF parsing is a safe RAW demosaic implementation.

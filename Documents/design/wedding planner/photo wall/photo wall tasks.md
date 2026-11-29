@@ -439,6 +439,12 @@ first IFD, no SubIFD tag and no next-IFD chain. BigTIFF, truncated directory,
 subimage and multipage inputs fail before the decoder begins pixel work. The existing
 24 MP pre-decompression and 30-second host timeout bounds remain in force.
 
+DNG-in-TIFF checkpoint: because DNG is a TIFF container, a camera RAW file renamed
+to `.tiff` would otherwise satisfy the filename, MIME and magic-byte boundary. The
+worker rejects the standard DNGVersion IFD tag before `utif` parsing. Decoder and
+browser fixtures prove this fails before preview creation, upload or projection;
+DNG remains export-only pending the independent codec/licence review.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

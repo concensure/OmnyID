@@ -13905,3 +13905,21 @@ and the 100-photo fixture; no Oracle deployment occurred.
   exported still. Exact clean SHA `e006c1728a041d1f93e36f01dd831d4c06e72778`
   passed `npm run typecheck` and the focused capability test (2/2). No deployment
   or Oracle action occurred.
+
+## WED-425 PW-07 DNG-in-TIFF guard (2026-11-29)
+
+Worktree `C:/temp/wt/omnyid-wed425`, branch `agent/codex/WED-425`, exact clean code
+SHA `14811f96ff0fcb0f8531d608a82af3e508217391`. The TIFF worker now rejects the
+standard DNGVersion IFD tag before passing any container to `utif`. This closes the
+renamed-file bypass in which a DNG could claim a `.tiff` filename and `image/tiff`
+MIME. The guard does not enable DNG/RAW conversion; it retains the explicit
+export-only policy.
+
+Validation on that clean SHA: `npm run typecheck`; `npm run build` (1,898 modules);
+the nine focused format/integrity/TIFF decoder tests; and the three TIFF Playwright
+flows, including a relabelled DNG (all passed). `git diff --check` passed before the
+code checkpoint. PW-07 remains in progress pending its required independent decoder
+sandbox/dependency licence review. PW-08 remains blocked accordingly; no seed media
+or Oracle deployment was attempted. Git's unrelated automatic maintenance still
+reports the pre-existing broken `agent/codex/WED-394.broken-20261123` ref after
+commits; no ref repair or destructive Git action was taken.
