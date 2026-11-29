@@ -69,6 +69,17 @@ test("a conventional TIFF becomes a private prepared preview through the worker"
   await expect(page.getByText("Preview quality")).toBeVisible();
 });
 
+test("a direct HTTPS image uses the local private preparation path", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+
+  await page.getByLabel("Add from a direct HTTPS image link").fill("https://images.example.test/wedding-memory.png");
+  await page.getByRole("button", { name: "Import link" }).click();
+
+  await expect(page.getByRole("status")).toContainText("1 preview prepared");
+  await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
+});
+
 test("a malformed TIFF is rejected by the worker before private upload", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });

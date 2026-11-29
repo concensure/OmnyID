@@ -10,6 +10,7 @@ import {
 } from "@/lib/photoWallApi";
 import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
 import { PHOTO_WALL_SOURCE_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_SUPPORT_TEXT } from "@/lib/photoWallFormatCapabilities";
+import { downloadPhotoWallDirectLink } from "@/lib/photoWallDirectLink";
 import { photoWallSourcePreflightError } from "@/lib/photoWallSourceIntegrity";
 
 const PREVIEW_BYTES = 1_000_000;
@@ -117,6 +118,8 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [jobs, setJobs] = createSignal<ImportJob[]>([]);
   const [pendingImports, setPendingImports] = createSignal<PendingImport[]>([]);
   const [selectedPendingImportIds, setSelectedPendingImportIds] = createSignal<Set<string>>(new Set());
+  const [directImageLink, setDirectImageLink] = createSignal("");
+  const [directLinkImporting, setDirectLinkImporting] = createSignal(false);
   const [accountRemainingBytes, setAccountRemainingBytes] = createSignal<number | null>(null);
   const [photoWallCheckoutAvailable, setPhotoWallCheckoutAvailable] = createSignal(false);
   const [photoWallCheckoutStarting, setPhotoWallCheckoutStarting] = createSignal(false);
@@ -524,6 +527,21 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     void importFiles(selected);
   }
 
+  async function importDirectImageLink() {
+    if (directLinkImporting()) return;
+    setDirectLinkImporting(true);
+    try {
+      const downloaded = await downloadPhotoWallDirectLink(directImageLink());
+      const file = new File([downloaded.blob], downloaded.fileName, { type: downloaded.mediaType });
+      setDirectImageLink("");
+      await importFiles([file]);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The direct image link could not be imported. Download the image and choose it from your device instead.");
+    } finally {
+      setDirectLinkImporting(false);
+    }
+  }
+
   async function startPhotoWallCheckout() {
     if (!photoWallCheckoutAvailable()) {
       setNotice("Photo Wall checkout is not configured for this workspace. Existing media remains private and downloadable.");
@@ -561,6 +579,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
       </div>
+      <form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
+        <div class="min-w-0 flex-1"><label class="block text-xs font-semibold text-rose-950" for="photo-wall-direct-image-link">Add from a direct HTTPS image link</label><p class="mt-1 text-xs leading-5 text-rose-950/70">{PHOTO_WALL_SOURCE_SUPPORT_TEXT} Maximum source size: 50 MB. The browser downloads a CORS-authorised image directly; album, sign-in and redirect links stay local and are not sent to OmnyID.</p><input id="photo-wall-direct-image-link" class="mt-2 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-sm" type="url" inputMode="url" autocomplete="url" placeholder="https://images.example/photo.jpg" value={directImageLink()} onInput={(event) => setDirectImageLink(event.currentTarget.value)} /></div>
+        <button type="submit" class="min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>
+      </form>
       <Show when={hasDowngradedZoom()}><aside class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status" aria-label="Photo Wall recovery">
         <p class="font-semibold">Photo Wall upgrade inactive — recovery mode</p>
         <p>Your existing zoom renditions stay private, viewable and downloadable. Nothing will be deleted or recompressed automatically. Imports and zoom changes stay blocked until you restore the upgrade or remove enough media.</p>

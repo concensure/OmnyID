@@ -55,10 +55,12 @@ const emptyPhotoWall = {
 
 let activePhotoWall = new URLSearchParams(window.location.search).get("empty") === "1" ? emptyPhotoWall : photoWall;
 let uploadCount = 0;
+const directImagePng = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL9wAAAAABJRU5ErkJggg=="), (character) => character.charCodeAt(0));
 
 window.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
   const method = init?.method ?? "GET";
+  if (url.href === "https://images.example.test/wedding-memory.png") return new Response(directImagePng, { headers: { "content-type": "image/png", "content-length": String(directImagePng.byteLength) } });
   if (url.pathname === "/wedding/photo-wall" && method === "POST") {
     const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: Omit<typeof photos[number], "active_variant" | "position"> & { variant: typeof photos[number]["active_variant"] } } } : {};
     if (payload.kind?.kind === "photo_committed" && payload.kind.photo && activePhotoWall.wall) {
