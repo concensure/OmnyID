@@ -14025,3 +14025,10 @@ updated build assets but the host runner ended before returning a final exit rec
 so that build is not recorded as green. No Oracle variable, deployment or seed media
 was changed. Next: Stage-B cryptography/security decision, then remaining PW-10
 hardening and final seed/release verification.
+
+## WED-425 PW-10 375px responsive checkpoint (2026-11-29)
+
+Commit `fa0163419a0c8fad3a8cc1a968b87e86595a7830` extends the 100-photo
+Playwright/Axe fixture to 375px. The complete responsive suite passes at 320px,
+375px, 390px and desktop (4/4), including no horizontal overflow and the unavailable
+sharing disclosure. No Oracle deployment or seed media action occurred.

@@ -6177,6 +6177,7 @@ tasks:
       - user confirmation on 2026-11-29 preserves the existing server policy: the wedding_photo_wall entitlement gives an account at least 1,000,000,000 decimal bytes (the current policy is exactly that amount)
       - PW-09 Stage-A checkpoint exposes a permanently disabled Share Photo Wall control and authenticated private-storage explanation, with no link-generation path; the 100-photo accessibility fixture verifies it at 320px, 390px and desktop while Stage-B encryption/revocation work remains blocked
       - PW-10 rollout-gate checkpoint adds default-off server controls for preview Wall, zoom, conversion, direct-link import and reserved public sharing; disabled server paths return before data access/persistence, the UI receives only enabled conversion/link capabilities, and public sharing remains unavailable even when its reserved environment variable is truthy
+      - PW-10 responsive checkpoint expands the 100-photo accessibility/no-overflow fixture to the required 375px viewport alongside 320px, 390px and desktop
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
