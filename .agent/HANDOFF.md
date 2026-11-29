@@ -14123,3 +14123,14 @@ motion and touch; downgrade recovery; TIFF/DNG decoder boundaries; direct-link
 import; and disabled conversion/link states. The existing Tailwind screen-variant
 warning remains. No Oracle deployment, feature-flag change or seed-media action
 occurred.
+
+## WED-425 PW-10 active-rendition identity checkpoint (2026-11-30)
+
+Commit `38f9c9f8048b5a50469a9f5f5cf9869dd3bbb6df` makes canonical Photo Wall
+replay reject a new or replacement active rendition object when it is already owned
+by another active photo, including the same photo. This prevents one cleanup action
+from retiring media another card still needs. `rustfmt --check` and Git whitespace
+checks pass. The focused Rust assertion was added, but local `cargo check --lib`
+itself terminated in Windows `0xc0000005` (`STATUS_ACCESS_VIOLATION`) before
+diagnostics, so it is not recorded as passed. No Oracle deployment, feature flag or
+seed-media action occurred.

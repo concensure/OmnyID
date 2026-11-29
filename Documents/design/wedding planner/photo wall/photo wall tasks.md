@@ -608,6 +608,14 @@ motion, downgrade recovery, TIFF/DNG decoder boundaries, direct-link import and
 disabled conversion/link states. It does not alter rollout flags or authorise Oracle
 deployment.
 
+Active-rendition identity checkpoint: canonical replay now rejects both a new
+photo and a replacement when the rendition object is already active on another
+photo (or the same photo). This keeps each active stored rendition owned by exactly
+one card, so retiring one card cannot break another card’s media. The new focused
+Rust assertion could not execute because local `cargo check --lib` itself exited
+with Windows `STATUS_ACCESS_VIOLATION` before diagnostics; it is not claimed as a
+passing test.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

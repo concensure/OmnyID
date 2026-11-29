@@ -5292,3 +5292,12 @@ rendition worker using MIT-licensed `utif`; JPEG, PNG, WebP and AVIF browser-dir
 and HEIC/HEIF, DNG and named RAW families export-only. It does not approve adding an
 LGPL HEIC package, an unbounded/DOM codec, or treating TIFF parsing as DNG/RAW
 demosaic. The phase can therefore close without changing advertised support.
+
+## 2026-11-30 — An active Photo Wall rendition has one owning photo (WED-425 PW-10)
+
+Canonical replay rejects a `PhotoCommitted` or `PhotoReplaced` event whose active
+object reference already belongs to any active photo, including the current photo.
+This preserves one cleanup owner per persisted rendition and prevents a removal or
+replacement from retiring media that another projected card still displays. Retired
+variants remain immutable metadata only; this decision does not add a public-media,
+sharing or exact-original capability.
