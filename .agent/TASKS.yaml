@@ -6180,6 +6180,7 @@ tasks:
       - PW-10 responsive checkpoint expands the 100-photo accessibility/no-overflow fixture to the required 375px viewport alongside 320px, 390px and desktop
       - PW-10 accessibility-preference checkpoint verifies 200% text reflow, focused keyboard edit activation, reduced-motion preference and touch move-control activation against the 100-photo fixture at phone width
       - PW-10 decoder-corpus checkpoint covers malformed TIFF headers, unsafe/truncated directories and over-24-MP dimensions before pixel decode; it does not expand the TIFF-only v1 format matrix
+      - PW-10 line-budget checkpoint removes the accidental db.rs formatting expansion while retaining the focused Photo Wall reservation module and its facade exports; repository and Wedding line-budget tests pass
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

@@ -14055,3 +14055,13 @@ again before source changes. Their corrupt copies were retained at
 `C:\temp\wed425-git-recovery-20261130-002729`; the ref/index were restored to the
 verified reflog commit `fa0163419a0c8fad3a8cc1a968b87e86595a7830`, then all later
 commits were recreated normally. No source content was recovered from that backup.
+
+## WED-425 PW-10 line-budget checkpoint (2026-11-30)
+
+Commit `fed0f24c43b26ba62dfbb421814c272591d3124c` restores `src/db.rs` to its
+WED-425 base formatting while retaining only the required Photo Wall module facade;
+the reservation implementation remains in `src/db/wedding_photo_wall.rs`. This
+removes the earlier incidental 92-line increase. `npm run test:line-budget` passes
+2/2 and `cargo check --lib` completed cleanly from the exact commit. Focused Cargo
+test compilation exceeded the local 30-second output window, so no final test result
+is claimed. No Oracle deployment or seed-media action occurred.

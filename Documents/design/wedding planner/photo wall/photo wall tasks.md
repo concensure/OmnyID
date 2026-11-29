@@ -569,6 +569,11 @@ headers, zero/unsafe directory offsets, truncated directory counts, and dimensio
 above 24 MP. Every corpus input fails before image pixels are decoded. This is test
 hardening only; it does not add a RAW/DNG decoder or alter the reviewed format matrix.
 
+Line-budget checkpoint: the database facade is returned to its pre-Photo-Wall
+formatting, retaining only the Photo Wall module declaration and re-exports; the
+reservation implementation stays in its focused module. This removes an accidental
+whole-file formatting expansion and restores the repository anti-monolith gate.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.
