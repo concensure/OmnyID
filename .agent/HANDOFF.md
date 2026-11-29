@@ -13985,3 +13985,12 @@ requirements are not applicable and were not represented as passed. A future rel
 or provider adapter needs its own security review. The user also confirmed that the
 upgrade must provide at least 1 GB; the current server policy provides exactly
 1,000,000,000 decimal bytes. No Oracle deployment or seed-media action occurred.
+
+## WED-425 PW-09 Stage-A unavailable-sharing checkpoint (2026-11-29)
+
+Commit `aee3a9f659755ac2d785245c390d4af23cbb7e5c` adds a disabled, actionless
+`Share Photo Wall (unavailable)` control and the server-provided private-storage
+disclosure. It deliberately creates no link, public endpoint, key or encrypted
+manifest. `npm run typecheck` passes; the full 100-photo Playwright/Axe flow passes
+at 320px, 390px and desktop (3/3). Stage-B E2EE sharing remains blocked on its
+cryptography/security decision. No Oracle deployment or seed-media action occurred.

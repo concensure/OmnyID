@@ -495,7 +495,7 @@ phase, not an unrestricted proxy extension of this one.
 
 12. PW-09 — Add read-only encrypted sharing
 
-Status: blocked on PW-02, PW-05 and a Stage B security decision
+Status: Stage A unavailable-sharing control complete; Stage B remains blocked on the cryptography/security decision
 Terra suitability: implementation is possible, but independent cryptography/security review is mandatory.
 
 Tasks:
@@ -515,6 +515,13 @@ Acceptance:
 - share secret never appears in captured requests or logs;
 - revocation and expiry block manifest and media access within the documented residual URL window;
 - Stage A builds render the sharing control unavailable with accurate explanation.
+
+Stage-A checkpoint: the owner sees a disabled `Share Photo Wall (unavailable)`
+control alongside a status explanation supplied by the authenticated wall response:
+private storage is in use and encrypted sharing does not exist yet. The control has
+no action or link-generation path. It is covered in the 100-photo accessibility
+fixture at 320px, 390px and desktop. This does not begin the Stage-B capability,
+manifest, key or recipient-page work.
 
 13. PW-10 — Hardening, observability and rollout
 

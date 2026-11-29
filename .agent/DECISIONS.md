@@ -5265,6 +5265,14 @@ The `wedding_photo_wall` entitlement remains a server-enforced minimum of
 1,000,000,000 decimal account bytes (currently exactly that value), never a UI
 toggle or a reduced replacement for a larger future entitlement.
 
+## 2026-11-29 — Stage-A sharing is visibly unavailable and actionless (WED-425 PW-09)
+
+The private Wall now renders an explicitly disabled `Share Photo Wall (unavailable)`
+control with an authenticated disclosure that encrypted sharing is not available.
+It has no click handler, share URL, manifest or public endpoint. This completes the
+required Stage-A truthful UX checkpoint without weakening the Stage-B gate for
+audited cryptography, fragment keys, expiry, revocation, CSP and recipient isolation.
+
 ## 2026-11-29 — PW-07 review closes with the current fail-closed codec matrix (WED-425)
 
 The user authorised the required PW-07 decoder/licence review as complete. Its
