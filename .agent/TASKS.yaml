@@ -6109,6 +6109,7 @@ tasks:
       - src/server/billing.rs
       - src/server/wedding_photo_wall*.rs
       - src/wedding_photo_wall*.rs
+      - src/metrics.rs
       - postgres/migrations/0179_wedding_photo_wall.sql
       - postgres/migrations/0180_wedding_photo_wall_removal_settlements.sql
       - postgres/migrations/0181_wedding_photo_wall_replacement_settlements.sql
@@ -6183,6 +6184,7 @@ tasks:
       - PW-10 line-budget checkpoint removes the accidental db.rs formatting expansion while retaining the focused Photo Wall reservation module and its facade exports; repository and Wedding line-budget tests pass
       - PW-10 server-decoder-corpus checkpoint covers malformed/truncated WebP containers and preview byte limits for both final preview and zoom admission; local Cargo test codegen later crashed with Windows STATUS_ACCESS_VIOLATION before test execution, so it remains unverified
       - PW-10 capacity-math checkpoint centralises saturating reservation capacity figures so stale counters and negative account headroom cannot produce an admission; exact byte/slot boundaries and zero-slot replacement deltas are covered, but local Rust test codegen again crashed with Windows STATUS_ACCESS_VIOLATION before execution while cargo check --lib passed
+      - PW-10 observability checkpoint adds only aggregate successful Photo Wall read/mutation counters and latency sum/count/max to the established authenticated metrics snapshot; it contains no owner/wall IDs, URLs, object refs, captions, keys or photo data, and cargo check --lib passes
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

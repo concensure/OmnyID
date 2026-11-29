@@ -14091,3 +14091,13 @@ capacity_math_is_exact_at_boundaries_and_fail_closed_for_stale_counters -- --exa
 could not execute because rustc test codegen again ended in Windows `0xc0000005`
 (`STATUS_ACCESS_VIOLATION`) before test execution. No Oracle deployment or
 seed-media action occurred.
+
+## WED-425 PW-10 aggregate observability checkpoint (2026-11-30)
+
+Commit `bd48b86305b3dc236e3af8204ae08a3ca44ed14c` adds Photo Wall read and
+mutation counters plus successful request-latency sum/count/max to the existing
+authenticated metrics snapshot and Prometheus rendering. It carries no owner,
+Wall, object, URL, caption, key or image-content field; it neither creates a new
+telemetry service nor logs a free-form payload. Existing typed database-error
+logging remains the error diagnostic. `cargo check --lib` passed on the clean
+exact commit. No Oracle deployment or seed-media action occurred.

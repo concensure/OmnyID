@@ -587,6 +587,12 @@ headroom fail closed. A replacement can still reserve a positive byte delta with
 zero slots. The focused Rust test could not execute because local Rust test codegen
 again exited with Windows `STATUS_ACCESS_VIOLATION`; `cargo check --lib` passed.
 
+Observability checkpoint: the existing authenticated metrics snapshot now exposes
+aggregate successful Photo Wall reads, mutations and request latency sum/count/max.
+The counters contain no owner/wall IDs, object references, URLs, captions, keys or
+photo data. Existing typed database-error logging remains the error diagnostic;
+this change adds no new free-form payload logging or separate telemetry service.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.
