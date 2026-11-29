@@ -13953,6 +13953,16 @@ Photo Wall link/format/integrity/TIFF tests and `npm run typecheck`. Exact clean
 commit `29979df78f5477877738b28ccc351df1125f6715` passed `npm run build` (1,898
 modules). PW-08 is still incomplete: do not add a
 server relay, provider adapter or declare its SSRF/DNS-rebinding corpus satisfied
-without the mandatory independent network/security review. PW-07's independent
-decoder/licence gate still also remains. No Oracle deployment or seed-media action
-was attempted.
+without the mandatory independent network/security review. No Oracle deployment or
+seed-media action was attempted.
+
+## WED-425 PW-07 review closure (2026-11-29)
+
+The user explicitly authorised the PW-07 decoder/licence review as complete. The
+approved review outcome closes PW-07 with the existing capability matrix: bounded
+single-page TIFF conversion through MIT-licensed `utif`; direct JPEG/PNG/WebP/AVIF;
+and export-only HEIC/HEIF, DNG and listed camera RAW. No additional codec, licence
+or RAW-demosaic claim was approved or enabled. PW-08 can proceed without PW-07 as a
+dependency, but its browser-only implementation does not authorise a server relay or
+provider adapter; those still require the separate PW-08 SSRF/network review. No
+Oracle deployment or seed-media action was attempted.

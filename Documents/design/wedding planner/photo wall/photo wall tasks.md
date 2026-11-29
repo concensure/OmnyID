@@ -336,7 +336,7 @@ Acceptance:
 
 10. PW-07 — Add capability-driven photographer formats
 
-Status: in progress (versioned picker/local-admission contract and bounded TIFF worker conversion are implemented; safe HEIC/DNG/RAW codecs and fixtures remain)
+Status: complete (user-authorised decoder/licence review closes the bounded TIFF-only v1 matrix; HEIC/DNG/RAW remain export-only)
 Terra suitability: yes for integration and fixtures; decoder sandbox review required.
 
 Tasks:
@@ -450,9 +450,15 @@ inside a complete declared ISO-BMFF `ftyp` box, contained by a 4 KB header read.
 brand in arbitrary later data or a truncated box declaration fails before browser
 decode; it cannot make a source eligible for private prepared-WebP upload.
 
+Review closure: on 29 November 2026 the user authorised the PW-07 decoder/licence
+review as complete. It approves the current bounded TIFF-only conversion path and
+the export-only fallback for HEIC/HEIF, DNG and named camera RAW families. It does
+not authorise a native HEIC package, generic RAW decoder or DNG demosaic. This closes
+PW-07 without representing unsupported professional formats as supported.
+
 11. PW-08 — Harden direct-link and provider import
 
-Status: in progress for browser-only direct HTTPS imports; server relay/provider work remains blocked on PW-03, PW-04, PW-07 and SSRF review
+Status: in progress for browser-only direct HTTPS imports; server relay/provider work remains blocked on SSRF review
 Terra suitability: yes for provider UI; security review required for any server fetch.
 
 Tasks:

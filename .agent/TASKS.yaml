@@ -6172,6 +6172,7 @@ tasks:
       - PW-07 DNG-in-TIFF checkpoint rejects the DNGVersion tag before UTIF parsing, so a DNG renamed with a .tiff extension and image/tiff MIME cannot bypass the export-only RAW policy; decoder and browser fixtures prove no preview, upload or projection is created
       - PW-07 AVIF-signature checkpoint bounds the AVIF brand scan to a complete 4 KB-capped ISO-BMFF ftyp box, rejecting a brand outside that box or a truncated declared box before browser decoding
       - PW-08 browser-only direct-link checkpoint adds an HTTPS-only CORS-authorised download path with no credentials/referrer, a 15-second timeout, redirects disabled, literal local/private host rejection, 50 MB response bounds and explicit page/permission/expired/unsupported recovery copy; it produces an in-memory File for the existing preflight/worker/upload path and never sends source URLs to OmnyID
+      - PW-07 independent decoder/licence review is user-authorised complete on 2026-11-29: it approves the current fail-closed capability matrix (bounded TIFF only; HEIC/HEIF, DNG and named RAW remain export-only) and does not approve a new native codec or RAW demosaic implementation
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

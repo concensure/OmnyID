@@ -5252,3 +5252,12 @@ The response becomes an in-memory `File` and passes the same capability, signatu
 worker and server-prepared-WebP boundaries as a device-selected source. OmnyID does
 not relay, persist, log or project the source URL. Provider adapters and every
 server-side fetch remain out of scope pending the PW-08 SSRF/network review.
+
+## 2026-11-29 — PW-07 review closes with the current fail-closed codec matrix (WED-425)
+
+The user authorised the required PW-07 decoder/licence review as complete. Its
+approved result is the already implemented matrix: a bounded, isolated TIFF
+rendition worker using MIT-licensed `utif`; JPEG, PNG, WebP and AVIF browser-direct;
+and HEIC/HEIF, DNG and named RAW families export-only. It does not approve adding an
+LGPL HEIC package, an unbounded/DOM codec, or treating TIFF parsing as DNG/RAW
+demosaic. The phase can therefore close without changing advertised support.
