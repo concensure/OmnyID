@@ -1525,6 +1525,13 @@ pub async fn run() {
         internal_event_dispatcher_loop(internal_event_state).await;
     });
 
+    // Reconcile Photo Wall upload reservations that outlived an interrupted
+    // request, so expired capacity rows cannot accumulate indefinitely.
+    let photo_wall_reservation_state = app_state.clone();
+    tokio::spawn(async move {
+        wedding_photo_wall_reservation_reconciliation_loop(photo_wall_reservation_state).await;
+    });
+
     // Wedding quote decisions are projected at insert time. This bounded
     // reconciliation loop repairs missed work after crashes and resurfaces
     // due deferrals without requiring the wedding UI to be open.
