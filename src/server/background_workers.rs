@@ -869,31 +869,6 @@ pub(super) async fn internal_event_dispatcher_loop(state: Arc<AppState>) {
     }
 }
 
-/// Reconciles Photo Wall reservations left active after an interrupted upload.
-/// Capacity admission already ignores elapsed rows; this durable transition
-/// leaves retry state truthful and bounds the active-reservation journal.
-pub(super) async fn wedding_photo_wall_reservation_reconciliation_loop(state: Arc<AppState>) {
-    tracing::info!("wedding_photo_wall_reservation_reconciliation: starting (60s interval)");
-    loop {
-        match state
-            .db
-            .release_expired_wedding_photo_wall_reservations()
-            .await
-        {
-            Ok(0) => {}
-            Ok(released) => tracing::info!(
-                released,
-                "wedding_photo_wall_reservation_reconciliation: expired reservations released"
-            ),
-            Err(error) => tracing::warn!(
-                error = %error,
-                "wedding_photo_wall_reservation_reconciliation: failed"
-            ),
-        }
-        tokio::time::sleep(tokio::time::Duration::from_secs(60)).await;
-    }
-}
-
 /// Enqueue an internal workflow runtime event non-fatally.
 ///
 /// Called by `workflow_run_start_http` when a run reaches a terminal state
