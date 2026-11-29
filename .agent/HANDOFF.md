@@ -14002,8 +14002,9 @@ The verified reflog target `6a50a9bed6a2bbf1a13514a52c97914d37b066d4` was presen
 a valid object, so the ref was restored to that SHA and the index rebuilt with
 `git read-tree`; the intended working-tree edits were preserved and later committed.
 The zeroed artifacts were retained outside Git metadata at
-`C:/temp/wed425-git-recovery-20261129-225815/`. Current WED-425 `HEAD` is healthy
-at `f61bcbdebb51c49d65e79b3c6a39e2a49718a4ac` and the worktree is clean. `git fsck`
+`C:/temp/wed425-git-recovery-20261129-225815/`. The recovered source state was
+clean at `f61bcbdebb51c49d65e79b3c6a39e2a49718a4ac` before this handoff-note commit.
+`git fsck`
 still reports the pre-existing unrelated zeroed
 `refs/heads/agent/codex/WED-394.broken-20261123` ref and many pre-existing dangling
 objects; no repair, prune or deletion was performed for those unrelated repository
