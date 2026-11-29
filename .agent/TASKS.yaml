@@ -6167,6 +6167,7 @@ tasks:
       - PW-07 codec-dependency review checkpoint records why HEIC/HEIF DNG and named camera RAW remain export-only: the worker-oriented HEIC candidate needs LGPL-3.0 distribution review, the MIT alternative does not meet the isolated-worker contract, and RAW needs representative fixtures plus independent codec/licence approval before advertising support
       - PW-07 TIFF-container checkpoint validates classic TIFF byte order marker IFD bounds SubIFD absence and a zero next-IFD pointer before UTIF is called, rejecting BigTIFF truncated subimage and multipage containers before pixel decoding
       - PW-07 browser-regression checkpoint keeps the complete 100-photo and downgrade-recovery Wall flows accessible at 320px, 390px and desktop after TIFF container hardening
+      - PW-07 TIFF-worker browser checkpoint uploads a synthetic conventional TIFF into an empty mocked Wall and verifies local preflight isolated-worker conversion prepared-WebP upload and PhotoCommitted projection rendering without retaining the TIFF source
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

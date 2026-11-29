@@ -13793,6 +13793,15 @@ and the 100-photo fixture; no Oracle deployment occurred.
   Playwright/Axe suite (4/4): complete 100-photo wall at 320px, 390px and desktop,
   plus downgrade recovery. No deployment or Oracle action occurred.
 
+  PW-07 TIFF-worker browser checkpoint: the E2E fixture now starts with an empty
+  private Wall and maps a PhotoCommitted command back into its projected active
+  variant. A synthetic conventional TIFF passes local preflight, the isolated
+  conversion worker, prepared-WebP upload and committed-preview rendering; the
+  source TIFF is not retained. Exact clean SHA
+  `22933ec5ea95dbcd3653a97766d7511696025eed` passed `npm run typecheck`, the
+  TIFF-worker case (1/1), and the existing responsive/recovery browser cases (4/4).
+  No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
