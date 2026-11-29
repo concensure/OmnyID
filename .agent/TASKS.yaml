@@ -6117,6 +6117,7 @@ tasks:
       - postgres/migrations/0181_wedding_photo_wall_replacement_settlements.sql
       - solid-ui/src/components/WeddingPhotoWall*.tsx
       - solid-ui/src/lib/weddingPhotoWall*.ts
+      - Documents/verification/WED-425-PW09-stage-b-security-review.md
       - .agent/TASKS.yaml
       - .agent/DECISIONS.md
       - .agent/HANDOFF.md
@@ -6191,6 +6192,7 @@ tasks:
       - PW-10 browser-regression checkpoint: clean SHA bb40690c3918cab5e174730bddf69b4c20c9eaf9 passes focused Photo Wall Playwright coverage (11/11) across target widths, preference accessibility, downgrade recovery, TIFF/DNG boundaries, direct-link import and disabled states; no rollout flag or Oracle deployment changed
       - PW-10 active-rendition identity checkpoint makes canonical replay reject a committed or replacement variant object already active on another photo or the same photo, preserving one cleanup owner per live media object; the focused Rust assertion remains unverified because local cargo check --lib crashed with Windows STATUS_ACCESS_VIOLATION before diagnostics
       - PW-10 reservation-recovery checkpoint runs a 60-second server-lifecycle reconciler to mark elapsed active Photo Wall rows expired; finalisation remains available before that durable transition for a narrowly delayed AFP retry while capacity still counts the active row, preventing late-commit oversubscription; a clean retry at 0044e7fac3d2b44438a093ead2abdba7dddb4d96 passes cargo check --lib, while focused Rust test-binary execution remains separately unverified after intermittent local rustc STATUS_ACCESS_VIOLATION failures
+      - PW-09 Stage-B review-preparation checkpoint adds a pending independent cryptography/security review record covering audited primitives, key hierarchy, fragment delivery, recipient-route CSP/cache isolation, scope/revocation/expiry semantics, ciphertext-at-rest evidence and required adversarial tests; it makes no protocol decision, no sharing code, no flag change and no Oracle action
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

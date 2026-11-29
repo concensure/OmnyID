@@ -14155,3 +14155,15 @@ A clean retry at exact SHA `0044e7fac3d2b44438a093ead2abdba7dddb4d96` completed
 `cargo check --lib` successfully. This verifies the live reconciler and reservation
 accounting compile; it does not convert the separate Rust test-binary codegen issue
 into a passing focused test result.
+
+## WED-425 PW-09 Stage-B security-review preparation (2026-11-30)
+
+`Documents/verification/WED-425-PW09-stage-b-security-review.md` now turns the
+still-open Stage-B gate into a concrete independent-review packet. It requires a
+reviewer decision on audited primitives and versions, independent media/share key
+hierarchy, fragment-key delivery, grant scope and lifecycle, strict recipient-route
+CSP/referrer/cache isolation, encrypted-at-rest evidence, and adversarial leakage,
+cross-grant, expiry and revocation verification. The record is explicitly pending:
+it neither approves a protocol nor enables sharing. The Stage-A unavailable-sharing
+control and hard-disabled public-sharing flag remain unchanged. No Oracle action,
+seed media, Caddy policy or storage change occurred.
