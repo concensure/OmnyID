@@ -14134,3 +14134,15 @@ checks pass. The focused Rust assertion was added, but local `cargo check --lib`
 itself terminated in Windows `0xc0000005` (`STATUS_ACCESS_VIOLATION`) before
 diagnostics, so it is not recorded as passed. No Oracle deployment, feature flag or
 seed-media action occurred.
+
+## WED-425 PW-10 reservation-recovery checkpoint (2026-11-30)
+
+Commits `5042576850864bb2749c6d449534abb612f31001` and corrective
+`2f24a23be255d65464b736ba55882a8bdc5d6c4b` make elapsed Photo Wall reservations
+unfinalisable and reconcile them every 60 seconds in the live server worker loop.
+The correction moves the loop from an unmounted helper source file into
+`src/server/mod.rs`; the initial compile caught that missing live-module symbol
+before the correction. A later clean `cargo check --lib` reached rustc but ended in
+Windows `0xc0000005` (`STATUS_ACCESS_VIOLATION`) before diagnostics, so it is not
+recorded as passing. Git whitespace checks pass. No Oracle deployment, feature flag
+or seed-media action occurred.

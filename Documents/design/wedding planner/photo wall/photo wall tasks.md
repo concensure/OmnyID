@@ -616,6 +616,14 @@ Rust assertion could not execute because local `cargo check --lib` itself exited
 with Windows `STATUS_ACCESS_VIOLATION` before diagnostics; it is not claimed as a
 passing test.
 
+Reservation-recovery checkpoint: an interrupted Photo Wall upload leaves an active
+reservation only until its TTL. The server now rejects finalisation after that TTL
+and its existing lifecycle starts a 60-second reconciler that records elapsed rows
+as expired. Capacity admission already ignores elapsed rows, so recovery does not
+release committed media or charge bytes twice. Clean `cargo check --lib` reached
+the compiler but terminated with Windows `STATUS_ACCESS_VIOLATION` before
+diagnostics; no compile pass is claimed.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

@@ -5301,3 +5301,11 @@ This preserves one cleanup owner per persisted rendition and prevents a removal 
 replacement from retiring media that another projected card still displays. Retired
 variants remain immutable metadata only; this decision does not add a public-media,
 sharing or exact-original capability.
+
+## 2026-11-30 — Expired Photo Wall upload reservations cannot be finalised (WED-425 PW-10)
+
+Reservation capacity remains unavailable only until its configured TTL. Finalisation
+now rejects an active row whose expiry has elapsed, while the server’s existing
+background-worker lifecycle periodically records eligible rows as `expired`.
+Admission already excludes elapsed rows, so this makes crash recovery durable and
+truthful without releasing any committed media or changing the account quota.
