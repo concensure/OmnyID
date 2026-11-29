@@ -445,6 +445,11 @@ worker rejects the standard DNGVersion IFD tag before `utif` parsing. Decoder an
 browser fixtures prove this fails before preview creation, upload or projection;
 DNG remains export-only pending the independent codec/licence review.
 
+AVIF-signature checkpoint: AVIF admission now accepts its `avif`/`avis` brand only
+inside a complete declared ISO-BMFF `ftyp` box, contained by a 4 KB header read. A
+brand in arbitrary later data or a truncated box declaration fails before browser
+decode; it cannot make a source eligible for private prepared-WebP upload.
+
 11. PW-08 — Harden direct-link and provider import
 
 Status: blocked on PW-03, PW-04 and PW-07

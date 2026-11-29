@@ -13923,3 +13923,15 @@ sandbox/dependency licence review. PW-08 remains blocked accordingly; no seed me
 or Oracle deployment was attempted. Git's unrelated automatic maintenance still
 reports the pre-existing broken `agent/codex/WED-394.broken-20261123` ref after
 commits; no ref repair or destructive Git action was taken.
+
+## WED-425 PW-07 AVIF signature boundary (2026-11-29)
+
+Worktree `C:/temp/wt/omnyid-wed425`, branch `agent/codex/WED-425`, exact clean code
+SHA `5967cf74b22e2b573f2eebc5dae314a1797b0c3e`. AVIF source preflight now confines
+brand recognition to a complete ISO-BMFF `ftyp` box inside a 4 KB bounded header
+read. Tests reject both a forged `avif` brand outside the declared box and an
+incomplete declared box. Validation on that SHA: the focused Photo Wall
+format/integrity/TIFF suite (9/9), `npm run typecheck`, and `npm run build` (1,898
+modules) passed. The usual Tailwind screen and large-chunk build warnings remain.
+PW-07 still awaits its independent decoder sandbox/dependency licence review; no
+Oracle deployment or seed-media action was attempted.

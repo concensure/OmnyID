@@ -5232,3 +5232,11 @@ distinguish a camera RAW source renamed to `.tiff`. The worker now rejects the
 standard DNGVersion IFD tag before `utif` receives the container. This preserves the
 export-only DNG/RAW policy even for a deliberately relabelled source; it does not
 pretend that generic TIFF parsing is a safe RAW demosaic implementation.
+
+## 2026-11-29 — AVIF preflight validates only the declared file-type box (WED-425 PW-07)
+
+An AVIF candidate must declare `ftyp` first, fit that declared box entirely within a
+4 KB bounded header read, and carry an `avif` or `avis` brand inside that box. A
+matching four-character sequence later in arbitrary content, or a truncated `ftyp`
+declaration, is not an image signature. The server still independently validates the
+prepared WebP; this narrows the browser-side work admission boundary.
