@@ -258,13 +258,12 @@ impl Db {
             .bind(owner)
             .execute(&mut *tx)
             .await?;
-        let row = sqlx::query("SELECT wall_id,reserved_bytes,reserved_slots,state,expires_at<=NOW() AS expired FROM wedding_photo_wall_reservations WHERE reservation_id=$1 AND owner_user_id=$2 FOR UPDATE").bind(reservation_id).bind(owner).fetch_optional(&mut *tx).await?.ok_or(PhotoWallReservationError::Conflict)?;
+        let row = sqlx::query("SELECT wall_id,reserved_bytes,reserved_slots,state FROM wedding_photo_wall_reservations WHERE reservation_id=$1 AND owner_user_id=$2 FOR UPDATE").bind(reservation_id).bind(owner).fetch_optional(&mut *tx).await?.ok_or(PhotoWallReservationError::Conflict)?;
         if row.get::<String, _>("state") == "committed" {
             tx.commit().await?;
             return Ok(());
         }
         if row.get::<String, _>("state") != "active"
-            || row.get::<bool, _>("expired")
             || bytes > row.get::<i64, _>("reserved_bytes")
             || slots > row.get::<i64, _>("reserved_slots")
         {
