@@ -13802,6 +13802,12 @@ and the 100-photo fixture; no Oracle deployment occurred.
   TIFF-worker case (1/1), and the existing responsive/recovery browser cases (4/4).
   No deployment or Oracle action occurred.
 
+  PW-07 malformed-TIFF browser checkpoint: a valid-signature TIFF with a truncated
+  IFD reaches the worker and is rejected before any prepared upload, import job or
+  PhotoCommitted projection. Exact clean SHA
+  `f769acd3f96bfa61f247f0fa8a4dad1c96b3ad39` passed `npm run typecheck` and the
+  paired TIFF browser cases (2/2). No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new

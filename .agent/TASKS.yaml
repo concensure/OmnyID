@@ -6168,6 +6168,7 @@ tasks:
       - PW-07 TIFF-container checkpoint validates classic TIFF byte order marker IFD bounds SubIFD absence and a zero next-IFD pointer before UTIF is called, rejecting BigTIFF truncated subimage and multipage containers before pixel decoding
       - PW-07 browser-regression checkpoint keeps the complete 100-photo and downgrade-recovery Wall flows accessible at 320px, 390px and desktop after TIFF container hardening
       - PW-07 TIFF-worker browser checkpoint uploads a synthetic conventional TIFF into an empty mocked Wall and verifies local preflight isolated-worker conversion prepared-WebP upload and PhotoCommitted projection rendering without retaining the TIFF source
+      - PW-07 malformed-TIFF browser checkpoint uses a valid-signature but truncated IFD fixture to prove the worker rejects it before upload or a PhotoCommitted projection
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
