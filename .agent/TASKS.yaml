@@ -6178,6 +6178,7 @@ tasks:
       - PW-09 Stage-A checkpoint exposes a permanently disabled Share Photo Wall control and authenticated private-storage explanation, with no link-generation path; the 100-photo accessibility fixture verifies it at 320px, 390px and desktop while Stage-B encryption/revocation work remains blocked
       - PW-10 rollout-gate checkpoint adds default-off server controls for preview Wall, zoom, conversion, direct-link import and reserved public sharing; disabled server paths return before data access/persistence, the UI receives only enabled conversion/link capabilities, and public sharing remains unavailable even when its reserved environment variable is truthy
       - PW-10 responsive checkpoint expands the 100-photo accessibility/no-overflow fixture to the required 375px viewport alongside 320px, 390px and desktop
+      - PW-10 accessibility-preference checkpoint verifies 200% text reflow, focused keyboard edit activation, reduced-motion preference and touch move-control activation against the 100-photo fixture at phone width
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

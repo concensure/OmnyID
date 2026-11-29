@@ -557,6 +557,12 @@ availability. The separately reserved
 the Stage-B implementation remains absent and hard-disabled. No Oracle environment
 variable has been changed.
 
+Accessibility-preference checkpoint: the persisted 100-photo fixture now covers
+the required 200% text reflow at phone width, a focused keyboard Enter activation
+of edit mode, reduced-motion preference, and a real touch activation of the
+within-chapter move control. The test continues to require no document-level
+horizontal overflow; it does not enable a rollout flag or sharing.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

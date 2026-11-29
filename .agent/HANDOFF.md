@@ -14032,3 +14032,12 @@ Commit `fa0163419a0c8fad3a8cc1a968b87e86595a7830` extends the 100-photo
 Playwright/Axe fixture to 375px. The complete responsive suite passes at 320px,
 375px, 390px and desktop (4/4), including no horizontal overflow and the unavailable
 sharing disclosure. No Oracle deployment or seed media action occurred.
+
+## WED-425 PW-10 accessibility-preference checkpoint (2026-11-30)
+
+Commit `a441e292541b6c7c85301618ed492cea8d6adc01` adds the 100-photo phone-width
+browser case for 200% text reflow, keyboard Enter edit activation, reduced motion
+and real touch activation of the move control. The focused Playwright case passed
+1/1. Rollout flags remain default-off; no Oracle deployment or seed-media action
+occurred. The next action is the remaining PW-10 hardening/release evidence after
+the separate PW-09 Stage-B cryptography decision.
