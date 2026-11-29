@@ -6185,6 +6185,7 @@ tasks:
       - PW-10 server-decoder-corpus checkpoint covers malformed/truncated WebP containers and preview byte limits for both final preview and zoom admission; local Cargo test codegen later crashed with Windows STATUS_ACCESS_VIOLATION before test execution, so it remains unverified
       - PW-10 capacity-math checkpoint centralises saturating reservation capacity figures so stale counters and negative account headroom cannot produce an admission; exact byte/slot boundaries and zero-slot replacement deltas are covered, but local Rust test codegen again crashed with Windows STATUS_ACCESS_VIOLATION before execution while cargo check --lib passed
       - PW-10 observability checkpoint adds only aggregate successful Photo Wall read/mutation counters and latency sum/count/max to the established authenticated metrics snapshot; it contains no owner/wall IDs, URLs, object refs, captions, keys or photo data, and cargo check --lib passes
+      - PW-10 release-evidence checkpoint: clean SHA 45eb3d8cbbd6c9ba0e2119bdea6608b30418e912 passes full Wedding units (2490/2490), TypeScript typecheck, both line-budget tests and Vite production build (1899 modules); existing Tailwind screen-variant and large-chunk warnings remain, and this does not authorise Oracle deployment before the still-open Stage-B/hosted/seed gates
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

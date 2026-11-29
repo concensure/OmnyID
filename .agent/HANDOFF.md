@@ -14101,3 +14101,15 @@ Wall, object, URL, caption, key or image-content field; it neither creates a new
 telemetry service nor logs a free-form payload. Existing typed database-error
 logging remains the error diagnostic. `cargo check --lib` passed on the clean
 exact commit. No Oracle deployment or seed-media action occurred.
+
+## WED-425 PW-10 release-evidence checkpoint (2026-11-30)
+
+Clean exact SHA `45eb3d8cbbd6c9ba0e2119bdea6608b30418e912` passes `npm run
+test:wedding` (2,490 passing; 0 failing), `npm run typecheck`, `npm run
+test:line-budget` (2/2), and `npm run build` (Vite production build; 1,899
+modules). The build retains its existing Tailwind `min-*`/`max-*` screen-variant
+warning and large-chunk warning. This is local release evidence only: no Oracle
+deployment, production feature flag, migration, storage action or seed-media action
+occurred. Final rollout remains gated on the separate Stage-B sharing decision,
+hosted migration/storage/Caddy/tenant-isolation checks, and post-completion
+100-photo seed verification.

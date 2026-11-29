@@ -593,6 +593,14 @@ The counters contain no owner/wall IDs, object references, URLs, captions, keys 
 photo data. Existing typed database-error logging remains the error diagnostic;
 this change adds no new free-form payload logging or separate telemetry service.
 
+Release-evidence checkpoint: clean SHA
+`45eb3d8cbbd6c9ba0e2119bdea6608b30418e912` passes the full Wedding unit suite
+(2,490/2,490), TypeScript typecheck, repository/Wedding line budgets (2/2), and
+the Vite production build (1,899 modules). The existing Tailwind screen-variant
+and large-chunk warnings remain. This local evidence is not an Oracle release:
+Stage-B sharing, hosted migration/storage/Caddy/tenant checks and seed verification
+remain required before deployment.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.
