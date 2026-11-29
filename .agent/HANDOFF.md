@@ -13788,6 +13788,11 @@ and the 100-photo fixture; no Oracle deployment occurred.
   production build (1,898 modules); the TIFF helpers remain isolated in the two
   Photo Wall worker chunks. No Oracle action occurred.
 
+  PW-07 browser-regression checkpoint: exact clean SHA
+  `ca56118e57cfc049eaf27741934c1af16bd69679` passed the focused Photo Wall
+  Playwright/Axe suite (4/4): complete 100-photo wall at 320px, 390px and desktop,
+  plus downgrade recovery. No deployment or Oracle action occurred.
+
   PW-05 preview re-select checkpoint: Edit wall now offers an explicit **Replace
   preview** control. It re-selects a JPEG, PNG, WebP or AVIF source, sends it through
   the existing orientation-safe, EXIF-stripping bounded worker, and limits the new
