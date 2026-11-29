@@ -47,9 +47,39 @@ const recoveryPhotoWall = {
   },
 };
 
-window.fetch = async (input) => {
+const emptyPhotoWall = {
+  ...photoWall,
+  wall: { ...photoWall.wall, revision: 2, cover_photo_id: null, photos: [] },
+  media: {},
+};
+
+let activePhotoWall = new URLSearchParams(window.location.search).get("empty") === "1" ? emptyPhotoWall : photoWall;
+let uploadCount = 0;
+
+window.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
-  if (url.pathname === "/wedding/photo-wall") return Response.json(new URLSearchParams(window.location.search).get("recovery") === "1" ? recoveryPhotoWall : photoWall);
+  const method = init?.method ?? "GET";
+  if (url.pathname === "/wedding/photo-wall" && method === "POST") {
+    const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: typeof photos[number] } } : {};
+    if (payload.kind?.kind === "photo_committed" && payload.kind.photo && activePhotoWall.wall) {
+      const photo = payload.kind.photo;
+      activePhotoWall = {
+        ...activePhotoWall,
+        wall: {
+          ...activePhotoWall.wall,
+          revision: activePhotoWall.wall.revision + 1,
+          photos: [...activePhotoWall.wall.photos, { ...photo, position: activePhotoWall.wall.photos.length }],
+        },
+        media: { ...activePhotoWall.media, [photo.photo_id]: { url: preview, mime_type: "image/webp" } },
+      };
+    }
+    return Response.json(activePhotoWall);
+  }
+  if (url.pathname === "/wedding/photo-wall") return Response.json(new URLSearchParams(window.location.search).get("recovery") === "1" ? recoveryPhotoWall : activePhotoWall);
+  if (url.pathname === "/api/files/upload" && method === "POST") {
+    uploadCount += 1;
+    return Response.json({ attachment_id: `prepared-preview-${uploadCount}`, size_bytes: 1_500, storage_quota_bytes: 50_000_000, storage_used_bytes: 1_500 });
+  }
   if (url.pathname === "/billing/status") return Response.json({ storage_remaining_bytes: 48_000_000, photo_wall_checkout_available: false });
   return new Response("Not found", { status: 404 });
 };

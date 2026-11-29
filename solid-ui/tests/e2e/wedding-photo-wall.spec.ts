@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import UTIF from "utif";
 
 for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   test(`a full Photo Wall remains accessible and bounded at ${viewport.width}px`, async ({ page }) => {
@@ -50,4 +51,20 @@ test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page 
   await page.getByRole("button", { name: "Close viewer" }).click();
   await page.getByRole("button", { name: "Remove" }).first().click();
   await expect(page.getByText("Remove this zoom rendition from your private Photo Wall? It cannot be restored after removal.")).toBeVisible();
+});
+
+test("a conventional TIFF becomes a private prepared preview through the worker", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+
+  const tiff = UTIF.encodeImage(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]), 2, 1);
+  await page.getByLabel("Choose photo previews").setInputFiles({
+    name: "wedding-memory.tiff",
+    mimeType: "image/tiff",
+    buffer: Buffer.from(tiff),
+  });
+
+  await expect(page.getByRole("status")).toContainText("1 preview prepared");
+  await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText("Preview quality")).toBeVisible();
 });
