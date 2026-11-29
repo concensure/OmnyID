@@ -13966,3 +13966,22 @@ or RAW-demosaic claim was approved or enabled. PW-08 can proceed without PW-07 a
 dependency, but its browser-only implementation does not authorise a server relay or
 provider adapter; those still require the separate PW-08 SSRF/network review. No
 Oracle deployment or seed-media action was attempted.
+
+## WED-425 PW-08 browser-only completion (2026-11-29)
+
+Commit `4058cc634276bd457bb95fe6a8234248e51a0317` hardens the browser-only direct
+image importer so public HTTPS links fail closed on redirect, CORS denial, alternate
+IPv4 notation, IPv6 loopback/link-local hosts and metadata literals. It has no
+OmnyID relay, credentials, referrer, source-URL persistence or AFP/API projection.
+The focused link/format/integrity/TIFF tests pass (11/11), TypeScript passes and the
+direct-HTTPS browser flow passes (1/1). A fresh production-bundle invocation
+produced the current Vite assets but its host runner ended before returning a final
+exit record, so do not treat that particular build attempt as recorded green.
+
+PW-08 is complete only for that browser-only v1: source inspection found no existing
+Photo/Dropbox/OneDrive file-provider OAuth scope (the operational integrations are
+Gmail/Calendar/mail). No server fetch exists, so server-relay SSRF and DNS-rebinding
+requirements are not applicable and were not represented as passed. A future relay
+or provider adapter needs its own security review. The user also confirmed that the
+upgrade must provide at least 1 GB; the current server policy provides exactly
+1,000,000,000 decimal bytes. No Oracle deployment or seed-media action occurred.

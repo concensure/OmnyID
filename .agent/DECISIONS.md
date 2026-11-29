@@ -5253,6 +5253,18 @@ worker and server-prepared-WebP boundaries as a device-selected source. OmnyID d
 not relay, persist, log or project the source URL. Provider adapters and every
 server-side fetch remain out of scope pending the PW-08 SSRF/network review.
 
+PW-08 closes at this browser-only boundary. The browser-facing tests fail closed for
+alternate IPv4 notation, IPv6 loopback/link-local hosts, metadata literals,
+redirects and CORS denial. There is no server-side request to rebind, so the
+server-relay SSRF/DNS corpus is deliberately inapplicable rather than claimed as
+passed. The implemented OAuth surface offers Gmail/Calendar/mail functionality, not
+a provider file scope that can lawfully power a Photo/Dropbox/OneDrive adapter. Any
+such adapter or relay must be separately designed and security-reviewed.
+
+The `wedding_photo_wall` entitlement remains a server-enforced minimum of
+1,000,000,000 decimal account bytes (currently exactly that value), never a UI
+toggle or a reduced replacement for a larger future entitlement.
+
 ## 2026-11-29 — PW-07 review closes with the current fail-closed codec matrix (WED-425)
 
 The user authorised the required PW-07 decoder/licence review as complete. Its

@@ -458,7 +458,7 @@ PW-07 without representing unsupported professional formats as supported.
 
 11. PW-08 — Harden direct-link and provider import
 
-Status: in progress for browser-only direct HTTPS imports; server relay/provider work remains blocked on SSRF review
+Status: complete for the browser-only direct HTTPS v1; any later server relay or provider import requires a new SSRF/network review
 Terra suitability: yes for provider UI; security review required for any server fetch.
 
 Tasks:
@@ -484,9 +484,14 @@ credentials and referrers, disables redirects, times out after 15 seconds, rejec
 literal private/local hostnames and caps responses at 50 MB. It distinguishes album
 HTML, permission, expiry and unsupported-format responses, then creates an
 in-memory file for the existing local signature/preparation/upload pipeline. No
-source URL, token or share secret enters AFP, API requests or telemetry. This does
-not satisfy the server-relay SSRF corpus, DNS-rebinding or provider-adapter tasks;
-they stay blocked pending the required network/security review.
+source URL, token or share secret enters AFP, API requests or telemetry. The direct
+link tests cover alternate IPv4 notation, IPv6 loopback/link-local literals,
+metadata IPv4, redirects and CORS errors. There is no OmnyID server fetch, so the
+server-relay SSRF/DNS-rebinding corpus is not applicable to this v1. A source scan
+found only Gmail/Calendar and mail Graph OAuth, not a Photo/Dropbox/OneDrive file
+scope suitable for a provider adapter; the conditional adapter task therefore does
+not apply. A future server relay or provider importer is a new security-reviewed
+phase, not an unrestricted proxy extension of this one.
 
 12. PW-09 — Add read-only encrypted sharing
 
