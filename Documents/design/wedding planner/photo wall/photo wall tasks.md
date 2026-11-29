@@ -623,7 +623,9 @@ durable transition so a narrowly delayed AFP retry can finish safely. Capacity
 continues to count an active row until the transition, so recovery does not release
 committed media, charge bytes twice or allow a late commit to oversubscribe capacity.
 Clean `cargo check --lib` reached the compiler but terminated with Windows
-`STATUS_ACCESS_VIOLATION` before diagnostics; no compile pass is claimed.
+`STATUS_ACCESS_VIOLATION` before diagnostics on an earlier attempt. A clean retry
+at `0044e7fac3d2b44438a093ead2abdba7dddb4d96` completed `cargo check --lib`
+successfully; focused test-binary execution remains separately unverified.
 
 14. Required scenario suite
 

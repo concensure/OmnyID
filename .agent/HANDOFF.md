@@ -14150,3 +14150,8 @@ was corrected. A later clean `cargo check --lib` reached rustc but ended in Wind
 (`STATUS_ACCESS_VIOLATION`) before diagnostics, so it is not recorded as passing.
 Git whitespace checks pass. No Oracle deployment, feature flag or seed-media action
 occurred.
+
+A clean retry at exact SHA `0044e7fac3d2b44438a093ead2abdba7dddb4d96` completed
+`cargo check --lib` successfully. This verifies the live reconciler and reservation
+accounting compile; it does not convert the separate Rust test-binary codegen issue
+into a passing focused test result.
