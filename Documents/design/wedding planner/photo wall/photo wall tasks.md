@@ -452,7 +452,7 @@ decode; it cannot make a source eligible for private prepared-WebP upload.
 
 11. PW-08 — Harden direct-link and provider import
 
-Status: blocked on PW-03, PW-04 and PW-07
+Status: in progress for browser-only direct HTTPS imports; server relay/provider work remains blocked on PW-03, PW-04, PW-07 and SSRF review
 Terra suitability: yes for provider UI; security review required for any server fetch.
 
 Tasks:
@@ -471,6 +471,16 @@ Acceptance:
 - SSRF corpus covers redirects, alternate IP notation, IPv6, metadata endpoints and DNS rebinding;
 - expired link, permission denied, CORS limitation, provider limit and unsupported page have distinct messages;
 - selected provider pagination and retry do not duplicate charges/photos.
+
+Browser-only direct-link checkpoint: the first supported URL path is an explicit
+direct HTTPS image download in the owner's browser, not an OmnyID relay. It omits
+credentials and referrers, disables redirects, times out after 15 seconds, rejects
+literal private/local hostnames and caps responses at 50 MB. It distinguishes album
+HTML, permission, expiry and unsupported-format responses, then creates an
+in-memory file for the existing local signature/preparation/upload pipeline. No
+source URL, token or share secret enters AFP, API requests or telemetry. This does
+not satisfy the server-relay SSRF corpus, DNS-rebinding or provider-adapter tasks;
+they stay blocked pending the required network/security review.
 
 12. PW-09 — Add read-only encrypted sharing
 

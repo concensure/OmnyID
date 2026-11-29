@@ -13935,3 +13935,23 @@ format/integrity/TIFF suite (9/9), `npm run typecheck`, and `npm run build` (1,8
 modules) passed. The usual Tailwind screen and large-chunk build warnings remain.
 PW-07 still awaits its independent decoder sandbox/dependency licence review; no
 Oracle deployment or seed-media action was attempted.
+
+## WED-425 PW-08 browser-only direct image link (2026-11-29)
+
+Worktree `C:/temp/wt/omnyid-wed425`, branch `agent/codex/WED-425`. Commit
+`b6ff2382a57e22d1dffb157da0db8b573b69f0df` adds the narrow direct HTTPS path:
+the browser, not OmnyID, downloads a CORS-authorised image with credentials omitted,
+no referrer, no redirects, a 15-second timeout and a 50 MB cap. It blocks literal
+private/local hosts and gives separate download-then-upload recovery copy for HTML
+albums, permissions, expiry and unsupported media. It neither stores nor submits
+the URL, and creates an in-memory File that reuses local preflight, worker rendition
+preparation and existing private upload/AFP command flow.
+
+Exact clean commit `a794d65cee5516700f2b7073b82eba1370573bb8` passes the focused
+direct HTTPS Playwright flow (1/1). The source checkpoint passed the 11 focused
+Photo Wall link/format/integrity/TIFF tests and `npm run typecheck`; the production
+build at that source checkpoint passed. PW-08 is still incomplete: do not add a
+server relay, provider adapter or declare its SSRF/DNS-rebinding corpus satisfied
+without the mandatory independent network/security review. PW-07's independent
+decoder/licence gate still also remains. No Oracle deployment or seed-media action
+was attempted.

@@ -5240,3 +5240,15 @@ An AVIF candidate must declare `ftyp` first, fit that declared box entirely with
 matching four-character sequence later in arbitrary content, or a truncated `ftyp`
 declaration, is not an image signature. The server still independently validates the
 prepared WebP; this narrows the browser-side work admission boundary.
+
+## 2026-11-29 — Direct-link import stays browser-only until SSRF review (WED-425 PW-08)
+
+The initial direct-link path accepts only a public HTTPS URL and asks the user's
+browser to download it with credentials omitted, no referrer, no cache, a 15-second
+timeout and redirects disabled. Literal local/private hosts are rejected before the
+request; HTML/album pages, permission failures, expired links, unsupported MIME
+types and sources over 50 MB receive explicit download-then-upload recovery copy.
+The response becomes an in-memory `File` and passes the same capability, signature,
+worker and server-prepared-WebP boundaries as a device-selected source. OmnyID does
+not relay, persist, log or project the source URL. Provider adapters and every
+server-side fetch remain out of scope pending the PW-08 SSRF/network review.
