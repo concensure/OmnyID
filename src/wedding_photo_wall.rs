@@ -122,6 +122,7 @@ pub enum ReplayError {
     DuplicateChapter,
     UnknownChapter,
     DuplicatePhoto,
+    DuplicateActiveObject,
     UnknownPhoto,
     InvalidVariant,
     TooManyPhotos,
@@ -272,6 +273,13 @@ impl ReplayState {
                 if !valid_variant(&photo.variant) {
                     return Err(ReplayError::InvalidVariant);
                 }
+                if self
+                    .photos
+                    .values()
+                    .any(|item| item.active_variant.object_ref == photo.variant.object_ref)
+                {
+                    return Err(ReplayError::DuplicateActiveObject);
+                }
                 let position = self
                     .photos
                     .values()
@@ -294,10 +302,18 @@ impl ReplayState {
                 if !valid_variant(variant) {
                     return Err(ReplayError::InvalidVariant);
                 }
+                if self.photos.iter().any(|(id, item)| {
+                    id != photo_id && item.active_variant.object_ref == variant.object_ref
+                }) {
+                    return Err(ReplayError::DuplicateActiveObject);
+                }
                 let photo = self
                     .photos
                     .get_mut(photo_id)
                     .ok_or(ReplayError::UnknownPhoto)?;
+                if photo.active_variant.object_ref == variant.object_ref {
+                    return Err(ReplayError::DuplicateActiveObject);
+                }
                 photo.superseded_variants.push(photo.active_variant.clone());
                 photo.active_variant = variant.clone();
             }
@@ -560,5 +576,57 @@ mod tests {
             },
         ));
         assert_eq!(replay_photo_wall(&events), Err(ReplayError::InvalidVariant));
+    }
+
+    #[test]
+    fn active_rendition_object_cannot_be_shared_by_multiple_photos() {
+        let mut duplicate_commit = base_events();
+        duplicate_commit.push(event(
+            4,
+            3,
+            "duplicate-commit",
+            PhotoWallEventKind::PhotoCommitted {
+                photo: NewPhoto {
+                    photo_id: "photo-two".into(),
+                    chapter_id: "chapter".into(),
+                    caption: String::new(),
+                    alt_text: String::new(),
+                    variant: preview("object-preview"),
+                },
+            },
+        ));
+        assert_eq!(
+            replay_photo_wall(&duplicate_commit),
+            Err(ReplayError::DuplicateActiveObject)
+        );
+
+        let mut duplicate_replacement = base_events();
+        duplicate_replacement.push(event(
+            4,
+            3,
+            "other-photo",
+            PhotoWallEventKind::PhotoCommitted {
+                photo: NewPhoto {
+                    photo_id: "photo-two".into(),
+                    chapter_id: "chapter".into(),
+                    caption: String::new(),
+                    alt_text: String::new(),
+                    variant: preview("object-two"),
+                },
+            },
+        ));
+        duplicate_replacement.push(event(
+            5,
+            4,
+            "duplicate-replacement",
+            PhotoWallEventKind::PhotoReplaced {
+                photo_id: "photo".into(),
+                variant: preview("object-two"),
+            },
+        ));
+        assert_eq!(
+            replay_photo_wall(&duplicate_replacement),
+            Err(ReplayError::DuplicateActiveObject)
+        );
     }
 }
