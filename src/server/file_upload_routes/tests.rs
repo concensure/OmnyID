@@ -1,17 +1,16 @@
 use super::{
-    AttachmentDownloadToken, DOWNLOAD_TOKEN_TTL_SECS, MAX_ATTACHMENT_FILE_NAME_LEN,
+    apply_attachment_download_headers, build_download_url, evaluate_upload_admission,
+    guess_mime_from_name, is_safe_storage_key, normalize_upload_mime_type,
+    sanitize_upload_file_name, sign_download_token, validate_photo_wall_rendition_upload,
+    validate_wedding_seating_venue_plan, verify_download_token, AttachmentDownloadToken,
+    UploadAdmission, DOWNLOAD_TOKEN_TTL_SECS, MAX_ATTACHMENT_FILE_NAME_LEN,
     MAX_ATTACHMENT_TOKEN_CLOCK_SKEW_SECS, PHOTO_WALL_PREVIEW_PURPOSE, PHOTO_WALL_ZOOM_PURPOSE,
-    UploadAdmission, apply_attachment_download_headers, build_download_url,
-    evaluate_upload_admission, guess_mime_from_name, is_safe_storage_key,
-    normalize_upload_mime_type, sanitize_upload_file_name, sign_download_token,
-    validate_photo_wall_rendition_upload, validate_wedding_seating_venue_plan,
-    verify_download_token,
 };
 use axum::{
     body::Body,
-    http::{HeaderValue, Response, header},
+    http::{header, HeaderValue, Response},
 };
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use image::{DynamicImage, ImageFormat};
 use std::{
     io::Cursor,
@@ -54,6 +53,36 @@ fn photo_wall_renditions_are_real_bounded_webp_images() {
         validate_photo_wall_rendition_upload(PHOTO_WALL_ZOOM_PURPOSE, "image/jpeg", &webp,)
             .is_err()
     );
+}
+
+#[test]
+fn photo_wall_renditions_fail_closed_for_malformed_webp_and_byte_limits() {
+    let malformed = [
+        b"RIFF".as_slice(),
+        b"RIFF\0\0\0\0WEBP".as_slice(),
+        b"RIFF\xff\xff\xff\xffWEBPVP8 ".as_slice(),
+        b"not an image".as_slice(),
+    ];
+    for bytes in malformed {
+        assert!(validate_photo_wall_rendition_upload(
+            PHOTO_WALL_PREVIEW_PURPOSE,
+            "image/webp",
+            bytes,
+        )
+        .is_err());
+        assert!(
+            validate_photo_wall_rendition_upload(PHOTO_WALL_ZOOM_PURPOSE, "image/webp", bytes,)
+                .is_err()
+        );
+    }
+
+    let oversized_preview = vec![0_u8; 1_000_001];
+    assert!(validate_photo_wall_rendition_upload(
+        PHOTO_WALL_PREVIEW_PURPOSE,
+        "image/webp",
+        &oversized_preview,
+    )
+    .is_err());
 }
 
 #[test]
@@ -440,52 +469,34 @@ fn file_library_backend_search_supports_summary_checksum_and_retention_labels() 
     assert!(source.contains("LOWER(COALESCE(r.sha256, '')) LIKE $1"));
     assert!(source.contains("LOWER(COALESCE(r.source_summary, '')) LIKE $1"));
     assert!(source.contains("COALESCE(NULLIF(m.kind, ''), m.type) AS source_kind"));
-    assert!(
-        source.contains(
-            "LOWER(COALESCE(r.source_metadata->>'attachment_retention_label', '')) LIKE $1"
-        )
-    );
+    assert!(source
+        .contains("LOWER(COALESCE(r.source_metadata->>'attachment_retention_label', '')) LIKE $1"));
     assert!(source.contains("LOWER(COALESCE(r.source_metadata->>'knowledge_mode', '')) LIKE $1"));
     assert!(source.contains("LOWER(COALESCE(r.source_metadata->>'academic_summary', '')) LIKE $1"));
     assert!(
         source.contains("LOWER(COALESCE(r.source_metadata->>'academic_course_tag', '')) LIKE $1")
     );
-    assert!(
-        source.contains("LOWER(COALESCE(r.source_metadata->>'academic_week_tag', '')) LIKE $1")
-    );
+    assert!(source.contains("LOWER(COALESCE(r.source_metadata->>'academic_week_tag', '')) LIKE $1"));
     assert!(
         source.contains("LOWER(COALESCE(r.source_metadata->>'academic_chapter_tag', '')) LIKE $1")
     );
-    assert!(
-        source.contains("LOWER(COALESCE(r.source_metadata->>'academic_unit_tag', '')) LIKE $1")
-    );
+    assert!(source.contains("LOWER(COALESCE(r.source_metadata->>'academic_unit_tag', '')) LIKE $1"));
     assert!(source.contains(
         "OR LOWER(COALESCE(r.source_metadata->>'academic_chapter_tag', '')) = LOWER($12)"
     ));
-    assert!(
-        source.contains(
-            "OR LOWER(COALESCE(r.source_metadata->>'academic_unit_tag', '')) = LOWER($13)"
-        )
-    );
+    assert!(source
+        .contains("OR LOWER(COALESCE(r.source_metadata->>'academic_unit_tag', '')) = LOWER($13)"));
     assert!(
         source.contains("LOWER(COALESCE(r.source_metadata->>'zettelkasten_stage', '')) LIKE $1")
     );
-    assert!(
-        source.contains(
-            "LOWER(COALESCE(r.source_metadata->>'zettelkasten_next_action', '')) LIKE $1"
-        )
-    );
-    assert!(
-        source.contains(
-            "LOWER(COALESCE(r.source_metadata->>'knowledge_graph_group_key', '')) LIKE $1"
-        )
-    );
+    assert!(source
+        .contains("LOWER(COALESCE(r.source_metadata->>'zettelkasten_next_action', '')) LIKE $1"));
+    assert!(source
+        .contains("LOWER(COALESCE(r.source_metadata->>'knowledge_graph_group_key', '')) LIKE $1"));
     assert!(source.contains("jsonb_array_elements_text("));
     assert!(source.contains("knowledge_graph_link_tags"));
-    assert!(
-        source
-            .contains("COALESCE(m.metadata->>'knowledge_pipeline', '') = 'connected_notes_ingest'")
-    );
+    assert!(source
+        .contains("COALESCE(m.metadata->>'knowledge_pipeline', '') = 'connected_notes_ingest'"));
     assert!(source.contains("LOWER(COALESCE(m.metadata->>'source_persisted', 'false')) = 'false'"));
     assert!(source.contains("WHERE LOWER(t) = ANY($2)"));
 }
