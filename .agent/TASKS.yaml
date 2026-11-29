@@ -6182,6 +6182,7 @@ tasks:
       - PW-10 decoder-corpus checkpoint covers malformed TIFF headers, unsafe/truncated directories and over-24-MP dimensions before pixel decode; it does not expand the TIFF-only v1 format matrix
       - PW-10 line-budget checkpoint removes the accidental db.rs formatting expansion while retaining the focused Photo Wall reservation module and its facade exports; repository and Wedding line-budget tests pass
       - PW-10 server-decoder-corpus checkpoint covers malformed/truncated WebP containers and preview byte limits for both final preview and zoom admission; local Cargo test codegen later crashed with Windows STATUS_ACCESS_VIOLATION before test execution, so it remains unverified
+      - PW-10 capacity-math checkpoint centralises saturating reservation capacity figures so stale counters and negative account headroom cannot produce an admission; exact byte/slot boundaries and zero-slot replacement deltas are covered, but local Rust test codegen again crashed with Windows STATUS_ACCESS_VIOLATION before execution while cargo check --lib passed
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

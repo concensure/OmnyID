@@ -580,6 +580,13 @@ Both preview and zoom purposes must fail before persistence when the image decod
 cannot read the bytes. The test-codegen process later hit a local Windows
 `STATUS_ACCESS_VIOLATION` before executing the test; that is not recorded as a pass.
 
+Capacity-math checkpoint: Photo Wall reservation admission derives non-negative
+wall-byte, account-byte and slot capacity through one saturating helper. Exact
+boundary capacity is admitted, while stale/oversized counters and negative account
+headroom fail closed. A replacement can still reserve a positive byte delta with
+zero slots. The focused Rust test could not execute because local Rust test codegen
+again exited with Windows `STATUS_ACCESS_VIOLATION`; `cargo check --lib` passed.
+
 14. Required scenario suite
 
 - Default empty account uploads 100 mixed JPEG/PNG/WebP/AVIF sources and remains within 1 MB.

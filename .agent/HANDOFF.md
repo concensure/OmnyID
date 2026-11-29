@@ -14077,3 +14077,17 @@ photo_wall_renditions_fail_closed_for_malformed_webp_and_byte_limits --lib` coul
 not execute because rustc test codegen terminated with Windows `0xc0000005`
 (`STATUS_ACCESS_VIOLATION`). This is not a passing result. No Oracle deployment or
 seed-media action occurred.
+
+## WED-425 PW-10 capacity-math checkpoint (2026-11-30)
+
+Commit `036ebb3d6c2335dd0b30f2f2c6c52c5ae73ae877` centralises Photo Wall
+reservation capacity as saturating wall-byte, account-byte and slot figures.
+This makes stale counters and negative account headroom fail closed, while retaining
+the valid zero-slot positive-byte reservation used by preview replacement. The
+boundary test covers exact 1-MB/100-slot admission, wall/slot overflow, account
+headroom, active reservations and corrupted oversized counters. `cargo check --lib`
+passed on the clean exact commit. The focused `cargo test --lib
+capacity_math_is_exact_at_boundaries_and_fail_closed_for_stale_counters -- --exact`
+could not execute because rustc test codegen again ended in Windows `0xc0000005`
+(`STATUS_ACCESS_VIOLATION`) before test execution. No Oracle deployment or
+seed-media action occurred.
