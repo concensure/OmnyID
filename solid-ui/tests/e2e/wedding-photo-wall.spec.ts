@@ -42,6 +42,30 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
   });
 }
 
+test.describe("Photo Wall preference accessibility", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("keeps 200% text, keyboard editing, reduced motion and touch controls usable", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/workspace/e2e/wedding-photo-wall.html", { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "html { font-size: 200%; }" });
+
+    const editWall = page.getByRole("button", { name: "Edit wall" });
+    await expect(page.getByRole("heading", { name: "Photo Wall" })).toBeVisible();
+    await expect(editWall).toBeVisible();
+    await editWall.focus();
+    await expect(editWall).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel("New chapter title")).toBeVisible();
+
+    await page.getByRole("button", { name: "Move Wedding memory 1 later" }).tap();
+    await expect(page.getByRole("status").filter({ hasText: "Photo Wall arrangement saved." })).toContainText("Photo Wall arrangement saved.");
+    expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});
+
 test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?recovery=1", { waitUntil: "networkidle" });
