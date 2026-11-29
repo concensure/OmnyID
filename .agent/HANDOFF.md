@@ -13994,3 +13994,17 @@ disclosure. It deliberately creates no link, public endpoint, key or encrypted
 manifest. `npm run typecheck` passes; the full 100-photo Playwright/Axe flow passes
 at 320px, 390px and desktop (3/3). Stage-B E2EE sharing remains blocked on its
 cryptography/security decision. No Oracle deployment or seed-media action occurred.
+
+## WED-425 local Git recovery note (2026-11-29)
+
+An interrupted local commit attempt zeroed this worktree's WED-425 ref and index.
+The verified reflog target `6a50a9bed6a2bbf1a13514a52c97914d37b066d4` was present as
+a valid object, so the ref was restored to that SHA and the index rebuilt with
+`git read-tree`; the intended working-tree edits were preserved and later committed.
+The zeroed artifacts were retained outside Git metadata at
+`C:/temp/wed425-git-recovery-20261129-225815/`. Current WED-425 `HEAD` is healthy
+at `f61bcbdebb51c49d65e79b3c6a39e2a49718a4ac` and the worktree is clean. `git fsck`
+still reports the pre-existing unrelated zeroed
+`refs/heads/agent/codex/WED-394.broken-20261123` ref and many pre-existing dangling
+objects; no repair, prune or deletion was performed for those unrelated repository
+artifacts.
