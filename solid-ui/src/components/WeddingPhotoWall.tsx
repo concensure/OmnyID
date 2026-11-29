@@ -141,6 +141,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const remainingBytes = () => Math.max(0, wallAllowanceBytes() - usedBytes());
   const remainingSlots = () => Math.max(0, MAX_PHOTOS - (wall()?.photos.length ?? 0));
   const zoomAvailable = () => response()?.zoom_available === true;
+  const sharingDisclosure = () => response()?.storage_disclosure || "Private storage — encrypted sharing is not available yet.";
   const wallOverAllowance = () => usedBytes() > wallAllowanceBytes();
   const hasDowngradedZoom = () => !zoomAvailable() && (wall()?.photos.some((photo) => photo.active_variant.quality === "zoom") ?? false);
   const admissiblePreviewCount = () => Math.max(0, Math.min(remainingSlots(), Math.floor(remainingBytes() / 1_500)));
@@ -568,6 +569,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <div class="flex flex-wrap gap-2">
           <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" disabled={!wall()} onClick={() => setEditing((value) => !value)}>{editing() ? "Finish editing" : "Edit wall"}</button>
+          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 disabled:cursor-not-allowed disabled:opacity-50" disabled aria-describedby="photo-wall-sharing-status">Share Photo Wall (unavailable)</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
         </div>
       </div>
@@ -579,6 +581,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
       </div>
+      <aside id="photo-wall-sharing-status" class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status" aria-label="Photo Wall sharing status">
+        <p class="font-semibold">Sharing is unavailable in this private Photo Wall.</p>
+        <p>{sharingDisclosure()} No public or encrypted share link can be created in this stage.</p>
+      </aside>
       <form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
         <div class="min-w-0 flex-1"><label class="block text-xs font-semibold text-rose-950" for="photo-wall-direct-image-link">Add from a direct HTTPS image link</label><p class="mt-1 text-xs leading-5 text-rose-950/70">{PHOTO_WALL_SOURCE_SUPPORT_TEXT} Maximum source size: 50 MB. The browser downloads a CORS-authorised image directly; album, sign-in and redirect links stay local and are not sent to OmnyID.</p><input id="photo-wall-direct-image-link" class="mt-2 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-sm" type="url" inputMode="url" autocomplete="url" placeholder="https://images.example/photo.jpg" value={directImageLink()} onInput={(event) => setDirectImageLink(event.currentTarget.value)} /></div>
         <button type="submit" class="min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>

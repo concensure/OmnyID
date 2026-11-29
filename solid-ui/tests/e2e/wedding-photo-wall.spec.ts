@@ -15,6 +15,8 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     await expect(page.getByAltText("Wedding memory 100", { exact: true })).toBeAttached();
     await expect(page.getByText("Preview quality")).toHaveCount(100);
     await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Share Photo Wall (unavailable)" })).toBeDisabled();
+    await expect(page.getByRole("status", { name: "Photo Wall sharing status" })).toContainText("encrypted sharing is not available yet");
 
     if (viewport.width === 1280) {
       await page.getByRole("button", { name: "Edit wall" }).click();
