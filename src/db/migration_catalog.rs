@@ -914,4 +914,21 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Atomic account-scoped Wedding Photo Wall usage, reservations and idempotent commands",
         include_str!("../../postgres/migrations/0179_wedding_photo_wall.sql"),
     ),
+    (
+        "0180_wedding_photo_wall_removal_settlements",
+        "Idempotent operational settlement for removed Wedding Photo Wall previews",
+        include_str!("../../postgres/migrations/0180_wedding_photo_wall_removal_settlements.sql"),
+    ),
+    (
+        "0181_wedding_photo_wall_replacement_settlements",
+        "Idempotent operational settlement for smaller Wedding Photo Wall replacements",
+        include_str!(
+            "../../postgres/migrations/0181_wedding_photo_wall_replacement_settlements.sql"
+        ),
+    ),
+    (
+        "0182_wedding_photo_wall_event_streams",
+        "Atomic revision, sequence and idempotency guards for AFP-backed Wedding Photo Wall events",
+        include_str!("../../postgres/migrations/0182_wedding_photo_wall_event_streams.sql"),
+    ),
 ];

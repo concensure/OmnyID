@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::afp::Message as ProtoMessage;
+use serde_json::Value;
 use sqlx::{Postgres, Row, Transaction};
 
 use super::{Db, tenant_attachments_table, tenant_messages_table};
@@ -55,6 +57,30 @@ pub enum PhotoWallReservationError {
     InvalidRequest,
     Capacity,
     Conflict,
+}
+
+/// The small stream rows protect ordering/idempotency only. The AFP message is
+/// still the canonical Photo Wall event and payload.
+#[derive(Debug)]
+pub enum PhotoWallEventAppendError {
+    Sql(sqlx::Error),
+    InvalidRequest,
+    Conflict,
+}
+impl fmt::Display for PhotoWallEventAppendError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Sql(error) => write!(f, "{error}"),
+            Self::InvalidRequest => f.write_str("invalid Photo Wall event append"),
+            Self::Conflict => f.write_str("Photo Wall event conflicts with the current stream"),
+        }
+    }
+}
+impl std::error::Error for PhotoWallEventAppendError {}
+impl From<sqlx::Error> for PhotoWallEventAppendError {
+    fn from(value: sqlx::Error) -> Self {
+        Self::Sql(value)
+    }
 }
 impl fmt::Display for PhotoWallReservationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -161,6 +187,204 @@ async fn account_remaining(
 }
 
 impl Db {
+    /// Reads the complete AFP event stream for exactly one Wedding scope. This
+    /// intentionally has no arbitrary page limit: the replay needs its WallCreated
+    /// event as well as later edits, and the caller already resolves authority.
+    pub async fn list_wedding_photo_wall_events(
+        &self,
+        owner: &str,
+        wedding_plan_id: &str,
+        response_workspace_id: &str,
+    ) -> Result<Vec<ProtoMessage>, sqlx::Error> {
+        if !valid_id(owner, 1)
+            || !valid_id(wedding_plan_id, 1)
+            || !valid_id(response_workspace_id, 1)
+        {
+            return Ok(vec![]);
+        }
+        let messages = tenant_messages_table(owner);
+        let rows = sqlx::query(&format!(
+            r#"
+            SELECT
+                id, thread_id, parent_id, from_agent, to_agents,
+                timestamp::text AS timestamp, type, kind, supertags, content,
+                signature, encryption, views, "references", attachments,
+                store_in_relational, subtype, metadata
+            FROM {messages}
+            WHERE kind = 'wedding_photo_wall_event'
+              AND supertags @> ARRAY['wedding_photo_wall']::text[]
+              AND metadata->>'weddingPlanId' = $1
+              AND metadata->>'responseWorkspaceId' = $2
+            ORDER BY timestamp ASC, id ASC
+            "#,
+        ))
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .fetch_all(&self.pool)
+        .await?;
+        rows.into_iter()
+            .map(super::proto_message_from_row)
+            .collect()
+    }
+
+    /// Appends an AFP event and advances its operational stream guard in one
+    /// transaction. The guard carries only sequence/revision/idempotency facts;
+    /// it neither duplicates the AFP payload nor becomes another wall authority.
+    pub async fn append_wedding_photo_wall_event(
+        &self,
+        owner: &str,
+        wedding_plan_id: &str,
+        response_workspace_id: &str,
+        expected_revision: u64,
+        sequence: u64,
+        idempotency_key: &str,
+        message: &ProtoMessage,
+        content_json: Value,
+    ) -> Result<bool, PhotoWallEventAppendError> {
+        if !valid_id(owner, 1)
+            || !valid_id(wedding_plan_id, 1)
+            || !valid_id(response_workspace_id, 1)
+            || !valid_id(idempotency_key, 1)
+            || !valid_id(&message.id, 1)
+            || sequence == 0
+        {
+            return Err(PhotoWallEventAppendError::InvalidRequest);
+        }
+        let expected_revision = i64::try_from(expected_revision)
+            .map_err(|_| PhotoWallEventAppendError::InvalidRequest)?;
+        let sequence =
+            i64::try_from(sequence).map_err(|_| PhotoWallEventAppendError::InvalidRequest)?;
+        let mut tx = self.pool.begin().await?;
+        sqlx::query(
+            "INSERT INTO wedding_photo_wall_event_streams (owner_user_id,wedding_plan_id,response_workspace_id,current_revision,next_sequence) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",
+        )
+        .bind(owner)
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .bind(expected_revision)
+        .bind(sequence)
+        .execute(&mut *tx)
+        .await?;
+        let stream = sqlx::query(
+            "SELECT current_revision,next_sequence FROM wedding_photo_wall_event_streams WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 FOR UPDATE",
+        )
+        .bind(owner)
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .fetch_one(&mut *tx)
+        .await?;
+        let replayed = sqlx::query_scalar::<_, i64>(
+            "SELECT 1 FROM wedding_photo_wall_event_receipts WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND idempotency_key=$4",
+        )
+        .bind(owner)
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .bind(idempotency_key)
+        .fetch_optional(&mut *tx)
+        .await?
+        .is_some();
+        if replayed {
+            tx.commit().await?;
+            return Ok(false);
+        }
+        if stream.get::<i64, _>("current_revision") != expected_revision
+            || stream.get::<i64, _>("next_sequence") != sequence
+        {
+            return Err(PhotoWallEventAppendError::Conflict);
+        }
+
+        let views_json = super::parse_json_array_string(&message.views);
+        let references_json = super::parse_json_array_string(&message.references);
+        let attachments_json = super::parse_json_array_string(&message.attachments);
+        if !attachments_json.as_array().is_some_and(Vec::is_empty) {
+            return Err(PhotoWallEventAppendError::InvalidRequest);
+        }
+        let encryption_json = super::parse_json_object_string(&message.encryption);
+        let metadata_json = super::parse_json_optional_object_string(&message.metadata);
+        let reference_facets = super::reference_facets_for_storage(
+            message,
+            &content_json,
+            metadata_json.as_ref(),
+            &references_json,
+        );
+        let storage_mode = super::effective_storage_mode(message, &content_json, &encryption_json);
+        let persisted_content =
+            super::persisted_content_for_mode(&storage_mode, &content_json, &encryption_json);
+        let persisted_views =
+            super::persisted_views_for_mode(&storage_mode, &views_json, &encryption_json);
+        let (summary, embedding) =
+            super::summary_and_embedding_for_mode(&storage_mode, &content_json);
+        let messages = tenant_messages_table(owner);
+        let inserted = sqlx::query(&format!(
+            r#"
+            INSERT INTO {messages} (
+                id, thread_id, parent_id, from_agent, to_agents, timestamp, type, kind, content,
+                views, summary, embedding, signature, encryption, "references", attachments,
+                store_in_relational, subtype, metadata, supertags, reference_targets,
+                reference_types, link_types, metadata_keys, metadata_values, metadata_terms
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6::timestamptz, $7, $8, $9,
+                $10, $11, $12, $13, $14, $15, $16,
+                $17, $18, $19, $20, $21, $22, $23, $24, $25, $26
+            ) ON CONFLICT (id) DO NOTHING
+            "#,
+        ))
+        .bind(&message.id)
+        .bind(&message.thread_id)
+        .bind(super::nullable_string(&message.parent_id))
+        .bind(&message.from)
+        .bind(serde_json::json!(message.to))
+        .bind(&message.timestamp)
+        .bind(&message.r#type)
+        .bind(message.kind.as_deref())
+        .bind(persisted_content)
+        .bind(persisted_views)
+        .bind(summary)
+        .bind(embedding.as_deref())
+        .bind(&message.signature)
+        .bind(encryption_json)
+        .bind(references_json)
+        .bind(attachments_json)
+        .bind(message.store_in_relational)
+        .bind(super::nullable_string(&message.subtype))
+        .bind(metadata_json)
+        .bind(&message.supertags)
+        .bind(&reference_facets.reference_targets)
+        .bind(&reference_facets.reference_types)
+        .bind(&reference_facets.link_types)
+        .bind(&reference_facets.metadata_keys)
+        .bind(&reference_facets.metadata_values)
+        .bind(&reference_facets.metadata_terms)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected()
+            == 1;
+        if !inserted {
+            return Err(PhotoWallEventAppendError::Conflict);
+        }
+        sqlx::query(
+            "INSERT INTO wedding_photo_wall_event_receipts (owner_user_id,wedding_plan_id,response_workspace_id,sequence,idempotency_key,afp_message_id) VALUES ($1,$2,$3,$4,$5,$6)",
+        )
+        .bind(owner)
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .bind(sequence)
+        .bind(idempotency_key)
+        .bind(&message.id)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query(
+            "UPDATE wedding_photo_wall_event_streams SET current_revision=current_revision+1,next_sequence=next_sequence+1,updated_at=NOW() WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3",
+        )
+        .bind(owner)
+        .bind(wedding_plan_id)
+        .bind(response_workspace_id)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
     /// Returns the durable lifecycle state for a known reservation. Callers use
     /// this to complete the narrow crash window after AFP persistence but
     /// before quota finalisation.
@@ -368,6 +592,206 @@ impl Db {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{db::UserRecord, message::AFPMessage};
+    use chrono::Utc;
+    use serde_json::json;
+    use ulid::Ulid;
+
+    fn test_database_url() -> Option<String> {
+        std::env::var("TEST_DATABASE_URL")
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+            .inspect(|value| {
+                assert!(
+                    value.contains("@127.0.0.1:") && value.ends_with("/omnyid_test"),
+                    "Photo Wall database tests require disposable local omnyid_test"
+                );
+            })
+    }
+
+    async fn test_owner(db: &Db) -> String {
+        let owner = Ulid::new().to_string();
+        db.create_user(&UserRecord {
+            id: owner.clone(),
+            email: format!("photo-wall-{owner}@omnyid.test"),
+            password_hash: Some("test".into()),
+            auth_provider: "password".into(),
+            google_sub: None,
+            display_name: "Photo Wall test".into(),
+            created_at: Utc::now().to_rfc3339(),
+        })
+        .await
+        .expect("create test owner");
+        owner
+    }
+
+    fn event_message(
+        owner: &str,
+        plan: &str,
+        workspace: &str,
+        sequence: u64,
+        idempotency_key: &str,
+    ) -> (ProtoMessage, Value) {
+        let content = json!({
+            "sequence": sequence,
+            "command": {"idempotency_key": idempotency_key},
+            "scope": {
+                "owner_user_id": owner,
+                "wedding_plan_id": plan,
+                "response_workspace_id": workspace
+            }
+        });
+        let message = AFPMessage {
+            protocol: "afp-v1".into(),
+            id: Ulid::new().to_string(),
+            thread_id: Ulid::new().to_string(),
+            parent_id: None,
+            from: "wedding_photo_wall".into(),
+            to: vec![owner.into()],
+            timestamp: Utc::now().to_rfc3339(),
+            r#type: "wedding_photo_wall".into(),
+            kind: Some("wedding_photo_wall_event".into()),
+            supertags: vec!["wedding_photo_wall".into()],
+            subtype: Some("wedding_photo_wall:v1".into()),
+            content: content.clone(),
+            metadata: Some(json!({
+                "store": true,
+                "owner_user_id": owner,
+                "weddingPlanId": plan,
+                "responseWorkspaceId": workspace
+            })),
+            signature: String::new(),
+            encryption: Some(json!({})),
+            views: vec![],
+            references: vec![],
+            typed_refs: vec![],
+            attachments: vec![],
+            store_in_relational: true,
+            prev_hash: None,
+        };
+        (crate::server::app_to_proto(message), content)
+    }
+
+    #[tokio::test]
+    async fn database_event_stream_loads_more_than_two_hundred_events_per_exact_scope() {
+        let Some(database_url) = test_database_url() else {
+            eprintln!("SKIP: TEST_DATABASE_URL required for Photo Wall database proof");
+            return;
+        };
+        let db = Db::new(&database_url).await.expect("database");
+        let owner = test_owner(&db).await;
+        let plan_a = format!("plan-a-{}", Ulid::new());
+        let plan_b = format!("plan-b-{}", Ulid::new());
+        let workspace = format!("workspace-{}", Ulid::new());
+        for sequence in 1..=201_u64 {
+            let key = format!("event-a-{sequence:03}-{}", Ulid::new());
+            let (message, content) = event_message(&owner, &plan_a, &workspace, sequence, &key);
+            assert!(
+                db.append_wedding_photo_wall_event(
+                    &owner,
+                    &plan_a,
+                    &workspace,
+                    sequence - 1,
+                    sequence,
+                    &key,
+                    &message,
+                    content,
+                )
+                .await
+                .expect("append plan A event")
+            );
+        }
+        let plan_b_key = format!("event-b-{}", Ulid::new());
+        let (message, content) = event_message(&owner, &plan_b, &workspace, 1, &plan_b_key);
+        assert!(
+            db.append_wedding_photo_wall_event(
+                &owner,
+                &plan_b,
+                &workspace,
+                0,
+                1,
+                &plan_b_key,
+                &message,
+                content,
+            )
+            .await
+            .expect("append plan B event")
+        );
+
+        let plan_a_events = db
+            .list_wedding_photo_wall_events(&owner, &plan_a, &workspace)
+            .await
+            .expect("load plan A events");
+        let plan_b_events = db
+            .list_wedding_photo_wall_events(&owner, &plan_b, &workspace)
+            .await
+            .expect("load plan B events");
+        assert_eq!(plan_a_events.len(), 201);
+        assert_eq!(plan_b_events.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn database_event_stream_allows_only_one_concurrent_sequence() {
+        let Some(database_url) = test_database_url() else {
+            eprintln!("SKIP: TEST_DATABASE_URL required for Photo Wall database proof");
+            return;
+        };
+        let db = Db::new(&database_url).await.expect("database");
+        let owner = test_owner(&db).await;
+        let plan = format!("plan-{}", Ulid::new());
+        let workspace = format!("workspace-{}", Ulid::new());
+        let first_key = format!("first-{}", Ulid::new());
+        let second_key = format!("second-{}", Ulid::new());
+        let (first_message, first_content) =
+            event_message(&owner, &plan, &workspace, 1, &first_key);
+        let (second_message, second_content) =
+            event_message(&owner, &plan, &workspace, 1, &second_key);
+        let first = db.append_wedding_photo_wall_event(
+            &owner,
+            &plan,
+            &workspace,
+            0,
+            1,
+            &first_key,
+            &first_message,
+            first_content,
+        );
+        let second = db.append_wedding_photo_wall_event(
+            &owner,
+            &plan,
+            &workspace,
+            0,
+            1,
+            &second_key,
+            &second_message,
+            second_content,
+        );
+        let (first, second) = tokio::join!(first, second);
+        assert_eq!(
+            [
+                first.as_ref().is_ok_and(|inserted| *inserted),
+                second.as_ref().is_ok_and(|inserted| *inserted)
+            ]
+            .into_iter()
+            .filter(|inserted| *inserted)
+            .count(),
+            1
+        );
+        assert!(matches!(
+            (&first, &second),
+            (Ok(true), Err(PhotoWallEventAppendError::Conflict))
+                | (Err(PhotoWallEventAppendError::Conflict), Ok(true))
+        ));
+        assert_eq!(
+            db.list_wedding_photo_wall_events(&owner, &plan, &workspace)
+                .await
+                .expect("load stream")
+                .len(),
+            1
+        );
+    }
+
     #[test]
     fn reservations_require_real_entitlement_and_bounded_operation() {
         let request = PhotoWallReservationRequest {

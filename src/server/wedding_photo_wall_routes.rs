@@ -15,8 +15,8 @@ use ulid::Ulid;
 
 use crate::{
     db::{
-        PREVIEW_WALL_BYTES as DB_PREVIEW_WALL_BYTES, PhotoWallReservationError,
-        PhotoWallReservationRequest, UPGRADED_WALL_BYTES,
+        PREVIEW_WALL_BYTES as DB_PREVIEW_WALL_BYTES, PhotoWallEventAppendError,
+        PhotoWallReservationError, PhotoWallReservationRequest, UPGRADED_WALL_BYTES,
     },
     message::AFPMessage,
     server::wedding_photo_wall_features::{
@@ -30,8 +30,7 @@ use crate::{
 
 use super::{
     AppState, auth::authenticated_user, billing::storage_policy_for_account,
-    file_upload_routes::build_download_url, proto_to_app, status_to_http,
-    store_private_app_message, wedding_scope::resolve_wedding_scope,
+    file_upload_routes::build_download_url, proto_to_app, wedding_scope::resolve_wedding_scope,
 };
 
 const WALL_TAG: &str = "wedding_photo_wall";
@@ -79,6 +78,22 @@ fn reservation_error(error: PhotoWallReservationError) -> (StatusCode, String) {
         PhotoWallReservationError::Sql(_) => (
             StatusCode::SERVICE_UNAVAILABLE,
             "Photo Wall capacity is unavailable right now. Please retry.".into(),
+        ),
+    }
+}
+
+fn event_append_error(error: PhotoWallEventAppendError) -> (StatusCode, String) {
+    match error {
+        PhotoWallEventAppendError::Conflict => (
+            StatusCode::CONFLICT,
+            "This Photo Wall changed. Refresh and try again.".into(),
+        ),
+        PhotoWallEventAppendError::InvalidRequest => {
+            (StatusCode::BAD_REQUEST, "Invalid Photo Wall update.".into())
+        }
+        PhotoWallEventAppendError::Sql(_) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Photo Wall is unavailable right now. Please retry.".into(),
         ),
     }
 }
@@ -341,15 +356,12 @@ async fn scoped_events(
         .ensure_user_private_schema(&scope.owner_user_id)
         .await
         .map_err(database_error)?;
-    let messages = state
+    state
         .db
-        .list_private_messages_by_supertags(
+        .list_wedding_photo_wall_events(
             &scope.owner_user_id,
-            &[WALL_TAG.into()],
-            None,
-            true,
-            200,
-            0,
+            &scope.wedding_plan_id,
+            &scope.response_workspace_id,
         )
         .await
         .map_err(database_error)?;
@@ -690,6 +702,12 @@ async fn append_event(
         None
     };
     let now = chrono::Utc::now().to_rfc3339();
+    let content = serde_json::to_value(&event).map_err(|_| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Photo Wall could not be saved.".into(),
+        )
+    })?;
     let message = AFPMessage {
         protocol: "afp-v1".into(),
         id: event.event_id.clone(),
@@ -702,12 +720,7 @@ async fn append_event(
         kind: Some("wedding_photo_wall_event".into()),
         supertags: vec![WALL_TAG.into()],
         subtype: Some("wedding_photo_wall:v1".into()),
-        content: serde_json::to_value(&event).map_err(|_| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Photo Wall could not be saved.".into(),
-            )
-        })?,
+        content: content.clone(),
         metadata: Some(
             json!({"store":true,"owner_user_id":scope.owner_user_id,"weddingPlanId":scope.wedding_plan_id,"responseWorkspaceId":scope.response_workspace_id,"schema_version":PHOTO_WALL_SCHEMA_VERSION}),
         ),
@@ -720,15 +733,63 @@ async fn append_event(
         store_in_relational: true,
         prev_hash: None,
     };
-    store_private_app_message(
-        &state.db,
-        &state.metrics,
-        &state.relay_tx,
-        &scope.owner_user_id,
-        message,
-    )
-    .await
-    .map_err(status_to_http)?;
+    let proto = super::app_to_proto(message);
+    if !super::validate_proto_message(&proto) {
+        return Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Photo Wall could not be saved.".into(),
+        ));
+    }
+    let inserted = state
+        .db
+        .append_wedding_photo_wall_event(
+            &scope.owner_user_id,
+            &scope.wedding_plan_id,
+            &scope.response_workspace_id,
+            event.command.expected_revision,
+            event.sequence,
+            &event.command.idempotency_key,
+            &proto,
+            content,
+        )
+        .await
+        .map_err(event_append_error)?;
+    if !inserted {
+        let replayed_events = scoped_events(&state, &scope).await?;
+        let replayed_event = replayed_events
+            .iter()
+            .find(|item| item.command.idempotency_key == event.command.idempotency_key)
+            .ok_or((
+                StatusCode::SERVICE_UNAVAILABLE,
+                "Photo Wall is unavailable right now. Please retry.".into(),
+            ))?;
+        finalise_replayed_wall_operation(&state, &scope, replayed_event, &replayed_events).await?;
+        let wall = response(
+            &state,
+            &scope,
+            &replayed_events,
+            allowance,
+            zoom_available,
+            features,
+        )
+        .await?;
+        state.metrics.inc_wedding_photo_wall_mutations();
+        state.metrics.observe_wedding_photo_wall_request_latency_ms(
+            u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+        );
+        return Ok(Json(wall));
+    }
+    state.metrics.inc_messages_stored();
+    let _ = state.relay_tx.send(
+        json!({
+            "event":"message_stored",
+            "message_id":proto.id,
+            "thread_id":proto.thread_id,
+            "type":proto.r#type,
+            "owner_user_id":scope.owner_user_id,
+        })
+        .to_string(),
+    );
     finalise_replayed_wall_operation(&state, &scope, &event, &check).await?;
     let wall = response(&state, &scope, &check, allowance, zoom_available, features).await?;
     state.metrics.inc_wedding_photo_wall_mutations();

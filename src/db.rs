@@ -47,8 +47,8 @@ pub use wedding_blog_publications::WeddingBlogPublicationRecord; mod wedding_quo
 mod wedding_onboarding_state;
 mod wedding_photo_wall;
 pub use wedding_photo_wall::{
-    PhotoWallReservation, PhotoWallReservationError, PhotoWallReservationRequest, PhotoWallUsage,
-    PREVIEW_WALL_BYTES, UPGRADED_WALL_BYTES,
+    PhotoWallEventAppendError, PhotoWallReservation, PhotoWallReservationError,
+    PhotoWallReservationRequest, PhotoWallUsage, PREVIEW_WALL_BYTES, UPGRADED_WALL_BYTES,
 };
 mod wedding_runsheet_projection;
 pub use wedding_runsheet_projection::{
