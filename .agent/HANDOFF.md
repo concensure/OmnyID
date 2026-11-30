@@ -14222,3 +14222,10 @@ The Photo Wall is **not live**. The remote private flags are configured for the
 later candidate and public sharing is explicitly `false`, but the prior server image
 does not implement the Wall. Next: build the exact SHA for `linux/arm64`, label and
 transfer it, then retry the no-remote-build release and post-deploy proof.
+
+The Docker Desktop BuildKit worker lists `linux/arm64`, but its ARM64 execution
+emulator is not installed/enabled: a local exact-SHA build fails immediately with
+`exec /bin/sh: exec format error`. The disposable Postgres container used for the
+Linux/WSL test proof (`omnyid-wed425-dbtest`, port 55432) was removed after its two
+passing tests. Provision an actual ARM64 builder or enable binfmt/QEMU emulation
+before retrying; do not upload another AMD64 candidate to Oracle.
