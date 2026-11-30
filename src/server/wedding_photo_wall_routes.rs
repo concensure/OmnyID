@@ -112,6 +112,13 @@ fn removal_settlement_id(owner: &str, operation: &str) -> String {
     )
 }
 
+/// AFP transport threads are ULID-addressed. The Wedding scope remains in the
+/// event content and metadata; a human-readable plan ID is not a valid AFP
+/// thread ID and must never be used here.
+fn event_thread_id() -> String {
+    Ulid::new().to_string()
+}
+
 fn replacement_settlement_id(owner: &str, operation: &str) -> String {
     format!(
         "pw-replace-{}",
@@ -711,7 +718,7 @@ async fn append_event(
     let message = AFPMessage {
         protocol: "afp-v1".into(),
         id: event.event_id.clone(),
-        thread_id: format!("wedding-photo-wall:{}", scope.wedding_plan_id),
+        thread_id: event_thread_id(),
         parent_id: None,
         from: "wedding_photo_wall".into(),
         to: vec![scope.owner_user_id.clone()],
@@ -813,6 +820,11 @@ mod tests {
             upload_purpose(QualityAuthority::Zoom),
             "wedding_photo_wall_zoom"
         );
+    }
+
+    #[test]
+    fn photo_wall_event_transport_thread_is_a_ulid() {
+        assert!(super::super::is_valid_ulid(&event_thread_id()));
     }
 
     #[test]
