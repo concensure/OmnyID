@@ -14257,3 +14257,35 @@ volume / providing an external ARM64 builder. Do not delete those historical
 rollback artifacts without approval. The live homeserver remains the prior ARM64
 image `sha256:c1a7e32976c156d9749e8d74d99e2baa85de0aa6f739310c3ac25b31d7680639`;
 the private Photo Wall is not live and public sharing remains explicitly false.
+
+## WED-425 private Wall Oracle release (2026-11-30)
+
+The user completed an independently verified Oracle cleanup/backup operation,
+increasing free space from roughly 1.4 GiB to 24 GiB. From the clean detached
+release worktree at exact SHA `9ec50659cbe7cce5276c2d30f21de8847048a2ca`, native
+ARM64 Docker candidates were built only under
+`/home/ubuntu/omnyid-candidates/wed425-9ec50659/`, never from the live source tree:
+
+- homeserver: `sha256:f5a42be73d9e9def8760b5f279798a03f4741ebce4c2d1e228c7994183da66b5`
+- UI: `sha256:a6f7e8df028e2c2c76ec5c3a4eb94ecdf204e06c13eee7b5f1c83b4ba83e713a`
+
+Both report architecture `arm64` and carry the full revision label. Before the
+no-build Compose swap, the current Caddyfile, environment file and image inspect
+records were copied to
+`/home/ubuntu/omnyid-candidates/wed425-9ec50659/rollback/predeploy-arm64-20261130T123151Z`,
+and the prior images were tagged `rollback-wed425-predeploy-arm64`.
+
+After deployment, Caddy validates (its existing formatting warning remains),
+`https://omnyid.com/wedding/` and `https://omnyid.com/workspace/` return HTTP 200,
+and both 0182 tables exist in Postgres: `wedding_photo_wall_event_streams` and
+`wedding_photo_wall_event_receipts`. The live homeserver exposes only the four
+private Wall controls (Wall, zoom, conversion and link import), all true; the
+public-sharing setting is absent from its environment and sharing remains
+hard-disabled. The private Photo Wall is live.
+
+The homeserver continues to emit the pre-existing once-per-second slow
+knowledge-card `messages` lookup and a permanent Gmail OAuth-token warning. Neither
+was changed in this release. The remaining WED-425 task is production seed media:
+the user must identify an authorised target account and Wedding plan/workspace (or
+authorise creation of a dedicated non-customer demo plan) before 100 royalty-free
+photos can be imported. Do not seed arbitrary customer data.
