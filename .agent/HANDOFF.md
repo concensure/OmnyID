@@ -14200,3 +14200,25 @@ an environment value cannot make it reach the server even before the code's sepa
 Stage-B hard-disable. `docker compose config --no-interpolate --no-consistency`
 validates the standard and minimal contracts. No Oracle action has occurred; staging
 must set only the private Wall controls during its candidate rehearsal.
+
+## WED-425 Oracle candidate attempt rolled back (2026-11-30)
+
+The clean runtime bundle and its `SOURCE_COMMIT` reached Oracle at
+`9ec50659cbe7cce5276c2d30f21de8847048a2ca`; the production preflight passed
+(95% root/`/var` use) and the local WSL disposable-Postgres database proof passed
+both new tests. Before change, rollback copies of Caddy, `.env.oracle`, prior image
+identity and checksums were stored under
+`/home/ubuntu/omnyid-candidates/wed425-9ec50659/rollback/predeploy-20261130T071440Z`.
+
+The first image transfer used locally built `linux/amd64` homeserver/UI images.
+Oracle is `linux/arm64`, so Compose reported the platform mismatch and the UI did
+not complete. The homeserver/UI/Caddy were immediately recreated from
+`omnyid-homeserver:rollback-wed414-fbd6d348` and the prior UI image
+`cad56ad73763`; the rollback smoke confirms `https://omnyid.com/wedding/` responds,
+Caddy validates, all core containers are running, and the homeserver image is back
+at `sha256:c1a7e32976c156d9749e8d74d99e2baa85de0aa6f739310c3ac25b31d7680639`.
+
+The Photo Wall is **not live**. The remote private flags are configured for the
+later candidate and public sharing is explicitly `false`, but the prior server image
+does not implement the Wall. Next: build the exact SHA for `linux/arm64`, label and
+transfer it, then retry the no-remote-build release and post-deploy proof.
