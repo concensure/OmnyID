@@ -157,7 +157,11 @@ async fn usage_locked(
     owner: &str,
     wall: &str,
 ) -> Result<PhotoWallUsage, sqlx::Error> {
-    let row = sqlx::query("SELECT photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2 FOR UPDATE")
+    // `photo_count` is deliberately an INTEGER in the operational schema
+    // (there can never be more than 100 previews), while the capacity maths
+    // uses i64. Cast at the database boundary so Row::get never panics in a
+    // request task when Postgres returns INT4.
+    let row = sqlx::query("SELECT photo_count::BIGINT AS photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2 FOR UPDATE")
         .bind(owner).bind(wall).fetch_one(&mut **tx).await?;
     let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active'")
         .bind(owner).bind(wall).fetch_one(&mut **tx).await?;
@@ -413,7 +417,7 @@ impl Db {
         if !valid_id(owner, 1) || !valid_id(wall, 1) {
             return Err(PhotoWallReservationError::InvalidRequest);
         }
-        let row = sqlx::query("SELECT photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2").bind(owner).bind(wall).fetch_optional(&self.pool).await?;
+        let row = sqlx::query("SELECT photo_count::BIGINT AS photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2").bind(owner).bind(wall).fetch_optional(&self.pool).await?;
         let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active'").bind(owner).bind(wall).fetch_one(&self.pool).await?;
         Ok(PhotoWallUsage {
             photo_count: row.as_ref().map(|r| r.get("photo_count")).unwrap_or(0),
@@ -790,6 +794,48 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[tokio::test]
+    async fn database_photo_wall_usage_decodes_int4_photo_count_for_reads_and_reservations() {
+        let Some(database_url) = test_database_url() else {
+            eprintln!("SKIP: TEST_DATABASE_URL required for Photo Wall database proof");
+            return;
+        };
+        let db = Db::new(&database_url).await.expect("database");
+        let owner = test_owner(&db).await;
+        let wall = format!("wall-{}", Ulid::new());
+        sqlx::query(
+            "INSERT INTO wedding_photo_wall_usage (owner_user_id,wall_id,photo_count,charged_bytes) VALUES ($1,$2,7,1234)",
+        )
+        .bind(&owner)
+        .bind(&wall)
+        .execute(&db.pool)
+        .await
+        .expect("insert INT4 usage row");
+
+        let usage = db
+            .wedding_photo_wall_usage(&owner, &wall)
+            .await
+            .expect("read INT4 photo count");
+        assert_eq!(usage.photo_count, 7);
+        assert_eq!(usage.charged_bytes, 1234);
+
+        let reservation = db
+            .reserve_wedding_photo_wall_capacity(&PhotoWallReservationRequest {
+                reservation_id: format!("reservation-{}", Ulid::new()),
+                owner_user_id: owner,
+                wall_id: wall,
+                operation_id: format!("operation-{}", Ulid::new()),
+                requested_bytes: 1,
+                requested_slots: 1,
+                wall_allowance_bytes: PREVIEW_WALL_BYTES,
+                account_quota_bytes: PREVIEW_WALL_BYTES,
+                ttl_seconds: 300,
+            })
+            .await
+            .expect("reserve against INT4 photo count");
+        assert_eq!(reservation.remaining_slots, MAX_WALL_PHOTOS - 8);
     }
 
     #[test]
