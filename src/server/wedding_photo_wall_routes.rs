@@ -161,7 +161,7 @@ async fn remove_retired_rendition_attachment(
             "The retired rendition could not be removed from private storage. Please retry.".into(),
         )
     })?;
-    state
+    let messages = state
         .db
         .delete_private_attachment_by_id(&scope.owner_user_id, &attachment.id)
         .await
