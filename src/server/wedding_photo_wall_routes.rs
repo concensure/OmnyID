@@ -161,7 +161,7 @@ async fn remove_retired_rendition_attachment(
             "The retired rendition could not be removed from private storage. Please retry.".into(),
         )
     })?;
-    let messages = state
+    state
         .db
         .delete_private_attachment_by_id(&scope.owner_user_id, &attachment.id)
         .await
@@ -356,7 +356,7 @@ async fn scoped_events(
         .ensure_user_private_schema(&scope.owner_user_id)
         .await
         .map_err(database_error)?;
-    state
+    let messages = state
         .db
         .list_wedding_photo_wall_events(
             &scope.owner_user_id,
