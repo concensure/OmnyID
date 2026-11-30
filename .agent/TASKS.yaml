@@ -6117,6 +6117,9 @@ tasks:
       - postgres/migrations/0180_wedding_photo_wall_removal_settlements.sql
       - postgres/migrations/0181_wedding_photo_wall_replacement_settlements.sql
       - postgres/migrations/0182_wedding_photo_wall_event_streams.sql
+      - docker-compose.oracle.yml
+      - docker-compose.oracle.minimal.yml
+      - docker-compose.oracle.staging.yml
       - solid-ui/src/components/WeddingPhotoWall*.tsx
       - solid-ui/src/lib/weddingPhotoWall*.ts
       - Documents/verification/WED-425-PW09-stage-b-security-review.md
@@ -6196,6 +6199,7 @@ tasks:
       - PW-10 reservation-recovery checkpoint runs a 60-second server-lifecycle reconciler to mark elapsed active Photo Wall rows expired; finalisation remains available before that durable transition for a narrowly delayed AFP retry while capacity still counts the active row, preventing late-commit oversubscription; a clean retry at 0044e7fac3d2b44438a093ead2abdba7dddb4d96 passes cargo check --lib, while focused Rust test-binary execution remains separately unverified after intermittent local rustc STATUS_ACCESS_VIOLATION failures
       - PW-09 Stage-B review-preparation checkpoint adds a pending independent cryptography/security review record covering audited primitives, key hierarchy, fragment delivery, recipient-route CSP/cache isolation, scope/revocation/expiry semantics, ciphertext-at-rest evidence and required adversarial tests; it makes no protocol decision, no sharing code, no flag change and no Oracle action
       - PW-10 private-wall integrity repair addresses review findings F1/F2 while Stage-B remains disabled: exact plan/workspace database filtering replaces the capped newest-200 candidate query, and an operational per-stream revision/sequence row plus unique receipts serialises AFP event appends so competing stale writers receive a conflict rather than duplicate a sequence. The migration holds no event payload; AFP remains canonical. The over-200 and concurrent-writer disposable-Postgres tests are added, but cannot execute locally because TEST_DATABASE_URL/local Postgres are absent and the Windows rustc test harness terminates with STATUS_ACCESS_VIOLATION; cargo check --lib passes.
+      - private-Wall release configuration forwards only the four private Photo Wall gates through standard, minimal-production and staging Compose homeservers, false by default; the public-sharing gate is intentionally absent from all three container contracts
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete

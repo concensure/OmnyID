@@ -209,6 +209,12 @@ services:
       OMNYID_WEDDING_RSVP_REMINDER_SEND_ENABLED: ${OMNYID_WEDDING_RSVP_REMINDER_SEND_ENABLED:-false}
       OMNYID_WEDDING_RSVP_TEST_SEND_ENABLED: ${OMNYID_WEDDING_RSVP_TEST_SEND_ENABLED:-false}
       OMNYID_WEDDING_RUNSHEET_SHARING_ENABLED: ${OMNYID_WEDDING_RUNSHEET_SHARING_ENABLED:-false}
+      # Private Photo Wall capabilities are explicit, false-default release gates.
+      # Stage-B public sharing is intentionally not forwarded to the container.
+      OMNYID_WEDDING_PHOTO_WALL_ENABLED: ${OMNYID_WEDDING_PHOTO_WALL_ENABLED:-false}
+      OMNYID_WEDDING_PHOTO_WALL_ZOOM_ENABLED: ${OMNYID_WEDDING_PHOTO_WALL_ZOOM_ENABLED:-false}
+      OMNYID_WEDDING_PHOTO_WALL_CONVERSION_ENABLED: ${OMNYID_WEDDING_PHOTO_WALL_CONVERSION_ENABLED:-false}
+      OMNYID_WEDDING_PHOTO_WALL_LINK_IMPORT_ENABLED: ${OMNYID_WEDDING_PHOTO_WALL_LINK_IMPORT_ENABLED:-false}
       # Category proposal publication remains false-default and account-scoped.
       # These values must reach the homeserver; defining them only in
       # .env.oracle does not make Compose forward them automatically.

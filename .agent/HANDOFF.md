@@ -14190,3 +14190,13 @@ set, so no disposable Postgres execution result is claimed. Public sharing remai
 hard-disabled; no Oracle migration, feature flag, deployment or seed media action
 has occurred. Before release, execute these tests against local disposable
 `omnyid_test` or Linux CI and apply/verify migration 0182 in a staged candidate.
+
+## WED-425 private Wall rollout configuration (2026-11-30)
+
+The Oracle standard, minimal-production and staging Compose contracts now forward
+only `OMNYID_WEDDING_PHOTO_WALL_ENABLED`, zoom, conversion and link-import controls,
+each false by default. The public-sharing control is deliberately not forwarded, so
+an environment value cannot make it reach the server even before the code's separate
+Stage-B hard-disable. `docker compose config --no-interpolate --no-consistency`
+validates the standard and minimal contracts. No Oracle action has occurred; staging
+must set only the private Wall controls during its candidate rehearsal.
