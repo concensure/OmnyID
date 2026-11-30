@@ -106,7 +106,7 @@ cd '__ORACLE_DIR__'
 set -a
 . ./.env.oracle
 set +a
-docker compose -f docker-compose.oracle.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v demo_email='__DEMO_EMAIL__' -c "UPDATE users SET email_verified=TRUE WHERE email=:'demo_email' AND auth_provider='password';"
+docker compose -f docker-compose.oracle.yml exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE users SET email_verified=TRUE WHERE email='\''__DEMO_EMAIL__'\'' AND auth_provider='\''password'\'';"'
 '@
     $remote = $remote.Replace('__ORACLE_DIR__', $ORACLE_DIR).Replace('__DEMO_EMAIL__', $Email)
     $result = & ssh -i $ORACLE_KEY -o BatchMode=yes "$ORACLE_USER@$ORACLE_HOST" $remote 2>&1
