@@ -120,10 +120,19 @@ function Get-OpenverseAssets {
     param([int]$Needed, [string]$Directory)
 
     [System.IO.Directory]::CreateDirectory($Directory) | Out-Null
-    $catalog = Invoke-RestMethod -Uri "https://api.openverse.org/v1/images/?q=wedding&license=cc0,pdm&page_size=$Needed" -Headers @{ 'User-Agent' = 'OmnyID-Wedding-Demo-Seed/1.0 (operations)' }
-    $candidates = @($catalog.results | Where-Object {
-        $_.license -in @('cc0', 'pdm') -and -not [string]::IsNullOrWhiteSpace($_.thumbnail)
-    } | Select-Object -First $Needed)
+    $page = 1
+    $candidates = [System.Collections.Generic.List[object]]::new()
+    while ($candidates.Count -lt $Needed) {
+        $catalog = Invoke-RestMethod -Uri "https://api.openverse.org/v1/images/?q=wedding&license=cc0,pdm&page_size=20&page=$page" -Headers @{ 'User-Agent' = 'OmnyID-Wedding-Demo-Seed/1.0 (operations)' }
+        foreach ($candidate in @($catalog.results | Where-Object {
+            $_.license -in @('cc0', 'pdm') -and -not [string]::IsNullOrWhiteSpace($_.thumbnail)
+        })) {
+            if ($candidates.Count -ge $Needed) { break }
+            $candidates.Add($candidate)
+        }
+        if (@($catalog.results).Count -eq 0 -or $page -ge [int]$catalog.page_count) { break }
+        $page++
+    }
     if ($candidates.Count -lt $Needed) {
         throw "Openverse returned only $($candidates.Count) CC0/public-domain wedding images; need $Needed. No production data was changed."
     }
