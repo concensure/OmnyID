@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^https://[^/]+/?$')]
-    [string]$ApiBase = 'https://omnyid.com',
+    [string]$ApiBase = 'https://api.omnyid.com',
 
     [ValidatePattern('^[^@\s]+@[^@\s]+\.[^@\s]+$')]
     [string]$DemoEmail = 'photo-wall-demo@omnyid.example',
@@ -74,7 +74,7 @@ function Invoke-Json {
         return Invoke-RestMethod -Method $Method -Uri $uri -Headers $headers
     }
     catch {
-        $detail = $_.ErrorDetails.Message
+        $detail = if ($_.ErrorDetails) { $_.ErrorDetails.Message } else { $null }
         if ([string]::IsNullOrWhiteSpace($detail)) { $detail = $_.Exception.Message }
         throw "$Method $Path failed: $detail"
     }
