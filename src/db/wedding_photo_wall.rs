@@ -157,10 +157,9 @@ async fn usage_locked(
     owner: &str,
     wall: &str,
 ) -> Result<PhotoWallUsage, sqlx::Error> {
-    // `photo_count` is deliberately an INTEGER in the operational schema
-    // (there can never be more than 100 previews), while the capacity maths
-    // uses i64. Cast at the database boundary so Row::get never panics in a
-    // request task when Postgres returns INT4.
+    // Operational counters use INTEGER where their domain is at most 100,
+    // while capacity maths uses i64. Cast every direct counter read at the
+    // database boundary so Row::get never panics in a request task on INT4.
     let row = sqlx::query("SELECT photo_count::BIGINT AS photo_count,charged_bytes FROM wedding_photo_wall_usage WHERE owner_user_id=$1 AND wall_id=$2 FOR UPDATE")
         .bind(owner).bind(wall).fetch_one(&mut **tx).await?;
     let reservations = sqlx::query("SELECT COALESCE(SUM(reserved_bytes),0)::BIGINT AS bytes,COALESCE(SUM(reserved_slots),0)::BIGINT AS slots FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND wall_id=$2 AND state='active'")
@@ -441,7 +440,7 @@ impl Db {
             .bind(&request.owner_user_id)
             .execute(&mut *tx)
             .await?;
-        if let Some(row) = sqlx::query("SELECT reservation_id,wall_id,reserved_bytes,reserved_slots,state FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND operation_id=$2 FOR UPDATE").bind(&request.owner_user_id).bind(&request.operation_id).fetch_optional(&mut *tx).await? {
+        if let Some(row) = sqlx::query("SELECT reservation_id,wall_id,reserved_bytes,reserved_slots::BIGINT AS reserved_slots,state FROM wedding_photo_wall_reservations WHERE owner_user_id=$1 AND operation_id=$2 FOR UPDATE").bind(&request.owner_user_id).bind(&request.operation_id).fetch_optional(&mut *tx).await? {
             if row.get::<String, _>("reservation_id") != request.reservation_id || row.get::<String, _>("wall_id") != request.wall_id || row.get::<String, _>("state") != "active" { return Err(PhotoWallReservationError::Conflict); }
             let usage = usage_locked(&mut tx, &request.owner_user_id, &request.wall_id).await?;
             let account = account_remaining(&mut tx, &request.owner_user_id, request.account_quota_bytes).await?;
@@ -486,7 +485,7 @@ impl Db {
             .bind(owner)
             .execute(&mut *tx)
             .await?;
-        let row = sqlx::query("SELECT wall_id,reserved_bytes,reserved_slots,state FROM wedding_photo_wall_reservations WHERE reservation_id=$1 AND owner_user_id=$2 FOR UPDATE").bind(reservation_id).bind(owner).fetch_optional(&mut *tx).await?.ok_or(PhotoWallReservationError::Conflict)?;
+        let row = sqlx::query("SELECT wall_id,reserved_bytes,reserved_slots::BIGINT AS reserved_slots,state FROM wedding_photo_wall_reservations WHERE reservation_id=$1 AND owner_user_id=$2 FOR UPDATE").bind(reservation_id).bind(owner).fetch_optional(&mut *tx).await?.ok_or(PhotoWallReservationError::Conflict)?;
         if row.get::<String, _>("state") == "committed" {
             tx.commit().await?;
             return Ok(());
@@ -821,21 +820,36 @@ mod tests {
         assert_eq!(usage.photo_count, 7);
         assert_eq!(usage.charged_bytes, 1234);
 
+        let request = PhotoWallReservationRequest {
+            reservation_id: format!("reservation-{}", Ulid::new()),
+            owner_user_id: owner.clone(),
+            wall_id: wall.clone(),
+            operation_id: format!("operation-{}", Ulid::new()),
+            requested_bytes: 1,
+            requested_slots: 1,
+            wall_allowance_bytes: PREVIEW_WALL_BYTES,
+            account_quota_bytes: PREVIEW_WALL_BYTES,
+            ttl_seconds: 300,
+        };
         let reservation = db
-            .reserve_wedding_photo_wall_capacity(&PhotoWallReservationRequest {
-                reservation_id: format!("reservation-{}", Ulid::new()),
-                owner_user_id: owner,
-                wall_id: wall,
-                operation_id: format!("operation-{}", Ulid::new()),
-                requested_bytes: 1,
-                requested_slots: 1,
-                wall_allowance_bytes: PREVIEW_WALL_BYTES,
-                account_quota_bytes: PREVIEW_WALL_BYTES,
-                ttl_seconds: 300,
-            })
+            .reserve_wedding_photo_wall_capacity(&request)
             .await
             .expect("reserve against INT4 photo count");
         assert_eq!(reservation.remaining_slots, MAX_WALL_PHOTOS - 8);
+        let replay = db
+            .reserve_wedding_photo_wall_capacity(&request)
+            .await
+            .expect("replay INT4 reservation slot count");
+        assert!(replay.replayed);
+        assert_eq!(replay.reserved_slots, 1);
+        db.commit_wedding_photo_wall_reservation(
+            &owner,
+            &reservation.reservation_id,
+            reservation.reserved_bytes,
+            reservation.reserved_slots,
+        )
+        .await
+        .expect("commit INT4 reservation slot count");
     }
 
     #[test]
