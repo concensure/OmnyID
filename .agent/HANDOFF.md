@@ -14167,3 +14167,26 @@ cross-grant, expiry and revocation verification. The record is explicitly pendin
 it neither approves a protocol nor enables sharing. The Stage-A unavailable-sharing
 control and hard-disabled public-sharing flag remain unchanged. No Oracle action,
 seed media, Caddy policy or storage change occurred.
+
+## WED-425 private Wall F1/F2 integrity repair (2026-11-30)
+
+Commits `ba08a75adc4cd8a7a3043bb3d2806b55661e535b`,
+`936b2aa9c536afad1c3ab9e591bded5f6efdd1d1` and corrective
+`148d0cc98586245890321494d639bd7d06885bda` address F1 and F2 from the pending
+Stage-B review without starting Stage B. The exact scoped AFP read no longer relies
+on a newest-200 candidate list. Migration 0182 adds content-free stream/replay
+receipts; route append now uses a single transaction with a locked stream revision
+and sequence, unique scope/idempotency/sequence receipts, and AFP message insertion.
+Only one simultaneous stale writer can commit; the other gets a conflict. Two
+disposable-Postgres tests cover a 201-event exact-scope stream and concurrent same-
+sequence writers.
+
+At this checkpoint `cargo check --lib` passes on exact SHA
+`148d0cc98586245890321494d639bd7d06885bda`, and rustfmt/Git whitespace checks
+pass. The focused test binary cannot run on this Windows host: rustc terminates with
+`0xc0000005` (`STATUS_ACCESS_VIOLATION`) even using a fresh non-incremental target;
+Docker Desktop is unavailable, TCP 5432 is closed, and `TEST_DATABASE_URL` is not
+set, so no disposable Postgres execution result is claimed. Public sharing remains
+hard-disabled; no Oracle migration, feature flag, deployment or seed media action
+has occurred. Before release, execute these tests against local disposable
+`omnyid_test` or Linux CI and apply/verify migration 0182 in a staged candidate.

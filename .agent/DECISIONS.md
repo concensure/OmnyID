@@ -5310,3 +5310,19 @@ only that durable state frees capacity or blocks finalisation. A retry in the sh
 interval before the reconciliation tick can still finish the AFP-persisted operation,
 while capacity continues to count the active row. This makes crash recovery durable
 and truthful without releasing any committed media or changing the account quota.
+
+## 2026-11-30 — Photo Wall event streams are database-serialised (WED-425 F1/F2)
+
+Photo Wall AFP events remain the canonical immutable record, but the database now
+holds content-free operational stream state for each owner, Wedding plan and response
+workspace. A locked row carries the accepted revision and next sequence, while a
+unique receipt binds both the idempotency key and AFP message ID. The event insert,
+receipt and stream advance commit in one transaction. Consequently, a retry returns
+its existing result and a competing stale writer receives a revision conflict rather
+than permanently creating a duplicate sequence.
+
+Reads query the tenant AFP message table by the exact persisted plan and workspace
+metadata before projection, ordered as the full stream. They no longer take a
+latest-first capped candidate page and filter it afterwards, so a wall remains
+loadable after more than 200 events. This is private-Wall integrity work only; it
+does not implement or enable sharing, change signed-media URLs, or start Stage B.
