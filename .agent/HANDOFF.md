@@ -14289,3 +14289,39 @@ was changed in this release. The remaining WED-425 task is production seed media
 the user must identify an authorised target account and Wedding plan/workspace (or
 authorise creation of a dedicated non-customer demo plan) before 100 royalty-free
 photos can be imported. Do not seed arbitrary customer data.
+
+## WED-425 dedicated private demo and counter-decode repair (2026-12-01)
+
+The user authorised a dedicated non-customer fixture, so
+`scripts/seed-wedding-photo-wall-demo.ps1` created only the reserved-domain Photo
+Wall demo account, its stable demo plan/workspace and one `All memories` chapter.
+It fetched public-domain/CC0 Openverse thumbnails, converted bounded WebP previews
+locally, retained the private source manifest outside Git, and imported 100 photos
+through the normal authenticated upload and Wall APIs. It does not write media or
+AFP rows through SQL.
+
+Two production seed attempts exposed `INTEGER`/Rust-`i64` decode panics in the
+private reservation code before a photo could be committed. Commits `fcf100e8` and
+`46a64e9e` cast the bounded `photo_count` and `reserved_slots` reads at the database
+boundary; the database regression now exercises direct usage, reservation replay
+and finalisation. `cargo check --lib`, rustfmt and Git whitespace checks passed.
+The focused Rust test binary remains unexecuted on this Windows host because rustc
+test codegen exits with `0xc0000005` (`STATUS_ACCESS_VIOLATION`).
+
+Oracle now runs the ARM64 homeserver built from exact source SHA
+`46a64e9ee6572a98f0b6c5c3e96e6475f346b5c1` (image digest
+`sha256:b446523d40f95cf09996b54651574c9a749b5783cbd008ff81cfe2e1d0739924`), promoted
+without a remote build from
+`/home/ubuntu/omnyid-candidates/wed425-46a64e9e-r4`. The pre-swap rollback snapshot
+is `/home/ubuntu/omnyid-candidates/wed425-46a64e9e-r4/rollback/predeploy-20261130T215437Z`;
+the prior image remains tagged `rollback-wed425-reservation-count-20261130T215437Z`.
+
+Authenticated production proof reports 100 photos, one chapter, projection revision
+102, 73,560 active preview bytes and 100 signed private-media entries. The database
+stream independently reports `current_revision=102`, `next_sequence=103` and 102
+receipts. `sharing_available=false`, the runtime has no public-sharing environment
+variable, and its storage disclosure says encrypted sharing is unavailable. There
+were no Photo Wall decode/panic log entries after promotion. External `/wedding/`,
+`/workspace/` and `/docs/` return 200; protected `https://api.omnyid.com/healthz`
+returns 401, confirming the route remains protected and responsive. WED-425 is
+complete; public sharing/Stage B remains off and unstarted.

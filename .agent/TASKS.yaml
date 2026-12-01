@@ -6097,7 +6097,7 @@ tasks:
       - documentation validation passes: both new files are below 1000 lines, root/worktree content matches after newline normalization and git diff --check passes for the scoped changes
   - id: WED-425
     title: Build the account-scoped Wedding Photo Wall in dependency-ordered phases
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-425
     depends_on:
@@ -6209,6 +6209,7 @@ tasks:
       - Openverse limits anonymous search pages to 20 results, so the demo seeder follows numbered result pages while retaining only CC0/public-domain thumbnails. A 25-photo two-page `-PrepareOnly` run produced 20,052 bytes across CC0 and PDM sources; the earlier 100-photo attempt stopped before Oracle access when that source limit was first reported.
       - production demo seeding exposed a private-Wall transport defect before any Wall event or attachment persisted: the route used `wedding-photo-wall:<plan>` as its AFP thread ID, but AFP validation requires a ULID. The route now generates a ULID transport thread and has a focused regression assertion; `cargo check --lib` passes. The local focused test binary remains unexecuted because Windows rustc exits with the pre-existing `STATUS_ACCESS_VIOLATION` during lib-test code generation.
       - Oracle seed rehearsal at runtime SHA 8ba9cc39 then fcf100e8 exposed PostgreSQL `INTEGER` counter decodes as Rust `i64` in both usage and reservation reads (`photo_count`, then `reserved_slots`), each panicking the request task and producing a Caddy 502 before media persistence. Every direct `INTEGER` counter read now casts to `BIGINT`; the disposable-Postgres regression covers direct usage, reservation replay and finalisation. No Photo Wall event or attachment was committed by either failed request.
+      - final private-Wall release and non-customer demo proof: corrected ARM64 runtime SHA 46a64e9ee6572a98f0b6c5c3e96e6475f346b5c1 is live on Oracle. The dedicated reserved-domain demo plan/workspace holds one chapter and 100 bounded royalty-free source previews (73,560 active bytes); its exact-scope stream has revision 102, next sequence 103 and 102 receipts. Authenticated projection returns 100 signed private media entries and `sharing_available=false`; the runtime does not receive a public-sharing environment variable. `/wedding/`, `/workspace/` and `/docs/` return 200, while protected `/healthz` returns 401 as expected.
   - id: WED-426
     title: Remove the public Blog Ask Sprout control
     status: complete
