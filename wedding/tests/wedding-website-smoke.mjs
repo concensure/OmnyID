@@ -27,6 +27,10 @@ const privacyPreferences = readFileSync(resolve(root, 'assets', 'js', 'privacy-p
 const caddyfile = readFileSync(resolve(projectRoot, 'Caddyfile'), 'utf8');
 const expectedPages = [
   'blog.html',
+  'blog/wedding-guest-list-etiquette-australia.html',
+  'blog/wedding-rsvp-etiquette-australia.html',
+  'blog/wedding-day-etiquette-australia.html',
+  'engagement/index.html',
   'disclosures.html',
   'index.html',
   'pricing.html',
@@ -323,8 +327,16 @@ for (const file of pages) {
   for (const rawUrl of [...attrs(html, 'href'), ...attrs(html, 'src')]) {
     if (isExternal(rawUrl) || isWorkspaceAppLink(rawUrl) || isRuntimeBinderDownload(rawUrl)) continue;
     const hash = fragment(rawUrl);
-    const resolved = targetPath(file, rawUrl);
+    const target = targetPath(file, rawUrl);
+    // The server answers a trailing-slash URL with that folder's index page, which is also the
+    // canonical form; a folder link without the slash would redirect, so it still fails below.
+    const resolved = rawUrl.split('#')[0].split('?')[0].endsWith('/')
+      ? join(target, 'index.html')
+      : target;
     const display = `${name}: ${rawUrl}`;
+    if (/(^|\/)engagement\/index\.html/.test(rawUrl)) {
+      failures.push(`${display} must link the canonical engagement/ URL`);
+    }
 
     if (!existsSync(resolved)) {
       failures.push(`${display} points to missing local file ${relative(projectRoot, resolved)}`);

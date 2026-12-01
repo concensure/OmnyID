@@ -25,6 +25,9 @@ Get-ChildItem -LiteralPath (Join-Path $weddingRoot 'blog') -File -Filter '*.html
 
 Get-ChildItem -LiteralPath $weddingRoot -Directory |
     Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'index.html') } |
+    # Private surfaces such as the invitation renderer declare noindex and must not be listed.
+    Where-Object { -not (Select-String -LiteralPath (Join-Path $_.FullName 'index.html') `
+        -Pattern 'name="robots"[^>]*noindex' -Quiet) } |
     Sort-Object Name |
     ForEach-Object { $locations.Add("/wedding/$($_.Name)/") }
 

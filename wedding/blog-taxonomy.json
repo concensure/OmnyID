@@ -1,4 +1,7 @@
 {
+  "wedding-guest-list-etiquette-australia": {"stakeholders": ["couples", "families", "guests"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["etiquette anxiety", "clarity"]},
+  "wedding-rsvp-etiquette-australia": {"stakeholders": ["couples", "guests", "caterers"], "stage": "Details & invites", "locations": ["Australia"], "emotions": ["etiquette anxiety", "relief"]},
+  "wedding-day-etiquette-australia": {"stakeholders": ["couples", "guests", "wedding party", "coordinators"], "stage": "Final prep", "locations": ["Australia", "NSW"], "emotions": ["etiquette anxiety", "confidence"]},
   "diy-wedding-decor-projects-couples-can-do-themselves": { "stakeholders": ["couples", "venues", "florists"], "stage": "Details & invites", "locations": [], "emotions": ["creativity", "confidence"] },
   "ikea-wedding-hacks-decor-on-a-budget": { "stakeholders": ["couples", "venues", "stylists"], "stage": "Details & invites", "locations": ["Australia"], "emotions": ["creativity", "cost confidence"] },
   "australian-legal-checklist": { "stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["confidence", "peace of mind"] },
