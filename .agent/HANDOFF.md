@@ -100,6 +100,29 @@ e5a09886753279aa94c82eac5e583db28ba5b7b4d5fbc8b392cb6cdda90d1ded  wedding/index.
   `reconcile-wedding-seo.mjs` on five named files and edited cards and catalogue directly.
 - Owner-only after publish: resubmit the sitemap in Search Console and Bing, and recrawl in Ahrefs.
 
+### Oracle static-publish record (2026-12-02 Sydney time)
+
+Published exactly the frozen source SHA `473d166cf3d91504b74ad06ad7feee67fca088d9`,
+not the later ledger-only branch tip, by static hot-sync only. The clean detached release
+worktree was `C:/temp/wt/omnyid-wed427-release-473d166c`; all five specified smoke
+scripts passed there. The LF-byte archive SHA-256 was
+`18e4a0ed0b6b880e9c59bd8cbc5d5a85034840bd9cfbd9382c0f15465c02cb6a`, and all 18
+staged paths and then all 18 live paths passed the source manifest.
+
+The candidate is `/home/ubuntu/omnyid-candidates/wed427-473d166c`; its rollback
+contains the 15 pre-existing files. Caddy mounts production Wedding and Docs from
+`/home/ubuntu/omnyid/wedding` and `/home/ubuntu/omnyid/docs`; the staging stack
+does not mount those static directories, so there was no staging static publish.
+No image, database, compose or Caddy configuration changed.
+
+External smoke results: `/wedding/`, `/docs/`, `/workspace/`, the three new posts
+and `/wedding/engagement/` returned 200; protected `/healthz` returned 401.
+The normal public blog renders all 15 Etiquette-filter cards and the three new cards,
+the normal sitemap reports 102 URLs, and llms.txt contains all new guide names.
+The normal stylesheet was already the new expected hash after Cloudflare reported its
+prior cache entry expired, so no purge was needed. The four documented sitemap pages
+without Wedding/Docs inlinks remain deliberately outside this frozen publish.
+
 ## WED-423 guest zero-state and mobile reflow (in progress, 2026-11-26)
 
 Development is on `agent/codex/WED-423` in `C:/temp/wt/omnyid-wed423`, based on

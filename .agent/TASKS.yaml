@@ -6230,7 +6230,7 @@ tasks:
       - `node wedding/tests/wedding-website-smoke.mjs` passes with an explicit blog regression check; no Oracle deployment was attempted
   - id: WED-427
     title: Publish three Australian wedding etiquette guides and fix link/SEO gaps
-    status: review
+    status: done
     owner: claude
     branch: agent/claude/WED-427
     depends_on:
@@ -6255,4 +6255,4 @@ tasks:
       - published to Oracle by static hot-sync of the frozen SHA with a rollback copy
     progress:
       - implementation frozen at 473d166cf3d91504b74ad06ad7feee67fca088d9; see the WED-427 handoff for checks and publish steps
-      - not deployed; the Oracle publish is the next action
+      - published to Oracle on 2026-12-02 Sydney time by static hot-sync from clean detached SHA 473d166cf3d91504b74ad06ad7feee67fca088d9. All 18 staged source hashes verify in the live tree, with the 15 replaced files retained at `/home/ubuntu/omnyid-candidates/wed427-473d166c/rollback`; normal public checks return the three guides, 15 Etiquette cards, canonical `/wedding/engagement/`, a 102-URL sitemap and updated llms.txt. No container, Caddy, database or application-image change was made.
