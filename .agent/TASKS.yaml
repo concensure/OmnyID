@@ -6228,3 +6228,31 @@ tasks:
     progress:
       - user-requested 2026-11-28; removed the blog-only wedding-agent asset so no Ask Sprout button or dialog can render there
       - `node wedding/tests/wedding-website-smoke.mjs` passes with an explicit blog regression check; no Oracle deployment was attempted
+  - id: WED-427
+    title: Publish three Australian wedding etiquette guides and fix link/SEO gaps
+    status: review
+    owner: claude
+    branch: agent/claude/WED-427
+    depends_on:
+      - WED-426
+    files:
+      - wedding/blog/
+      - wedding/blog.html
+      - wedding/blog-taxonomy.json
+      - wedding/index.html
+      - wedding/assets/css/style.css
+      - wedding/tests/
+      - docs/sitemap.xml
+      - docs/llms.txt
+      - scripts/generate-public-sitemap.ps1
+      - Documents/marketing/wedding planning/posts/blog/
+      - .agent/TASKS.yaml
+      - .agent/HANDOFF.md
+    acceptance:
+      - three Australian etiquette guides appear under the Blog Etiquette filter
+      - /wedding/engagement/ receives internal links at its canonical URL
+      - no missing internal link or fragment on public wedding pages
+      - published to Oracle by static hot-sync of the frozen SHA with a rollback copy
+    progress:
+      - implementation frozen at 473d166cf3d91504b74ad06ad7feee67fca088d9; see the WED-427 handoff for checks and publish steps
+      - not deployed; the Oracle publish is the next action

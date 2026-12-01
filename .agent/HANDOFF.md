@@ -1,4 +1,105 @@
 
+## WED-427 etiquette guides and link fixes - ready for Oracle static publish (Claude, 2026-12-02)
+
+**Not deployed.** The owner asks the next agent to make this live on Oracle.
+
+- Branch `agent/claude/WED-427`, worktree `C:/temp/wt/omnyid-wed427`.
+- **Deploy SHA `473d166cf3d91504b74ad06ad7feee67fca088d9`** (the branch tip is a later ledger-only commit).
+- Base: `edef1af9` (WED-425 ledger record) on top of `46a64e9e`. On 2026-12-01 live `wedding/`
+  HTML, CSS and JS matched `46a64e9e` apart from Cloudflare injections, server-rendered
+  `vendors.html` and the route-served invite assets. Live `sitemap.xml` and `llms.txt` matched it.
+
+### What changed
+
+- New posts under the Etiquette filter: `wedding-guest-list-etiquette-australia.html`,
+  `wedding-rsvp-etiquette-australia.html`, `wedding-day-etiquette-australia.html`, with blog
+  cards, taxonomy, catalogue rows, `llms.txt`, sitemap and inlinks from four older posts.
+- `/wedding/engagement/` had no inlink at its canonical URL (every link used
+  `engagement/index.html`). It is now linked canonically from the home footer, the proposal
+  checklist and the guest list post. The smoke test resolves trailing-slash links and rejects
+  `engagement/index.html`.
+- Dead or redirect-broken external links replaced in the DIY decor, celebrant fees (Wayback copy
+  of Oneflare, whose page now 404s) and deposit/cancellation posts.
+- The IKEA and DIY posts lacked the SEO block and sitemap entries; both added.
+- The sitemap generator now skips noindex folders (it would have listed `/wedding/invite/`).
+- `style.css`: article table, figure, key-figure, source and tag rules existed only in the old
+  WED-178 checkout and were never released; ported unchanged.
+
+### Checks run on this development worktree (no build, deploy or health status claimed)
+
+- The `public-metadata`, `security-csp`, `proposal-plan`, `blog-catalogue` and `wedding-website`
+  smoke scripts under `wedding/tests/` exit 0 at the deploy SHA.
+- Link crawl of 98 wedding pages (4,398 references): no missing local file or fragment; the 5
+  server-only routes answered 200. Of 97 external URLs, the replaced ones resolve and 12 did not
+  return 200 to the script: 9 Wikimedia 429 (all 9 files confirmed by the Commons API), Byron and
+  Waverley councils 403 to scripts (Byron loaded through another client), and Meshki 403 even for
+  a nonexistent path, so that one is **unverified**.
+- Headless Chromium: 79 articles show no page overflow at 1280px and 320px; the three new posts
+  have no broken images; the Etiquette filter shows 15 cards locally against 12 live.
+
+### Publish procedure (static hot-sync only)
+
+Do not run `deploy-oracle.ps1`, rebuild images, touch Caddy, compose or the database, or publish
+from the primary checkout. Follow AGENTS.md Build Provenance and Production Safety.
+
+1. `git -C C:/temp/wt/omnyid-wed427 worktree add --detach
+   C:/temp/wt/omnyid-wed427-release-473d166c 473d166cf3d91504b74ad06ad7feee67fca088d9`. Report toplevel, HEAD and status there and
+   rerun the five smoke scripts.
+2. Stop if a newer Wedding release exists (check `agent/codex/*` heads after `edef1af9`) or if
+   any of the 15 existing files below differs on the server from `46a64e9e` (compare with CRs
+   stripped against `git show 46a64e9e:<path>`). Rebase and refreeze instead of overwriting.
+3. Confirm the production Caddy mounts (`docker inspect`) are `/home/ubuntu/omnyid/wedding` and
+   `/home/ubuntu/omnyid/docs`, as in `docker-compose.oracle.minimal.yml`.
+4. Package LF bytes with `git -c core.autocrlf=false archive -o <tar> HEAD <the 18 paths below>`.
+   Upload to `/home/ubuntu/omnyid-candidates/wed427-473d166c/`, extract into `stage/` and run
+   `sha256sum -c` there against the manifest.
+5. Back up the 15 existing server files to that folder's `rollback/`, then copy only the 18
+   staged files into `/home/ubuntu/omnyid/` and rerun `sha256sum -c` on the server tree. Publish
+   to staging first if its static mount is current.
+6. Cloudflare caches `style.css` for 4 hours (`max-age=14400`). Purge that URL, or record that
+   the new styles are pending expiry and check the origin with a cache-busting query.
+7. Smoke: `/wedding/`, `/docs/` and `/workspace/` return 200; `https://api.omnyid.com/healthz`
+   returns 401 anonymously, as before. Then check the three new URLs, `/wedding/engagement/`,
+   `/wedding/blog.html` (Etiquette filter: 15 cards), `/sitemap.xml` (102 URLs) and `/llms.txt`.
+8. Rollback: restore the 15 backed-up files and remove the 3 new posts: `wedding-day-etiquette-australia.html`, `wedding-guest-list-etiquette-australia.html`, `wedding-rsvp-etiquette-australia.html`.
+9. Record the result and rollback path here and in `.agent/TASKS.yaml`.
+
+Manifest (SHA-256 of the LF bytes at the deploy SHA):
+
+```text
+199f8f9f3b0eeb65d0d4b77222ce26b4d0bb7cdce9b7d534fb32facefcaf2e9e  docs/llms.txt
+48a928dde35da72e6bacb6b2219773a0cd9156f32f9a22a2308dbb675e46220f  docs/sitemap.xml
+f7a449e514c9175dc67aa1d95260818906aad66cd8dc58d7bf7c6e3cbc7b61d3  wedding/assets/css/style.css
+40f34cebc6e9cf3272d9992c6afb972a474c372fa78f1c5580d44ff208540657  wedding/blog-taxonomy.json
+674059c7f481573c469b2021eebecd3c0d2afc5b6940f4cb8bc743347c812f9a  wedding/blog.html
+e28ff06a97fc78d4e45e03485f0113c9637468f4a6c020593439146c0e4d43cc  wedding/blog/diy-wedding-decor-projects-couples-can-do-themselves.html
+d04b681bc97713cd04afea0772077bc8ffe72428b60dee83bbbf4214d8e3c6ef  wedding/blog/ikea-wedding-hacks-decor-on-a-budget.html
+039497351dfa03b1c0a88b89bc6b425a80c4822518e58956adff47c6fcb31520  wedding/blog/proposal-plan-checklist-australia.html
+05522e2ba80b298c76ea6fdfdd72c12b69a72880993815f45c45e421d8bfe3c5  wedding/blog/wedding-celebrant-fees-australia.html
+53dec881b39d0dcf0da9e51ffc2a02ab50cb6f27e4c7a52a96b920b08e612b63  wedding/blog/wedding-day-etiquette-australia.html
+53f0200928827087f37b7bca57a47607a4e54dd54a04e173ef9ee5fdee36f28b  wedding/blog/wedding-deposit-refund-cancellation-rights-australia.html
+6f2b78979ca60d588ed90c9b9cf31079356d44adaefe8234176a7791200ed6d6  wedding/blog/wedding-favours-guests-actually-keep.html
+c6f2a3646a8ae17c3e25ea19a5dbb519ca924828f95309659b3352cf139f05de  wedding/blog/wedding-guest-dress-codes-explained.html
+ca0cb69d00957381801227fdcd51682e96fa128ff159a39d5384eea83bee99cc  wedding/blog/wedding-guest-list-etiquette-australia.html
+72bf5482ff96fa89313cc79f4192be18e0373c9a6e489cd0fabc9fca8ad35321  wedding/blog/wedding-rsvp-etiquette-australia.html
+a3b0053b3937b3a889acf932942db916ba5818d4ff2d413023f496982f4de4f2  wedding/blog/wedding-website-and-childfree-invitation-wording.html
+e5d1aef97495159db1b6aa8e5031a9ce08fe2d4b242baa5781235284acefee62  wedding/blog/what-couples-forget-final-three-months.html
+e5a09886753279aa94c82eac5e583db28ba5b7b4d5fbc8b392cb6cdda90d1ded  wedding/index.html
+```
+
+### Open items
+
+- Owner skim: the etiquette advice is general judgement. NSW balloon law, drone, fire ban,
+  drink-driving, witness, Welcome to Country and invitation timing statements cite linked pages
+  read on 2026-12-01.
+- Still no inlink from wedding or docs pages (not requested, not changed):
+  `get-wedding-vendors-to-reply/`, `wedding-planning-relationship-stress/`,
+  `wedding-planning-without-decision-overload/`, `vendor-image-licence.html`.
+- Do not run `reconcile-wedding-blog.ps1` over the whole tree without review: the IKEA and DIY
+  posts carry taxonomy sections without markers, so it would add a second one. This task ran
+  `reconcile-wedding-seo.mjs` on five named files and edited cards and catalogue directly.
+- Owner-only after publish: resubmit the sitemap in Search Console and Bing, and recrawl in Ahrefs.
+
 ## WED-423 guest zero-state and mobile reflow (in progress, 2026-11-26)
 
 Development is on `agent/codex/WED-423` in `C:/temp/wt/omnyid-wed423`, based on
