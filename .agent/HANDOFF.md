@@ -14520,3 +14520,30 @@ matching demo households. One artifact keeps all 100 rows available despite the
 dashboard bootstrap's bounded message window. Do not alter Photo Wall
 events/media, a customer tenant, public-sharing configuration or Wedding
 onboarding records. Verify the artifact-derived guest count is exactly 100.
+
+Released from clean detached checkout
+`C:/temp/release/omnyid-wed429` at exact application commit
+`0325d5738b2ebf2c27c8daf2febfd0c4baa090a3`. Local validation passed the focused
+onboarding test, `npm run typecheck`, the full `npm run test:wedding` suite
+(2491 passing), a production build from that exact checkout, and a direct
+guest-tracking parser check (100 rows; 60 attending, 30 pending, 10 declined;
+25 households).
+
+Oracle promotion copied only the checksum-verified static UI archive (SHA-256
+`2cca6c9eb12b9c7d88a1439b92058f6c19c4a7ba033c3d6b06d7df05e0c28f45`) into
+the existing workspace-assets volume. No homeserver image, migration, Caddy
+configuration, customer tenant, Photo Wall event or sharing configuration
+changed. Caddy validated before promotion; rollback assets are at
+`/home/ubuntu/omnyid-candidates/wed429-0325d573/rollback/predeploy-20261202T112755Z`,
+with a deterministic SQL removal script for the new demo-only artifact.
+
+The scoped demo artifact `afp-wedding-artifact:demo-fictional-people-v1` is
+present once in `wedding_plan:omnyid-photo-wall-demo-v1` and
+`response_workspace:omnyid-photo-wall-demo-v1`. Database verification proves
+exactly 100 fictional rows, the requested parent/relative/friend/classmate/
+colleague/wedding-party/neighbour role markers, 60/30/10 RSVP counts and the
+unchanged 102 private Photo Wall events. Authenticated production verification
+sees the artifact in the dashboard bootstrap along with 100 photos at revision
+102 and `sharing_available=false`. `/wedding/`, `/workspace/` and `/docs/`
+return 200; protected `/healthz` returns 401. WED-429 is complete; Stage B and
+public sharing remain off.

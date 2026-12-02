@@ -6277,7 +6277,7 @@ tasks:
       - removed exactly four verified stale demo-owned artifact records after a private rollback export; retained all 100 private demo Photo Wall photos and confirmed public sharing remains disabled
   - id: WED-429
     title: Reset Photo Wall demo onboarding and seed fictional wedding people
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6291,3 +6291,6 @@ tasks:
       - the release ledger records the exact Oracle operation and authenticated verification
     progress:
       - created 2026-12-02 for the user-authorized demo-only onboarding reset and people seed
+      - committed application change 0325d5738b2ebf2c27c8daf2febfd0c4baa090a3, built from a clean detached release checkout, and published its static workspace assets to Oracle without a service or Caddy restart
+      - inserted one private, deterministic guest-list artifact only in the reserved demo tenant; database verification proves exactly 100 fictional rows (60 attending, 30 pending, 10 declined), all seven requested role groups, correct plan/workspace scope, and the unchanged 102 private Photo Wall events
+      - authenticated production verification sees the artifact in the bounded dashboard bootstrap, 100 Photo Wall photos at revision 102, and sharing_available=false; public Stage B sharing remains off
