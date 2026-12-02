@@ -34,3 +34,12 @@ test("wedding first-run intake stays hidden without a template launch", () => {
     followUpRequested: false,
   }), false);
 });
+
+test("a prepared demo workspace can explicitly bypass the Wedding first-run intake", () => {
+  assert.equal(shouldShowWeddingFirstRunIntake({
+    hasTemplateLaunch: true,
+    hasPersistedWorkspaceContent: false,
+    followUpRequested: false,
+    skipFirstRunIntake: true,
+  }), false);
+});

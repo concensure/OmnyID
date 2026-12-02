@@ -6294,3 +6294,18 @@ tasks:
       - committed application change 0325d5738b2ebf2c27c8daf2febfd0c4baa090a3, built from a clean detached release checkout, and published its static workspace assets to Oracle without a service or Caddy restart
       - inserted one private, deterministic guest-list artifact only in the reserved demo tenant; database verification proves exactly 100 fictional rows (60 attending, 30 pending, 10 declined), all seven requested role groups, correct plan/workspace scope, and the unchanged 102 private Photo Wall events
       - authenticated production verification sees the artifact in the bounded dashboard bootstrap, 100 Photo Wall photos at revision 102, and sharing_available=false; public Stage B sharing remains off
+  - id: WED-430
+    title: Suppress the Wedding first-run intake for the reserved Photo Wall demo
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 977af7c9ef0db7c08d83164cca8e130b2bdafd47
+    depends_on: [WED-429]
+    files: [solid-ui/src/components/ResponseQueueView.tsx, solid-ui/src/lib/onboardingLocalState.ts, solid-ui/src/lib/weddingFirstRunIntakeGateState.ts, solid-ui/src/lib/weddingInitialExperienceState.ts, solid-ui/tests/wedding-first-run-intake-gate-state.test.ts, solid-ui/tests/wedding-initial-experience-state.test.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - the reserved Photo Wall demo account never receives either the generic workspace questionnaire or the Wedding first-run intake beginning with Let's start with your kind of day
+      - ordinary Wedding accounts retain the existing first-run intake and account-loading safeguards
+      - the release keeps the demo Wall private and leaves public sharing disabled
+    progress:
+      - created 2026-12-02 after user-observed Wedding intake remained visible despite WED-429's generic-onboarding exception

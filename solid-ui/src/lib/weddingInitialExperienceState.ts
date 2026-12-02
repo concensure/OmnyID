@@ -10,6 +10,8 @@ export type WeddingInitialExperienceInput = {
   onboardingResolved: boolean;
   workspaceRefreshStatus: "skipped" | "loaded" | "error" | null;
   intakeVariantResolved: boolean;
+  /** Reserved demo accounts have a prepared workspace and skip first-run intake. */
+  skipFirstRunIntake?: boolean;
 };
 
 /**
@@ -22,7 +24,8 @@ export function weddingInitialExperienceMode(
 ): WeddingInitialExperienceMode {
   const intakeEligible = input.hasTemplateLaunch
     && !input.hasPersistedWorkspaceContent
-    && !input.followUpRequested;
+    && !input.followUpRequested
+    && !input.skipFirstRunIntake;
 
   if (!input.hasTemplateLaunch || !input.signedIn) {
     return intakeEligible ? "intake" : "workspace";

@@ -111,6 +111,7 @@ import {
   weddingRecommendationRequestedOutput,
 } from "@/lib/weddingRecommendationGenerationActionState";
 import type { WeddingWorkspaceSidebarAction } from "@/lib/weddingWorkspaceActionState";
+import { shouldSkipOnboardingForEmail } from "@/lib/onboardingLocalState";
 import { shouldShowWeddingFirstRunIntake } from "@/lib/weddingFirstRunIntakeGateState";
 import { weddingInitialExperienceMode } from "@/lib/weddingInitialExperienceState";
 import {
@@ -524,6 +525,7 @@ export function ResponseQueueView(props: {
   const weddingAccountUser = createMemo(() => props.sessionUser ?? bootstrap()?.user ?? null);
   const weddingStorageUserId = createMemo(() => weddingAccountUser()?.id ?? null);
   const weddingStorageUserEmail = createMemo(() => weddingAccountUser()?.email ?? "");
+  const skipWeddingFirstRunIntake = createMemo(() => shouldSkipOnboardingForEmail(weddingStorageUserEmail()));
   const weddingDesktopMenuItems = createMemo(() => weddingWorkspaceMenuItemsForEmail(weddingStorageUserEmail()));
   const weddingMoreMenuItems = createMemo(() => weddingWorkspaceMoreItemsForEmail(weddingStorageUserEmail()));
   const weddingSignedIn = createMemo(() => props.signedIn ?? Boolean(
@@ -669,6 +671,7 @@ export function ResponseQueueView(props: {
     hasTemplateLaunch: Boolean(weddingTemplateLaunch()),
     hasPersistedWorkspaceContent: Boolean(weddingPersistedWorkspace()?.hasPersistedData),
     followUpRequested: weddingFollowUpRequested(),
+    skipFirstRunIntake: skipWeddingFirstRunIntake(),
   }));
   // Which intake variant a signed-in user has already been shown is the account's, not the
   // browser's, so it can't flip on a second device. Checked once per plan; a local lock (or
@@ -741,6 +744,7 @@ export function ResponseQueueView(props: {
         || weddingAccountOnboardingResolvedPlanId() === planId,
       workspaceRefreshStatus: weddingScopedRefreshState()?.status ?? null,
       intakeVariantResolved: weddingIntakeVariant() !== null,
+      skipFirstRunIntake: skipWeddingFirstRunIntake(),
     });
   });
   const activeWeddingLaunch = createMemo(() => (

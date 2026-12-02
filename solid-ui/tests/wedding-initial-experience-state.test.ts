@@ -37,6 +37,19 @@ test("a genuinely new Wedding account opens intake after both account checks res
   }), "intake");
 });
 
+test("the reserved demo opens its prepared workspace instead of the Wedding intake", () => {
+  assert.equal(weddingInitialExperienceMode({
+    signedIn: true,
+    hasTemplateLaunch: true,
+    hasPersistedWorkspaceContent: false,
+    followUpRequested: false,
+    onboardingResolved: true,
+    workspaceRefreshStatus: "loaded",
+    intakeVariantResolved: false,
+    skipFirstRunIntake: true,
+  }), "workspace");
+});
+
 test("a failed empty refresh opens the starter workspace without misclassifying a returning account", () => {
   assert.equal(weddingInitialExperienceMode({
     signedIn: true,
