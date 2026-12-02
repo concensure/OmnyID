@@ -24,7 +24,7 @@ export function buildWeddingTemplateDeepLinkLaunch(email?: string | null): Weddi
       ...demoScope,
       sourceResponseId: null,
       artifactId: null,
-      sectionId: "home",
+      sectionId: "artifacts",
     }) : weddingTemplate?.launchIntent ?? null,
   };
 }

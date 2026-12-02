@@ -542,11 +542,12 @@ export function ResponseQueueView(props: {
       ...demoScope,
       sourceResponseId: null,
       artifactId: null,
-      sectionId: "home",
+      sectionId: "artifacts",
     });
     const saved = saveWeddingNavigationIntent(replacement);
-    setWeddingNavigationIntent(saved ?? { ...replacement, savedAt: new Date().toISOString() });
-    void refreshWeddingWorkspaceMessages(replacement);
+    const stored = saved ?? { ...replacement, savedAt: new Date().toISOString() };
+    setWeddingNavigationIntent(stored);
+    void refreshWeddingWorkspaceMessages(stored);
   });
   const weddingVendorSmokeTestAvailable = createMemo(() => weddingSignedIn());
   createEffect(() => {
