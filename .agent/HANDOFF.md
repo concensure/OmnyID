@@ -14547,3 +14547,28 @@ sees the artifact in the dashboard bootstrap along with 100 photos at revision
 102 and `sharing_available=false`. `/wedding/`, `/workspace/` and `/docs/`
 return 200; protected `/healthz` returns 401. WED-429 is complete; Stage B and
 public sharing remain off.
+
+## WED-430 Photo Wall demo Wedding-intake correction (2026-12-02, complete)
+
+The user identified that the still-visible screen headed `Let's start with your
+kind of day` was not the generic workspace questionnaire addressed in WED-429;
+it is the separate Wedding first-run intake in `WeddingSiteIntakeWizard`. The
+reserved demo email now suppresses both the first-run intake gate and the
+initial-experience arbiter. This is a strictly email-scoped exception: ordinary
+Wedding accounts keep the existing account-loading, refresh-failure and
+first-run intake behaviour.
+
+Application commit `714842d2720ad838cd758ca497b9650f3b770ef3` was built from
+clean detached checkout `C:/temp/release/omnyid-wed430`. Focused onboarding and
+intake tests, `npm run typecheck`, and `npm run test:wedding` all pass (2493
+Wedding tests). Oracle received only the checksum-verified static UI archive
+SHA-256 `cb69bdc69af0ad68dad9e1ce8eb9ef8d0683335b674ae1a380403a1a2815dda1`;
+rollback assets are retained at
+`/home/ubuntu/omnyid-candidates/wed430-714842d2/rollback/predeploy-20261202T120122Z`.
+No service, database, schema, Caddy or sharing configuration changed.
+
+The served hashed bundle contains the demo email exception. `/wedding/`,
+`/workspace/` and `/docs/` return 200; protected `/healthz` returns 401.
+Authenticated verification keeps the demo Wall at 100 photos/revision 102 with
+`sharing_available=false`. WED-430 is complete; Stage B/public sharing remains
+off.

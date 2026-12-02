@@ -6296,7 +6296,7 @@ tasks:
       - authenticated production verification sees the artifact in the bounded dashboard bootstrap, 100 Photo Wall photos at revision 102, and sharing_available=false; public Stage B sharing remains off
   - id: WED-430
     title: Suppress the Wedding first-run intake for the reserved Photo Wall demo
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6309,3 +6309,6 @@ tasks:
       - the release keeps the demo Wall private and leaves public sharing disabled
     progress:
       - created 2026-12-02 after user-observed Wedding intake remained visible despite WED-429's generic-onboarding exception
+      - committed and published exact application SHA 714842d2720ad838cd758ca497b9650f3b770ef3 from a clean detached release checkout; static assets only, with no service, schema, Caddy or sharing change
+      - focused onboarding/intake tests, typecheck and the full Wedding suite (2493 passing) prove the demo bypasses both intake gates while ordinary first-run behaviour remains covered
+      - authenticated live proof retains 100 private Photo Wall photos at revision 102 and sharing_available=false; public paths and protected health checks remain responsive
