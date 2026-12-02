@@ -14449,3 +14449,30 @@ were no Photo Wall decode/panic log entries after promotion. External `/wedding/
 `/workspace/` and `/docs/` return 200; protected `https://api.omnyid.com/healthz`
 returns 401, confirming the route remains protected and responsive. WED-425 is
 complete; public sharing/Stage B remains off and unstarted.
+
+## WED-428 universal Memories navigation and demo cleanup (2026-12-02, pre-release)
+
+On branch `agent/codex/WED-428`, based on WED-427's Oracle ledger commit
+`a7cb3ecd7b89e3ea825fdd466608f18602ce172a`, the Wedding primary-menu source now
+includes the private `Memories` Photo Wall destination. The vertical rail derives
+from that same source, so couples and administrator accounts receive the same
+icon-labelled entry and it cannot drift from the in-workspace tabs.
+
+Wedding projections now filter fallback, refreshed and downstream AFP messages to
+the active response workspace and reject any declared plan mismatch. Legacy
+planless messages remain compatible only inside the exact active workspace;
+canonical quote and parser readers retain their existing linked-source validation.
+Regression coverage proves a conflicting plan cannot enter the projection.
+
+The breadcrumb-adjacent attachment-cleanup status pill requested by the user was
+removed without changing cleanup actions or accessibility controls. Local proof:
+`npm run typecheck`, `npm run build`, focused navigation/refresh tests, and
+`npm run test:wedding` (2491 passing).
+
+Authenticated inspection of the reserved Photo Wall demo account established that
+the apparent `12-Micron` leak is not cross-customer data: its own dashboard has
+four stale, demo-owned vendor-search artifact records in the known demo
+plan/workspace. Before the Oracle release finishes, delete only those four exact
+message IDs from that account's tenant table after recording a rollback snapshot;
+do not touch its 100 private Photo Wall photos, public sharing configuration or
+any customer schema.

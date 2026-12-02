@@ -3866,22 +3866,6 @@ function App() {
             </Show>
             <Show
               when={
-                searchAttachmentGrounding()?.cleanupStatus !== "not_needed"
-                && !searchFailureReceipt()
-              }
-            >
-              <span
-                class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${
-                  searchAttachmentGrounding()?.cleanupStatus === "complete"
-                    ? "border-emerald-200/80 bg-emerald-50/90 text-emerald-800"
-                    : "border-rose-200/80 bg-rose-50/90 text-rose-800"
-                }`}
-              >
-                {searchAttachmentGrounding()?.cleanupLabel}
-              </span>
-            </Show>
-            <Show
-              when={
                 searchAttachmentGrounding()?.coverageStatus === "partial"
                 && !searchFailureReceipt()
               }

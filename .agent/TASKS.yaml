@@ -6256,3 +6256,21 @@ tasks:
     progress:
       - implementation frozen at 473d166cf3d91504b74ad06ad7feee67fca088d9; see the WED-427 handoff for checks and publish steps
       - published to Oracle on 2026-12-02 Sydney time by static hot-sync from clean detached SHA 473d166cf3d91504b74ad06ad7feee67fca088d9. All 18 staged source hashes verify in the live tree, with the 15 replaced files retained at `/home/ubuntu/omnyid-candidates/wed427-473d166c/rollback`; normal public checks return the three guides, 15 Etiquette cards, canonical `/wedding/engagement/`, a 102-URL sitemap and updated llms.txt. No container, Caddy, database or application-image change was made.
+  - id: WED-428
+    title: Restore universal Wedding Memories navigation and isolate new-account overview state
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-428
+    worktree: C:/temp/wt/omnyid-wed428
+    base_sha: a7cb3ecd7b89e3ea825fdd466608f18602ce172a
+    depends_on: [WED-425, WED-427]
+    files: [solid-ui/src/App.tsx, solid-ui/src/components/NavBar.tsx, solid-ui/src/components/ResponseQueueView.tsx, solid-ui/src/lib/weddingPersistedWorkspaceState.ts, solid-ui/src/lib/weddingWorkspaceDesktopMenuState.ts, solid-ui/src/lib/weddingWorkspaceRailMenuState.ts, solid-ui/src/lib/weddingWorkspaceRefreshState.ts, solid-ui/tests/wedding-workspace-desktop-menu-state.test.ts, solid-ui/tests/wedding-workspace-refresh-state.test.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - Memories is an icon-labelled vertical navigation destination for every authenticated Wedding account, including administrators
+      - the Photo Wall opens under the active account's active Wedding scope and remains private
+      - a newly registered/demo account cannot receive overview cards, tasks, vendor pricing or any other projection data owned by another account
+      - the breadcrumb-adjacent pill identified by the user is absent without reducing navigation context or keyboard accessibility
+      - focused account-isolation, navigation and UI regressions pass before an exact-SHA Oracle release with rollback evidence
+    progress:
+      - created 2026-12-02 from the WED-427 Oracle-release ledger commit after the user reported the missing Memories entry and an apparent cross-account overview card
+      - implementation and local verification complete; exact-SHA Oracle release and the narrowly scoped removal of four stale demo-owned vendor artifacts remain pending

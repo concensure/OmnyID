@@ -35,6 +35,7 @@ import {
 import type { ViewName } from "@/lib/viewNames";
 import { RailIcon, type IconId } from "@/components/RailIcons";
 import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
+import { WEDDING_WORKSPACE_RAIL_MENU_ITEMS } from "@/lib/weddingWorkspaceRailMenuState";
 import type { WorkspaceLens } from "@/lib/workspaceLensState";
 
 export type { ViewName } from "@/lib/viewNames";
@@ -113,13 +114,7 @@ const ADVANCED_VIEW_ITEMS: Array<{ id: ViewName; label: string; icon: IconId }> 
   { id: "agent_settings", label: "Agent Settings", icon: "agent_settings" },
 ];
 
-const WEDDING_LENS_MENU_ITEMS: Array<{ menu: WeddingWorkspaceMenuId; label: string; icon: IconId }> = [
-  { menu: "home", label: "Today", icon: "home" },
-  { menu: "people", label: "Guests", icon: "contacts" },
-  { menu: "plan", label: "Plan", icon: "timeline" },
-  { menu: "budget", label: "Budget", icon: "cost_dashboard" },
-  { menu: "response_queue", label: "Vendors", icon: "response_queue" },
-];
+const WEDDING_LENS_MENU_ITEMS = WEDDING_WORKSPACE_RAIL_MENU_ITEMS;
 const WEDDING_LENS_OPTIONAL_ITEMS = [
   ...CORE_ITEMS.filter((item) => item.id !== "calendar" && item.id !== "database").map((item) => ({ id: item.id, label: item.label, icon: item.id as IconId })),
   ...MORE_VIEW_ITEMS,

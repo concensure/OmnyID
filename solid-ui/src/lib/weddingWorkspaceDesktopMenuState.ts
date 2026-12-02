@@ -42,15 +42,15 @@ export const WEDDING_WORKSPACE_PRIMARY_MENU_ITEMS: readonly WeddingWorkspaceDesk
     className: "border-cyan-100 bg-cyan-50/80 text-cyan-950 hover:border-cyan-200",
     activeClassName: "border-cyan-300 bg-cyan-100 text-cyan-950",
   },
-];
-
-export const WEDDING_WORKSPACE_MORE_MENU_ITEMS: readonly WeddingWorkspaceDesktopMenuItem[] = [
   {
     id: "memories", icon: "files", label: "Memories",
     title: "Keep a private, preview-quality Wedding Photo Wall.",
     className: "border-rose-200 bg-rose-50/80 text-rose-950 hover:border-rose-300",
     activeClassName: "border-rose-300 bg-rose-100 text-rose-950",
   },
+];
+
+export const WEDDING_WORKSPACE_MORE_MENU_ITEMS: readonly WeddingWorkspaceDesktopMenuItem[] = [
   {
     id: "documents", icon: "files", label: "Documents",
     title: "Open planning files, imports, exports, and wedding documents.",

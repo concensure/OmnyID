@@ -68,6 +68,7 @@ test("loadWeddingWorkspaceRefreshState fetches wedding-tagged messages and scope
     responseWorkspaceId: "response_workspace:another",
   }), false);
   assert.equal(state.messageCount, 1);
+  assert.deepEqual(state.messages.map((message) => message.id), [contextMessage.id]);
   assert.equal(state.persisted.hasPersistedData, true);
   assert.equal(state.persisted.contextItems[0]?.planningContext.location, "Melbourne VIC");
   assert.deepEqual(calls[0]?.tags, ["template:wedding_planning", "event:wedding"]);
@@ -77,6 +78,29 @@ test("loadWeddingWorkspaceRefreshState fetches wedding-tagged messages and scope
   assert.equal(calls[0]?.opts?.expandHierarchy, true);
   assert.equal(state.pagination.hasMore, false);
   assert.equal(state.pagination.readiness, "oracle_ready");
+});
+
+test("workspace refresh rejects a message from another wedding plan even when its workspace id matches", async () => {
+  const otherPlanMessage: AfpMessage = {
+    ...contextMessage,
+    id: "other-plan-context",
+    content: { ...contextMessage.content, wedding_plan_id: "wedding_plan:other" },
+    metadata: { ...contextMessage.metadata, weddingPlanId: "wedding_plan:other" },
+  };
+
+  const state = await loadWeddingWorkspaceRefreshState({
+    signedIn: true,
+    weddingPlanId: metadata.weddingPlanId,
+    responseWorkspaceId: metadata.responseWorkspaceId,
+    fallbackMessages: [otherPlanMessage],
+    loadMessages: async () => ({
+      tags: ["event:wedding"], match: "all", count: 1, messages: [otherPlanMessage],
+    }),
+  });
+
+  assert.equal(state.messageCount, 0);
+  assert.deepEqual(state.messages, []);
+  assert.equal(state.persisted.hasPersistedData, false);
 });
 
 test("loadWeddingWorkspaceRefreshState surfaces bounded partial refresh state", async () => {

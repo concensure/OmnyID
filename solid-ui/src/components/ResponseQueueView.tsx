@@ -208,6 +208,7 @@ import {
 } from "@/lib/weddingVendorSmokeFixtureState";
 import {
   loadWeddingWorkspaceRefreshStateWithRecovery,
+  weddingWorkspaceMessageMatchesScope,
   weddingWorkspaceRefreshScopeMatches,
   type WeddingWorkspaceRefreshState,
 } from "@/lib/weddingWorkspaceRefreshState";
@@ -640,6 +641,13 @@ export function ResponseQueueView(props: {
     if (!intent || intent.surface !== "planning_files" || !refreshed) return null;
     return weddingWorkspaceRefreshScopeMatches(refreshed, intent) ? refreshed : null;
   });
+  const weddingProjectionMessages = createMemo(() => {
+    const intent = weddingNavigationIntent();
+    if (!intent || intent.surface !== "planning_files") return [];
+    const refreshed = weddingScopedRefreshState();
+    return (refreshed?.messages ?? bootstrap()?.messages ?? [])
+      .filter((message) => weddingWorkspaceMessageMatchesScope(message, intent));
+  });
   const weddingPersistedWorkspace = createMemo(() => {
     const intent = weddingNavigationIntent();
     if (!intent || intent.surface !== "planning_files") return null;
@@ -647,7 +655,7 @@ export function ResponseQueueView(props: {
     const refreshed = weddingScopedRefreshState();
     if (refreshed) return refreshed.persisted;
     return buildWeddingPersistedWorkspaceState({
-      messages: bootstrap()?.messages ?? [],
+      messages: weddingProjectionMessages(),
       weddingPlanId: intent.weddingPlanId,
       responseWorkspaceId: intent.responseWorkspaceId,
       sourceResponseId: intent.sourceResponseId,
@@ -864,7 +872,7 @@ export function ResponseQueueView(props: {
         generatedArtifacts: importedArtifacts,
         taskItems: persisted.taskItems,
         weddingVendors: weddingVendorDirectory(),
-        afpMessages: weddingScopedRefreshState()?.messages ?? bootstrap()?.messages ?? [],
+        afpMessages: weddingProjectionMessages(),
         nowIso: new Date().toISOString(),
         projectionStorage: localStorage,
       });

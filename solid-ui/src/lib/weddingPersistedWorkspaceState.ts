@@ -863,7 +863,17 @@ export function buildWeddingPersistedWorkspaceState(input: {
     sourceResponseId: input.sourceResponseId ?? null,
     supertags: ["template:wedding_planning", "event:wedding", "response_workspace"],
   });
-  const scopedMessages = (input.messages ?? []).filter((message) => workspaceIdFrom(message) === metadata.responseWorkspaceId);
+  // Every persisted projection must prove its response workspace and, when
+  // declared, its wedding plan. This remains safe if a stale bootstrap
+  // payload or a broad tag query reaches this pure projection directly while
+  // preserving legacy records created before plan IDs were persisted.
+  const scopedMessages = (input.messages ?? []).filter((message) => (
+    workspaceIdFrom(message) === metadata.responseWorkspaceId
+    && (planIdFrom(message) === null || planIdFrom(message) === metadata.weddingPlanId)
+  ));
+  // Supporting parser output and canonical quote records can predate the
+  // per-message workspace fields. Their own readers validate the linked
+  // scoped source evidence before projecting anything.
   const parsedAttachmentEvidence = parsedAttachmentEvidenceFromMessages(input.messages ?? [], metadata.responseWorkspaceId);
   const canonicalQuotes = weddingCanonicalQuoteArtifacts(input.messages ?? [], metadata);
   const artifacts = coalescePersistedArtifactInputs([...scopedMessages.flatMap((message) => {

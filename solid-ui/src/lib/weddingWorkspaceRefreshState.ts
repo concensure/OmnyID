@@ -18,6 +18,10 @@ import {
   fetchWeddingSeatingProjectionMessages,
   isWeddingSeatingProjection,
 } from "@/lib/weddingSeatingProjectionApi";
+import {
+  planIdFrom,
+  workspaceIdFrom,
+} from "@/lib/weddingPersistedWorkspaceMessageState";
 
 export type WeddingWorkspaceRefreshScope = {
   weddingPlanId: string;
@@ -59,6 +63,22 @@ export function weddingWorkspaceRefreshScopeMatches(
     && left.responseWorkspaceId === right.responseWorkspaceId;
 }
 
+/**
+ * Wedding view projections must prove both dimensions of their scope.  A
+ * browser can retain bootstrap data briefly while an account changes, and a
+ * response-workspace identifier is the mandatory boundary. A newer message
+ * must also agree with the active plan when it declares one; planless legacy
+ * records are retained only for that exact workspace.
+ */
+export function weddingWorkspaceMessageMatchesScope(
+  message: AfpMessage,
+  scope: Pick<WeddingWorkspaceRefreshScope, "weddingPlanId" | "responseWorkspaceId">,
+): boolean {
+  if (workspaceIdFrom(message) !== scope.responseWorkspaceId) return false;
+  const weddingPlanId = planIdFrom(message);
+  return weddingPlanId === null || weddingPlanId === scope.weddingPlanId;
+}
+
 type LoadMessages = typeof fetchMessagesBySupertags;
 type LoadBudgetMessages = typeof fetchWeddingBudgetProjectionMessages;
 type LoadSeatingMessages = typeof fetchWeddingSeatingProjectionMessages;
@@ -93,7 +113,12 @@ export async function loadWeddingWorkspaceRefreshState(input: {
   loadBudgetMessages?: LoadBudgetMessages;
   loadSeatingMessages?: LoadSeatingMessages;
 }): Promise<WeddingWorkspaceRefreshState> {
-  const fallbackMessages = [...(input.fallbackMessages ?? [])];
+  const scope = {
+    weddingPlanId: input.weddingPlanId,
+    responseWorkspaceId: input.responseWorkspaceId,
+  };
+  const fallbackMessages = (input.fallbackMessages ?? [])
+    .filter((message) => weddingWorkspaceMessageMatchesScope(message, scope));
   const fallbackPersisted = buildWeddingPersistedWorkspaceState({
     messages: fallbackMessages,
     weddingPlanId: input.weddingPlanId,
@@ -139,7 +164,7 @@ export async function loadWeddingWorkspaceRefreshState(input: {
       ...result.messages.filter((message) => !isBudgetProjectionMessage(message) && !isWeddingSeatingProjection(message)),
       ...budgetResult.messages,
       ...seatingResult.messages,
-    ]);
+    ]).filter((message) => weddingWorkspaceMessageMatchesScope(message, scope));
     const persisted = buildWeddingPersistedWorkspaceState({
       messages,
       weddingPlanId: input.weddingPlanId,
