@@ -6,6 +6,7 @@ import {
   JUST_REGISTERED_KEY,
   loadOnboardingDone,
   ONBOARDING_DONE_KEY,
+  photoWallDemoScopeForEmail,
   saveOnboardingDone,
   shouldSkipOnboardingForEmail,
   shouldQueueOnboardingAfterLogin,
@@ -71,6 +72,11 @@ test("the dedicated Photo Wall demo never queues the generic onboarding question
   localStorageState.clear();
 
   assert.equal(shouldSkipOnboardingForEmail("PHOTO-WALL-DEMO@omnyid.example"), true);
+  assert.deepEqual(photoWallDemoScopeForEmail("PHOTO-WALL-DEMO@omnyid.example"), {
+    weddingPlanId: "wedding_plan:omnyid-photo-wall-demo-v1",
+    responseWorkspaceId: "response_workspace:omnyid-photo-wall-demo-v1",
+  });
+  assert.equal(photoWallDemoScopeForEmail("couple@example.test"), null);
   assert.equal(shouldSkipOnboardingForEmail("couple@example.test"), false);
   assert.equal(shouldQueueOnboardingAfterLogin({
     userId: "demo-user",

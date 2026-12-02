@@ -10,16 +10,15 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
     await expect(page.getByRole("heading", { name: "Photo Wall" })).toBeVisible();
     await expect(page.getByText("1000 kB of 1 MB previews")).toBeVisible();
     await expect(page.getByText("0 photo slots remain")).toBeVisible();
-    await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(100);
-    await expect(page.getByAltText("Wedding memory 1", { exact: true })).toBeVisible();
-    await expect(page.getByAltText("Wedding memory 100", { exact: true })).toBeAttached();
-    await expect(page.getByText("Preview quality")).toHaveCount(100);
+    const river = page.getByRole("application", { name: /Interactive Photo Wall river with 100 private memories/ });
+    await expect(river).toBeVisible();
     await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Share Photo Wall (unavailable)" })).toBeDisabled();
     await expect(page.getByRole("status", { name: "Photo Wall sharing status" })).toContainText("encrypted sharing is not available yet");
 
     if (viewport.width === 1280) {
       await page.getByRole("button", { name: "Edit wall" }).click();
+      await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(100);
       await expect(page.getByLabel("New chapter title")).toBeVisible();
       await expect(page.getByRole("button", { name: "Move Wedding memory 1 later" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Set cover" })).toHaveCount(100);
@@ -91,8 +90,7 @@ test("a conventional TIFF becomes a private prepared preview through the worker"
   });
 
   await expect(page.getByRole("status").filter({ hasText: "1 preview prepared" })).toContainText("1 preview prepared");
-  await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByText("Preview quality")).toBeVisible();
+  await expect(page.getByRole("application", { name: /Interactive Photo Wall river with 1 private memories/ })).toBeVisible();
 });
 
 test("a direct HTTPS image uses the local private preparation path", async ({ page }) => {
@@ -103,7 +101,7 @@ test("a direct HTTPS image uses the local private preparation path", async ({ pa
   await page.getByRole("button", { name: "Import link" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: "1 preview prepared" })).toContainText("1 preview prepared");
-  await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("application", { name: /Interactive Photo Wall river with 1 private memories/ })).toBeVisible();
 });
 
 test("disabled conversion and link import stay unavailable in the client", async ({ page }) => {
@@ -127,6 +125,7 @@ test("a malformed TIFF is rejected by the worker before private upload", async (
 
   await expect(page.getByRole("status").filter({ hasText: "truncated image directory" })).toContainText("truncated image directory");
   await expect(page.getByText("Your Photo Wall is private and empty.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit wall" })).toBeDisabled();
   await expect(page.getByRole("list", { name: "Photo Wall previews" })).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Photo import progress" })).toHaveCount(0);
 });

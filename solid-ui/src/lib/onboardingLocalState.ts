@@ -3,9 +3,19 @@ export const JUST_REGISTERED_KEY = "omnyid.just_registered";
 export const ONBOARDING_DONE_KEY = "omnyid.onboarding.done";
 const PHOTO_WALL_DEMO_EMAIL = "photo-wall-demo@omnyid.example";
 
+/** Reserved non-customer fixture scope; never substitute a generated plan. */
+export const PHOTO_WALL_DEMO_SCOPE = {
+  weddingPlanId: "wedding_plan:omnyid-photo-wall-demo-v1",
+  responseWorkspaceId: "response_workspace:omnyid-photo-wall-demo-v1",
+} as const;
+
+export function photoWallDemoScopeForEmail(email?: string | null): typeof PHOTO_WALL_DEMO_SCOPE | null {
+  return email?.trim().toLowerCase() === PHOTO_WALL_DEMO_EMAIL ? PHOTO_WALL_DEMO_SCOPE : null;
+}
+
 /** The dedicated, non-customer Photo Wall demo starts at the product surface. */
 export function shouldSkipOnboardingForEmail(email?: string | null): boolean {
-  return email?.trim().toLowerCase() === PHOTO_WALL_DEMO_EMAIL;
+  return photoWallDemoScopeForEmail(email) !== null;
 }
 
 function scopedKey(baseKey: string, userId?: string | null): string {

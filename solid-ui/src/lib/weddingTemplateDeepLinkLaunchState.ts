@@ -1,6 +1,8 @@
 // @locs-version: 1.0
 import { buildTemplateCatalogState } from "@/lib/templateCatalogState";
+import { photoWallDemoScopeForEmail } from "@/lib/onboardingLocalState";
 import {
+  buildWeddingNavigationIntentFromPresentationAction,
   dispatchWeddingNavigationIntent,
   type WeddingNavigationIntent,
 } from "@/lib/weddingNavigationState";
@@ -11,11 +13,19 @@ export type WeddingTemplateDeepLinkLaunchState = {
   intent: WeddingNavigationIntent | null;
 };
 
-export function buildWeddingTemplateDeepLinkLaunch(): WeddingTemplateDeepLinkLaunchState {
+export function buildWeddingTemplateDeepLinkLaunch(email?: string | null): WeddingTemplateDeepLinkLaunchState {
   const weddingTemplate = buildTemplateCatalogState().find((item) => item.id === "wedding_planning");
+  const demoScope = photoWallDemoScopeForEmail(email);
   return {
     viewTarget: weddingTemplate?.viewTarget ?? "response_queue",
-    intent: weddingTemplate?.launchIntent ?? null,
+    intent: demoScope ? buildWeddingNavigationIntentFromPresentationAction({
+      kind: "open_planning_files",
+      label: "Open Photo Wall demo",
+      ...demoScope,
+      sourceResponseId: null,
+      artifactId: null,
+      sectionId: "home",
+    }) : weddingTemplate?.launchIntent ?? null,
   };
 }
 

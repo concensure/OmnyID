@@ -86,7 +86,7 @@ import {
   markWeddingArtifactAfpProjectionSent,
   weddingGeneratedArtifactToAfpSendInput,
 } from "@/lib/weddingArtifactAfpProjectionState";
-import { consumeWeddingNavigationIntent } from "@/lib/weddingNavigationLocalState";
+import { consumeWeddingNavigationIntent, saveWeddingNavigationIntent } from "@/lib/weddingNavigationLocalState";
 import {
   buildWeddingNavigationArrivalBannerState,
   weddingArrivalActionDestinationView,
@@ -111,7 +111,7 @@ import {
   weddingRecommendationRequestedOutput,
 } from "@/lib/weddingRecommendationGenerationActionState";
 import type { WeddingWorkspaceSidebarAction } from "@/lib/weddingWorkspaceActionState";
-import { shouldSkipOnboardingForEmail } from "@/lib/onboardingLocalState";
+import { photoWallDemoScopeForEmail, shouldSkipOnboardingForEmail } from "@/lib/onboardingLocalState";
 import { shouldShowWeddingFirstRunIntake } from "@/lib/weddingFirstRunIntakeGateState";
 import { weddingInitialExperienceMode } from "@/lib/weddingInitialExperienceState";
 import {
@@ -531,6 +531,23 @@ export function ResponseQueueView(props: {
   const weddingSignedIn = createMemo(() => props.signedIn ?? Boolean(
     weddingAccountUser() && weddingAccountUser()?.auth_provider !== "guest",
   ));
+  createEffect(() => {
+    const demoScope = photoWallDemoScopeForEmail(weddingStorageUserEmail());
+    if (!demoScope || !weddingSignedIn()) return;
+    const current = weddingNavigationIntent();
+    if (current?.weddingPlanId === demoScope.weddingPlanId && current.responseWorkspaceId === demoScope.responseWorkspaceId) return;
+    const replacement = buildWeddingNavigationIntentFromPresentationAction({
+      kind: "open_planning_files",
+      label: "Open Photo Wall demo",
+      ...demoScope,
+      sourceResponseId: null,
+      artifactId: null,
+      sectionId: "home",
+    });
+    const saved = saveWeddingNavigationIntent(replacement);
+    setWeddingNavigationIntent(saved ?? { ...replacement, savedAt: new Date().toISOString() });
+    void refreshWeddingWorkspaceMessages(replacement);
+  });
   const weddingVendorSmokeTestAvailable = createMemo(() => weddingSignedIn());
   createEffect(() => {
     if (weddingWorkspaceMenu() === "advanced" && !weddingMoreMenuItems().some((item) => item.id === "advanced")) {

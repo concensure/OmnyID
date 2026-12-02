@@ -12,6 +12,7 @@ import { createBillingCheckoutSession, getBillingStatus } from "@/lib/api";
 import { PHOTO_WALL_DIRECT_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_IMAGE_ACCEPT, PHOTO_WALL_SOURCE_SUPPORT_TEXT, photoWallSourceCapability } from "@/lib/photoWallFormatCapabilities";
 import { downloadPhotoWallDirectLink } from "@/lib/photoWallDirectLink";
 import { photoWallSourcePreflightError } from "@/lib/photoWallSourceIntegrity";
+import { PhotoWallRiverCanvas } from "@/components/PhotoWallRiverCanvas";
 
 const PREVIEW_BYTES = 1_000_000;
 const MAX_ZOOM_BYTES = 10_000_000;
@@ -140,6 +141,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const wallAllowanceBytes = () => response()?.wall_allowance_bytes ?? PREVIEW_BYTES;
   const remainingBytes = () => Math.max(0, wallAllowanceBytes() - usedBytes());
   const remainingSlots = () => Math.max(0, MAX_PHOTOS - (wall()?.photos.length ?? 0));
+  const hasPhotos = () => (wall()?.photos.length ?? 0) > 0;
   const zoomAvailable = () => response()?.zoom_available === true;
   const conversionAvailable = () => response()?.conversion_available === true;
   const linkImportAvailable = () => response()?.link_import_available === true;
@@ -574,7 +576,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
-          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" disabled={!wall()} onClick={() => setEditing((value) => !value)}>{editing() ? "Finish editing" : "Edit wall"}</button>
+          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={!hasPhotos()} title={hasPhotos() ? "Rearrange and edit saved memories" : "Add a photo before editing the wall"} onClick={() => setEditing((value) => !value)}>{editing() ? "Finish editing" : "Edit wall"}</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 disabled:cursor-not-allowed disabled:opacity-50" disabled aria-describedby="photo-wall-sharing-status">Share Photo Wall (unavailable)</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
         </div>
@@ -614,8 +616,12 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <input id="photo-wall-chapter-title" class="min-h-11 min-w-0 flex-1 rounded-xl border border-rose-200 bg-white px-3 text-sm" value={newChapterTitle()} onInput={(event) => setNewChapterTitle(event.currentTarget.value)} placeholder="New chapter name" />
         <button type="submit" class="min-h-11 rounded-xl border border-rose-200 px-3 text-sm font-semibold hover:bg-rose-50">Add chapter</button>
       </form></Show>
-      <Show when={!loading() && !wall()?.photos.length}><div class="mt-4 rounded-2xl border border-dashed border-rose-200 bg-white/70 p-5 text-sm leading-6 text-rose-950/75">Your Photo Wall is private and empty. Add a few favourite moments; the preview-only wall keeps browsing fast and gentle on mobile.</div></Show>
-      <Show when={wall()?.photos.length}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
+      <Show when={!loading() && !hasPhotos()}><div class="mt-4 rounded-2xl border border-dashed border-rose-200 bg-white/70 p-5 text-sm leading-6 text-rose-950/75">Your Photo Wall is private and empty. Add a few favourite moments before editing; the edit controls will become available once a memory is saved.</div></Show>
+      <Show when={hasPhotos() && !editing()}><PhotoWallRiverCanvas photos={(wall()?.photos ?? []).flatMap((photo) => {
+        const media = response()?.media[photo.photo_id];
+        return media?.url ? [{ id: photo.photo_id, url: media.url, alt: photo.alt_text || "Wedding memory preview" }] : [];
+      })} /></Show>
+      <Show when={hasPhotos() && editing()}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
         <For each={wall()?.photos}>{(photo) => <figure class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
           <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
             <button type="button" class="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500" aria-label={`Open ${photo.alt_text || "Wedding memory"}`} onClick={() => openViewer(photo.photo_id)}><img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" decoding="async" /></button>

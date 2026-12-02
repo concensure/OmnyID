@@ -6312,3 +6312,21 @@ tasks:
       - committed and published exact application SHA 714842d2720ad838cd758ca497b9650f3b770ef3 from a clean detached release checkout; static assets only, with no service, schema, Caddy or sharing change
       - focused onboarding/intake tests, typecheck and the full Wedding suite (2493 passing) prove the demo bypasses both intake gates while ordinary first-run behaviour remains covered
       - authenticated live proof retains 100 private Photo Wall photos at revision 102 and sharing_available=false; public paths and protected health checks remain responsive
+  - id: WED-431
+    title: Make the dedicated Photo Wall demo visibly populated and provide an interactive memory river
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: e1b2f3ef0db7c08d83164cca8e130b2bdafd47
+    depends_on: [WED-425, WED-429, WED-430]
+    files: [solid-ui/src/components/WeddingPhotoWall.tsx, solid-ui/src/components/PhotoWallRiverCanvas.tsx, solid-ui/src/lib/onboardingLocalState.ts, solid-ui/src/lib/weddingTemplateDeepLinkLaunchState.ts, solid-ui/src/App.tsx, solid-ui/tests/photo-wall-*.test.ts, solid-ui/tests/e2e/wedding-photo-wall.spec.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - the reserved non-customer demo always opens its seeded plan/workspace and visibly renders its 100 private photos
+      - the demo has the existing 1 GB upgraded Photo Wall allowance and sufficient account headroom for a zoom rendition
+      - empty walls disable Edit wall with an explanation rather than appearing unresponsive
+      - populated walls use a keyboard-accessible canvas river with continuous seamless drift, Gaussian pointer wake/fisheye, hover dwell preview, click/double-click focus, and smooth return on Escape/background
+      - private storage and public-sharing-disabled policies remain unchanged
+      - clean-SHA tests, build, Oracle static promotion and authenticated demo proof are retained
+    progress:
+      - created 2026-12-03 after the user observed an empty UI despite the authenticated seeded scope reporting 100 private photos

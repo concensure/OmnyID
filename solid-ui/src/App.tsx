@@ -1504,7 +1504,7 @@ function App() {
     // planner selection to win first and then be overwritten by this starter
     // launch when the chunk resolved. That projected the selected account data
     // against the starter plan ID and made valid AFP rows appear empty.
-    const launch = buildWeddingTemplateDeepLinkLaunch();
+    const launch = buildWeddingTemplateDeepLinkLaunch(session()?.user?.email);
     if (launch.intent) saveWeddingNavigationIntent(launch.intent);
     selectView(launch.viewTarget);
     dispatchWeddingTemplateDeepLinkLaunch(launch);
@@ -1551,7 +1551,7 @@ function App() {
     saveWeddingEntrySource("generic", accountId);
     applyWeddingPresentationTheme();
     setShowTour(false); setShowOnboarding(false); setShowProfilingConsent(false);
-    const launch = buildWeddingTemplateDeepLinkLaunch();
+    const launch = buildWeddingTemplateDeepLinkLaunch(session()?.user?.email);
     if (launch.intent) saveWeddingNavigationIntent(launch.intent);
     selectView(launch.viewTarget);
     dispatchWeddingTemplateDeepLinkLaunch(launch);
@@ -2593,7 +2593,7 @@ function App() {
       dispatchWeddingVendorSearchLaunch(savedLaunch);
       saveWeddingEntrySource("generic", userId() || initUserId);
       void savePrimaryUseCase("wedding_planning", "manual").catch(() => {});
-      const launch = buildWeddingTemplateDeepLinkLaunch();
+      const launch = buildWeddingTemplateDeepLinkLaunch(session()?.user?.email);
       dispatchWeddingTemplateDeepLinkLaunch(launch);
       void preloadViewModule(launch.viewTarget);
       setLastQuery(query);

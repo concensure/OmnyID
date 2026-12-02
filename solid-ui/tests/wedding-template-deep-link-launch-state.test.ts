@@ -15,6 +15,14 @@ test("buildWeddingTemplateDeepLinkLaunch returns the wedding planner target and 
   assert.equal(launch.intent?.metadata.template, "wedding_planning");
 });
 
+test("the reserved Photo Wall demo launch uses its populated private scope", () => {
+  const launch = buildWeddingTemplateDeepLinkLaunch("PHOTO-WALL-DEMO@omnyid.example");
+
+  assert.equal(launch.intent?.weddingPlanId, "wedding_plan:omnyid-photo-wall-demo-v1");
+  assert.equal(launch.intent?.responseWorkspaceId, "response_workspace:omnyid-photo-wall-demo-v1");
+  assert.equal(launch.intent?.metadata.template, "wedding_planning");
+});
+
 test("dispatchWeddingTemplateDeepLinkLaunch emits the existing wedding navigation event", () => {
   const launch = buildWeddingTemplateDeepLinkLaunch();
   let captured: unknown = null;
