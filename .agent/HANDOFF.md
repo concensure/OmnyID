@@ -14501,3 +14501,22 @@ is the candidate image above; the served workspace bundle contains the Memories
 and Wedding Photo Wall UI. An authenticated demo check confirms 100 photos at
 revision 102, `sharing_available=false`, and no `12-Micron` task in its dashboard
 bootstrap. WED-428 is complete; Stage B/public sharing remains off.
+
+## WED-429 Photo Wall demo onboarding and fictional-people seed (2026-12-02, pre-release)
+
+The dedicated non-customer account `photo-wall-demo@omnyid.example` now has a
+small, explicit client-side exception from the generic first-run questionnaire.
+It applies both to the normal workspace application and Dashboard entry, including
+the post-login path; ordinary accounts still use the existing account-scoped
+onboarding flag. The exception is keyed by the reserved demo email rather than a
+browser value, so a fresh browser does not reintroduce the questionnaire.
+
+Before release, insert one scoped canonical `wedding_artifact` guest list into
+only the demo tenant and its `wedding_plan:omnyid-photo-wall-demo-v1` scope. Its
+markdown table contains exactly 100 fictional people with deterministic demo-only
+names and no contact details. The varied relationship labels cover parents,
+relatives, friends, classmates, colleagues, neighbours and wedding party, with
+matching demo households. One artifact keeps all 100 rows available despite the
+dashboard bootstrap's bounded message window. Do not alter Photo Wall
+events/media, a customer tenant, public-sharing configuration or Wedding
+onboarding records. Verify the artifact-derived guest count is exactly 100.

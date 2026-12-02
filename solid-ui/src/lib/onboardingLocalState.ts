@@ -1,6 +1,12 @@
 ﻿// @locs-version: 1.0
 export const JUST_REGISTERED_KEY = "omnyid.just_registered";
 export const ONBOARDING_DONE_KEY = "omnyid.onboarding.done";
+const PHOTO_WALL_DEMO_EMAIL = "photo-wall-demo@omnyid.example";
+
+/** The dedicated, non-customer Photo Wall demo starts at the product surface. */
+export function shouldSkipOnboardingForEmail(email?: string | null): boolean {
+  return email?.trim().toLowerCase() === PHOTO_WALL_DEMO_EMAIL;
+}
 
 function scopedKey(baseKey: string, userId?: string | null): string {
   const scope = userId?.trim();
@@ -30,10 +36,14 @@ export function saveOnboardingDone(userId?: string | null): void {
 
 export function shouldQueueOnboardingAfterLogin(input: {
   userId?: string | null;
+  email?: string | null;
   weddingDeepLink: boolean;
 }): boolean {
   const userId = input.userId?.trim();
-  return Boolean(userId) && !input.weddingDeepLink && !loadOnboardingDone(userId);
+  return Boolean(userId)
+    && !shouldSkipOnboardingForEmail(input.email)
+    && !input.weddingDeepLink
+    && !loadOnboardingDone(userId);
 }
 
 export function completeWelcomeOnboarding(userId?: string | null): void {

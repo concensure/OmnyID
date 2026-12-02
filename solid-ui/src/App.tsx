@@ -183,7 +183,7 @@ import { summarizeKnowledgeAttachmentSupport } from "@/lib/knowledgeAttachmentSu
 import { decorateSearchPreviewMessageWithStudyStructure } from "@/lib/studySearchResultState";
 import { decoratePreviewMessageWithStudyLaunchMetadata } from "@/lib/studyLaunchMetadataState";
 import { consumeStudySearchContinuationSeed } from "@/lib/studySearchContinuationState";
-import { loadOnboardingDone, shouldQueueOnboardingAfterLogin } from "@/lib/onboardingLocalState";
+import { loadOnboardingDone, shouldQueueOnboardingAfterLogin, shouldSkipOnboardingForEmail } from "@/lib/onboardingLocalState";
 import { loadShouldShowGuidedTour } from "@/lib/guidedTourLocalState";
 import { type OnboardingQuickStartSeed } from "@/lib/onboardingQuickStart";
 import { saveReportNavigationIntent, type ReportNavigationIntent } from "@/lib/reportNavigationState";
@@ -3212,7 +3212,7 @@ function App() {
       } catch { /* no key configured — messages shown in ciphertext-aware mode */ }
 
       // Check if onboarding wizard is needed (authenticated only, after tour)
-      if (!loadOnboardingDone(initUserId) && loadWeddingEntrySource(initUserId) !== "wedding_site" && !shouldLaunchWeddingTemplateFromDeepLink()) {
+      if (!shouldSkipOnboardingForEmail(session()?.user?.email) && !loadOnboardingDone(initUserId) && loadWeddingEntrySource(initUserId) !== "wedding_site" && !shouldLaunchWeddingTemplateFromDeepLink()) {
         setShowOnboarding(true);
       }
     }
@@ -3557,7 +3557,7 @@ function App() {
             // arrival with the couple planner after the dashboard was chosen.
             if (!adminWorkspaceLogin && shouldLaunchWeddingTemplateFromDeepLink()) {
               launchWeddingTemplateFromDeepLink();
-            } else if (!adminWorkspaceLogin && shouldQueueOnboardingAfterLogin({ userId: loginUserId, weddingDeepLink: false })) {
+            } else if (!adminWorkspaceLogin && shouldQueueOnboardingAfterLogin({ userId: loginUserId, email: loginSession?.user?.email, weddingDeepLink: false })) {
               // App mounted before this session existed, so the mount-time
               // onboarding check could not run. Queue it behind the privacy
               // tour for this account instead of silently skipping setup.

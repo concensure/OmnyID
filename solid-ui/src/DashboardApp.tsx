@@ -1,6 +1,6 @@
 import { createSignal, onMount, Show } from "solid-js";
 import { readSession, getDashboardSession, getFleet } from "./lib/api";
-import { loadOnboardingDone } from "./lib/onboardingLocalState";
+import { loadOnboardingDone, shouldSkipOnboardingForEmail } from "./lib/onboardingLocalState";
 import { AgentPulse } from "./components/AgentPulse";
 import { MaskSwitcher } from "./components/MaskSwitcher";
 import { AgentFleetView } from "./components/AgentFleetView";
@@ -53,7 +53,7 @@ export function DashboardApp() {
     } else {
       // Check onboarding status for authenticated users
       const done = loadOnboardingDone(session.user.id);
-      if (!done) setShowOnboarding(true);
+      if (!done && !shouldSkipOnboardingForEmail(session.user.email)) setShowOnboarding(true);
 
       // Load LoRA score
       try {

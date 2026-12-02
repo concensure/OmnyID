@@ -6275,3 +6275,19 @@ tasks:
       - created 2026-12-02 from the WED-427 Oracle-release ledger commit after the user reported the missing Memories entry and an apparent cross-account overview card
       - implementation committed and published from clean detached SHA 8c1ea0d18cc40d02893ac026dabffd86eb96c47c; Oracle candidate images, running containers and external smoke checks match that release
       - removed exactly four verified stale demo-owned artifact records after a private rollback export; retained all 100 private demo Photo Wall photos and confirmed public sharing remains disabled
+  - id: WED-429
+    title: Reset Photo Wall demo onboarding and seed fictional wedding people
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 9fb0bf017e622c6891104f521db52f559b03e264
+    depends_on: [WED-425, WED-428]
+    files: [solid-ui/src/App.tsx, solid-ui/src/DashboardApp.tsx, solid-ui/src/lib/onboardingLocalState.ts, solid-ui/tests/onboarding-local-state.test.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - only the dedicated Photo Wall demo account has its wedding onboarding questionnaire removed
+      - the demo account contains exactly 100 clearly fictional people spanning family, friends, classmates, relatives and wedding-party roles
+      - no customer account, Photo Wall media/event, sharing configuration or application schema is changed
+      - the release ledger records the exact Oracle operation and authenticated verification
+    progress:
+      - created 2026-12-02 for the user-authorized demo-only onboarding reset and people seed
