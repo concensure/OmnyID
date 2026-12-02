@@ -171,7 +171,9 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
       const remainder = phase - whole * spacing;
       const visibleColumns = Math.ceil(width / spacing) + 3;
       for (let column = -2; column < visibleColumns; column += 1) {
-        const photo = props.photos[modulo(column + whole + rowIndex * 11, props.photos.length)];
+        // Counter-advance the source index as the wrapped phase advances, so
+        // the same image crosses a seam instead of being replaced at it.
+        const photo = props.photos[modulo(column - whole + rowIndex * 11, props.photos.length)];
         const centreX = column * spacing + remainder + spacing / 2;
         const centreY = y + tileHeight / 2;
         const distance = pointer ? Math.hypot(centreX - pointer.x, centreY - pointer.y) : Infinity;
