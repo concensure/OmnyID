@@ -14572,3 +14572,42 @@ The served hashed bundle contains the demo email exception. `/wedding/`,
 Authenticated verification keeps the demo Wall at 100 photos/revision 102 with
 `sharing_available=false`. WED-430 is complete; Stage B/public sharing remains
 off.
+
+## WED-431 visible Photo Wall demo and interactive memory river (2026-12-03, complete)
+
+The 100 private Photo Wall photos were already present in the dedicated
+non-customer Oracle scope, but the normal Wedding entry built a generic planner
+scope. Commit `7400874d5026e9713220b73eec56189f02afd676` adds one reserved-email
+scope helper and uses it both when entering Wedding and when the planner mounts,
+so a stale local generic intent is replaced before the scoped projection refresh.
+Only `photo-wall-demo@omnyid.example` is redirected; ordinary accounts preserve
+their chosen Wedding scope.
+
+The normal populated view is now `PhotoWallRiverCanvas`: alternating 28 px/s
+seamless canvas rows use 10-percent target smoothing, a radius-210 Gaussian wake
+that reaches 4x flow with an 8-percent fisheye, a 300 ms dwell preview at 1.5x,
+and a click/keyboard focus dive that dims and blurs the river while scaling the
+selected memory to 75 percent of the viewport. Escape or a background click
+returns smoothly. The prior DOM grid remains only in Edit Wall mode. Empty walls
+now disable Edit Wall and explain that a saved photo is required. This makes no
+sharing change: all media remain private, and the public-sharing/Stage-B path is
+still unavailable.
+
+Focused onboarding/deep-link checks pass, the Photo Wall Playwright suite passes
+11/11, the full Wedding suite passes 2494 tests, and the exact clean checkout
+`C:/temp/release/omnyid-wed431` built 1901 modules. Oracle promotion used only
+the hash-verified static archive
+`de518d9415e6348e0e5df49c2458726f22152f52ad7d2186cfb3d9f7352d16bf`; no service,
+schema, image or Caddy deployment was required. Rollback assets—including the
+former billing record—are at
+`/home/ubuntu/omnyid/omnyid-candidates/wed431-7400874d/rollback/predeploy-20261202T141337Z`.
+
+The known demo fixture was the sole billing mutation: its record changed from
+free/inactive to active `wedding_photo_wall`, so the existing 100 Oracle photos
+now have the policy's real 1,000,000,000-byte Wall/account quota and
+999,925,786-byte headroom for zoom renditions. No extra Unsplash import was
+made, since exactly 100 authorised Oracle photos were already present. Post-live
+checks return 200 for `/workspace/`, `/wedding/` and `/docs/`; Caddy validates;
+the served volume contains the river and reserved-scope bundles; and authenticated
+proof returns 100 photos at revision 102, zoom enabled, the 1 GB allowance and
+quota, and `sharing_available=false`.

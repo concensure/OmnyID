@@ -6314,7 +6314,7 @@ tasks:
       - authenticated live proof retains 100 private Photo Wall photos at revision 102 and sharing_available=false; public paths and protected health checks remain responsive
   - id: WED-431
     title: Make the dedicated Photo Wall demo visibly populated and provide an interactive memory river
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6330,3 +6330,9 @@ tasks:
       - clean-SHA tests, build, Oracle static promotion and authenticated demo proof are retained
     progress:
       - created 2026-12-03 after the user observed an empty UI despite the authenticated seeded scope reporting 100 private photos
+      - application commit 7400874d5026e9713220b73eec56189f02afd676 binds the reserved demo email to its explicit seeded plan/workspace on every Wedding entry and reconciles a stale locally saved generic planner intent before projection refresh
+      - the populated non-editing Wall is now a keyboard-accessible canvas river: 28px/s alternating drift, Gaussian four-times pointer wake with 8 percent fisheye, 300ms dwell/1.5x preview, click or keyboard focus, dimmed/blurred 75-percent viewport dive, and inertial Escape/background return; Edit wall stays disabled with an explanation until a photo exists
+      - clean release checkout C:/temp/release/omnyid-wed431 at exact application SHA 7400874d5026e9713220b73eec56189f02afd676 built successfully (1901 modules); focused onboarding/deep-link tests pass, the Photo Wall Playwright suite passes 11/11, and the complete Wedding suite passes 2494 tests
+      - Oracle static promotion copied only the SHA-256 verified UI archive de518d9415e6348e0e5df49c2458726f22152f52ad7d2186cfb3d9f7352d16bf to the workspace-assets volume; the prior Caddyfile, container inspect records, workspace assets and demo billing record are retained at /home/ubuntu/omnyid/omnyid-candidates/wed431-7400874d/rollback/predeploy-20261202T141337Z
+      - the known non-customer account alone was moved from free/inactive to active wedding_photo_wall, giving its existing 100 Oracle photos the real 1,000,000,000-byte Wall/account entitlement and 999,925,786 bytes headroom; no new Unsplash import was needed because the authorised Oracle set already contains all 100 photos
+      - post-promotion external /workspace/, /wedding/ and /docs/ checks return 200, Caddy validates, the served volume contains the river and demo-scope bundles, and authenticated API proof reports 100 photos/revision 102, zoom available, 1GB allowance/account quota and sharing_available=false; Stage B/public sharing remains off
