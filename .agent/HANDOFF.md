@@ -14450,7 +14450,7 @@ were no Photo Wall decode/panic log entries after promotion. External `/wedding/
 returns 401, confirming the route remains protected and responsive. WED-425 is
 complete; public sharing/Stage B remains off and unstarted.
 
-## WED-428 universal Memories navigation and demo cleanup (2026-12-02, pre-release)
+## WED-428 universal Memories navigation and demo cleanup (2026-12-02, complete)
 
 On branch `agent/codex/WED-428`, based on WED-427's Oracle ledger commit
 `a7cb3ecd7b89e3ea825fdd466608f18602ce172a`, the Wedding primary-menu source now
@@ -14472,7 +14472,32 @@ removed without changing cleanup actions or accessibility controls. Local proof:
 Authenticated inspection of the reserved Photo Wall demo account established that
 the apparent `12-Micron` leak is not cross-customer data: its own dashboard has
 four stale, demo-owned vendor-search artifact records in the known demo
-plan/workspace. Before the Oracle release finishes, delete only those four exact
-message IDs from that account's tenant table after recording a rollback snapshot;
-do not touch its 100 private Photo Wall photos, public sharing configuration or
-any customer schema.
+plan/workspace.
+
+Released to Oracle from a clean detached checkout at exact commit
+`8c1ea0d18cc40d02893ac026dabffd86eb96c47c`. Local proof was `npm run
+typecheck`, `npm run build`, focused navigation/refresh tests, and `npm run
+test:wedding` (2491 passing). The Oracle candidate build produced
+`omnyid-wed428-homeserver` image `sha256:7b069b6647e63703436a58478d5c9fc28b10af903ff64ce23e12c301950a3c8b`
+and UI image `sha256:cf8d0c5beef799365e6c871cde572fcfc95bbac93cf1ced3f27b84ebe85ae418`.
+The runtime stager omitted `tests/fixtures`, `typescript-sdk/tsconfig.json`, and
+the two private installer scripts required by the existing Dockerfiles; they were
+individually checksum-verified from the exact release checkout and added only to
+the isolated candidate before build. This packaging gap should be fixed in a
+separate deployment-tooling task.
+
+Before promotion, rollback assets were retained at
+`/home/ubuntu/omnyid-candidates/wed428-8c1ea0d1/rollback/predeploy-20261202T055053Z`:
+the previous WED-425 homeserver/UI image tags, live Caddyfile, and workspace
+asset volume. A private CSV snapshot of the four exact stale demo artifact rows
+is retained there (SHA-256
+`10b380930bf3adfa90a742aeb9ab99151b7468e76e81b9a6ef570f55b6b8aa40`), then the
+four records were deleted in one committed transaction. No Photo Wall table,
+customer schema, Caddy configuration, or sharing setting changed.
+
+Post-release checks: `/wedding/`, `/workspace/`, and `/docs/` returned 200;
+the protected `/healthz` returned the expected 401. The running homeserver image
+is the candidate image above; the served workspace bundle contains the Memories
+and Wedding Photo Wall UI. An authenticated demo check confirms 100 photos at
+revision 102, `sharing_available=false`, and no `12-Micron` task in its dashboard
+bootstrap. WED-428 is complete; Stage B/public sharing remains off.

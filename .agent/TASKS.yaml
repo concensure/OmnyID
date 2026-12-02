@@ -6258,7 +6258,7 @@ tasks:
       - published to Oracle on 2026-12-02 Sydney time by static hot-sync from clean detached SHA 473d166cf3d91504b74ad06ad7feee67fca088d9. All 18 staged source hashes verify in the live tree, with the 15 replaced files retained at `/home/ubuntu/omnyid-candidates/wed427-473d166c/rollback`; normal public checks return the three guides, 15 Etiquette cards, canonical `/wedding/engagement/`, a 102-URL sitemap and updated llms.txt. No container, Caddy, database or application-image change was made.
   - id: WED-428
     title: Restore universal Wedding Memories navigation and isolate new-account overview state
-    status: in_progress
+    status: completed
     owner: codex
     branch: agent/codex/WED-428
     worktree: C:/temp/wt/omnyid-wed428
@@ -6273,4 +6273,5 @@ tasks:
       - focused account-isolation, navigation and UI regressions pass before an exact-SHA Oracle release with rollback evidence
     progress:
       - created 2026-12-02 from the WED-427 Oracle-release ledger commit after the user reported the missing Memories entry and an apparent cross-account overview card
-      - implementation and local verification complete; exact-SHA Oracle release and the narrowly scoped removal of four stale demo-owned vendor artifacts remain pending
+      - implementation committed and published from clean detached SHA 8c1ea0d18cc40d02893ac026dabffd86eb96c47c; Oracle candidate images, running containers and external smoke checks match that release
+      - removed exactly four verified stale demo-owned artifact records after a private rollback export; retained all 100 private demo Photo Wall photos and confirmed public sharing remains disabled
