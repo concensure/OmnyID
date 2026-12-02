@@ -14611,3 +14611,15 @@ checks return 200 for `/workspace/`, `/wedding/` and `/docs/`; Caddy validates;
 the served volume contains the river and reserved-scope bundles; and authenticated
 proof returns 100 photos at revision 102, zoom enabled, the 1 GB allowance and
 quota, and `sharing_available=false`.
+
+The initial live river candidate was then superseded before handoff by
+`f04a4b849fafe8b97d87bfb6818506ce04801471`. It corrects the repeated-row source
+index at the wrap seam (so an image crosses the edge rather than swapping) and
+makes the demo-scope refresh type-safe. Clean checkout
+`C:/temp/release/omnyid-wed431-r3` passes `npm run typecheck`, builds 1901
+modules, and the final full Wedding suite passes 2494 tests. Oracle serves its
+hash-verified static archive
+`52e48247e034841f2db875718dd026938f5f42da3b5c0f54db979911fff12b96`; its
+dedicated static rollback is
+`/home/ubuntu/omnyid/omnyid-candidates/wed431-f04a4b84/rollback/predeploy-20261202T142037Z`.
+Final public, authenticated demo and Caddy checks remain as recorded above.
