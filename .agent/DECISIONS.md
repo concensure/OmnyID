@@ -5326,3 +5326,33 @@ metadata before projection, ordered as the full stream. They no longer take a
 latest-first capped candidate page and filter it afterwards, so a wall remains
 loadable after more than 200 events. This is private-Wall integrity work only; it
 does not implement or enable sharing, change signed-media URLs, or start Stage B.
+
+## 2026-12-03 — Wedding workspace refresh follows bounded tag pages (WED-432)
+
+The homeserver intentionally returns no more than 100 messages for one supertag
+query. A Wedding workspace is a projection, not a newest-only feed: dropping an
+older profile or invitation makes Seating and RSVP facts disagree. The client now
+follows the opaque numeric cursor for up to 16 pages, dedupes message ids, and
+continues to report incomplete pagination if that bounded ceiling is reached.
+This preserves the existing server cap while ensuring a normal multi-page Wedding
+scope brings guest profiles and their invitations into one projection.
+
+The dedicated non-customer Photo Wall fixture uses ordinary authenticated AFP
+ledger messages only. Its 100 fictional people have canonical household, guest
+profile and invitation records (not merely a Markdown artifact), tagged with the
+same required Wedding planning tags and exact plan/workspace metadata as the
+normal refresh path. It does not create contact records or modify customer data.
+
+## 2026-12-03 — Photo Wall capacity and RSVP navigation remain private (WED-432)
+
+A full private Photo Wall must communicate capacity truthfully: Import link is
+disabled with a normal unavailable cursor and replacement/removal guidance; only
+an actual direct-link download displays the wait cursor. The demo's active
+variants are bounded 3200px-or-smaller WebP renditions of existing Wedding-blog
+assets, produced client-side by the seeded-data utility and retained privately.
+
+RSVP is a primary rail destination for every account, wired to the already
+implemented RSVP setup, editor and preview surface. This discoverability change
+does not enable its protected publishing flow. Likewise, the new photo-shaped
+Memories icon, higher-resolution private demo assets and RSVP data do not change
+Photo Wall public sharing: Stage B stays off.

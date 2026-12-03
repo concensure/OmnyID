@@ -14623,3 +14623,53 @@ hash-verified static archive
 dedicated static rollback is
 `/home/ubuntu/omnyid/omnyid-candidates/wed431-f04a4b84/rollback/predeploy-20261202T142037Z`.
 Final public, authenticated demo and Caddy checks remain as recorded above.
+
+## WED-432 Photo Wall demo, RSVP rail and Guest/Seating projection (2026-12-03, complete)
+
+Worktree: `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`.
+The first source commit is `6727bcfec77fcb8a9be0b8530b4971d49be49a32`; the final
+served static source is
+`3e811ccd52d3bd9e5c48ab6f4096371710372219`.
+
+The full wall's idle Import link no longer uses a wait cursor: it is disabled with
+an explicit capacity tooltip and text directing the user to Edit wall to replace
+or remove a saved photo. The wait cursor remains only during an active browser
+download. The desktop rail now exposes RSVP for every account, revealing the
+existing setup/invitation-editor/preview experience without enabling RSVP
+publishing; Memories now uses a photo-shaped rail icon. The mobile More sheet
+also exposes RSVP invitation.
+
+Two dedicated authenticated seed tools were added. The reserved demo's 100 active
+Photo Wall variants were replaced with bounded WebP renditions derived from the
+Wedding blog's own image assets (maximum 3200px edge; provenance manifest kept in
+the local private credential directory). Authenticated verification reports 100
+photos, all zoom quality, wall revision 202 and `sharing_available=false`.
+No external image import, customer data change, sharing configuration change or
+Stage-B work occurred.
+
+The old artifact-only people fixture could not reach Seating. The demo now has 25
+canonical households, 100 canonical guest profiles and 100 canonical invitations
+via the authenticated AFP API, with 60 `rsvp_yes`, 30 `invited` and 10 `rsvp_no`.
+No contacts were created. During verification, the server's 96-message tag page
+cap surfaced a second issue: it returned only 50 profiles/invitations at a time.
+The final static source follows up to 16 tag-query pages and dedupes records.
+Live authenticated proof fetches 96, 96 and 8 messages over three pages and sees
+all 100 distinct profiles and invitations for the reserved plan/workspace.
+
+Final Oracle promotion copied only the SHA-256 verified UI archive
+`1260a398d01e8f1f2f86ee322ade756dde28569101c534cc0e1732025c1dbc44` to the
+existing workspace-assets volume from candidate `wed432-3e811ccd`. The static
+rollback snapshot is at
+`/home/ubuntu/omnyid/omnyid-candidates/wed432-3e811ccd/rollback/predeploy-20261203T234500Z`.
+Caddy validated before and after promotion. `/workspace/`, `/wedding/` and
+`/docs/` return 200; `/healthz` remains protected with 401. No image, database
+schema, service or Caddy configuration changed.
+
+Validation: focused workspace-refresh tests pass (9/9), the pre-promotion clean
+checkout built successfully, and the full Wedding suite passes 2494 tests. The
+earlier WED-432 Photo Wall browser run passed 11/11 (the pagination correction
+does not alter Photo Wall behaviour). The demo credential and source manifest are
+local private files and were not committed. Recommended next action: log out and
+back into the reserved demo (or use the workspace refresh control) before opening
+People/Seating, so the newly paginated projection replaces any already-open
+browser snapshot.

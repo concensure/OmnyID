@@ -6340,7 +6340,7 @@ tasks:
       - Oracle now serves the final SHA-256 verified archive 52e48247e034841f2db875718dd026938f5f42da3b5c0f54db979911fff12b96 from candidate wed431-f04a4b84, with static rollback retained at /home/ubuntu/omnyid/omnyid-candidates/wed431-f04a4b84/rollback/predeploy-20261202T142037Z; post-final API/public/Caddy proof remains unchanged
   - id: WED-432
     title: Correct demo Photo Wall import affordance, RSVP navigation, and guest projection
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6356,3 +6356,7 @@ tasks:
       - tests, exact-SHA static release, rollback evidence, authenticated demo proof and Oracle smoke checks are recorded
     progress:
       - created 2026-12-03 from user report that a full wall's disabled Import link looked permanently busy, the existing RSVP implementation was not discoverable from the rail, and the artifact-only demo people seed did not populate Guest view
+      - committed application/UI release 6727bcfec77fcb8a9be0b8530b4971d49be49a32, then corrective pagination release 3e811ccd52d3bd9e5c48ab6f4096371710372219; Oracle serves the SHA-256 verified static archive 1260a398d01e8f1f2f86ee322ade756dde28569101c534cc0e1732025c1dbc44 from candidate wed432-3e811ccd
+      - authenticated demo proof confirms 100 private zoom Photo Wall images at revision 202 with sharing_available=false; all sources are bounded WebP renditions of Wedding-blog assets and no external import or customer scope changed
+      - canonical demo RSVP proof confirms 25 households, 100 guest profiles, 100 invitations and a 60 yes / 30 pending / 10 declined distribution; the live tag query now returns all 100 distinct profiles and invitations across 96+96+8 pages rather than truncating at the server page cap
+      - caddy validates; public /workspace/, /wedding/ and /docs/ checks return 200 and protected /healthz returns 401; focused refresh tests and full 2494-test Wedding suite pass
