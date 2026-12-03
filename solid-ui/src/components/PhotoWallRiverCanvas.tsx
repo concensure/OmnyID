@@ -145,7 +145,10 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
     const tileHeight = tileWidth * 0.72;
     const spacing = tileWidth + 18;
     const rowHeight = tileHeight + 22;
-    const rowCount = Math.max(3, Math.ceil(height / rowHeight) + 1);
+    // Keep every painted row inside the canvas rather than deliberately adding
+    // a clipped overscan row at the bottom. The taller presentation surface
+    // below gives the minimum three rows room even on wide screens.
+    const rowCount = Math.max(3, Math.floor((height + 11) / rowHeight));
     while (rows.length < rowCount) rows.push({ offset: rows.length % 2 ? spacing * 0.45 : 0, targetOffset: rows.length % 2 ? spacing * 0.45 : 0, flow: 1 });
     rows.length = rowCount;
     drawn = [];
@@ -187,6 +190,10 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
           width: tileWidth * scale,
           height: tileHeight * scale,
         };
+        // The focused copy is painted in a dedicated final pass below. Keeping
+        // it out of the river pass makes its stacking order explicit instead
+        // of allowing a later neighbouring tile to cover its zoom animation.
+        if (focusedId === photo.id) continue;
         drawn.push(rect);
         drawPhoto(ctx, photo, rect, 1 + wake * 0.16, focusProgress * 3);
       }
@@ -266,7 +273,7 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
   return <div class="mt-4 overflow-hidden rounded-2xl border border-rose-200 bg-rose-50 shadow-inner" aria-label="Interactive Photo Wall river">
     <canvas
       ref={canvas}
-      class="block h-[min(62vh,620px)] min-h-[360px] w-full touch-manipulation outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-rose-500"
+      class="block h-[min(72vh,760px)] min-h-[540px] w-full touch-manipulation outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-rose-500"
       role="application"
       tabindex="0"
       aria-label={`Interactive Photo Wall river with ${props.photos.length} private memories. Move the pointer to wake the flow; pause over a memory for a preview; click a memory to focus it; press Escape to return.`}

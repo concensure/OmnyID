@@ -66,6 +66,7 @@ window.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.toString(), window.location.origin);
   const method = init?.method ?? "GET";
   if (url.href === "https://images.example.test/wedding-memory.tiff") return new Response(directImageTiff, { headers: { "content-type": "image/tiff", "content-length": String(directImageTiff.byteLength) } });
+  if (url.hostname === "dl.dropboxusercontent.com" && url.searchParams.get("raw") === "1") return new Response(directImageTiff, { headers: { "content-type": "image/tiff", "content-length": String(directImageTiff.byteLength) } });
   if (url.pathname === "/wedding/photo-wall" && method === "POST") {
     const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: Omit<typeof photos[number], "active_variant" | "position"> & { variant: typeof photos[number]["active_variant"] } } } : {};
     if (payload.kind?.kind === "photo_committed" && payload.kind.photo && activePhotoWall.wall) {

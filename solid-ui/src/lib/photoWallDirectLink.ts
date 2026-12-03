@@ -41,12 +41,30 @@ function validatedDirectLink(value: string): URL {
 }
 
 /**
+ * Dropbox's normal share address is an HTML/redirecting presentation URL. Its
+ * documented content host serves the same *public individual-file* share as a
+ * direct response, which lets the existing browser-only safety boundary apply.
+ * Folder, sign-in and permission links remain subject to the same fail-closed
+ * CORS/HTTP checks below.
+ */
+export function normalisePhotoWallDirectImageLink(value: string): URL {
+  const url = validatedDirectLink(value);
+  const host = url.hostname.toLowerCase();
+  if (host === "dropbox.com" || host === "www.dropbox.com") {
+    url.hostname = "dl.dropboxusercontent.com";
+    url.searchParams.delete("dl");
+    url.searchParams.set("raw", "1");
+  }
+  return url;
+}
+
+/**
  * Downloads a CORS-authorised direct image in the browser only. It deliberately
  * does not relay through OmnyID, follow redirects, retain the source URL, or send
  * browser credentials. The resulting blob must still pass local source preflight.
  */
 export async function downloadPhotoWallDirectLink(value: string, fetcher: FetchLike = fetch): Promise<DownloadedPhotoWallSource> {
-  const url = validatedDirectLink(value);
+  const url = normalisePhotoWallDirectImageLink(value);
   const controller = new AbortController();
   const timeout = globalThis.setTimeout(() => controller.abort(), 15_000);
   let response: Response;

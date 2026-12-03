@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { downloadPhotoWallDirectLink, PhotoWallDirectLinkError } from "../src/lib/photoWallDirectLink.ts";
+import { downloadPhotoWallDirectLink, normalisePhotoWallDirectImageLink, PhotoWallDirectLinkError } from "../src/lib/photoWallDirectLink.ts";
+
+test("Photo Wall direct links convert a public Dropbox individual-file share to its raw content host", () => {
+  const raw = normalisePhotoWallDirectImageLink("https://www.dropbox.com/scl/fi/file-token/wedding.jpg?rlkey=share-token&dl=0");
+  assert.equal(raw.href, "https://dl.dropboxusercontent.com/scl/fi/file-token/wedding.jpg?rlkey=share-token&raw=1");
+});
+
+test("Photo Wall direct-link download uses the normalised Dropbox raw address", async () => {
+  let requestedUrl = "";
+  await downloadPhotoWallDirectLink("https://www.dropbox.com/s/legacy-token/wedding.jpg?dl=0", async (url) => {
+    requestedUrl = String(url);
+    return new Response(new Blob([[0xff, 0xd8, 0xff]]), { status: 200, headers: { "content-type": "image/jpeg", "content-length": "3" } });
+  });
+  assert.equal(requestedUrl, "https://dl.dropboxusercontent.com/s/legacy-token/wedding.jpg?raw=1");
+});
 
 test("Photo Wall direct links use a credential-free, redirect-blocking browser download", async () => {
   let requested: RequestInit | undefined;

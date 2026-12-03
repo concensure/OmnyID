@@ -6360,3 +6360,20 @@ tasks:
       - authenticated demo proof confirms 100 private zoom Photo Wall images at revision 202 with sharing_available=false; all sources are bounded WebP renditions of Wedding-blog assets and no external import or customer scope changed
       - canonical demo RSVP proof confirms 25 households, 100 guest profiles, 100 invitations and a 60 yes / 30 pending / 10 declined distribution; the live tag query now returns all 100 distinct profiles and invitations across 96+96+8 pages rather than truncating at the server page cap
       - caddy validates; public /workspace/, /wedding/ and /docs/ checks return 200 and protected /healthz returns 401; focused refresh tests and full 2494-test Wedding suite pass
+  - id: WED-433
+    title: Make private Photo Wall Dropbox-friendly and complete its river presentation
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 99e33086d4ae8b303c61e4f04472e2cbdd377404
+    depends_on: [WED-425, WED-431, WED-432]
+    files: [solid-ui/src/lib/photoWallDirectLink.ts, solid-ui/src/components/WeddingPhotoWall.tsx, solid-ui/src/components/PhotoWallRiverCanvas.tsx, solid-ui/tests/photo-wall-direct-link.test.ts, solid-ui/tests/e2e/wedding-photo-wall.spec.ts, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md, Documents/marketing/wedding planning/posts/instagram/reels]
+    acceptance:
+      - public Dropbox individual-image share links are converted to a direct raw-image request in the existing browser-only private import path, while private, redirecting and non-CORS sources remain fail-closed
+      - a focused river photo is rendered after the dimmed river and cannot be covered by neighbouring tiles
+      - the river viewport is tall enough that its final rendered row is fully visible
+      - a sub-30-second MP4 reel of the actual private demo photos drifting and responding to pointer movement is saved only in the requested local marketing folder
+      - focused tests, exact-SHA static Oracle release, rollback evidence and smoke checks are recorded; Stage B and public sharing remain off
+    progress:
+      - created 2026-12-04 from an actual Dropbox CORS report and presentation defects in the private Photo Wall river
