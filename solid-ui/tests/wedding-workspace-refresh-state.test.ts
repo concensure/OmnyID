@@ -103,17 +103,16 @@ test("workspace refresh rejects a message from another wedding plan even when it
   assert.equal(state.persisted.hasPersistedData, false);
 });
 
-test("loadWeddingWorkspaceRefreshState surfaces bounded partial refresh state", async () => {
-  const loadMessages = async (tags: string[], opts?: Record<string, unknown>): Promise<SupertagMessagesResponse> => ({
-    tags,
-    match: opts?.match === "all" ? "all" : "any",
-    count: 96,
-    limit: 96,
-    offset: 0,
-    next_offset: 96,
-    has_more: true,
-    messages: [contextMessage],
-  });
+test("workspace refresh follows tag-query pages so guest and RSVP projections stay together", async () => {
+  const secondMessage: AfpMessage = { ...contextMessage, id: "second-page-context" };
+  const offsets: number[] = [];
+  const loadMessages = async (tags: string[], opts?: Record<string, unknown>): Promise<SupertagMessagesResponse> => {
+    const offset = Number(opts?.offset ?? 0);
+    offsets.push(offset);
+    return offset === 0
+      ? { tags, match: "all", count: 192, limit: 96, offset, next_offset: 96, has_more: true, messages: [contextMessage] }
+      : { tags, match: "all", count: 192, limit: 96, offset, has_more: false, messages: [secondMessage] };
+  };
 
   const state = await loadWeddingWorkspaceRefreshState({
     signedIn: true,
@@ -124,10 +123,11 @@ test("loadWeddingWorkspaceRefreshState surfaces bounded partial refresh state", 
   });
 
   assert.equal(state.status, "loaded");
-  assert.equal(state.pagination.hasMore, true);
-  assert.equal(state.pagination.nextOffset, 96);
-  assert.equal(state.pagination.readiness, "needs_more_backend_proof");
-  assert.match(state.detail, /more saved context is available/);
+  assert.deepEqual(offsets, [0, 96]);
+  assert.deepEqual(state.messages.map((message) => message.id), [contextMessage.id, secondMessage.id]);
+  assert.equal(state.pagination.hasMore, false);
+  assert.equal(state.pagination.nextOffset, null);
+  assert.equal(state.pagination.readiness, "oracle_ready");
 });
 
 test("workspace refresh recovers automatically from a transient first failure", async () => {

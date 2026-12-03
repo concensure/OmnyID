@@ -2,7 +2,6 @@
 import {
   fetchMessagesBySupertags,
   type AfpMessage,
-  type SupertagMessagesResponse,
 } from "@/lib/api";
 import {
   buildWeddingPersistedWorkspaceState,
@@ -90,6 +89,11 @@ const emptySeatingMessages: LoadSeatingMessages = async () => ({
   tags: ["wedding_seating"], match: "all", count: 0, messages: [],
 });
 
+// The homeserver intentionally caps each tag query at 100 messages. Wedding
+// projections, however, are not a newest-only feed: a guest profile and its
+// RSVP record must remain together even after a busy plan passes one page.
+const WEDDING_WORKSPACE_REFRESH_MAX_PAGES = 16;
+
 function distinctMessages(messages: readonly AfpMessage[]): AfpMessage[] {
   const seen = new Set<string>();
   return messages.filter((message) => {
@@ -101,6 +105,48 @@ function distinctMessages(messages: readonly AfpMessage[]): AfpMessage[] {
 
 function isBudgetProjectionMessage(message: AfpMessage): boolean {
   return message.supertags?.includes("wedding_budget") === true;
+}
+
+async function loadAllWeddingWorkspaceMessages(loadMessages: LoadMessages): Promise<{
+  messages: AfpMessage[];
+  responseLimit: number | undefined;
+  responseOffset: number | undefined;
+  hasMore: boolean;
+  nextOffset: number | undefined;
+}> {
+  const tags = ["template:wedding_planning", "event:wedding"];
+  const first = await loadMessages(tags, {
+    match: "all",
+    limit: WEDDING_WORKSPACE_REFRESH_PAGE_SIZE,
+    offset: 0,
+    expandHierarchy: true,
+  });
+  const messages = [...first.messages];
+  let page = first;
+  let offset = Math.max(0, page.offset ?? 0);
+  let pageCount = 1;
+
+  while (page.has_more && pageCount < WEDDING_WORKSPACE_REFRESH_MAX_PAGES) {
+    const candidateOffset = page.next_offset ?? offset + Math.max(page.messages.length, WEDDING_WORKSPACE_REFRESH_PAGE_SIZE);
+    if (candidateOffset <= offset) break;
+    offset = candidateOffset;
+    page = await loadMessages(tags, {
+      match: "all",
+      limit: WEDDING_WORKSPACE_REFRESH_PAGE_SIZE,
+      offset,
+      expandHierarchy: true,
+    });
+    messages.push(...page.messages);
+    pageCount += 1;
+  }
+
+  return {
+    messages,
+    responseLimit: first.limit,
+    responseOffset: first.offset,
+    hasMore: Boolean(page.has_more),
+    nextOffset: page.next_offset,
+  };
 }
 
 export async function loadWeddingWorkspaceRefreshState(input: {
@@ -144,13 +190,8 @@ export async function loadWeddingWorkspaceRefreshState(input: {
   const loadSeatingMessages = input.loadSeatingMessages
     ?? (input.loadMessages ? emptySeatingMessages : fetchWeddingSeatingProjectionMessages);
   try {
-    const [result, budgetResult, seatingResult]: [SupertagMessagesResponse, SupertagMessagesResponse, SupertagMessagesResponse] = await Promise.all([
-      loadMessages(["template:wedding_planning", "event:wedding"], {
-        match: "all",
-        limit: WEDDING_WORKSPACE_REFRESH_PAGE_SIZE,
-        offset: 0,
-        expandHierarchy: true,
-      }),
+    const [result, budgetResult, seatingResult] = await Promise.all([
+      loadAllWeddingWorkspaceMessages(loadMessages),
       loadBudgetMessages({
         weddingPlanId: input.weddingPlanId,
         responseWorkspaceId: input.responseWorkspaceId,
@@ -173,11 +214,11 @@ export async function loadWeddingWorkspaceRefreshState(input: {
     });
     const pagination = buildWeddingWorkspaceRefreshPaginationState({
       requestedLimit: WEDDING_WORKSPACE_REFRESH_PAGE_SIZE,
-      responseLimit: result.limit,
-      responseOffset: result.offset,
+      responseLimit: result.responseLimit,
+      responseOffset: result.responseOffset,
       loadedCount: messages.length,
-      hasMore: result.has_more || budgetResult.has_more || seatingResult.has_more,
-      nextOffset: result.next_offset,
+      hasMore: result.hasMore || budgetResult.has_more || seatingResult.has_more,
+      nextOffset: result.nextOffset,
     });
     return {
       weddingPlanId: input.weddingPlanId,

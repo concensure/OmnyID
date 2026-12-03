@@ -8,6 +8,14 @@ param(
 
     [string]$CredentialPath = (Join-Path $env:LOCALAPPDATA 'OmnyID\private\wedding-photo-wall-demo.credential.clixml'),
 
+    [ValidateRange(1, 100)]
+    [int]$StartOrdinal = 1,
+
+    [switch]$SkipHouseholds,
+
+    [ValidatePattern('^v[0-9]+$')]
+    [string]$FixtureRevision = 'v2',
+
     [switch]$PrepareOnly
 )
 
@@ -91,7 +99,7 @@ function New-References([string]$ObjectType, [string]$ObjectId, [string]$ParentI
 function Send-BoundaryObject([hashtable]$Content, [string]$Kind, [string]$LogicalId, [string]$Token, [object[]]$References) {
     $now = [DateTime]::UtcNow.ToString('o')
     $message = @{
-        id = Get-TransportUlid -Seed "wedding-demo-guest-v1:$LogicalId"
+        id = Get-TransportUlid -Seed "wedding-demo-guest-${FixtureRevision}:$LogicalId"
         thread_id = $threadId
         parent_id = $null
         from = 'system://wedding-planning'
@@ -104,7 +112,9 @@ function Send-BoundaryObject([hashtable]$Content, [string]$Kind, [string]$Logica
         views = @()
         attachments = @()
         references = $References
-        supertags = @('wedding','wedding_boundary',$Kind,'demo_fixture','private')
+        # Workspace refresh is intentionally scoped by these two inherited
+        # planning tags before it reads the record-level plan/workspace ids.
+        supertags = @('template:wedding_planning','event:wedding','response_workspace','wedding','wedding_boundary',$Kind,'demo_fixture','private')
         metadata = @{
             logical_message_id = $LogicalId
             logical_thread_id = "wedding_boundary:$workspaceSlug"
@@ -114,7 +124,7 @@ function Send-BoundaryObject([hashtable]$Content, [string]$Kind, [string]$Logica
             response_workspace_id = $workspaceId
             boundary_object_id = $LogicalId
             boundary_kind = $Kind
-            demo_fixture = 'photo_wall_demo_v1'
+            demo_fixture = "photo_wall_demo_$FixtureRevision"
         }
         store_in_relational = $true
         signature = ''
@@ -145,20 +155,23 @@ if ($PrepareOnly) {
 }
 
 $token = Get-DemoToken
-foreach ($household in $households) {
-    $householdId = "wedding_household:$workspaceSlug`:demo-$('{0:D2}' -f $household.number)"
-    $personIds = @($household.members | ForEach-Object { "wedding_guest:$workspaceSlug`:demo-$('{0:D3}' -f $_.ordinal)" })
-    $content = @{
-        ledger_kind = 'wedding_boundary_household'; boundary_object_id = $householdId; title = $household.label; status = $null; visibility = 'approved_shared'
-        household_id = $householdId; display_name = $household.label; primary_contact_person_id = $personIds[0]; member_person_ids = $personIds; family_side = 'shared'; family_group_id = $null; family_group_label = $null; invitation_allocation = 4; request_deadline = $null; revision = 1
-        markdown = "# $($household.label)`n`nFictional non-customer Photo Wall demo household."
+if (-not $SkipHouseholds) {
+    foreach ($household in $households) {
+        $householdId = "wedding_household:$workspaceSlug`:demo-$('{0:D2}' -f $household.number)"
+        $personIds = @($household.members | ForEach-Object { "wedding_guest:$workspaceSlug`:demo-$('{0:D3}' -f $_.ordinal)" })
+        $content = @{
+            ledger_kind = 'wedding_boundary_household'; boundary_object_id = $householdId; title = $household.label; status = $null; visibility = 'approved_shared'
+            household_id = $householdId; display_name = $household.label; primary_contact_person_id = $personIds[0]; member_person_ids = $personIds; family_side = 'shared'; family_group_id = $null; family_group_label = $null; invitation_allocation = 4; request_deadline = $null; revision = 1
+            markdown = "# $($household.label)`n`nFictional non-customer Photo Wall demo household."
+        }
+        Send-BoundaryObject -Content $content -Kind 'wedding_boundary_household' -LogicalId $householdId -Token $token -References (New-References 'wedding_boundary_household' $householdId '')
     }
-    Send-BoundaryObject -Content $content -Kind 'wedding_boundary_household' -LogicalId $householdId -Token $token -References (New-References 'wedding_boundary_household' $householdId '')
 }
-foreach ($guest in $guests) {
+foreach ($guest in @($guests | Where-Object { $_.ordinal -ge $StartOrdinal })) {
     $suffix = '{0:D3}' -f $guest.ordinal
     $personId = "wedding_guest:$workspaceSlug`:demo-$suffix"
-    $householdId = "wedding_household:$workspaceSlug`:demo-$('{0:D2}' -f [math]::Ceiling($guest.ordinal / 4))"
+    $householdOrdinal = [int][math]::Ceiling([double]$guest.ordinal / 4)
+    $householdId = "wedding_household:$workspaceSlug`:demo-$('{0:D2}' -f $householdOrdinal)"
     $profile = @{
         ledger_kind = 'wedding_boundary_guest_profile'; boundary_object_id = $personId; title = $guest.name; status = $null; visibility = 'couple_only'
         person_id = $personId; display_name = $guest.name; household_id = $householdId; age_band = 'adult'; relationship_label = $guest.role; contact_label = $null; rsvp_reminder_permission = $false; meal_preference = $null; dietary_note = $null; accessibility_note = $null; family_side = 'shared'; private_notes_encrypted = $false
