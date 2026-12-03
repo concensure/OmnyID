@@ -538,6 +538,14 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
 
   async function importDirectImageLink() {
     if (directLinkImporting()) return;
+    if (remainingSlots() === 0) {
+      setNotice("This wall already has 100 photos. Open Edit wall and replace or remove a saved photo before importing another.");
+      return;
+    }
+    if (remainingBytes() < 1_500) {
+      setNotice("There is not enough private Photo Wall storage for another preview. Replace or remove a saved photo before importing another.");
+      return;
+    }
     setDirectLinkImporting(true);
     try {
       const downloaded = await downloadPhotoWallDirectLink(directImageLink());
@@ -595,7 +603,8 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       </aside>
       <Show when={linkImportAvailable()}><form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
         <div class="min-w-0 flex-1"><label class="block text-xs font-semibold text-rose-950" for="photo-wall-direct-image-link">Add from a direct HTTPS image link</label><p class="mt-1 text-xs leading-5 text-rose-950/70">{PHOTO_WALL_SOURCE_SUPPORT_TEXT} Maximum source size: 50 MB. The browser downloads a CORS-authorised image directly; album, sign-in and redirect links stay local and are not sent to OmnyID.</p><input id="photo-wall-direct-image-link" class="mt-2 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-sm" type="url" inputMode="url" autocomplete="url" placeholder="https://images.example/photo.jpg" value={directImageLink()} onInput={(event) => setDirectImageLink(event.currentTarget.value)} /></div>
-        <button type="submit" class="min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60" disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>
+        <button type="submit" class={`min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60 ${directLinkImporting() ? "cursor-wait" : ""}`} disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500} title={directLinkImporting() ? "Downloading image…" : remainingSlots() === 0 ? "This wall already has 100 photos. Replace or remove one before importing another." : remainingBytes() < 1_500 ? "There is not enough private Photo Wall storage for another preview." : "Download this direct image in your browser and import it privately."}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>
+        <Show when={remainingSlots() === 0}><p class="w-full text-xs leading-5 text-rose-950/70" role="status">This wall already has 100 photos. Open <span class="font-semibold">Edit wall</span> to replace or remove a saved photo before importing another.</p></Show>
       </form></Show>
       <Show when={hasDowngradedZoom()}><aside class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status" aria-label="Photo Wall recovery">
         <p class="font-semibold">Photo Wall upgrade inactive — recovery mode</p>

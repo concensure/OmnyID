@@ -13,6 +13,9 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
     const river = page.getByRole("application", { name: /Interactive Photo Wall river with 100 private memories/ });
     await expect(river).toBeVisible();
     await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Import link" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Import link" })).toHaveAttribute("title", /already has 100 photos/i);
+    await expect(page.getByText("Open Edit wall to replace or remove a saved photo before importing another.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Share Photo Wall (unavailable)" })).toBeDisabled();
     await expect(page.getByRole("status", { name: "Photo Wall sharing status" })).toContainText("encrypted sharing is not available yet");
 

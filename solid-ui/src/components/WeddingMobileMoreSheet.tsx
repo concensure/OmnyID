@@ -20,6 +20,7 @@ export function WeddingMobileMoreSheet(props: {
   const groups: readonly { label: string; items: readonly MoreItem[] }[] = [
     { label: "Planning", items: [
       { label: "Guests & RSVP", icon: "users", menu: "people" },
+      { label: "RSVP invitation", icon: "stationery", menu: "rsvp" },
       { label: "Seating", icon: "table-cells", menu: "seating" },
       { label: "Plan", icon: "calendar-days", menu: "plan" },
       { label: "Tasks", icon: "check-circle", menu: "tasks" },

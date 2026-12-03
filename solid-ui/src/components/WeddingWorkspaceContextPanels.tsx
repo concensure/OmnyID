@@ -562,7 +562,7 @@ export function WeddingWorkspaceContextPanels(props: {
         </section>
       </div>
 
-      <div hidden={activeMenu() !== "guests" && activeMenu() !== "people"} class={activeMenu() === "people" ? "mt-3" : ""}>
+      <div hidden={activeMenu() !== "guests" && activeMenu() !== "people" && activeMenu() !== "rsvp"} class={activeMenu() === "people" ? "mt-3" : ""}>
         <WeddingGuestOperationsCard
           state={props.state.guestTracking}
           metadata={props.state.workspace.metadata}

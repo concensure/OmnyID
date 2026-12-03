@@ -6338,3 +6338,21 @@ tasks:
       - post-promotion external /workspace/, /wedding/ and /docs/ checks return 200, Caddy validates, the served volume contains the river and demo-scope bundles, and authenticated API proof reports 100 photos/revision 102, zoom available, 1GB allowance/account quota and sharing_available=false; Stage B/public sharing remains off
       - final corrective source f04a4b849fafe8b97d87bfb6818506ce04801471 counter-advances repeated row media at the canvas phase seam and makes the demo-scope reconciliation type-safe; exact clean checkout C:/temp/release/omnyid-wed431-r3 passes typecheck, the 1901-module production build and the full 2494-test Wedding suite
       - Oracle now serves the final SHA-256 verified archive 52e48247e034841f2db875718dd026938f5f42da3b5c0f54db979911fff12b96 from candidate wed431-f04a4b84, with static rollback retained at /home/ubuntu/omnyid/omnyid-candidates/wed431-f04a4b84/rollback/predeploy-20261202T142037Z; post-final API/public/Caddy proof remains unchanged
+  - id: WED-432
+    title: Correct demo Photo Wall import affordance, RSVP navigation, and guest projection
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: fcc28c3034a6dbf47ea38d3e12bb330f4b1042d8
+    depends_on: [WED-425, WED-429, WED-431]
+    files: [solid-ui/src/components/WeddingPhotoWall.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/WeddingMobileMoreSheet.tsx, solid-ui/src/components/RailIcons.tsx, solid-ui/src/lib/weddingWorkspaceDesktopMenuState.ts, solid-ui/src/lib/weddingWorkspaceMenuState.ts, scripts/replace-wedding-photo-wall-demo-with-blog-photos.ps1, scripts/seed-wedding-photo-wall-demo-guests.ps1, solid-ui/tests, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - a full Photo Wall explains that importing is unavailable until a photo is replaced or removed, and never presents an idle disabled control as an active download
+      - only the dedicated non-customer demo's 100 private images are replaced with the higher-resolution images used by the Wedding blog, with provenance retained and public Photo Wall sharing still disabled
+      - RSVP is an icon-labelled primary vertical-menu destination for every account and opens the existing RSVP setup/preview experience without enabling protected publishing
+      - the Memories rail icon is a photo-style icon in the established rail visual language
+      - the dedicated demo's 100 fictional people project into the actual Guest/Seating view without creating contacts or changing any customer data
+      - tests, exact-SHA static release, rollback evidence, authenticated demo proof and Oracle smoke checks are recorded
+    progress:
+      - created 2026-12-03 from user report that a full wall's disabled Import link looked permanently busy, the existing RSVP implementation was not discoverable from the rail, and the artifact-only demo people seed did not populate Guest view

@@ -5,7 +5,7 @@
 import type { JSX } from "solid-js";
 import type { ViewName } from "@/lib/viewNames";
 
-export type IconId = ViewName | "home" | "more" | "back" | "forward" | "fleet" | "user" | "weather" | "help" | "tools" | "para" | "seating" | "timeline" | "lens";
+export type IconId = ViewName | "home" | "more" | "back" | "forward" | "fleet" | "user" | "weather" | "help" | "tools" | "para" | "seating" | "timeline" | "lens" | "photo" | "rsvp";
 
 // Typed SVG wrapper — avoids object-spread type errors with SvgSVGAttributes.
 function I(props: { class?: string; children: JSX.Element }) {
@@ -286,6 +286,25 @@ export function RailIcon(props: { id: IconId }) {
         <path d="M11 2.5 v4 h4" stroke-opacity="0.5" />
         <path d="M6.5 11 h7" />
         <path d="M6.5 14 h5" />
+      </I>
+    );
+
+    // photo — landscape frame with a sun, used for private Wedding memories
+    case "photo": return (
+      <I>
+        <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
+        <circle cx="7" cy="7.5" r="1.5" />
+        <path d="M4.5 14 l3.7-3.8 2.5 2.4 2.1-2.1 2.7 3.5" />
+      </I>
+    );
+
+    // rsvp — invitation card with a confirmation mark
+    case "rsvp": return (
+      <I>
+        <rect x="3" y="2.5" width="14" height="15" rx="2" />
+        <path d="M6.5 7 h7" />
+        <path d="M6.5 10 h4.5" />
+        <path d="M6.5 13.5 l1.4 1.4 3-3" stroke-width="1.5" />
       </I>
     );
 

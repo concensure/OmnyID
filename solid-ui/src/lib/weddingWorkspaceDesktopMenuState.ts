@@ -25,6 +25,12 @@ export const WEDDING_WORKSPACE_PRIMARY_MENU_ITEMS: readonly WeddingWorkspaceDesk
     activeClassName: "border-amber-300 bg-amber-100 text-amber-950",
   },
   {
+    id: "rsvp", icon: "rsvp", label: "RSVP",
+    title: "Set up, preview and edit the guest RSVP invitation website.",
+    className: "border-teal-100 bg-teal-50/80 text-teal-950 hover:border-teal-200",
+    activeClassName: "border-teal-300 bg-teal-100 text-teal-950",
+  },
+  {
     id: "plan", icon: "timeline", label: "Plan",
     title: "Follow-ups, timeline, sharing, and planning coordination.",
     className: "border-indigo-100 bg-indigo-50/80 text-indigo-950 hover:border-indigo-200",
@@ -43,7 +49,7 @@ export const WEDDING_WORKSPACE_PRIMARY_MENU_ITEMS: readonly WeddingWorkspaceDesk
     activeClassName: "border-cyan-300 bg-cyan-100 text-cyan-950",
   },
   {
-    id: "memories", icon: "files", label: "Memories",
+    id: "memories", icon: "photo", label: "Memories",
     title: "Keep a private, preview-quality Wedding Photo Wall.",
     className: "border-rose-200 bg-rose-50/80 text-rose-950 hover:border-rose-300",
     activeClassName: "border-rose-300 bg-rose-100 text-rose-950",
