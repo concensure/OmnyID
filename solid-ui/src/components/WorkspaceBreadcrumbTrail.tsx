@@ -23,6 +23,7 @@ const WEDDING_LABELS: Record<WeddingWorkspaceMenuId, string> = {
   budget: "Budget",
   guests: "Guests",
   inspiration: "Inspiration",
+  rsvp: "RSVP",
   memories: "Memories",
   seating: "Seating",
   helpers: "People",

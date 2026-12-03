@@ -6368,7 +6368,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: 99e33086d4ae8b303c61e4f04472e2cbdd377404
     depends_on: [WED-425, WED-431, WED-432]
-    files: [solid-ui/src/lib/photoWallDirectLink.ts, solid-ui/src/components/WeddingPhotoWall.tsx, solid-ui/src/components/PhotoWallRiverCanvas.tsx, solid-ui/tests/photo-wall-direct-link.test.ts, solid-ui/tests/e2e/wedding-photo-wall.spec.ts, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md, Documents/marketing/wedding planning/posts/instagram/reels]
+    files: [solid-ui/src/lib/photoWallDirectLink.ts, solid-ui/src/components/WeddingPhotoWall.tsx, solid-ui/src/components/PhotoWallRiverCanvas.tsx, solid-ui/src/components/WorkspaceBreadcrumbTrail.tsx, solid-ui/src/lib/weddingMobilePageState.ts, solid-ui/src/lib/weddingWorkspaceRefreshState.ts, solid-ui/tests/photo-wall-direct-link.test.ts, solid-ui/tests/e2e/wedding-photo-wall.spec.ts, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md, Documents/marketing/wedding planning/posts/instagram/reels]
     acceptance:
       - public Dropbox individual-image share links are converted to a direct raw-image request in the existing browser-only private import path, while private, redirecting and non-CORS sources remain fail-closed
       - a focused river photo is rendered after the dimmed river and cannot be covered by neighbouring tiles

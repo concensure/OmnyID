@@ -145,7 +145,7 @@ async function loadAllWeddingWorkspaceMessages(loadMessages: LoadMessages): Prom
     responseLimit: first.limit,
     responseOffset: first.offset,
     hasMore: Boolean(page.has_more),
-    nextOffset: page.next_offset,
+    nextOffset: page.next_offset ?? undefined,
   };
 }
 
