@@ -14673,3 +14673,34 @@ local private files and were not committed. Recommended next action: log out and
 back into the reserved demo (or use the workspace refresh control) before opening
 People/Seating, so the newly paginated projection replaces any already-open
 browser snapshot.
+
+## WED-433 private Photo Wall import and river presentation (2026-12-04, complete)
+
+Worktree: `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`. The served
+source is `543d0b58c44d352985ca7af99dddf0166c14b7e6` (functional change
+`19454e1adc034a43e73a6945980f0c6892f24ef1`, followed by clean-worktree type
+contract correction `543d0b58c44d352985ca7af99dddf0166c14b7e6`).
+
+Public individual-file Dropbox URLs are normalized to the provider raw-image
+endpoint in the already browser-only Photo Wall import path. This does not add a
+server fetch, proxy, credential, redirect follow or sharing capability; folder,
+sign-in, redirect and non-CORS links still fail closed. The river's focused copy
+is painted last so adjacent tiles cannot cover it, and its 72vh/760px canvas
+computes fully visible final rows.
+
+Detached clean checkout `C:/temp/release/omnyid-wed433-r2` passed `npm run
+typecheck`, focused node tests (13/13), the production build and Photo Wall
+Playwright tests (12/12). Oracle received only the SHA-256-verified static UI
+archive `86d09994acb2570a7b034c2c090c93f4136d76c3cf99f33636e5e9a0478d9635`
+from candidate `wed433-543d0b58`; rollback data are at
+`/home/ubuntu/omnyid/omnyid-candidates/wed433-543d0b58/rollback/predeploy-20261203T132203Z`.
+Caddy validated before and after promotion. `/workspace/`, `/wedding/` and
+`/docs/` return 200; `/healthz` remains correctly protected with 401. No service,
+image, database, Caddy configuration, Stage-B or public-sharing change occurred.
+
+A real 24-second 1080x1920 H.264 MP4 was recorded from the authenticated private
+demo river and saved at
+`C:/Users/ozans/Desktop/projects/OmnyID/Documents/marketing/wedding planning/posts/instagram/reels/photo-wall-river-live-reel-2026-12-04-final.mp4`
+(SHA-256 `8E5053D7825E1735F7D1FCDA879C5B8424C0009E4967C8742AB95D0D63B0D46C`).
+It shows only the seeded demo photos and live river interaction; it is a local
+marketing artifact, not committed to the source branch.

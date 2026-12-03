@@ -6362,7 +6362,7 @@ tasks:
       - caddy validates; public /workspace/, /wedding/ and /docs/ checks return 200 and protected /healthz returns 401; focused refresh tests and full 2494-test Wedding suite pass
   - id: WED-433
     title: Make private Photo Wall Dropbox-friendly and complete its river presentation
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6377,3 +6377,8 @@ tasks:
       - focused tests, exact-SHA static Oracle release, rollback evidence and smoke checks are recorded; Stage B and public sharing remain off
     progress:
       - created 2026-12-04 from an actual Dropbox CORS report and presentation defects in the private Photo Wall river
+      - public individual-file Dropbox links are normalized only in the existing browser download path; `dl.dropboxusercontent.com` with `raw=1` avoids the browser-visible share page while private, folder, sign-in, redirecting and non-CORS URLs remain local and fail closed
+      - the focused canvas copy is now painted in its final pass, above the dimmed river, and the taller 72vh/760px surface computes only fully visible rows
+      - source commits `19454e1adc034a43e73a6945980f0c6892f24ef1` and `543d0b58c44d352985ca7af99dddf0166c14b7e6`; clean detached release `C:/temp/release/omnyid-wed433-r2` passed typecheck, focused tests (13/13), build and Photo Wall browser tests (12/12)
+      - Oracle static candidate `wed433-543d0b58` served verified archive SHA-256 `86d09994acb2570a7b034c2c090c93f4136d76c3cf99f33636e5e9a0478d9635`; Caddy validated before/after and `/workspace/`, `/wedding/`, `/docs/` returned 200 while `/healthz` returned expected 401; rollback snapshot is `.../wed433-543d0b58/rollback/predeploy-20261203T132203Z`
+      - recorded a 24-second, 1080x1920 H.264 MP4 from the authenticated live private demo Photo Wall at `Documents/marketing/wedding planning/posts/instagram/reels/photo-wall-river-live-reel-2026-12-04-final.mp4` (SHA-256 `8E5053D7825E1735F7D1FCDA879C5B8424C0009E4967C8742AB95D0D63B0D46C`); it contains only the seeded demo photos

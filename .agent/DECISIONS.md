@@ -5356,3 +5356,20 @@ implemented RSVP setup, editor and preview surface. This discoverability change
 does not enable its protected publishing flow. Likewise, the new photo-shaped
 Memories icon, higher-resolution private demo assets and RSVP data do not change
 Photo Wall public sharing: Stage B stays off.
+
+## 2026-12-04 — Dropbox individual-image imports remain local and browser-only (WED-433)
+
+For an individual public `dropbox.com` share URL, the Photo Wall client converts
+the host to `dl.dropboxusercontent.com`, removes Dropbox's `dl` parameter and
+sets `raw=1` before applying the existing direct-image validation and browser
+download controls. This is a client convenience for Dropbox's public raw-image
+endpoint, not a relay or provider integration: no source URL is sent to OmnyID,
+there is no OAuth/token handling, and request credentials/referrer remain absent.
+Folder, album, sign-in, redirecting, inaccessible and non-CORS sources remain
+local and fail closed with the existing download guidance.
+
+The river's focused photo is omitted from its ordinary tile pass and painted only
+in the final focus pass above the dimmed/blurred background. Its surface computes
+fully visible rows in the taller viewport rather than rendering a deliberately
+clipped bottom overscan row. These presentation changes do not alter media access:
+Stage B and Photo Wall sharing remain unavailable.
