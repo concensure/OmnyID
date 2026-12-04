@@ -830,7 +830,7 @@ export function WeddingSeatingPanel(props: {
             workspaceId={props.state.workspace.metadata.responseWorkspaceId}
             people={props.state.seatingPlan.optimizationPeople}
             tables={props.state.seatingPlan.optimizationTables}
-            result={displayedPreview()}
+            result={props.state.seatingPlan.acceptedOptimization}
             saving={saving()}
             onApply={(result) => setConfirmation({ kind: "alternative", result })}
           />

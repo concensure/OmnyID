@@ -22,6 +22,8 @@ test("tasks expose responsibility fields and seating exposes an interactive canv
   const workspace = read("src/components/WeddingResponseWorkspaceView.tsx");
   const responsibility = read("src/components/WeddingTaskResponsibilityFields.tsx");
   const seating = read("src/components/WeddingSeatingCanvas.tsx");
+  const guests = read("src/components/WeddingGuestOperationsCard.tsx");
+  const panels = read("src/components/WeddingWorkspaceContextPanels.tsx");
   assert.match(tasks, /WeddingTaskResponsibilityFields/);
   assert.match(responsibility, />Owner/);
   assert.match(responsibility, />Consult/);
@@ -39,10 +41,15 @@ test("tasks expose responsibility fields and seating exposes an interactive canv
   assert.doesNotMatch(workspace, /task_update_source: "wedding_decision_focus"/);
   assert.match(seating, /draggable/);
   assert.match(seating, /application\/x-omnyid-wedding-guests/);
-  assert.match(seating, /\+ Head table/);
-  assert.match(seating, /Rotate .*45 degrees/);
+  assert.match(seating, /Head \/ wedding party/);
+  assert.match(seating, /Rotate .*90 degrees/);
+  assert.match(seating, /\+ Add table/);
+  assert.match(seating, /\+ Add area/);
   assert.match(seating, /weddingSeatingTableLayout\(tables\(\)\)/);
   assert.match(seating, /Map|Reception floor canvas/);
+  assert.match(guests, /onApproveFinalCount/);
+  assert.match(guests, /Saving…/);
+  assert.match(panels, /weddingGuestFinalCountApprovalToAfpSendInput/);
 });
 
 test("vendor contact details offer an explicit map reveal and outreach labels its toolbar", () => {

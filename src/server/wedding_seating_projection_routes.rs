@@ -108,6 +108,22 @@ fn valid_venue_plan(value: Option<&Value>) -> bool {
         .get("previewUrl")
         .and_then(Value::as_str)
         .unwrap_or("");
+    let valid_room_dimensions = match plan.get("roomDimensionsMeters") {
+        None | Some(Value::Null) => true,
+        Some(Value::Object(room)) => {
+            let bounded_dimension = |key: &str| {
+                room.get(key)
+                    .and_then(Value::as_f64)
+                    .is_some_and(|number| number.is_finite() && (0.5..=500.0).contains(&number))
+            };
+            bounded_dimension("width")
+                && bounded_dimension("length")
+                && room.get("recordedAt")
+                    .and_then(Value::as_str)
+                    .is_some_and(|recorded_at| !recorded_at.trim().is_empty() && recorded_at.len() <= 80)
+        }
+        _ => false,
+    };
     !attachment_id.is_empty()
         && attachment_id.len() <= 160
         && !upload_message_id.is_empty()
@@ -128,6 +144,7 @@ fn valid_venue_plan(value: Option<&Value>) -> bool {
             .is_some_and(|number| number.is_finite() && (0.2..=10.0).contains(&number))
         && plan.get("retentionLabel").and_then(Value::as_str)
             == Some("account_file_until_deleted")
+        && valid_room_dimensions
 }
 
 fn seating_artifact_id(message: &AFPMessage) -> Option<String> {
@@ -226,12 +243,15 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
                 && private_note.chars().count() <= 500
         }
         "wedding_seating_optimization" => {
+            // An empty assignments array is a deliberate first/cleared room,
+            // not a malformed projection. This lets a couple save a measured
+            // venue or a blank canvas before allocating any guests.
             string(&message.content, "assignment_fingerprint").is_some()
                 && message
                     .content
                     .get("assignments")
                     .and_then(Value::as_array)
-                    .is_some_and(|assignments| !assignments.is_empty())
+                    .is_some()
                 && valid_venue_plan(message.content.get("venue_plan"))
         }
         "wedding_seating_draft_archive" => {
@@ -597,5 +617,19 @@ mod tests {
         guessed_url["previewUrl"] = json!("https://public.example/plan.png");
         assert!(!valid_venue_plan(Some(&guessed_url)));
         assert!(plan.get("compliant").is_none());
+        let mut dimensioned = plan.clone();
+        dimensioned["roomDimensionsMeters"] = json!({ "width": 18.0, "length": 11.0, "recordedAt": "2026-12-04T00:00:00Z" });
+        assert!(valid_venue_plan(Some(&dimensioned)));
+        dimensioned["roomDimensionsMeters"]["width"] = json!(0.2);
+        assert!(!valid_venue_plan(Some(&dimensioned)));
+    }
+
+    #[test]
+    fn accepts_an_explicit_empty_assignment_plan_but_not_a_missing_assignment_array() {
+        let mut empty = message("wedding_seating_optimization");
+        empty.content["assignments"] = json!([]);
+        assert!(is_seating_projection(&empty, "plan-one", "workspace-one"));
+        empty.content.as_object_mut().unwrap().remove("assignments");
+        assert!(!is_seating_projection(&empty, "plan-one", "workspace-one"));
     }
 }

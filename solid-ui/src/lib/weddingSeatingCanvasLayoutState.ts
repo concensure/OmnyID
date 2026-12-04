@@ -6,6 +6,14 @@ import type {
 
 export type WeddingSeatingCanvasTable = WeddingSeatingTableNode & WeddingSeatingTableLayout;
 
+export const WEDDING_SEATING_TABLE_PRESETS = {
+  round: { label: "Round table", capacity: 10 },
+  square: { label: "Square table", capacity: 4 },
+  rectangle: { label: "Rectangular table", capacity: 8 },
+  head: { label: "Head table", capacity: 10 },
+  sweetheart: { label: "Sweetheart table", capacity: 2 },
+} as const satisfies Record<WeddingSeatingTableLayout["shape"], { label: string; capacity: number }>;
+
 function inferredShape(table: WeddingSeatingTableNode): WeddingSeatingTableLayout["shape"] {
   if (/head|bridal|couple/i.test(table.label)) return "head";
   if (/long|rectangle|trestle/i.test(table.label)) return "rectangle";
@@ -42,7 +50,7 @@ export function buildWeddingSeatingCanvasTables(
       id,
       tableId: id,
       label,
-      capacity: saved?.capacity ?? source?.capacity ?? (shape === "head" ? 8 : 10),
+      capacity: saved?.capacity ?? source?.capacity ?? WEDDING_SEATING_TABLE_PRESETS[shape].capacity,
       shape,
       x: saved?.x ?? 8 + (index % 3) * 31,
       y: saved?.y ?? 9 + Math.floor(index / 3) * 31,
@@ -56,7 +64,7 @@ export function rotateWeddingSeatingCanvasTable(
   direction: -1 | 1 = 1,
 ): WeddingSeatingCanvasTable {
   if (table.shape === "round") return table;
-  return { ...table, rotation: ((table.rotation + direction * 45) % 360 + 360) % 360 };
+  return { ...table, rotation: ((table.rotation + direction * 90) % 360 + 360) % 360 };
 }
 
 export function resizeWeddingSeatingCanvasTable(
@@ -88,8 +96,8 @@ export function weddingSeatingSeatPosition(input: {
 }): { x: number; y: number } {
   const count = Math.max(1, input.seatCount);
   const angle = (Math.PI * 2 * input.seatIndex / count) - Math.PI / 2;
-  const radiusX = input.shape === "head" ? 142 : input.shape === "rectangle" ? 112 : 94;
-  const radiusY = input.shape === "head" ? 54 : input.shape === "rectangle" ? 76 : 92;
+  const radiusX = input.shape === "head" ? 142 : input.shape === "rectangle" ? 112 : input.shape === "sweetheart" ? 76 : input.shape === "square" ? 84 : 94;
+  const radiusY = input.shape === "head" ? 54 : input.shape === "rectangle" ? 76 : input.shape === "sweetheart" ? 40 : input.shape === "square" ? 84 : 92;
   const unrotatedX = Math.cos(angle) * radiusX;
   const unrotatedY = Math.sin(angle) * radiusY;
   const rotation = input.shape === "round" ? 0 : input.rotation * Math.PI / 180;

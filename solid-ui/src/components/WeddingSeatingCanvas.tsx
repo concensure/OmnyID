@@ -6,6 +6,7 @@ import {
   buildWeddingSeatingCanvasTables,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
+  WEDDING_SEATING_TABLE_PRESETS,
   weddingSeatingTableLayout,
   type WeddingSeatingCanvasTable,
 } from "@/lib/weddingSeatingCanvasLayoutState";
@@ -65,6 +66,8 @@ function draggedGuestIds(event: DragEvent, activeIds: readonly string[]): string
 function tableBodyClass(shape: WeddingSeatingTableLayout["shape"]): string {
   if (shape === "head") return "h-20 w-72 rounded-xl";
   if (shape === "rectangle") return "h-28 w-52 rounded-2xl";
+  if (shape === "sweetheart") return "h-16 w-40 rounded-xl";
+  if (shape === "square") return "h-40 w-40 rounded-2xl";
   return "h-40 w-40 rounded-full";
 }
 
@@ -94,6 +97,9 @@ export function WeddingSeatingCanvas(props: {
   const [showGuide, setShowGuide] = createSignal(true);
   const [snapAndAlign, setSnapAndAlign] = createSignal(true);
   const [showWalkwayAids, setShowWalkwayAids] = createSignal(true);
+  const [showTablePalette, setShowTablePalette] = createSignal(false);
+  const [showAreaPalette, setShowAreaPalette] = createSignal(false);
+  const [drawingCustomArea, setDrawingCustomArea] = createSignal(false);
   const [activeAlignment, setActiveAlignment] = createSignal<WeddingSeatingSnapResult | null>(null);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
   const [undoStack, setUndoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
@@ -117,10 +123,11 @@ export function WeddingSeatingCanvas(props: {
       ?? `${props.people.map((person) => person.id).join("|")}:${props.tables.map((table) => table.id).join("|")}`;
     if (initializedFor === fingerprint) return;
     initializedFor = fingerprint;
-    setTables(buildWeddingSeatingCanvasTables(props.tables, props.result));
-    setAssignments(props.result?.assignments ?? []);
-    setFloorFeatures(props.result?.floorFeatures ?? []);
-    setVenuePlan(props.result?.venuePlan ?? null);
+    const hasSavedCanvas = Boolean(props.result && ((props.result.tableLayout?.length ?? 0) > 0 || props.result.assignments.length > 0 || (props.result.floorFeatures?.length ?? 0) > 0 || props.result.venuePlan));
+    setTables(hasSavedCanvas ? buildWeddingSeatingCanvasTables(props.tables, props.result) : []);
+    setAssignments(hasSavedCanvas ? props.result?.assignments ?? [] : []);
+    setFloorFeatures(hasSavedCanvas ? props.result?.floorFeatures ?? [] : []);
+    setVenuePlan(hasSavedCanvas ? props.result?.venuePlan ?? null : null);
     setUndoStack([]);
     setRedoStack([]);
   });
@@ -222,19 +229,20 @@ export function WeddingSeatingCanvas(props: {
   function addTable(shape: WeddingSeatingTableLayout["shape"]): void {
     recordCanvasEdit();
     const index = tables().length + 1;
-    const shapeLabel = shape === "head" ? "Head" : shape === "rectangle" ? "Rectangle" : "Round";
+    const preset = WEDDING_SEATING_TABLE_PRESETS[shape];
     const id = `canvas-table-${Date.now()}`;
     setTables((current) => [...current, {
       id,
       tableId: id,
-      label: `${shapeLabel} table ${index}`,
-      capacity: shape === "head" ? 8 : shape === "rectangle" ? 10 : 8,
+      label: `${preset.label} ${index}`,
+      capacity: preset.capacity,
       shape,
       x: 38,
       y: 36,
       rotation: 0,
     }]);
-    setCanvasNotice(`${shapeLabel} table added. Drag it into place.`);
+    setShowTablePalette(false);
+    setCanvasNotice(`${preset.label} added with ${preset.capacity} seats. Drag it into place.`);
   }
 
   function updateTable(tableId: string, update: (table: WeddingSeatingCanvasTable) => WeddingSeatingCanvasTable): void {
@@ -250,23 +258,30 @@ export function WeddingSeatingCanvas(props: {
     return Math.random();
   }
 
-  function addDanceFloor(): void {
-    if (floorFeatures().some((floor) => floor.kind === "dance_floor")) {
+  function addFloorFeature(kind: WeddingSeatingFloorFeature["kind"], label: string, width = 18, height = 12): void {
+    if (kind === "dance_floor" && floorFeatures().some((floor) => floor.kind === "dance_floor")) {
       setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
       return;
     }
     recordCanvasEdit();
-    setFloorFeatures([{
-      id: `dance-floor-${Date.now()}`,
-      label: "Dance floor",
-      kind: "dance_floor",
+    setFloorFeatures((current) => [...current, {
+      id: `${kind}-${Date.now()}`,
+      label,
+      kind,
       x: 38,
       y: 34,
-      width: 25,
-      height: 20,
+      width,
+      height,
       rotation: 0,
     }]);
-    setCanvasNotice("Dance floor added. Drag it into place before saving.");
+    setShowAreaPalette(false);
+    setCanvasNotice(`${label} added. Drag or resize it before saving.`);
+  }
+
+  function beginCustomArea(): void {
+    setShowAreaPalette(false);
+    setDrawingCustomArea(true);
+    setCanvasNotice("Draw the custom area on the room canvas: drag from one corner to the other.");
   }
 
   function assignMany(personIds: readonly string[], tableId: string, seatId: string | null = null): void {
@@ -552,18 +567,40 @@ export function WeddingSeatingCanvas(props: {
         <h3 id="seating-canvas-title" class="text-sm font-semibold text-wedding-ink">Visual seating plan</h3>
         <p class="mt-1 text-xs leading-5 text-wedding-ink/65">Drag a guest name onto a table, or select names and tap a table. Move and rotate tables to match the room.</p>
       </div>
-      <div class="flex flex-wrap gap-2" aria-label="Add a table">
+      <div class="flex flex-wrap gap-2" aria-label="Seating canvas controls">
         <button type="button" disabled={undoStack().length === 0} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold disabled:opacity-40" onClick={undoCanvasEdit}>Undo</button>
         <button type="button" disabled={redoStack().length === 0} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold disabled:opacity-40" onClick={redoCanvasEdit}>Redo</button>
-        <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("round")}>+ Round</button>
-        <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("rectangle")}>+ Rectangle</button>
-        <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => addTable("head")}>+ Head table</button>
-        <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={addDanceFloor}>+ Dance floor</button>
+        <div class="relative" onMouseEnter={() => setShowTablePalette(true)} onMouseLeave={() => setShowTablePalette(false)}>
+          <button type="button" aria-expanded={showTablePalette()} aria-controls="seating-table-palette" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setShowTablePalette(true)}>+ Add table</button>
+          <Show when={showTablePalette()}><div id="seating-table-palette" class="absolute right-0 z-50 mt-1 grid w-64 gap-1 rounded-xl border border-wedding-border bg-white p-2 shadow-lg" role="group" aria-label="Choose table shape">
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addTable("round")}>Round · 10 seats</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addTable("square")}>Square · 4 seats</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addTable("rectangle")}>Rectangular · 8 seats</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addTable("head")}>Head / wedding party · 10 seats</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addTable("sweetheart")}>Sweetheart couple table · 2 seats</button>
+          </div></Show>
+        </div>
+        <div class="relative" onMouseEnter={() => setShowAreaPalette(true)} onMouseLeave={() => setShowAreaPalette(false)}>
+          <button type="button" aria-expanded={showAreaPalette()} aria-controls="seating-area-palette" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setShowAreaPalette(true)}>+ Add area</button>
+          <Show when={showAreaPalette()}><div id="seating-area-palette" class="absolute right-0 z-50 mt-1 grid w-64 gap-1 rounded-xl border border-wedding-border bg-white p-2 shadow-lg" role="group" aria-label="Choose reception area">
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("dance_floor", "Dance floor", 25, 20)}>Dance floor</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("dj_booth", "DJ booth", 12, 8)}>DJ booth</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("band_stage", "Band stage", 20, 10)}>Band stage</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("bar", "Bar", 16, 8)}>Bar</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("buffet", "Buffet / food station", 18, 8)}>Buffet / food station</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("cake_table", "Cake table", 10, 7)}>Cake table</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("gift_table", "Cards and gifts", 10, 7)}>Cards and gifts</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("photo_booth", "Photo booth", 14, 14)}>Photo booth</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("lounge", "Lounge", 18, 12)}>Lounge</button>
+            <button type="button" class="min-h-10 rounded-lg px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={() => addFloorFeature("entrance", "Entrance", 14, 7)}>Entrance</button>
+            <button type="button" class="min-h-10 rounded-lg border border-dashed border-wedding-primary/40 px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={beginCustomArea}>Draw custom area…</button>
+          </div></Show>
+        </div>
         <Show when={previewEnabled}><button ref={previewTrigger} type="button" class="min-h-10 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-950" onClick={() => setShow3D(true)}>3D preview</button></Show>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setFullscreen((value) => !value)}>{fullscreen() ? "Exit full screen" : "Full screen"}</button>
       </div>
     </div>
-    <WeddingInlineHelpNote class="mt-3">Table moves, names, seat counts and rotation are saved with this seating plan. Turn Pan on before dragging the room itself.</WeddingInlineHelpNote>
+    <WeddingInlineHelpNote class="mt-3">Start with a blank room, add the tables and areas you actually need, then seat guests. Table moves, seat counts and 90° rotation are saved with this seating plan. Turn Pan on before dragging the room itself.</WeddingInlineHelpNote>
     <Show when={props.allowVenuePlanEditing !== false}><WeddingSeatingVenuePlanControls value={venuePlan()} onChange={(next) => {
       recordCanvasEdit();
       setVenuePlan(next);
@@ -619,14 +656,6 @@ export function WeddingSeatingCanvas(props: {
             </div>
           </div>
         </Show>
-        <Show when={selectedPersonIds().length > 0}>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setSelectedPersonIds([])}>Clear selection</button>
-            <Show when={selectedPersonIds().some((id) => assignedIds().has(id))}>
-              <button type="button" class="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-950" onClick={unseatSelected}>Move to unseated</button>
-            </Show>
-          </div>
-        </Show>
       </aside>
       <div class="min-w-0">
         <div class="mb-2 flex flex-wrap gap-2">
@@ -657,6 +686,42 @@ export function WeddingSeatingCanvas(props: {
           aria-label="Reception floor canvas"
           onWheel={(event) => { event.preventDefault(); setZoom((value) => Math.max(0.32, Math.min(1.8, value + (event.deltaY < 0 ? 0.08 : -0.08)))); }}
           onPointerDown={(event) => {
+            if (drawingCustomArea() && event.target === event.currentTarget) {
+              event.preventDefault();
+              // Solid's delegated event currentTarget is not a reliable value
+              // once these native listeners run. Keep the actual canvas element
+              // so a drawn area always cleans its listeners up correctly.
+              const canvas = event.currentTarget;
+              const bounds = canvas.getBoundingClientRect();
+              const start = {
+                x: Math.max(0, Math.min(88, (event.clientX - bounds.left) * 100 / Math.max(bounds.width, 1))),
+                y: Math.max(0, Math.min(84, (event.clientY - bounds.top) * 100 / Math.max(bounds.height, 1))),
+              };
+              const id = `custom-${Date.now()}`;
+              recordCanvasEdit();
+              setFloorFeatures((current) => [...current, { id, label: "Custom area", kind: "custom", x: start.x, y: start.y, width: 8, height: 8, rotation: 0 }]);
+              canvas.setPointerCapture(event.pointerId);
+              const onMove = (move: PointerEvent) => {
+                const currentX = Math.max(0, Math.min(96, (move.clientX - bounds.left) * 100 / Math.max(bounds.width, 1)));
+                const currentY = Math.max(0, Math.min(92, (move.clientY - bounds.top) * 100 / Math.max(bounds.height, 1)));
+                const left = Math.min(start.x, currentX);
+                const top = Math.min(start.y, currentY);
+                const width = Math.max(8, Math.abs(currentX - start.x) * 2.12);
+                const height = Math.max(8, Math.abs(currentY - start.y) * 1.82);
+                setFloorFeatures((features) => features.map((feature) => feature.id === id ? { ...feature, x: left, y: top, width: Math.min(60, width), height: Math.min(60, height) } : feature));
+              };
+              const onUp = () => {
+                canvas.removeEventListener("pointermove", onMove);
+                canvas.removeEventListener("pointerup", onUp);
+                canvas.removeEventListener("pointercancel", onUp);
+                setDrawingCustomArea(false);
+                setCanvasNotice("Custom area drawn. Drag, resize or rename it before saving.");
+              };
+              canvas.addEventListener("pointermove", onMove);
+              canvas.addEventListener("pointerup", onUp);
+              canvas.addEventListener("pointercancel", onUp);
+              return;
+            }
             if (!panMode() || event.target !== event.currentTarget) return;
             panStart = { clientX: event.clientX, clientY: event.clientY, ...pan() };
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -667,8 +732,15 @@ export function WeddingSeatingCanvas(props: {
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
             <Show when={props.allowVenuePlanEditing !== false && venuePlan()?.previewUrl}>{(url) => <img aria-hidden="true" src={apiUrlForPath(url())} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
+            <Show when={venuePlan()?.roomDimensionsMeters}>{(dimensions) => {
+              const longest = Math.max(dimensions().width, dimensions().length);
+              const width = dimensions().width / longest * 84;
+              const height = dimensions().length / longest * 84;
+              return <div aria-label={`Booked room ${dimensions().width} by ${dimensions().length} metres`} class="pointer-events-none absolute left-1/2 top-1/2 z-0 flex -translate-x-1/2 -translate-y-1/2 items-start justify-center border-[3px] border-sky-700/80 bg-sky-100/10 pt-1 text-[11px] font-bold text-sky-950" style={{ width: `${width}%`, height: `${height}%` }}><span class="rounded bg-white/85 px-2 py-1">Booked room · {dimensions().width} m × {dimensions().length} m</span></div>;
+            }}</Show>
             <Show when={activeAlignment()?.alignedXWith}><div aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-50 border-l-2 border-dashed border-emerald-500" style={{ left: `${(activeAlignment()?.x ?? 0) + 16.67}%` }} /></Show>
             <Show when={activeAlignment()?.alignedYWith}><div aria-hidden="true" class="pointer-events-none absolute inset-x-0 z-50 border-t-2 border-dashed border-emerald-500" style={{ top: `${(activeAlignment()?.y ?? 0) + 18.06}%` }} /></Show>
+            <Show when={tables().length === 0 && floorFeatures().length === 0}><p class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center text-center text-sm font-semibold text-wedding-ink/55">Blank room ready — add a table or area to start your layout.</p></Show>
             <For each={floorFeatures()}>{(floor) => <div
               role="group"
               aria-label={`${floor.label}, ${Math.round(floor.width)} by ${Math.round(floor.height)}, rotated ${floor.rotation} degrees`}
@@ -680,7 +752,7 @@ export function WeddingSeatingCanvas(props: {
               <div class="absolute right-1 top-1 flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
                 <button type="button" aria-label={`Make ${floor.label} smaller`} disabled={floor.width <= 10 || floor.height <= 10} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.max(8, item.width - 2), height: Math.max(8, item.height - 2) } : item)); }}>Size −</button>
                 <button type="button" aria-label={`Make ${floor.label} larger`} disabled={floor.width >= 58 || floor.height >= 58} class="min-h-9 rounded bg-white px-2 text-[10px] disabled:opacity-40" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, width: Math.min(60, item.width + 2), height: Math.min(60, item.height + 2) } : item)); }}>Size +</button>
-                <button type="button" aria-label={`Rotate ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, rotation: (item.rotation + 45) % 360 } : item)); }}>Rotate</button>
+                <button type="button" aria-label={`Rotate ${floor.label} 90 degrees`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.map((item) => item.id === floor.id ? { ...item, rotation: (item.rotation + 90) % 360 } : item)); }}>Rotate 90°</button>
                 <button type="button" aria-label={`Remove ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.filter((item) => item.id !== floor.id)); }}>Remove</button>
               </div>
             </div>}</For>
@@ -727,8 +799,8 @@ export function WeddingSeatingCanvas(props: {
                 </div>
                 <Show when={table.shape !== "round"}>
                   <div class="absolute bottom-0 right-0 z-20 flex gap-1" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-                    <button type="button" aria-label={`Rotate ${table.label} left 45 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table, -1)}>↶ Rotate</button>
-                    <button type="button" aria-label={`Rotate ${table.label} right 45 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table, 1)}>Rotate ↷</button>
+                    <button type="button" aria-label={`Rotate ${table.label} left 90 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table, -1)}>↶ 90°</button>
+                    <button type="button" aria-label={`Rotate ${table.label} right 90 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table, 1)}>90° ↷</button>
                   </div>
                 </Show>
                 <For each={buildWeddingSeatingChairNodes(table)}>{(chair) => {
@@ -787,6 +859,14 @@ export function WeddingSeatingCanvas(props: {
         ...(person().socialGroups ?? []),
       ].filter(Boolean).join(" · ") || "No additional guest notes recorded."}</p>
     </div>}</Show>
-    <button type="button" disabled={props.saving || assignments().length === 0} class="mt-3 min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" disabled={props.saving} class="min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
+      <Show when={selectedPersonIds().length > 0}>
+        <button type="button" class="min-h-11 rounded-lg border border-wedding-border bg-white px-4 text-sm font-semibold" onClick={() => setSelectedPersonIds([])}>Clear selection</button>
+        <Show when={selectedPersonIds().some((id) => assignedIds().has(id))}>
+          <button type="button" class="min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-4 text-sm font-semibold text-amber-950" onClick={unseatSelected}>Move to unseated</button>
+        </Show>
+      </Show>
+    </div>
   </section></Show>;
 }

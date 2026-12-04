@@ -33,6 +33,9 @@ export function weddingSeatingVenuePlanFromValue(value: unknown): WeddingSeating
   const uploadMessageId = text(record.uploadMessageId ?? record.upload_message_id);
   const sha256 = text(record.sha256);
   const knownDistanceMeters = bounded(calibration.knownDistanceMeters ?? calibration.known_distance_meters, 0.1, 500, 0);
+  const room = record.roomDimensionsMeters && typeof record.roomDimensionsMeters === "object" ? record.roomDimensionsMeters as Record<string, unknown> : null;
+  const roomWidth = room ? bounded(room.width, 0.5, 500, 0) : 0;
+  const roomLength = room ? bounded(room.length, 0.5, 500, 0) : 0;
   const recordedAt = text(calibration.recordedAt ?? calibration.recorded_at);
   const confirmed = calibration.confirmed === true;
   if (!attachmentId || !uploadMessageId || !sha256 || !recordedAt || !confirmed || knownDistanceMeters <= 0) return null;
@@ -50,6 +53,9 @@ export function weddingSeatingVenuePlanFromValue(value: unknown): WeddingSeating
       knownDistanceMeters, recordedAt, confirmed,
     },
     planningThresholdMeters: bounded(record.planningThresholdMeters ?? record.planning_threshold_meters, 0.2, 10, 1.2),
+    roomDimensionsMeters: room && roomWidth > 0 && roomLength > 0
+      ? { width: roomWidth, length: roomLength, recordedAt: text(room.recordedAt) || recordedAt }
+      : null,
     venueConfirmedAt: text(record.venueConfirmedAt ?? record.venue_confirmed_at) || null,
     retentionLabel: "account_file_until_deleted",
   };

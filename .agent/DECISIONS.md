@@ -5373,3 +5373,17 @@ in the final focus pass above the dimmed/blurred background. Its surface compute
 fully visible rows in the taller viewport rather than rendering a deliberately
 clipped bottom overscan row. These presentation changes do not alter media access:
 Stage B and Photo Wall sharing remain unavailable.
+
+## 2026-12-04 — A blank seating room is an intentional canonical revision (WED-434)
+
+The first seating canvas does not render the optimiser's suggested tables or guest
+placements. It begins as an empty room, and only tables, areas, dimensions and
+assignments deliberately added by the couple are saved. An optimization projection
+may therefore contain an explicit empty `assignments` array: it is a revisioned
+"everyone unseated" state, not an invalid or missing plan. The protected seating
+route still requires exact owner/plan/workspace scope, its normal immutable AFP
+shape and revision match; it only accepts an empty array, never an omitted one.
+
+Booked-room dimensions are optional planning geometry on a calibrated private
+venue plan. They preserve an aspect-ratio boundary and label the supplied width and
+length, but never claim fire, accessibility, capacity or venue compliance.

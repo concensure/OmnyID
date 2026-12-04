@@ -52,7 +52,7 @@ export type WeddingSeatingTableNode = {
 export type WeddingSeatingTableLayout = {
   tableId: string;
   label: string;
-  shape: "round" | "rectangle" | "head";
+  shape: "round" | "square" | "rectangle" | "head" | "sweetheart";
   capacity: number;
   x: number;
   y: number;
@@ -62,7 +62,7 @@ export type WeddingSeatingTableLayout = {
 export type WeddingSeatingFloorFeature = {
   id: string;
   label: string;
-  kind: "dance_floor";
+  kind: "venue_room" | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "cake_table" | "gift_table" | "photo_booth" | "lounge" | "entrance" | "custom";
   x: number;
   y: number;
   width: number;
@@ -87,6 +87,11 @@ export type WeddingSeatingVenuePlan = {
     confirmed: boolean;
   };
   planningThresholdMeters: number;
+  roomDimensionsMeters?: {
+    width: number;
+    length: number;
+    recordedAt: string;
+  } | null;
   venueConfirmedAt?: string | null;
   retentionLabel: "account_file_until_deleted";
 };
@@ -472,6 +477,8 @@ export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeating
     plan.calibration.knownDistanceMeters,
     plan.calibration.confirmed ? "calibrated" : "uncalibrated",
     plan.planningThresholdMeters,
+    plan.roomDimensionsMeters?.width ?? "",
+    plan.roomDimensionsMeters?.length ?? "",
     plan.venueConfirmedAt ?? "unconfirmed",
   ].join(":") : "";
   const geometryPart = [layoutPart, floorPart, planPart].filter(Boolean).join("#");
@@ -615,16 +622,20 @@ function tableLayoutFromValue(value: unknown): WeddingSeatingTableLayout | null 
   const shape = clean(record.shape);
   const normalizedShape: WeddingSeatingTableLayout["shape"] = shape === "head"
     ? "head"
-    : shape === "rectangle" || shape === "long"
+    : shape === "sweetheart"
+      ? "sweetheart"
+      : shape === "square"
+        ? "square"
+        : shape === "rectangle" || shape === "long"
       ? "rectangle"
       : "round";
   const rawRotation = boundedNumber(record.rotation, -360, 360, 0);
-  const rotation = normalizedShape === "round" ? 0 : ((Math.round(rawRotation / 45) * 45) % 360 + 360) % 360;
+  const rotation = normalizedShape === "round" ? 0 : ((Math.round(rawRotation / 90) * 90) % 360 + 360) % 360;
   return {
     tableId,
     label: clean(record.label).slice(0, 80) || tableId,
     shape: normalizedShape,
-    capacity: Math.round(boundedNumber(record.capacity, 1, 40, normalizedShape === "head" ? 8 : 10)),
+    capacity: Math.round(boundedNumber(record.capacity, 1, 40, normalizedShape === "square" ? 4 : normalizedShape === "rectangle" ? 8 : normalizedShape === "sweetheart" ? 2 : normalizedShape === "head" ? 10 : 10)),
     x: boundedNumber(record.x, 0, 82, 8),
     y: boundedNumber(record.y, 0, 76, 9),
     rotation,
@@ -636,16 +647,16 @@ function floorFeatureFromValue(value: unknown): WeddingSeatingFloorFeature | nul
   const record = value as Record<string, unknown>;
   const id = clean(record.id);
   const kind = clean(record.kind);
-  if (!id || kind !== "dance_floor") return null;
+  if (!id || !["venue_room", "dance_floor", "dj_booth", "band_stage", "bar", "buffet", "cake_table", "gift_table", "photo_booth", "lounge", "entrance", "custom"].includes(kind)) return null;
   return {
     id,
-    label: clean(record.label).slice(0, 80) || "Dance floor",
-    kind: "dance_floor",
+    label: clean(record.label).slice(0, 80) || "Area",
+    kind: kind as WeddingSeatingFloorFeature["kind"],
     x: boundedNumber(record.x, 0, 88, 45),
     y: boundedNumber(record.y, 0, 84, 45),
     width: boundedNumber(record.width, 8, 60, 24),
     height: boundedNumber(record.height, 8, 60, 20),
-    rotation: ((Math.round(boundedNumber(record.rotation, -360, 360, 0) / 45) * 45) % 360 + 360) % 360,
+    rotation: ((Math.round(boundedNumber(record.rotation, -360, 360, 0) / 90) * 90) % 360 + 360) % 360,
   };
 }
 
@@ -932,7 +943,6 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
   const assignments = Array.isArray(content.assignments)
     ? content.assignments.map(assignmentFromValue).filter((item): item is WeddingSeatingOptimizationAssignment => item !== null)
     : assignmentsFromReferences(message);
-  if (assignments.length === 0) return null;
   const tableLayout = Array.isArray(content.table_layout)
     ? content.table_layout.map(tableLayoutFromValue).filter((item): item is WeddingSeatingTableLayout => item !== null).slice(0, 80)
     : [];

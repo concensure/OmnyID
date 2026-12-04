@@ -334,7 +334,7 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
     y: 38.25,
     rotation: 90,
   }];
-  result.floorFeatures = [{ id: "dance-floor", label: "Dance floor", kind: "dance_floor", x: 32, y: 44, width: 24, height: 18, rotation: 45 }];
+  result.floorFeatures = [{ id: "dance-floor", label: "Dance floor", kind: "dance_floor", x: 32, y: 44, width: 24, height: 18, rotation: 90 }];
   const grandmaAssignment = result.assignments.find((assignment) => assignment.personId === "grandma-chen");
   if (grandmaAssignment) grandmaAssignment.seatId = `${grandmaAssignment.tableId}:seat:2`;
   const message = weddingSeatingOptimizationResultToAfpMessage({
@@ -375,4 +375,18 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.equal(restored?.semanticObject?.comparison?.columns[0]?.label, "Table");
   assert.deepEqual(restored?.tableLayout, result.tableLayout);
   assert.deepEqual(restored?.floorFeatures, result.floorFeatures);
+});
+
+test("a saved blank room is a canonical seating revision with every guest unseated", () => {
+  const message = weddingSeatingOptimizationResultToAfpMessage({
+    result: {
+      assignments: [], tableLayout: [], floorFeatures: [], venuePlan: null,
+      totalScore: 0, hardViolations: [], softSignals: [], explanationLabels: ["Blank room saved."], proactiveIssueLabels: [],
+      applyLabel: "Save", alternativeLabel: "Alternative", fingerprint: null,
+    },
+    metadata: { weddingPlanId: "plan-blank", responseWorkspaceId: "workspace-blank" },
+  });
+  const restored = weddingSeatingOptimizationResultFromAfpMessage(message);
+  assert.deepEqual(restored?.assignments, []);
+  assert.deepEqual(restored?.tableLayout, []);
 });

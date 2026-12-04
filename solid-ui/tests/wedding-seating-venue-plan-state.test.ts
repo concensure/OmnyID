@@ -5,6 +5,7 @@ import { weddingSeatingOptimizationResultToAfpMessage, type WeddingSeatingVenueP
 import {
   buildWeddingSeatingCalibratedPlanningChecks,
   validWeddingSeatingVenuePlan,
+  weddingSeatingVenuePlanFromValue,
   weddingSeatingMetersForPlanDistance,
   weddingSeatingPlanningDisclaimer,
 } from "../src/lib/weddingSeatingVenuePlanState.ts";
@@ -55,4 +56,14 @@ test("canonical seating AFP keeps the source digest but drops ephemeral signed p
   assert.equal(stored.sha256, "a".repeat(64));
   assert.equal("previewUrl" in stored, false);
   assert.doesNotMatch(JSON.stringify(message.content), /token=private/);
+});
+
+test("venue-plan parser retains explicitly measured booked-room dimensions", () => {
+  const parsed = weddingSeatingVenuePlanFromValue({
+    ...plan(true),
+    roomDimensionsMeters: { width: 18, length: 11, recordedAt: "2026-12-04T00:00:00Z" },
+  });
+  assert.ok(parsed);
+  assert.equal(parsed?.roomDimensionsMeters?.width, 18);
+  assert.equal(parsed?.roomDimensionsMeters?.length, 11);
 });

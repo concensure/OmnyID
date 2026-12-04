@@ -72,6 +72,10 @@ import {
   weddingMealChoiceCatalogueToAfpSendInput,
   type WeddingMealChoiceSource,
 } from "@/lib/weddingMealChoiceState";
+import { weddingGuestFinalCountApprovalToAfpSendInput, weddingGuestFinalCountChoices } from "@/lib/weddingGuestFinalCountApprovalState";
+import type { WeddingGuestFinalCountOption } from "@/lib/weddingGuestTrackingState";
+import { saveWeddingTaskCompletion } from "@/lib/weddingTaskCompletionLocalState";
+import { weddingTaskCompletionToAfpSendInput } from "@/lib/weddingTaskCompletionProjectionState";
 
 function weddingLocationAdviceLabel(state: WeddingResponseWorkspaceViewState): string {
   const locationLabel = state.workspace.artifacts
@@ -297,6 +301,20 @@ export function WeddingWorkspaceContextPanels(props: {
     }
     props.onRefreshWorkspace?.();
     return "Guest rules saved to family boundaries.";
+  }
+  async function approveGuestFinalCount(option: WeddingGuestFinalCountOption): Promise<string> {
+    if (!props.saveProjection) throw new Error("Final-count saving is not connected yet.");
+    const task = props.state.planningTaskItems.find((candidate) => weddingGuestFinalCountChoices(candidate).some((choice) => choice.id === option.id));
+    const choice = weddingGuestFinalCountChoices(task ?? null).find((candidate) => candidate.id === option.id);
+    if (!task || !choice) throw new Error("This final-count option is no longer current. Refresh the guest list and choose again.");
+    const weddingPlanId = props.state.workspace.metadata.weddingPlanId;
+    const responseWorkspaceId = props.state.workspace.metadata.responseWorkspaceId;
+    await props.saveProjection(weddingGuestFinalCountApprovalToAfpSendInput({ task, choice, weddingPlanId, responseWorkspaceId }));
+    const completion = saveWeddingTaskCompletion({ taskId: task.id, weddingPlanId, responseWorkspaceId, completed: true });
+    const completionInput = weddingTaskCompletionToAfpSendInput({ record: completion, title: task.title });
+    if (completionInput) await props.saveProjection(completionInput);
+    props.onRefreshWorkspace?.();
+    return `Final guest count approved as ${choice.headcount}. Guest planning and the task list now use the same recorded decision.`;
   }
   async function saveRsvpSetup(setup: WeddingRsvpSetupState): Promise<string> {
     if (!props.saveProjection) throw new Error("Saving is not connected yet.");
@@ -569,6 +587,7 @@ export function WeddingWorkspaceContextPanels(props: {
           availableMealChoices={mealChoiceState().confirmed?.options ?? rsvpSetup()?.questions.find((question) => question.id === "meal_choice")?.options ?? []}
           onSaveGuestDraft={saveGuestDraft}
           onSaveGuestRules={saveGuestRules}
+          onApproveFinalCount={approveGuestFinalCount}
         />
         <WeddingRsvpSetupPanel
           current={rsvpSetup()}

@@ -5,6 +5,7 @@ import {
   buildWeddingSeatingCanvasTables,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
+  WEDDING_SEATING_TABLE_PRESETS,
   weddingSeatingSeatPosition,
   weddingSeatingTableLayout,
 } from "@/lib/weddingSeatingCanvasLayoutState";
@@ -46,15 +47,23 @@ test("saved table geometry restores before legacy table defaults", () => {
   assert.equal(tables[1]?.rotation, 0);
 });
 
-test("large tables rotate in deliberate increments while round tables stay orientation-free", () => {
+test("large tables rotate in 90-degree increments while round tables stay orientation-free", () => {
   const [rectangle, round] = buildWeddingSeatingCanvasTables([
     { id: "long-1", label: "Long table", capacity: 10 },
     { id: "round-1", label: "Round table", capacity: 8 },
   ], null);
 
-  assert.equal(rotateWeddingSeatingCanvasTable(rectangle!, 1).rotation, 45);
-  assert.equal(rotateWeddingSeatingCanvasTable({ ...rectangle!, rotation: 0 }, -1).rotation, 315);
+  assert.equal(rotateWeddingSeatingCanvasTable(rectangle!, 1).rotation, 90);
+  assert.equal(rotateWeddingSeatingCanvasTable({ ...rectangle!, rotation: 0 }, -1).rotation, 270);
   assert.equal(rotateWeddingSeatingCanvasTable(round!, 1), round);
+});
+
+test("new table presets use the requested wedding-friendly default capacities", () => {
+  assert.deepEqual(WEDDING_SEATING_TABLE_PRESETS.round, { label: "Round table", capacity: 10 });
+  assert.deepEqual(WEDDING_SEATING_TABLE_PRESETS.square, { label: "Square table", capacity: 4 });
+  assert.deepEqual(WEDDING_SEATING_TABLE_PRESETS.rectangle, { label: "Rectangular table", capacity: 8 });
+  assert.equal(WEDDING_SEATING_TABLE_PRESETS.head.capacity, 10);
+  assert.equal(WEDDING_SEATING_TABLE_PRESETS.sweetheart.capacity, 2);
 });
 
 test("capacity controls are bounded and cannot create unreasonable table sizes", () => {

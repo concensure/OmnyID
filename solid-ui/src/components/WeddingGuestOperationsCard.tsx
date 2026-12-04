@@ -10,7 +10,7 @@ import {
   type WeddingGuestOperationsLocalDraftGuest,
 } from "@/lib/weddingGuestOperationsLocalState";
 import { weddingGuestOperationsDisplayCounts } from "@/lib/weddingGuestOperationsDisplayState";
-import type { WeddingGuestTrackingRow, WeddingGuestTrackingState } from "@/lib/weddingGuestTrackingState";
+import type { WeddingGuestFinalCountOption, WeddingGuestTrackingRow, WeddingGuestTrackingState } from "@/lib/weddingGuestTrackingState";
 import type { WeddingRsvpResponseRow } from "@/lib/weddingRsvpResponseState";
 import { friendlyErrorText } from "@/lib/visibleErrorText";
 import {
@@ -56,6 +56,7 @@ export function WeddingGuestOperationsCard(props: {
     responseRevision?: number;
   }) => Promise<string>;
   onSaveGuestRules?: (input: { plusOneRule: string; childrenRule: string }) => Promise<string>;
+  onApproveFinalCount?: (option: WeddingGuestFinalCountOption) => Promise<string>;
 }) {
   let quickActionsElement: HTMLDivElement | undefined;
   let guestPanelElement: HTMLDivElement | undefined;
@@ -85,6 +86,7 @@ export function WeddingGuestOperationsCard(props: {
   const [savedRules, setSavedRules] = createSignal<string[]>(localState.rules);
   const [rsvpOverrides, setRsvpOverrides] = createSignal<Record<string, string>>(localState.rsvpOverrides);
   const [savingRsvpId, setSavingRsvpId] = createSignal<string | null>(null);
+  const [savingFinalCountId, setSavingFinalCountId] = createSignal<string | null>(null);
   function focusQuickActions(): void {
     if (!consumeWeddingGuestRsvpQuickActionsIntent()) return;
     requestAnimationFrame(() => {
@@ -187,6 +189,19 @@ export function WeddingGuestOperationsCard(props: {
     saveLocalState({ rsvpOverrides: nextOverrides });
     setSaveNotice(`${guest.displayName}'s RSVP is saved to your wedding guest list.`);
     setSavingRsvpId(null);
+  };
+  const approveFinalCount = async (option: WeddingGuestFinalCountOption) => {
+    if (savingFinalCountId()) return;
+    setSavingFinalCountId(option.id);
+    setSaveNotice(null);
+    try {
+      if (!props.onApproveFinalCount) throw new Error("Final-count saving is not connected yet.");
+      setSaveNotice(await props.onApproveFinalCount(option));
+    } catch (error) {
+      setSaveNotice(friendlyErrorText(error, "The final guest count was not saved. Nothing was changed; please try again."));
+    } finally {
+      setSavingFinalCountId(null);
+    }
   };
   const saveGuestDraft = async () => {
     const name = guestName().trim();
@@ -681,6 +696,7 @@ export function WeddingGuestOperationsCard(props: {
                   </div>
                   <p class="mt-1 text-xs leading-5 text-sky-950/70">{option.recommendationLabel}</p>
                   <p class="mt-1 text-xs leading-5 text-sky-950/75">{option.riskLabel}</p>
+                  <button type="button" disabled={Boolean(savingFinalCountId())} class="mt-2 min-h-10 rounded-lg bg-sky-900 px-3 text-xs font-semibold text-white disabled:opacity-50" onClick={() => void approveFinalCount(option)}>{savingFinalCountId() === option.id ? "Saving…" : option.label}</button>
                 </article>
               )}
             </For>

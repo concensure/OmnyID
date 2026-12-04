@@ -56,6 +56,8 @@ export function snapWeddingSeatingCanvasTablePosition(input: {
 function tableBodySize(table: WeddingSeatingCanvasTable): { width: number; height: number } {
   if (table.shape === "head") return { width: 288, height: 80 };
   if (table.shape === "rectangle") return { width: 208, height: 112 };
+  if (table.shape === "sweetheart") return { width: 152, height: 64 };
+  if (table.shape === "square") return { width: 160, height: 160 };
   return { width: 160, height: 160 };
 }
 

@@ -38,6 +38,8 @@ export function WeddingSeatingVenuePlanControls(props: {
   const [firstPoint, setFirstPoint] = createSignal<Point | null>(null);
   const [secondPoint, setSecondPoint] = createSignal<Point | null>(null);
   const [knownDistance, setKnownDistance] = createSignal(props.value?.calibration.knownDistanceMeters.toString() ?? "");
+  const [roomWidth, setRoomWidth] = createSignal(props.value?.roomDimensionsMeters?.width.toString() ?? "");
+  const [roomLength, setRoomLength] = createSignal(props.value?.roomDimensionsMeters?.length.toString() ?? "");
   let ownedPreviewUrl = "";
 
   function replacePreview(url: string, owned = false) {
@@ -147,6 +149,18 @@ export function WeddingSeatingVenuePlanControls(props: {
     setNotice("Scale recorded for planning estimates. Save the visual seating plan to create the next canonical revision.");
   }
 
+  function drawBookedRoom() {
+    const plan = props.value;
+    const width = Number(roomWidth());
+    const length = Number(roomLength());
+    if (!plan || !validWeddingSeatingVenuePlan(plan) || !Number.isFinite(width) || !Number.isFinite(length) || width < 0.5 || length < 0.5 || width > 500 || length > 500) {
+      setNotice("Record the plan scale first, then enter the booked room width and length between 0.5 and 500 metres.");
+      return;
+    }
+    props.onChange({ ...plan, roomDimensionsMeters: { width, length, recordedAt: new Date().toISOString() }, venueConfirmedAt: null });
+    setNotice("Booked room boundary added to the canvas at the recorded proportions. Check the plan with the venue before relying on clearances.");
+  }
+
   return <section class="mb-3 rounded-xl border border-sky-200 bg-sky-50/70 p-3" aria-label="Calibrated venue plan">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div><p class="text-sm font-semibold text-sky-950">Calibrated venue plan</p><p class="mt-1 text-xs leading-5 text-sky-950/75">A private source image plus one known distance can turn spacing into an auditable estimate.</p></div>
@@ -162,6 +176,11 @@ export function WeddingSeatingVenuePlanControls(props: {
         <label class="text-xs font-semibold text-sky-950">Known distance (metres)<input type="number" min="0.1" max="500" step="0.1" value={knownDistance()} onInput={(event) => setKnownDistance(event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3" /></label>
         <label class="text-xs font-semibold text-sky-950">Planning threshold (metres)<input type="number" min="0.2" max="10" step="0.1" value={plan().planningThresholdMeters} onChange={(event) => props.onChange({ ...plan(), planningThresholdMeters: Math.max(0.2, Math.min(10, Number(event.currentTarget.value) || 1.2)), venueConfirmedAt: null })} class="mt-1 min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3" /></label>
         <button type="button" class="min-h-10 rounded-lg bg-sky-900 px-3 text-xs font-semibold text-white" onClick={recordScale}>Record scale</button>
+      </div>
+      <div class="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <label class="text-xs font-semibold text-sky-950">Booked room width (metres)<input type="number" min="0.5" max="500" step="0.1" value={roomWidth()} onInput={(event) => setRoomWidth(event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3" /></label>
+        <label class="text-xs font-semibold text-sky-950">Booked room length (metres)<input type="number" min="0.5" max="500" step="0.1" value={roomLength()} onInput={(event) => setRoomLength(event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3" /></label>
+        <button type="button" class="min-h-10 rounded-lg border border-sky-300 bg-white px-3 text-xs font-semibold text-sky-950 disabled:opacity-50" disabled={!validWeddingSeatingVenuePlan(plan())} onClick={drawBookedRoom}>Draw booked room</button>
       </div>
       <label class="mt-3 flex items-start gap-2 text-xs leading-5 text-sky-950"><input type="checkbox" class="mt-1" checked={Boolean(plan().venueConfirmedAt)} disabled={!validWeddingSeatingVenuePlan(plan())} onChange={(event) => props.onChange({ ...plan(), venueConfirmedAt: event.currentTarget.checked ? new Date().toISOString() : null })} /><span><strong>Venue measurement checked.</strong> This records that the couple checked the source measurement with the venue; it is not a compliance certificate.</span></label>
       <button type="button" class="mt-2 text-xs font-semibold text-rose-800 underline" onClick={() => { props.onChange(null); replacePreview(""); setNotice("Venue plan removed from the seating revision. The original file remains in Files until you delete it there."); }}>Remove from seating plan</button>
