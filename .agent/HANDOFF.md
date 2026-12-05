@@ -14783,3 +14783,10 @@ visible and offers generic co-pilot text plus Undo/View rule markers. No manual
 review creates an AFP event, changes a constraint, autosaves, or reveals a
 private relationship note. WED-435 is implementation-complete but deliberately
 not released to Oracle because this user request did not authorise deployment.
+
+Final source commit `06782a10be0e822bc984c68b8184cf41490333ce` passed 30
+focused pure seating tests, all 8 Playwright living-canvas scenarios and
+type-check. Its clean exact-SHA Vite build completed in 32.12 seconds; the
+existing large-chunk warning remains informational. Push this completed WED-435
+work to `origin/agent/codex/WED-429`; do not deploy it unless the user asks for
+an Oracle release and the production gate is rerun.
