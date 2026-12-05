@@ -6499,7 +6499,7 @@ tasks:
       - completed 2026-12-06 at source SHA a4215934e9fe4bb360b1136909ca0cdab5a07dc8; exact-SHA UI assets were promoted on Oracle after type, build, focused state and browser checks
   - id: WED-440
     title: Restore visible seating controls and remove demo-plan artifacts
-    status: in_progress
+    status: completed
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6511,3 +6511,6 @@ tasks:
       - full-screen seating retains guest and household access, and saving is offered only after exit
       - the reserved Photo Wall demo does not create the historical 12-Micron budget-review artifact
       - date controls default to twelve calendar months ahead and the public quiz does not load Sprout
+    progress:
+      - completed 2026-12-06 at source SHA dce8deec57cd9cc66b9a3bed72ce8e31fd284894; clean exact-SHA typecheck, production build, focused state tests (19/19) and website smoke passed
+      - static-only Oracle promotion copied the verified workspace bundle and public quiz from candidate /home/ubuntu/omnyid-candidates/wed440-dce8deec; external /wedding/, /workspace/, /docs/ and quiz smoke checks returned 200, while the protected API health endpoint returned its expected 401

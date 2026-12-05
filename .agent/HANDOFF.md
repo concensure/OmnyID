@@ -1,3 +1,35 @@
+## WED-440 seating controls and demo hygiene — live on Oracle (2026-12-06)
+
+Source `dce8deec57cd9cc66b9a3bed72ce8e31fd284894` on
+`agent/codex/WED-429` restores the seating canvas for empty plans: the
+reviewed living-seating feature flag, rather than a populated optimisation
+projection, decides whether the panel appears. It retains the tray in full
+screen, disables the visible save action until full screen is exited, makes
+unstored date controls default to twelve calendar months ahead, removes
+synthetic Smart Action loops from the reserved Photo Wall demo, and removes
+the public animal quiz's Sprout loader.
+
+- Exact-SHA clean detached release worktree:
+  `C:/temp/wt/omnyid-wed440-release-dce8deec`; typecheck and production build
+  passed. Focused state/line-budget tests passed 19/19 and
+  `wedding-website-smoke` passed.
+- Oracle candidate: `/home/ubuntu/omnyid-candidates/wed440-dce8deec`, with
+  source marker containing the full SHA. The UI archive SHA-256 is
+  `92e226b9c3783d0c46173143972a9a86e5c191aee11276275c027907c3f771d6`;
+  both local and remote copies matched. Caddy's mounted configuration
+  validated before and after promotion; root and `/var` had 12 GB free (73%
+  used).
+- Static-only promotion overlaid the verified UI bundle into
+  `omnyid_workspace-assets` and copied the reviewed public quiz page. Rollback
+  assets are `/home/ubuntu/omnyid-candidates/wed440-dce8deec/rollback/workspace-assets-before.tgz`
+  (SHA-256 `c8dbba4b8878e6212d0e714612cb3a63e8059e65dac2234926ce3efaf32351cd`)
+  plus `rollback/animal-quiz.html`. No image, migration, compose or Caddy
+  configuration changed.
+- External post-promotion checks: `/wedding/`, `/workspace/`, `/docs/` and
+  `/wedding/animal-quiz.html` returned 200; `/workspace/` serves
+  `main-kVQsWyxn.js`, the quiz no longer contains `wedding-agent.js`, and
+  `https://api.omnyid.com/healthz` returned the expected anonymous 401.
+
 ## WED-438 five local Wedding venue guides — published on Oracle (Codex, 2026-12-05)
 
 Source branch: `agent/codex/WED-429`; source commit:

@@ -1,3 +1,14 @@
+# 2026-12-06: A blank seating canvas remains a usable planner state
+
+The reviewed living-seating capability is gated only by the deployment feature
+flag, never by whether optimisation has already produced people or tables. A
+new plan must therefore render its add-table, add-area and full-screen controls
+against an empty canvas. Full screen retains the guest/household tray but
+disables durable save until the planner exits that mode. The reserved Photo
+Wall demonstration workspace excludes synthetic second-order Smart Action
+cards so its fresh-demo state cannot surface another plan's apparent budget
+work.
+
 # 2026-11-26: Wedding entry degrades to a usable scoped planner, never a blocking shell
 
 A non-admin Wedding-origin sign-in and an account whose active primary use case
