@@ -6421,3 +6421,4 @@ tasks:
       - created 2026-12-05 with the saved 2D-room specification and delivery checklist; implementation begins with pure draft/overlay state helpers
       - initial vertical slice maps optimiser proposals only onto the couple’s existing chair geometry, previews the mapped seats as unsaved local state, supports discard, and derives generic capacity/guest markers exclusively from existing hard violations
       - continued 2026-12-05 with SVG dotted connectors between resolved chairs for existing evaluated pair violations and pure read-only alternative floor-plan thumbnails; browser coverage exercises reduced-motion preview/discard and the connector
+      - source commit `f9f14c48854b4dc0096973ebe9ea56c1255c7aa6` passed 29 focused pure seating tests, 7 browser seating-canvas scenarios across mobile/desktop/reduced-motion, type-check and a clean exact-SHA production build; it is not deployed

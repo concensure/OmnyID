@@ -14766,3 +14766,11 @@ no thumbnail can create geometry or save. Focused pure tests cover connector
 coordinates and thumbnail geometry; Playwright covers reduced-motion
 preview/discard and the visible connector. Manual-drop co-pilot feedback and
 full responsive/accessibility coverage remain.
+
+Source commit `f9f14c48854b4dc0096973ebe9ea56c1255c7aa6` passed 29 focused
+pure seating tests and all 7 Playwright living-canvas scenarios (320/375/390px,
+desktop, reduced-motion preview/discard and dotted connector). Type-check and a
+production Vite build were rerun from that clean exact SHA; the standard
+large-chunk warning remains, without a build failure. This commit is pushed to
+`origin/agent/codex/WED-429` only after the documentation update; Oracle remains
+on the WED-434 release.
