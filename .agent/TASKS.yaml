@@ -6462,3 +6462,18 @@ tasks:
       - source commit `d3fdd370b38a2e32a2367055f21f2dd16c6622b4` adds a bounded amber focus ring for the currently selected table, guest or planned area, backed only by the existing private projection and cleared when the projection rebuilds
       - typecheck passed, focused pure 3D tests passed 9/9, and browser coverage passed 3/3 across mobile and desktop selection, motion, accessibility and WebGL recovery; the exact clean-SHA Vite production build completed in 27.60 seconds
       - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made
+  - id: WED-438
+    title: Merge and publish the 5 December local Wedding venue guides
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 478b25eff253403b20b3d96d9c569ce1c33f93c6
+    depends_on: [WED-437]
+    files: [wedding/blog/blue-mountains-or-southern-highlands-wedding-guide.html, wedding/blog/how-early-to-book-a-sydney-wedding-venue.html, wedding/blog/northern-beaches-wedding-venue-cost-per-head.html, wedding/blog/wedding-planning-ryde-first-90-days.html, wedding/blog/western-sydney-vs-eastern-suburbs-wedding-venue-costs.html, wedding/blog.html, wedding/blog-taxonomy.json, wedding/tests/wedding-website-smoke.mjs, docs/sitemap.xml, Documents/marketing/wedding planning/posts/blog/blog-publication-catalogue.csv, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - the handover's five reviewed geo guides are merged without a broad generated rewrite of other public articles
+      - cards, taxonomy, canonical/social/structured SEO, catalogue rows and sitemap entries agree with the published paths
+      - an exact-SHA static-only Oracle release preserves the running application, Caddy and database and has rollback evidence
+    progress:
+      - created 2026-12-05 after reviewing Documents/marketing/geo/HANDOVER wedding geo posts 2026-12-05.md and its supplied patch; implementation is restricted to the named files and five catalogue rows

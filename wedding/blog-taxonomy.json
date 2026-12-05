@@ -77,5 +77,10 @@
   "proposal-plan-checklist-australia": { "stakeholders": ["proposers", "partners", "photographers"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["anticipation", "calm"] },
   "wedding-reception-decor-where-to-spend": { "stakeholders": ["couples", "venues", "stylists"], "stage": "Details & invites", "locations": [], "emotions": ["creativity", "clarity"] },
   "what-does-a-marriage-celebrant-do-wedding-day": { "stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["curiosity", "calm"] },
-  "when-to-book-a-wedding-celebrant-and-find-the-right-vibe": { "stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["uncertainty", "confidence"] }
+  "when-to-book-a-wedding-celebrant-and-find-the-right-vibe": { "stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["uncertainty", "confidence"] },
+  "northern-beaches-wedding-venue-cost-per-head": {"stakeholders": ["couples", "venues", "caterers"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["cost anxiety", "clarity"]},
+  "western-sydney-vs-eastern-suburbs-wedding-venue-costs": {"stakeholders": ["couples", "venues", "caterers"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["cost anxiety", "clarity"]},
+  "wedding-planning-ryde-first-90-days": {"stakeholders": ["couples", "councils", "celebrants"], "stage": "Plan & budget", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]},
+  "blue-mountains-or-southern-highlands-wedding-guide": {"stakeholders": ["couples", "venues", "councils"], "stage": "Venue & date", "locations": ["NSW", "Blue Mountains", "Southern Highlands"], "emotions": ["uncertainty", "confidence"]},
+  "how-early-to-book-a-sydney-wedding-venue": {"stakeholders": ["couples", "venues", "planners"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]}
 }
