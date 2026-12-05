@@ -6479,3 +6479,20 @@ tasks:
       - created 2026-12-05 after reviewing Documents/marketing/geo/HANDOVER wedding geo posts 2026-12-05.md and its supplied patch; implementation is restricted to the named files and five catalogue rows
       - source commit `4e5303ae26ac06108a43eb1196e4cf7e807f79c7` adds the five guides, cards, taxonomy, sitemap entries, catalogue rows and corrected 84-article smoke expectation; wedding website, metadata, security/CSP and catalogue smoke tests pass from the clean release checkout
       - published 2026-12-05 by static hot-sync only from clean detached worktree `C:/temp/wt/omnyid-wed438-release-4e5303ae`; exact eight-path LF-byte candidate, staged-file and live-file SHA-256 verification, Caddy validation and public endpoint proof are recorded in `.agent/HANDOFF.md`; no image, Caddy, compose or database change was made
+  - id: WED-439
+    title: Close the reviewed Wedding seating canvas interaction and presentation gaps
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: bc9d5f2df67e28c9283c66d3df039c98c90701e4
+    depends_on: [WED-435, WED-436, WED-437]
+    files: [solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingPanel.tsx, solid-ui/src/components/WeddingSeating3DPreview.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingCanvasPreviewState.ts, solid-ui/tests, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - canvas feedback, table/area tools and unseated-guest discovery visibly respond without changing the existing scoped, revisioned seating write path
+      - new tables avoid overlap by default and can be duplicated, deleted, locked and keyboard-nudged; tool palettes are usable with mouse and touch
+      - drag/drop and canvas navigation expose valid/invalid intent before writing, dense rooms remain readable, and unsaved local work is apparent and safely recoverable
+      - the room and private miniature receive bounded visual/interaction polish without guest likenesses, relationship-note disclosure or any sharing path
+      - focused state, type and browser tests pass, followed by an exact-SHA Oracle application release after the stated human gates
+    progress:
+      - created 2026-12-05 from Documents/design/wedding planner/seating plan/seating implementation gap.md; implementation starts by mapping each observed gap to the existing private canvas projection and preserving its save/revision authority

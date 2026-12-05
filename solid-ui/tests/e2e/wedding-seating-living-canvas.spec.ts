@@ -54,6 +54,28 @@ test("an explicit saved household can be selected and capacity-checked as one mo
   await expect(page.getByText("2 to seat")).toBeVisible();
 });
 
+test("canvas tools visibly support discovery, safe table controls and touch-safe palettes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html", { waitUntil: "domcontentloaded" });
+  const tableToggle = page.getByRole("button", { name: "+ Add table" });
+  await tableToggle.click();
+  await expect(page.getByRole("group", { name: "Choose table shape" })).toBeVisible();
+  await tableToggle.click();
+  await expect(page.getByRole("group", { name: "Choose table shape" })).toBeHidden();
+  await tableToggle.click();
+  await page.getByRole("button", { name: /Round.*10 seats/ }).click();
+  const table = page.getByRole("group", { name: /Round table 1, 0 of 10 seats filled/ });
+  await expect(table.getByRole("button", { name: "Duplicate Round table 1" })).toBeVisible();
+  await table.getByRole("button", { name: "Duplicate Round table 1" }).click();
+  await expect(page.getByRole("group", { name: /Round table 1 copy, 0 of 10 seats filled/ })).toBeVisible();
+  await table.getByRole("button", { name: "Lock Round table 1" }).click();
+  await expect(table.getByRole("button", { name: "Unlock Round table 1" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find an unseated guest" }).fill("Alex");
+  await expect(page.getByRole("button", { name: /Alex.*Drag to a table/ })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find an unseated guest" }).fill("Nobody");
+  await expect(page.getByText("No unseated guests match this filter.")).toBeVisible();
+});
+
 test("a mappable optimiser draft visibly fills the existing room but remains unsaved", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?draft=1", { waitUntil: "domcontentloaded" });

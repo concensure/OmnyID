@@ -38,7 +38,7 @@ test("40 and 120 guest fixtures are fictional, deterministic and projection-vali
 
 test("preview stays lazy, read-only and contains explicit cleanup and recovery paths", async () => {
   const component = await readFile(new URL("../src/components/WeddingSeating3DPreview.tsx", import.meta.url), "utf8");
-  const canvas = await readFile(new URL("../src/components/WeddingSeatingCanvas.tsx", import.meta.url), "utf8");
+  const canvas = await readFile(new URL("../src/components/SeatingCanvasWorkspace.tsx", import.meta.url), "utf8");
   const renderer = await readFile(new URL("../src/lib/weddingSeating3DRenderer.ts", import.meta.url), "utf8");
   const dockerfile = await readFile(new URL("../Dockerfile", import.meta.url), "utf8");
   const oracleProfile = await readFile(new URL("../../docker-compose.oracle.minimal.yml", import.meta.url), "utf8");
@@ -53,7 +53,7 @@ test("preview stays lazy, read-only and contains explicit cleanup and recovery p
   assert.match(dockerfile, /VITE_WEDDING_3D_PREVIEW_ENABLED="true"/);
   assert.match(oracleProfile, /VITE_WEDDING_3D_PREVIEW_ENABLED: \$\{VITE_WEDDING_3D_PREVIEW_ENABLED:-true\}/);
   for (const flag of ["VITE_WEDDING_3D_CONSTELLATIONS_ENABLED", "VITE_WEDDING_3D_RIPPLE_ENABLED"]) {
-    assert.match(dockerfile, new RegExp(`${flag}=\\"false\\"`));
-    assert.match(oracleProfile, new RegExp(`${flag}: \\x24\\{${flag}:-false\\}`));
+    assert.match(dockerfile, new RegExp(`${flag}=\\"true\\"`));
+    assert.match(oracleProfile, new RegExp(`${flag}: \\x24\\{${flag}:-true\\}`));
   }
 });

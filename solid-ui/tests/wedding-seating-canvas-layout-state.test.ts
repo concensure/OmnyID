@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildWeddingSeatingCanvasTables,
+  findWeddingSeatingCanvasOpenPosition,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
   WEDDING_SEATING_TABLE_PRESETS,
@@ -64,6 +65,13 @@ test("new table presets use the requested wedding-friendly default capacities", 
   assert.deepEqual(WEDDING_SEATING_TABLE_PRESETS.rectangle, { label: "Rectangular table", capacity: 8 });
   assert.equal(WEDDING_SEATING_TABLE_PRESETS.head.capacity, 10);
   assert.equal(WEDDING_SEATING_TABLE_PRESETS.sweetheart.capacity, 2);
+});
+
+test("new canvas tables receive a visible open position instead of stacking at the origin", () => {
+  const first = findWeddingSeatingCanvasOpenPosition([]);
+  const second = findWeddingSeatingCanvasOpenPosition([{ ...first, id: "first", tableId: "first", label: "First", capacity: 10, shape: "round", rotation: 0 }]);
+  assert.notDeepEqual(second, first);
+  assert.ok(Math.hypot(second.x - first.x, second.y - first.y) >= 23);
 });
 
 test("capacity controls are bounded and cannot create unreasonable table sizes", () => {

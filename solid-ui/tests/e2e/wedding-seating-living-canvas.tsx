@@ -5,8 +5,8 @@ import "../../src/index.css";
 import { WeddingSeatingCanvas } from "../../src/components/WeddingSeatingCanvas";
 
 const people = [
-  { id: "alex", label: "Alex", householdId: "household-one" },
-  { id: "billie", label: "Billie", householdId: "household-one" },
+  { id: "alex", label: "Alex", householdId: "household-one", socialGroups: ["School friends"] },
+  { id: "billie", label: "Billie", householdId: "household-one", socialGroups: ["School friends"] },
 ];
 const sourceTables = [{ id: "fixture-round", label: "Round table", capacity: 4 }];
 const savedRoom = {
