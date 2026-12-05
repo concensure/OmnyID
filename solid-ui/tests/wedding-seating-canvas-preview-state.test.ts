@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildWeddingSeatingDraftPreview, buildWeddingSeatingViolationMarkers } from "@/lib/weddingSeatingCanvasPreviewState";
+import {
+  buildWeddingSeatingDraftPreview,
+  buildWeddingSeatingViolationConnectors,
+  buildWeddingSeatingViolationMarkers,
+} from "@/lib/weddingSeatingCanvasPreviewState";
 
 const table = { id: "table-a", tableId: "table-a", label: "Round one", shape: "round" as const, capacity: 2, x: 10, y: 10, rotation: 0 };
 const candidate = {
@@ -27,4 +31,24 @@ test("violation markers retain only generic evaluated targets", () => {
   assert.deepEqual(markers.tableIds, ["table-a", "table-b"]);
   assert.deepEqual(markers.personIds, ["a"]);
   assert.deepEqual(markers.links, [{ personId: "a", relatedPersonId: "b", label: "Keep apart rule needs review." }]);
+});
+
+test("violation connectors only join guests resolved to existing current chairs", () => {
+  const markers = buildWeddingSeatingViolationMarkers([
+    { type: "conflict_same_table", personId: "a", relatedPersonId: "b", tableId: "table-a", label: "Keep apart rule needs review." },
+  ]);
+  const connectors = buildWeddingSeatingViolationConnectors({
+    links: markers.links,
+    tables: [table],
+    assignments: [
+      { personId: "a", personLabel: "A", tableId: "table-a", tableLabel: "Round one", seatId: "table-a:seat:1", score: 0, reasonLabels: [] },
+      { personId: "b", personLabel: "B", tableId: "table-a", tableLabel: "Round one", seatId: "table-a:seat:2", score: 0, reasonLabels: [] },
+    ],
+  });
+  assert.deepEqual(connectors, [{ from: { x: 256, y: 82 }, to: { x: 256, y: 266 } }]);
+  assert.deepEqual(buildWeddingSeatingViolationConnectors({
+    links: markers.links,
+    tables: [table],
+    assignments: [{ personId: "a", personLabel: "A", tableId: "table-a", tableLabel: "Round one", seatId: "table-a:seat:1", score: 0, reasonLabels: [] }],
+  }), []);
 });

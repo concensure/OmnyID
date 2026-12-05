@@ -5397,3 +5397,8 @@ table, write AFP, or replace a manually saved room. The existing Save action
 remains the sole canonical seating write, protected by its existing expected
 revision and idempotency path. Constraint overlays consume already-evaluated hard
 violations and display generic labels only, never private relationship notes.
+
+Alternative thumbnails preserve an option's supplied table geometry, falling back
+to the current saved layout when the optimiser does not emit one. They exclude
+recovery-only synthetic tables for missing assignments, mark those guests as
+unplaced, and remain pure presentational data with no write path.

@@ -6410,7 +6410,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: b60ceed93e4fd5a002e92cb552fc5667cb31821e
     depends_on: [WED-434]
-    files: [Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas spec.md, Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas tasks.md, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingPanel.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/tests, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    files: [Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas spec.md, Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas tasks.md, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingOptionThumbnail.tsx, solid-ui/src/components/WeddingSeatingPanel.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingCanvasPreviewState.ts, solid-ui/src/lib/weddingSeatingOptionThumbnailState.ts, solid-ui/tests, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
     acceptance:
       - the room, chair dots and unseated tray reconcile directly to optimizationPeople and accepted local assignments
       - a valid optimiser candidate previews as an accessible, bounded, unsaved animated draft and can be discarded or saved through the existing projection path
@@ -6420,3 +6420,4 @@ tasks:
     progress:
       - created 2026-12-05 with the saved 2D-room specification and delivery checklist; implementation begins with pure draft/overlay state helpers
       - initial vertical slice maps optimiser proposals only onto the couple’s existing chair geometry, previews the mapped seats as unsaved local state, supports discard, and derives generic capacity/guest markers exclusively from existing hard violations
+      - continued 2026-12-05 with SVG dotted connectors between resolved chairs for existing evaluated pair violations and pure read-only alternative floor-plan thumbnails; browser coverage exercises reduced-motion preview/discard and the connector

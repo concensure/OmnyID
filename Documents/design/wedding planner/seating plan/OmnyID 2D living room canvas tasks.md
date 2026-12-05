@@ -23,11 +23,11 @@ Status key: `[x]` complete, `[~]` in progress, `[ ]` not started.
   constraint overlay endpoints, with unit tests.
 - [~] Extend the canvas with draft preview state, bounded animation and
   Save/Discard lifecycle.
-- [~] Draw generic violation overlays and capacity indicators from existing hard
+- [x] Draw generic violation overlays and capacity indicators from existing hard
   violations; add accessible descriptions.
-- [ ] Render alternative mini floor-plan thumbnails from each candidate result.
+- [x] Render alternative mini floor-plan thumbnails from each candidate result.
 - [ ] Add manual-drag co-pilot message using the same existing violation result.
-- [ ] Add desktop, mobile and reduced-motion browser coverage.
+- [~] Add desktop, mobile and reduced-motion browser coverage.
 - [x] Commit the initial implementation and record its local build/test evidence.
 - [ ] Complete the remaining browser coverage and feature slices before any
   Oracle deployment.

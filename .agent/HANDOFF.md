@@ -14756,3 +14756,13 @@ Initial implementation commit: `1005fc415369eed84b72f7ab63ea5c0720796806`
 on `C:/temp/wt/omnyid-wed429` (`agent/codex/WED-429`). Focused seating tests
 passed 27/27, `npm run typecheck` passed, and the Vite production build passed
 from the clean exact commit. No WED-435 change has been deployed to Oracle.
+
+The next WED-435 slice paints evaluated
+keep-apart/together violations as pointer-inert red dotted SVG connectors only
+when both guests have resolved current chairs. It also replaces the alternative
+cards' first four text placements with a pure SVG mini floor plan: occupancy is
+shown using private guest initials, missing geometry is labelled unplaced, and
+no thumbnail can create geometry or save. Focused pure tests cover connector
+coordinates and thumbnail geometry; Playwright covers reduced-motion
+preview/discard and the visible connector. Manual-drop co-pilot feedback and
+full responsive/accessibility coverage remain.

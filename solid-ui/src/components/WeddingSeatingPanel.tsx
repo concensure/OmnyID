@@ -4,6 +4,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { WeddingDashboardIcon } from "@/components/WeddingDashboardIcons";
 import { WeddingInfoTip } from "@/components/WeddingInfoTip";
 import { WeddingSeatingCanvas } from "@/components/WeddingSeatingCanvas";
+import { WeddingSeatingOptionThumbnail } from "@/components/WeddingSeatingOptionThumbnail";
 import { WeddingSeatingCollaboratorsCard } from "@/components/WeddingSeatingCollaboratorsCard";
 import { WeddingSeatingConstraintEditor } from "@/components/WeddingSeatingConstraintEditor";
 import { WeddingConfirmDialog } from "@/components/WeddingConfirmDialog";
@@ -688,15 +689,12 @@ export function WeddingSeatingPanel(props: {
                       <p class="mt-1 text-xs leading-5 text-sky-950/65">
                         {option.explanationLabels[0] ?? "Alternative seating draft."}
                       </p>
-                      <div class="mt-2 grid gap-1.5 sm:grid-cols-2">
-                        <For each={option.assignments.slice(0, 4)}>
-                          {(assignment) => (
-                            <p class="rounded-xl border border-sky-100 bg-white/75 px-2.5 py-2 text-xs leading-5 text-sky-950/70">
-                              <span class="font-semibold">{assignment.personLabel}</span> - {assignment.tableLabel}
-                            </p>
-                          )}
-                        </For>
-                      </div>
+                      <WeddingSeatingOptionThumbnail
+                        label={`Floor-plan preview for seating option ${index() + 1}`}
+                        tables={props.state.seatingPlan.optimizationTables}
+                        result={option}
+                        fallbackTableLayout={props.state.seatingPlan.acceptedOptimization?.tableLayout}
+                      />
                       <button
                         type="button"
                         disabled={saving()}

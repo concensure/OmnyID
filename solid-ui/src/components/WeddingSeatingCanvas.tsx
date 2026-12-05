@@ -37,6 +37,7 @@ import {
 import { buildWeddingSeatingCalibratedPlanningChecks, validWeddingSeatingVenuePlan } from "@/lib/weddingSeatingVenuePlanState";
 import {
   buildWeddingSeatingDraftPreview,
+  buildWeddingSeatingViolationConnectors,
   buildWeddingSeatingViolationMarkers,
   weddingSeatingTableOccupancy,
 } from "@/lib/weddingSeatingCanvasPreviewState";
@@ -206,6 +207,11 @@ export function WeddingSeatingCanvas(props: {
   ));
   const violationTableIds = createMemo(() => new Set(violationMarkers().tableIds));
   const violationPersonIds = createMemo(() => new Set(violationMarkers().personIds));
+  const violationConnectors = createMemo(() => buildWeddingSeatingViolationConnectors({
+    links: violationMarkers().links,
+    assignments: assignments(),
+    tables: tables(),
+  }));
   const previewEnabled = weddingSeating3DPreviewEnabled(import.meta.env);
   const previewProjection = createMemo(() => {
     const result = {
@@ -812,6 +818,15 @@ export function WeddingSeatingCanvas(props: {
                 <button type="button" aria-label={`Remove ${floor.label}`} class="min-h-9 rounded bg-white px-2 text-[10px]" onClick={() => { recordCanvasEdit(); setFloorFeatures((current) => current.filter((item) => item.id !== floor.id)); }}>Remove</button>
               </div>
             </div>}</For>
+            <Show when={violationConnectors().length > 0}>
+              <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible" viewBox="0 0 960 620">
+                <For each={violationConnectors()}>{(connector) => <g>
+                  <line x1={connector.from.x} y1={connector.from.y} x2={connector.to.x} y2={connector.to.y} stroke="#e11d48" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round" />
+                  <circle cx={connector.from.x} cy={connector.from.y} r="5" fill="#fff1f2" stroke="#e11d48" stroke-width="2" />
+                  <circle cx={connector.to.x} cy={connector.to.y} r="5" fill="#fff1f2" stroke="#e11d48" stroke-width="2" />
+                </g>}</For>
+              </svg>
+            </Show>
             <For each={tables()}>{(table) => {
               const seated = () => peopleAt(table.id);
               return <div
@@ -934,7 +949,7 @@ export function WeddingSeatingCanvas(props: {
       </Show>
     </div>
     <Show when={violationMarkers().links.length > 0 || violationMarkers().tableIds.length > 0 || violationMarkers().personIds.length > 0}>
-      <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-950" role="status">Rule markers are shown on this plan. Review the private seating checks before saving; marker labels do not reveal private notes.</p>
+      <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-950" role="status">Rule markers are shown on this plan{violationConnectors().length ? `, including ${violationConnectors().length} dotted guest connection${violationConnectors().length === 1 ? "" : "s"}` : ""}. Review the private seating checks before saving; marker labels do not reveal private notes.</p>
     </Show>
   </section></Show>;
 }

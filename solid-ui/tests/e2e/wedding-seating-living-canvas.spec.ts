@@ -53,3 +53,20 @@ test("an explicit saved household can be selected and capacity-checked as one mo
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("2 to seat")).toBeVisible();
 });
+
+test("a mappable optimiser draft visibly fills the existing room but remains unsaved", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?draft=1", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Preview draft placement" }).click();
+  await expect(page.getByText("Draft preview — unsaved")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Alex, Round table chair 1/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Billie, Round table chair 2/ })).toBeVisible();
+  await page.getByRole("button", { name: "Discard draft" }).click();
+  await expect(page.getByText("2 to seat")).toBeVisible();
+});
+
+test("an evaluated keep-apart conflict has a visible room-level dotted connector", async ({ page }) => {
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?conflict=1", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText(/including 1 dotted guest connection/)).toBeVisible();
+  await expect(page.locator('svg line[stroke="#e11d48"]')).toHaveCount(1);
+});

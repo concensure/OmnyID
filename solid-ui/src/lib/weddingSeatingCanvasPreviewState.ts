@@ -21,6 +21,11 @@ export type WeddingSeatingViolationMarkers = {
   links: Array<{ personId: string; relatedPersonId: string; label: string }>;
 };
 
+export type WeddingSeatingViolationConnector = {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+};
+
 /**
  * Maps an optimiser proposal only onto chairs that already exist in the couple's
  * editable room. It is intentionally presentation-only: a missing table or
@@ -90,6 +95,38 @@ export function buildWeddingSeatingViolationMarkers(
     }
   }
   return { tableIds: [...tableIds], personIds: [...personIds], links };
+}
+
+/**
+ * Converts only existing evaluated pair markers into logical-room endpoints.
+ * A line is omitted unless both guests resolve to a real current chair; this
+ * keeps a presentation overlay from inventing a placement or relationship.
+ */
+export function buildWeddingSeatingViolationConnectors(input: {
+  links: readonly WeddingSeatingViolationMarkers["links"][number][];
+  assignments: readonly WeddingSeatingOptimizationAssignment[];
+  tables: readonly WeddingSeatingCanvasTable[];
+}): WeddingSeatingViolationConnector[] {
+  const tables = new Map(input.tables.map((table) => [table.id, table]));
+  const assignmentByPerson = new Map(input.assignments.map((assignment) => [assignment.personId, assignment]));
+  const pointFor = (personId: string): { x: number; y: number } | null => {
+    const assignment = assignmentByPerson.get(personId);
+    if (!assignment) return null;
+    const table = tables.get(assignment.tableId);
+    if (!table) return null;
+    const chair = buildWeddingSeatingChairNodes(table).find((candidate) => candidate.id === assignment.seatId);
+    if (!chair) return null;
+    // Tables are positioned by their 320×224 logical container's top-left.
+    return {
+      x: table.x * 9.6 + 160 + chair.x,
+      y: table.y * 6.2 + 112 + chair.y,
+    };
+  };
+  return input.links.flatMap((link) => {
+    const from = pointFor(link.personId);
+    const to = pointFor(link.relatedPersonId);
+    return from && to ? [{ from, to }] : [];
+  });
 }
 
 export function weddingSeatingTableOccupancy(
