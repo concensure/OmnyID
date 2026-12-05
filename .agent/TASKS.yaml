@@ -6444,3 +6444,18 @@ tasks:
       - completed source commit `46608439d8c38d535ef7e6a359e1ba0eac04fa4c`: the normal private core reveal is default-on with an explicit false kill switch, stays disabled for a blank room, and projects only current local tables, placements and areas
       - focused pure 3D tests passed 9/9; private browser coverage passed 12/12 across 320/375/390/1280px, reduced motion, WebGL recovery, focus return and local 2D-to-3D launch; typecheck passed and the exact clean-SHA production build completed in 28.58 seconds
       - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made
+  - id: WED-437
+    title: Make private 3D miniature selection visibly legible
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 4ffd88b5ad58e525f97af64c7fdd74732fafcfd9
+    depends_on: [WED-436]
+    files: [solid-ui/src/components/WeddingSeating3DPreview.tsx, solid-ui/src/lib/weddingSeating3DRenderer.ts, solid-ui/tests/e2e/wedding-seating-3d-preview.spec.ts, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - selecting a guest, table or planned area from the private 3D list produces a visible bounded focus treatment on the same projected object
+      - the treatment has no persistence, optimiser, relationship or sharing path and clears/rebuilds safely with the current local projection
+      - accessible selection text and WebGL recovery continue to work under desktop and mobile browser coverage
+    progress:
+      - created 2026-12-05 as the final presentation refinement after the original room/draft/rule/alternative/co-pilot/3D sequence was implemented; work is source-only unless a release is explicitly requested

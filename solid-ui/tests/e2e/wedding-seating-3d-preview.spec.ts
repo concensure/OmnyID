@@ -15,6 +15,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     await page.getByText("Accessible seating list").click();
     await page.getByRole("button", { name: "Table 1", exact: true }).click();
     await expect(page.getByText("Selected table")).toBeVisible();
+    await expect(page.locator("canvas")).toHaveAttribute("data-selected-kind", "table");
+    await page.getByRole("button", { name: "Chair 1 · Guest 1", exact: true }).click();
+    await expect(page.locator("canvas")).toHaveAttribute("data-selected-kind", "guest");
+    await page.getByRole("button", { name: "Dance floor", exact: true }).click();
+    await expect(page.locator("canvas")).toHaveAttribute("data-selected-kind", "dance_floor");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
     const accessibility = await new AxeBuilder({ page }).analyze();

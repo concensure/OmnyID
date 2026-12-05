@@ -76,7 +76,7 @@ export default function WeddingSeating3DPreview(props: {
 
   function selectValue(selection: Selection | null): void {
     setSelected(selection);
-    renderer?.selectGuest(selection?.kind === "guest" ? selection.id : null);
+    renderer?.select(selection);
   }
 
   onMount(() => {
