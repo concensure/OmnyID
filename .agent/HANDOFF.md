@@ -14810,3 +14810,21 @@ pre-existing Tailwind responsive-variant and large-chunk warnings only. The
 next action is a user-authorised production release gate if this private source
 change should be made live; otherwise continue only with the next requested
 seating scope.
+
+## WED-437 3D selection clarity (2026-12-05, implementation complete)
+
+Source commit `d3fdd370b38a2e32a2367055f21f2dd16c6622b4` adds an amber,
+bounded WebGL focus ring to the current projected guest, table or reception
+area when selected through the private miniature's accessible list or canvas.
+It is transient renderer state, resets with a projection rebuild, and adds no
+optimiser, AFP, network, relationship, sharing or public-data path. Typecheck
+passed; focused 3D tests passed 9/9; the mobile/desktop 3D browser suite passed
+3/3; and a clean exact-SHA Vite build completed in 27.60 seconds. Existing
+Tailwind responsive-variant and large-chunk warnings remain informational.
+
+All six requested seating layers are now implemented locally: editable 2D
+room, draft fill animation, constraint overlays, alternatives, manual co-pilot
+and private 3D miniature. The only required remaining step is a
+user-authorised release gate and Oracle promotion. Optional future work is
+additional table/area styling, richer (still generic) 3D constraint cues, and
+real-user usability testing; none is necessary to satisfy the original scope.

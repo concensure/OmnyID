@@ -6446,7 +6446,7 @@ tasks:
       - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made
   - id: WED-437
     title: Make private 3D miniature selection visibly legible
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6459,3 +6459,6 @@ tasks:
       - accessible selection text and WebGL recovery continue to work under desktop and mobile browser coverage
     progress:
       - created 2026-12-05 as the final presentation refinement after the original room/draft/rule/alternative/co-pilot/3D sequence was implemented; work is source-only unless a release is explicitly requested
+      - source commit `d3fdd370b38a2e32a2367055f21f2dd16c6622b4` adds a bounded amber focus ring for the currently selected table, guest or planned area, backed only by the existing private projection and cleared when the projection rebuilds
+      - typecheck passed, focused pure 3D tests passed 9/9, and browser coverage passed 3/3 across mobile and desktop selection, motion, accessibility and WebGL recovery; the exact clean-SHA Vite production build completed in 27.60 seconds
+      - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made

@@ -5420,3 +5420,12 @@ The core miniature can be explicitly disabled at build time with
 `VITE_WEDDING_3D_PREVIEW_ENABLED=false`. Decorative constellations and dance
 floor ripples remain separate opt-in capabilities. Default availability does
 not make the view public, enable sharing, or change AFP/revision authority.
+
+## 2026-12-05 — 3D selection is a transient projection treatment (WED-437)
+
+Selecting a table, guest or area in the accessible 3D list paints a bounded
+focus ring at that object's already-projected position. The renderer keeps it
+in transient WebGL state, clears it when the local projection rebuilds, and
+uses no new guest, rule, persistence or network contract. The matching canvas
+data attribute is test instrumentation for the private renderer lifecycle, not
+a user-data export.
