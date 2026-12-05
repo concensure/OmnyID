@@ -14704,3 +14704,38 @@ demo river and saved at
 (SHA-256 `8E5053D7825E1735F7D1FCDA879C5B8424C0009E4967C8742AB95D0D63B0D46C`).
 It shows only the seeded demo photos and live river interaction; it is a local
 marketing artifact, not committed to the source branch.
+
+## WED-434 blank seating plans and active guest-count approval (2026-12-05, complete)
+
+Worktree: `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`. The served
+source is `126977f888c561b798a3d5b0c924aa501e63165f` (functional change
+`9bd3a06608664f9b3820b056246219aba5e960e7`). Final-count choices now call the
+canonical approval/task-completion path rather than rendering as inert text.
+
+New seating plans begin as a saved empty room: users add round, square,
+rectangle, head-table or sweetheart tables; adjust seats; drag; rotate in
+90-degree increments; and add the common functional areas. Booked-room
+dimensions are recorded alongside the calibrated planning aid. Selection actions
+now sit beside Save. The protected projection route accepts an explicitly empty
+assignments array but still rejects a missing assignment field or scope/revision
+mismatch.
+
+The dedicated Photo Wall demo was reset with the fixed-scope script after live
+deployment; verified result is revision 1, zero assigned guests and zero tables.
+No customer plan was touched.
+
+Release used clean detached checkout
+`C:/temp/release/omnyid-wed434-126977f8`. Type-check and UI production build
+passed there; focused node tests passed 31/31 before the compose-only release
+commit. GitHub Actions run `47462426395` built the exact ARM64 homeserver image;
+the manifest, archive checksum and OCI revision were verified before loading it
+on Oracle. `docker-compose.oracle.minimal.yml` now names the prebuilt image so
+the live host ran `--no-build`. The prior running image is retained as
+`omnyid-homeserver:rollback-wed434-20261205`.
+
+Oracle preflight and post-deploy proof passed: backup verification passed and
+root plus `/var` were 73% used. Caddy validated after UI assets were copied to
+the workspace volume. Public `/wedding/`, `/workspace/` and `/docs/` returned
+200; `/healthz` returned its expected protected 401. Homeserver logs retain the
+pre-existing knowledge-card slow-query warnings; no error/fatal entry was
+observed during the release.

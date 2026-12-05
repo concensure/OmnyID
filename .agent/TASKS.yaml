@@ -6384,13 +6384,13 @@ tasks:
       - recorded a 24-second, 1080x1920 H.264 MP4 from the authenticated live private demo Photo Wall at `Documents/marketing/wedding planning/posts/instagram/reels/photo-wall-river-live-reel-2026-12-04-final.mp4` (SHA-256 `8E5053D7825E1735F7D1FCDA879C5B8424C0009E4967C8742AB95D0D63B0D46C`); it contains only the seeded demo photos
   - id: WED-434
     title: Make guest-count approval actionable and start seating plans as editable blank rooms
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: 79d63462c9ee0b4986d6d2dd45726e5673acd203
     depends_on: [WED-432, WED-433]
-    files: [solid-ui/src/components/WeddingGuestOperationsCard.tsx, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingVenuePlanControls.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingOptimizationState.ts, solid-ui/src/lib/weddingSeatingVenuePlanState.ts, solid-ui/tests, src/server/wedding_seating_projection_routes.rs, scripts/reset-wedding-photo-wall-demo-seating.ps1, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    files: [solid-ui/src/components/WeddingGuestOperationsCard.tsx, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingVenuePlanControls.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingOptimizationState.ts, solid-ui/src/lib/weddingSeatingVenuePlanState.ts, solid-ui/tests, src/server/wedding_seating_projection_routes.rs, scripts/reset-wedding-photo-wall-demo-seating.ps1, docker-compose.oracle.minimal.yml, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
     acceptance:
       - every final guest-count option, including the current-count option, saves a canonical final-count approval and reports its outcome
       - a newly opened seating canvas is blank; users add table shapes and functional areas, drag them, adjust seats, rotate tables in 90-degree steps, and can draw a dimensioned room when exact booked-room dimensions are known
@@ -6399,3 +6399,6 @@ tasks:
       - focused tests, exact-SHA Oracle deployment, rollback evidence and smoke checks are recorded
     progress:
       - created 2026-12-04 after the Guest view final-count controls were observed to be display-only and the seating canvas was requested to become a deliberately blank, user-composed room
+      - completed 2026-12-05 in source commits `9bd3a06608664f9b3820b056246219aba5e960e7` and `126977f888c561b798a3d5b0c924aa501e63165f`; exact candidate ran on Oracle after an ARM64 GitHub Actions build, manifest/checksum/revision verification and a clean release worktree
+      - demo reset verified at revision 1 with 0 assignments and 0 tables for `photo-wall-demo@omnyid.example`; no customer scope was accepted by the reset script
+      - Oracle preflight and post-deploy proof passed (backup verification pass; root and /var at 73%); Caddy validated and `/wedding/`, `/workspace/` and `/docs/` returned 200 while `/healthz` returned expected 401
