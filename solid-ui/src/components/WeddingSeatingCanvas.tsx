@@ -36,6 +36,11 @@ import {
 } from "@/lib/weddingSeatingPlanningAidState";
 import { buildWeddingSeatingCalibratedPlanningChecks, validWeddingSeatingVenuePlan } from "@/lib/weddingSeatingVenuePlanState";
 import {
+  buildWeddingSeatingDraftPreview,
+  buildWeddingSeatingViolationMarkers,
+  weddingSeatingTableOccupancy,
+} from "@/lib/weddingSeatingCanvasPreviewState";
+import {
   consumeWeddingAssistantWorkspaceCommand,
   WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT,
 } from "@/lib/weddingAssistantWorkspaceCommandState";
@@ -76,6 +81,7 @@ export function WeddingSeatingCanvas(props: {
   people: readonly WeddingSeatingPersonNode[];
   tables: readonly WeddingSeatingTableNode[];
   result: WeddingSeatingOptimizationResult | null;
+  draftResult?: WeddingSeatingOptimizationResult | null;
   saving?: boolean;
   allowVenuePlanEditing?: boolean;
   onApply: (result: WeddingSeatingOptimizationResult) => void;
@@ -104,6 +110,9 @@ export function WeddingSeatingCanvas(props: {
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
   const [undoStack, setUndoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
   const [redoStack, setRedoStack] = createSignal<SeatingCanvasSnapshot[]>([]);
+  const [draftSnapshot, setDraftSnapshot] = createSignal<SeatingCanvasSnapshot | null>(null);
+  const [draftStatus, setDraftStatus] = createSignal<"idle" | "animating" | "previewing">("idle");
+  const [arrivingPersonIds, setArrivingPersonIds] = createSignal<string[]>([]);
   let viewport: HTMLDivElement | undefined;
   let previewTrigger: HTMLButtonElement | undefined;
   let initializedFor = "";
@@ -130,6 +139,9 @@ export function WeddingSeatingCanvas(props: {
     setVenuePlan(hasSavedCanvas ? props.result?.venuePlan ?? null : null);
     setUndoStack([]);
     setRedoStack([]);
+    setDraftSnapshot(null);
+    setDraftStatus("idle");
+    setArrivingPersonIds([]);
   });
 
   function canvasSnapshot(): SeatingCanvasSnapshot {
@@ -185,6 +197,15 @@ export function WeddingSeatingCanvas(props: {
     tables: weddingSeatingTableLayout(tables()),
   }));
   const walkwayTableIds = createMemo(() => new Set(walkwayAids().flatMap((aid) => [aid.firstTableId, aid.secondTableId])));
+  const draftPreview = createMemo(() => props.draftResult ? buildWeddingSeatingDraftPreview({
+    candidate: props.draftResult,
+    tables: tables(),
+  }) : null);
+  const violationMarkers = createMemo(() => buildWeddingSeatingViolationMarkers(
+    (draftStatus() === "previewing" ? props.draftResult : props.result)?.hardViolations ?? [],
+  ));
+  const violationTableIds = createMemo(() => new Set(violationMarkers().tableIds));
+  const violationPersonIds = createMemo(() => new Set(violationMarkers().personIds));
   const previewEnabled = weddingSeating3DPreviewEnabled(import.meta.env);
   const previewProjection = createMemo(() => {
     const result = {
@@ -521,6 +542,41 @@ export function WeddingSeatingCanvas(props: {
     setCanvasNotice(`${table.label} now has ${resized.capacity} seats.`);
   }
 
+  function previewDraft(): void {
+    const candidate = props.draftResult;
+    const preview = draftPreview();
+    if (!candidate || !preview) {
+      setCanvasNotice("Draft seating is not ready yet.");
+      return;
+    }
+    if (tables().length === 0) {
+      setCanvasNotice("Add and position tables before previewing a draft seating plan.");
+      return;
+    }
+    if (candidate.hardViolations.length > 0) {
+      setCanvasNotice(`${candidate.hardViolations.length} required seating check${candidate.hardViolations.length === 1 ? "" : "s"} needs review before a draft can be previewed.`);
+      return;
+    }
+    setDraftSnapshot(canvasSnapshot());
+    setDraftStatus("animating");
+    setArrivingPersonIds(preview.mappedPersonIds);
+    window.setTimeout(() => {
+      setAssignments(preview.assignments);
+      setDraftStatus("previewing");
+      window.setTimeout(() => setArrivingPersonIds([]), 850);
+      setCanvasNotice(`Draft preview placed ${preview.mappedPersonIds.length} guest${preview.mappedPersonIds.length === 1 ? "" : "s"}${preview.unmatchedPersonIds.length ? `; ${preview.unmatchedPersonIds.length} remain in the unseated tray` : ""}. It is not saved.`);
+    }, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 180);
+  }
+
+  function discardDraft(): void {
+    const snapshot = draftSnapshot();
+    if (snapshot) restoreCanvasSnapshot(snapshot);
+    setDraftSnapshot(null);
+    setDraftStatus("idle");
+    setArrivingPersonIds([]);
+    setCanvasNotice("Draft preview discarded. Your saved layout has not changed.");
+  }
+
   function save(): void {
     const base = props.result;
     if (venuePlan() && !validWeddingSeatingVenuePlan(venuePlan())) {
@@ -777,7 +833,7 @@ export function WeddingSeatingCanvas(props: {
               >
                 <div
                   data-table-body
-                  class={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center justify-center border-2 bg-white/95 p-3 shadow-sm transition-[border-color,box-shadow] active:cursor-grabbing motion-reduce:transition-none ${tableBodyClass(table.shape)} ${seatDropTarget()?.tableId === table.id ? "border-emerald-500 ring-4 ring-emerald-200" : showWalkwayAids() && walkwayTableIds().has(table.id) ? "border-amber-500 ring-2 ring-amber-200" : "border-wedding-primary/45"}`}
+                  class={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center justify-center border-2 bg-white/95 p-3 shadow-sm transition-[border-color,box-shadow] active:cursor-grabbing motion-reduce:transition-none ${tableBodyClass(table.shape)} ${violationTableIds().has(table.id) || weddingSeatingTableOccupancy(assignments(), table.id) > table.capacity ? "border-rose-600 ring-4 ring-rose-200 animate-pulse motion-reduce:animate-none" : seatDropTarget()?.tableId === table.id ? "border-emerald-500 ring-4 ring-emerald-200" : showWalkwayAids() && walkwayTableIds().has(table.id) ? "border-amber-500 ring-2 ring-amber-200" : "border-wedding-primary/45"}`}
                   style={{ transform: `translate(-50%, -50%) rotate(${table.rotation}deg)` }}
                   onPointerDown={(event) => moveTable(event, table.id)}
                 />
@@ -791,6 +847,7 @@ export function WeddingSeatingCanvas(props: {
                     class="pointer-events-auto w-full rounded border-0 bg-white/75 px-1 text-center text-xs font-bold text-wedding-ink focus:bg-white focus:ring-2 focus:ring-wedding-primary"
                   />
                   <p class="mt-1 text-[11px] font-semibold text-wedding-ink/65">{seated().length}/{table.capacity} seats</p>
+                  <Show when={weddingSeatingTableOccupancy(assignments(), table.id) > table.capacity}><p class="mt-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">{weddingSeatingTableOccupancy(assignments(), table.id) - table.capacity} over capacity</p></Show>
                 </div>
                 <div class="absolute right-0 top-0 z-20 flex items-center gap-1 rounded-lg border border-wedding-border bg-white p-1 shadow-sm" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
                   <button type="button" aria-label={`Remove one seat from ${table.label}`} disabled={table.capacity <= Math.max(1, seated().length, weddingSeatingHighestOccupiedSeatOrdinal(assignments(), table.id))} class="h-9 min-w-9 rounded-md border text-sm font-bold disabled:opacity-35" onClick={() => changeCapacity(table, -1)}>−</button>
@@ -817,7 +874,7 @@ export function WeddingSeatingCanvas(props: {
                       ? `${person()!.label}, ${table.label} chair ${chair.ordinal}. Drag to move, or select.`
                       : `${table.label} empty chair ${chair.ordinal}. Drop or select a guest here.`}
                     aria-pressed={selected()}
-                    class={`absolute left-1/2 top-1/2 z-30 flex min-h-11 min-w-11 max-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border px-2 text-[10px] font-semibold shadow-sm ${seatDropTarget()?.seatId === chair.id ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/55"}`}
+                    class={`absolute left-1/2 top-1/2 z-30 flex min-h-11 min-w-11 max-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border px-2 text-[10px] font-semibold shadow-sm transition-[transform,opacity,box-shadow] ${arrivingPersonIds().includes(person()?.id ?? "") ? "animate-bounce ring-4 ring-sky-200 motion-reduce:animate-none" : ""} ${violationPersonIds().has(person()?.id ?? "") ? "border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-200" : seatDropTarget()?.seatId === chair.id ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/55"}`}
                     style={{ transform: `translate(calc(-50% + ${chair.x}px), calc(-50% + ${chair.y}px))` }}
                     onPointerDown={(event) => event.stopPropagation()}
                     onDragStart={(event) => { const value = person(); if (value) startGuestDrag(event, value, selected()); }}
@@ -861,6 +918,14 @@ export function WeddingSeatingCanvas(props: {
     </div>}</Show>
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <button type="button" disabled={props.saving} class="min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
+      <Show when={props.draftResult && draftStatus() === "idle"}>
+        <button type="button" disabled={props.saving || props.draftResult!.hardViolations.length > 0} class="min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-4 text-sm font-semibold text-sky-950 disabled:opacity-50" onClick={previewDraft}>Preview draft placement</button>
+      </Show>
+      <Show when={draftStatus() === "animating"}><span class="text-sm font-semibold text-sky-900" role="status">Guests are finding their seats…</span></Show>
+      <Show when={draftStatus() === "previewing"}>
+        <span class="rounded-full bg-sky-100 px-3 py-2 text-xs font-semibold text-sky-950" role="status">Draft preview — unsaved</span>
+        <button type="button" class="min-h-11 rounded-lg border border-wedding-border bg-white px-4 text-sm font-semibold" onClick={discardDraft}>Discard draft</button>
+      </Show>
       <Show when={selectedPersonIds().length > 0}>
         <button type="button" class="min-h-11 rounded-lg border border-wedding-border bg-white px-4 text-sm font-semibold" onClick={() => setSelectedPersonIds([])}>Clear selection</button>
         <Show when={selectedPersonIds().some((id) => assignedIds().has(id))}>
@@ -868,5 +933,8 @@ export function WeddingSeatingCanvas(props: {
         </Show>
       </Show>
     </div>
+    <Show when={violationMarkers().links.length > 0 || violationMarkers().tableIds.length > 0 || violationMarkers().personIds.length > 0}>
+      <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-950" role="status">Rule markers are shown on this plan. Review the private seating checks before saving; marker labels do not reveal private notes.</p>
+    </Show>
   </section></Show>;
 }

@@ -6402,3 +6402,21 @@ tasks:
       - completed 2026-12-05 in source commits `9bd3a06608664f9b3820b056246219aba5e960e7` and `126977f888c561b798a3d5b0c924aa501e63165f`; exact candidate ran on Oracle after an ARM64 GitHub Actions build, manifest/checksum/revision verification and a clean release worktree
       - demo reset verified at revision 1 with 0 assignments and 0 tables for `photo-wall-demo@omnyid.example`; no customer scope was accepted by the reset script
       - Oracle preflight and post-deploy proof passed (backup verification pass; root and /var at 73%); Caddy validated and `/wedding/`, `/workspace/` and `/docs/` returned 200 while `/healthz` returned expected 401
+  - id: WED-435
+    title: Make the private 2D seating room visibly fill, explain constraints and compare alternatives
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: b60ceed93e4fd5a002e92cb552fc5667cb31821e
+    depends_on: [WED-434]
+    files: [Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas spec.md, Documents/design/wedding planner/seating plan/OmnyID 2D living room canvas tasks.md, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeatingPanel.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/tests, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - the room, chair dots and unseated tray reconcile directly to optimizationPeople and accepted local assignments
+      - a valid optimiser candidate previews as an accessible, bounded, unsaved animated draft and can be discarded or saved through the existing projection path
+      - existing hard violations produce generic local constraint/capacity overlays without private-note disclosure
+      - alternatives can show non-writing mini floor-plan comparisons
+      - tests cover pure mappings and browser-visible draft/constraint states
+    progress:
+      - created 2026-12-05 with the saved 2D-room specification and delivery checklist; implementation begins with pure draft/overlay state helpers
+      - initial vertical slice maps optimiser proposals only onto the couple’s existing chair geometry, previews the mapped seats as unsaved local state, supports discard, and derives generic capacity/guest markers exclusively from existing hard violations

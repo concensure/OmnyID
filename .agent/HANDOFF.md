@@ -14739,3 +14739,15 @@ the workspace volume. Public `/wedding/`, `/workspace/` and `/docs/` returned
 200; `/healthz` returned its expected protected 401. Homeserver logs retain the
 pre-existing knowledge-card slow-query warnings; no error/fatal entry was
 observed during the release.
+
+## WED-435 2D living room canvas (2026-12-05, in progress)
+
+Saved `Documents/design/wedding planner/seating plan/OmnyID 2D living room
+canvas spec.md` and its companion task document. The first local implementation
+slice adds a pure proposal-to-existing-chair mapper and evaluated-violation marker
+helper, both covered by focused tests. `WeddingSeatingCanvas` can now preview a
+valid optimiser proposal as explicitly unsaved local state, show arrival emphasis,
+discard it back to the local snapshot, and surface generic table/person capacity
+or rule markers. It does not write AFP until the existing Save/confirmation path
+runs. Alternative thumbnails, SVG pair connectors, richer flight motion and
+manual co-pilot messaging remain WED-435 work.

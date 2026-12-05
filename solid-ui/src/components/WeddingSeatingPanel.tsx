@@ -831,6 +831,7 @@ export function WeddingSeatingPanel(props: {
             people={props.state.seatingPlan.optimizationPeople}
             tables={props.state.seatingPlan.optimizationTables}
             result={props.state.seatingPlan.acceptedOptimization}
+            draftResult={displayedPreview()}
             saving={saving()}
             onApply={(result) => setConfirmation({ kind: "alternative", result })}
           />

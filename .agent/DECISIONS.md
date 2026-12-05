@@ -5387,3 +5387,13 @@ shape and revision match; it only accepts an empty array, never an omitted one.
 Booked-room dimensions are optional planning geometry on a calibrated private
 venue plan. They preserve an aspect-ratio boundary and label the supplied width and
 length, but never claim fire, accessibility, capacity or venue compliance.
+
+## 2026-12-05 — A 2D seating draft preview is local until Save (WED-435)
+
+The visible fill of the room consumes the existing optimiser result and maps it
+only to chairs present in the couple’s editable canvas. A proposal with missing
+geometry or no free chair leaves that guest unseated; preview does not invent a
+table, write AFP, or replace a manually saved room. The existing Save action
+remains the sole canonical seating write, protected by its existing expected
+revision and idempotency path. Constraint overlays consume already-evaluated hard
+violations and display generic labels only, never private relationship notes.
