@@ -786,8 +786,8 @@ export function WeddingSeatingCanvas(props: {
     </div>
     <p class="sr-only" aria-live="polite">{canvasNotice()}</p>
     <p class="mt-2 rounded-lg border border-wedding-primary/20 bg-wedding-page px-3 py-2 text-xs font-medium text-wedding-ink" role="status">{canvasNotice()}</p>
-    <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)]">
-      <aside class="max-h-[34rem] overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3">
+    <div class={`mt-3 grid gap-3 lg:grid-cols-[minmax(13rem,18rem)_minmax(0,1fr)] ${fullscreen() ? "min-h-[calc(100dvh-18rem)]" : ""}`}>
+      <aside class={`${fullscreen() ? "max-h-[calc(100dvh-18rem)]" : "max-h-[34rem]"} overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3`}>
         <div class="flex items-center justify-between gap-2">
           <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/70">Drop on a table for any free chair, or directly on a chair.</p></div>
           <span class="text-[11px] text-wedding-ink/70">{selectedPersonIds().length} selected</span>
@@ -1075,7 +1075,8 @@ export function WeddingSeatingCanvas(props: {
       </section>
     </Show>
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <button type="button" disabled={props.saving} class="min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
+          <button type="button" disabled={props.saving || fullscreen()} aria-describedby={fullscreen() ? "seating-save-after-fullscreen" : undefined} class="min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
+          <Show when={fullscreen()}><span id="seating-save-after-fullscreen" class="text-xs font-medium text-wedding-ink/70">Exit full screen when you are ready to save this seating plan.</span></Show>
       <Show when={props.draftResult && draftStatus() === "idle"}>
         <button type="button" disabled={props.saving || props.draftResult!.hardViolations.length > 0} class="min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-4 text-sm font-semibold text-sky-950 disabled:opacity-50" onClick={previewDraft}>Preview draft placement</button>
       </Show>

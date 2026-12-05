@@ -5,6 +5,13 @@ import {
   parseWeddingDateInput,
 } from "@/lib/weddingDateCaptureState";
 
+function twelveMonthsFromToday(): string {
+  const today = new Date();
+  const target = new Date(today);
+  target.setFullYear(today.getFullYear() + 1);
+  return new Date(target.getTime() - target.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
 export function WeddingDateEntryControl(props: {
   onSave: (date: string) => Promise<void> | void;
   locale?: string | null;
@@ -14,7 +21,7 @@ export function WeddingDateEntryControl(props: {
   actionLabel?: string;
 }) {
   const [open, setOpen] = createSignal(Boolean(props.startOpen));
-  const [calendarDate, setCalendarDate] = createSignal("");
+  const [calendarDate, setCalendarDate] = createSignal(twelveMonthsFromToday());
   const [notice, setNotice] = createSignal<string | null>(null);
   const [saving, setSaving] = createSignal(false);
   const parsedDate = () => parseWeddingDateInput(calendarDate());

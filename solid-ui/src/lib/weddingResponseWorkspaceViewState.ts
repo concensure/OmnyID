@@ -49,6 +49,7 @@ import {
   buildWeddingSecondOrderLoopCards,
   type WeddingSecondOrderLoopCard,
 } from "@/lib/weddingSecondOrderLoopState";
+import { PHOTO_WALL_DEMO_SCOPE } from "@/lib/onboardingLocalState";
 import {
   buildWeddingAdminDataConsentState,
   type WeddingAdminDataConsentState,
@@ -467,7 +468,6 @@ function parsedDocumentAttachmentEvidenceFromAfpMessages(
   }
   return evidence;
 }
-
 function guestNamesFromArtifacts(artifacts: readonly WeddingArtifactInput[]): string[] {
   return artifacts
     .filter((artifact) => artifact.kind === "guest_list")
@@ -481,7 +481,6 @@ function guestNamesFromArtifacts(artifacts: readonly WeddingArtifactInput[]): st
       return lines.slice(2).map((line) => line.replace(/^\|/, "").replace(/\|$/, "").split("|")[nameIndex]?.trim());
     });
 }
-
 function usableSourceUrls(values: readonly unknown[] | null | undefined): string[] {
   return (values ?? [])
     .map((value) => clean(value))
@@ -763,7 +762,8 @@ export function buildWeddingResponseWorkspaceViewState(input: WeddingResponseWor
     metadata: input.metadata ?? artifacts[0]?.metadata,
     objects: boundaryObjects,
   });
-  const loopCards = buildWeddingSecondOrderLoopCards({
+  const isPhotoWallDemo = workspace.metadata.responseWorkspaceId === PHOTO_WALL_DEMO_SCOPE.responseWorkspaceId;
+  const loopCards = isPhotoWallDemo ? [] : buildWeddingSecondOrderLoopCards({
     metadata: input.metadata,
     artifacts,
     taskItems,

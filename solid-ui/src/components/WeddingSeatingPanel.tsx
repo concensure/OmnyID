@@ -822,7 +822,7 @@ export function WeddingSeatingPanel(props: {
           </div>
         )}
       </Show>
-      <Show when={props.state.seatingPlan.optimizationPeople.length > 0}>
+      <Show when={livingSeatingEnabled}>
         <div ref={seatingCanvasAnchor} tabindex="-1" class="scroll-mt-4 outline-none">
           <WeddingSeatingCanvas
             workspaceId={props.state.workspace.metadata.responseWorkspaceId}

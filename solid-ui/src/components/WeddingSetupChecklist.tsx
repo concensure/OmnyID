@@ -18,6 +18,13 @@ function isoToday(): string {
   return local.toISOString().slice(0, 10);
 }
 
+function twelveMonthsFromToday(): string {
+  const today = new Date();
+  const target = new Date(today);
+  target.setFullYear(today.getFullYear() + 1);
+  return new Date(target.getTime() - target.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
 export function WeddingSetupChecklist(props: {
   items: WeddingSetupChecklistItem[];
   initialDate: string;
@@ -31,7 +38,7 @@ export function WeddingSetupChecklist(props: {
   const incompleteCount = () => props.items.filter((item) => !item.complete).length;
 
   function openDate() {
-    setDateDraft(/^\d{4}-\d{2}-\d{2}$/.test(props.initialDate) ? props.initialDate : "");
+    setDateDraft(/^\d{4}-\d{2}-\d{2}$/.test(props.initialDate) ? props.initialDate : twelveMonthsFromToday());
     setNotice("");
     setDateOpen(true);
   }
