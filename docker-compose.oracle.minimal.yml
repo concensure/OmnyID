@@ -110,6 +110,11 @@ services:
     restart: unless-stopped
 
   homeserver:
+    # A production release normally supplies this image from the verified ARM64
+    # candidate archive, then starts Compose with --no-build.  Retaining the
+    # build stanza keeps the compose file usable for local development while
+    # preventing a live host from compiling source during a release.
+    image: ${OMNYID_HOMESERVER_IMAGE:-omnyid-homeserver:latest}
     build: .
     mem_limit: ${OMNYID_HOMESERVER_MEM_LIMIT:-4g}
     cpus: ${OMNYID_HOMESERVER_CPUS:-2.5}
