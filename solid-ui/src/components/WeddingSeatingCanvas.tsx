@@ -37,6 +37,7 @@ import {
 import { buildWeddingSeatingCalibratedPlanningChecks, validWeddingSeatingVenuePlan } from "@/lib/weddingSeatingVenuePlanState";
 import {
   buildWeddingSeatingDraftPreview,
+  buildWeddingSeatingManualPlacementReview,
   buildWeddingSeatingViolationConnectors,
   buildWeddingSeatingViolationMarkers,
   weddingSeatingTableOccupancy,
@@ -55,6 +56,14 @@ type SeatingCanvasSnapshot = {
   floorFeatures: WeddingSeatingFloorFeature[];
   assignments: WeddingSeatingOptimizationAssignment[];
   venuePlan: WeddingSeatingVenuePlan | null;
+};
+
+type DraftFlightChip = {
+  personId: string;
+  label: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  delayMs: number;
 };
 
 function draggedGuestIds(event: DragEvent, activeIds: readonly string[]): string[] {
@@ -86,6 +95,10 @@ export function WeddingSeatingCanvas(props: {
   saving?: boolean;
   allowVenuePlanEditing?: boolean;
   onApply: (result: WeddingSeatingOptimizationResult) => void;
+  onReviewAssignments?: (
+    assignments: readonly WeddingSeatingOptimizationAssignment[],
+    tables: readonly WeddingSeatingCanvasTable[],
+  ) => WeddingSeatingOptimizationResult | null;
 }) {
   const [tables, setTables] = createSignal<WeddingSeatingCanvasTable[]>([]);
   const [floorFeatures, setFloorFeatures] = createSignal<WeddingSeatingFloorFeature[]>([]);
@@ -114,9 +127,15 @@ export function WeddingSeatingCanvas(props: {
   const [draftSnapshot, setDraftSnapshot] = createSignal<SeatingCanvasSnapshot | null>(null);
   const [draftStatus, setDraftStatus] = createSignal<"idle" | "animating" | "previewing">("idle");
   const [arrivingPersonIds, setArrivingPersonIds] = createSignal<string[]>([]);
+  const [draftFlights, setDraftFlights] = createSignal<DraftFlightChip[]>([]);
+  const [draftFlightsStarted, setDraftFlightsStarted] = createSignal(false);
+  const [manualReview, setManualReview] = createSignal<WeddingSeatingOptimizationResult | null>(null);
+  const [manualReviewLabels, setManualReviewLabels] = createSignal<string[]>([]);
   let viewport: HTMLDivElement | undefined;
   let previewTrigger: HTMLButtonElement | undefined;
   let initializedFor = "";
+  let draftFlightTimer: number | undefined;
+  let draftFlightFrame: number | undefined;
   let panStart: { clientX: number; clientY: number; x: number; y: number } | null = null;
   const householdGroups = createMemo(() => {
     const groups = new Map<string, WeddingSeatingPersonNode[]>();
@@ -143,6 +162,10 @@ export function WeddingSeatingCanvas(props: {
     setDraftSnapshot(null);
     setDraftStatus("idle");
     setArrivingPersonIds([]);
+    setDraftFlights([]);
+    setDraftFlightsStarted(false);
+    setManualReview(null);
+    setManualReviewLabels([]);
   });
 
   function canvasSnapshot(): SeatingCanvasSnapshot {
@@ -175,6 +198,8 @@ export function WeddingSeatingCanvas(props: {
     setRedoStack((future) => [...future.slice(-49), canvasSnapshot()]);
     setUndoStack(history.slice(0, -1));
     restoreCanvasSnapshot(previous);
+    setManualReview(null);
+    setManualReviewLabels([]);
     setCanvasNotice("Last unsaved seating edit undone.");
   }
 
@@ -185,6 +210,8 @@ export function WeddingSeatingCanvas(props: {
     setUndoStack((history) => [...history.slice(-49), canvasSnapshot()]);
     setRedoStack(future.slice(0, -1));
     restoreCanvasSnapshot(next);
+    setManualReview(null);
+    setManualReviewLabels([]);
     setCanvasNotice("Unsaved seating edit redone.");
   }
 
@@ -202,9 +229,10 @@ export function WeddingSeatingCanvas(props: {
     candidate: props.draftResult,
     tables: tables(),
   }) : null);
-  const violationMarkers = createMemo(() => buildWeddingSeatingViolationMarkers(
-    (draftStatus() === "previewing" ? props.draftResult : props.result)?.hardViolations ?? [],
-  ));
+  const displayedRuleResult = createMemo(() => draftStatus() === "previewing"
+    ? props.draftResult
+    : manualReview() ?? props.result);
+  const violationMarkers = createMemo(() => buildWeddingSeatingViolationMarkers(displayedRuleResult()?.hardViolations ?? []));
   const violationTableIds = createMemo(() => new Set(violationMarkers().tableIds));
   const violationPersonIds = createMemo(() => new Set(violationMarkers().personIds));
   const violationConnectors = createMemo(() => buildWeddingSeatingViolationConnectors({
@@ -249,6 +277,8 @@ export function WeddingSeatingCanvas(props: {
     onCleanup(() => {
       observer.disconnect();
       window.removeEventListener(WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT, applyCommand);
+      if (draftFlightTimer !== undefined) window.clearTimeout(draftFlightTimer);
+      if (draftFlightFrame !== undefined) window.cancelAnimationFrame(draftFlightFrame);
     });
   });
   createEffect(() => { if (fullscreen()) requestAnimationFrame(fitCanvas); });
@@ -328,7 +358,19 @@ export function WeddingSeatingCanvas(props: {
     setSeatDropTarget(null);
     setDraggedPersonIds([]);
     if (result.acceptedPersonIds.length > 0) setSelectedPersonIds([]);
-    if (result.swappedPersonId) {
+    const reviewed = result.acceptedPersonIds.length > 0
+      ? props.onReviewAssignments?.(result.assignments, tables()) ?? null
+      : null;
+    const review = reviewed ? buildWeddingSeatingManualPlacementReview({
+      violations: reviewed.hardViolations,
+      personIds: result.acceptedPersonIds,
+      tableId,
+    }) : null;
+    setManualReview(review ? reviewed : null);
+    setManualReviewLabels(review?.labels ?? []);
+    if (review) {
+      setCanvasNotice(`${review.labels[0]} The placement is still unsaved; undo it or choose another chair.`);
+    } else if (result.swappedPersonId) {
       const swappedLabel = props.people.find((person) => person.id === result.swappedPersonId)?.label ?? "the seated guest";
       setCanvasNotice(`Seats swapped at ${table.label}; ${swappedLabel} moved to the released chair.`);
     } else if (result.status === "occupied") {
@@ -564,14 +606,46 @@ export function WeddingSeatingCanvas(props: {
       return;
     }
     setDraftSnapshot(canvasSnapshot());
-    setDraftStatus("animating");
-    setArrivingPersonIds(preview.mappedPersonIds);
-    window.setTimeout(() => {
+    setManualReview(null);
+    setManualReviewLabels([]);
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const flights = preview.assignments.flatMap((assignment, index): DraftFlightChip[] => {
+      const table = tables().find((item) => item.id === assignment.tableId);
+      const chair = table ? buildWeddingSeatingChairNodes(table).find((item) => item.id === assignment.seatId) : null;
+      if (!table || !chair) return [];
+      const person = props.people.find((item) => item.id === assignment.personId);
+      return [{
+        personId: assignment.personId,
+        label: person?.label ?? assignment.personLabel,
+        from: { x: 22 + (index % 3) * 70, y: 584 - Math.floor(index / 3) % 2 * 32 },
+        to: { x: table.x * 9.6 + 160 + chair.x, y: table.y * 6.2 + 112 + chair.y },
+        delayMs: Math.min(45 * index, 360),
+      }];
+    });
+    const settle = () => {
       setAssignments(preview.assignments);
       setDraftStatus("previewing");
+      setDraftFlights([]);
+      setDraftFlightsStarted(false);
+      setArrivingPersonIds(preview.mappedPersonIds);
       window.setTimeout(() => setArrivingPersonIds([]), 850);
       setCanvasNotice(`Draft preview placed ${preview.mappedPersonIds.length} guest${preview.mappedPersonIds.length === 1 ? "" : "s"}${preview.unmatchedPersonIds.length ? `; ${preview.unmatchedPersonIds.length} remain in the unseated tray` : ""}. It is not saved.`);
-    }, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 180);
+    };
+    if (reducedMotion || flights.length === 0) {
+      settle();
+      return;
+    }
+    setDraftStatus("animating");
+    setDraftFlights(flights);
+    setDraftFlightsStarted(false);
+    draftFlightFrame = window.requestAnimationFrame(() => {
+      setDraftFlightsStarted(true);
+      draftFlightFrame = undefined;
+    });
+    draftFlightTimer = window.setTimeout(() => {
+      draftFlightTimer = undefined;
+      settle();
+    }, Math.min(900, 480 + Math.max(0, flights.length - 1) * 45));
   }
 
   function discardDraft(): void {
@@ -580,6 +654,14 @@ export function WeddingSeatingCanvas(props: {
     setDraftSnapshot(null);
     setDraftStatus("idle");
     setArrivingPersonIds([]);
+    if (draftFlightTimer !== undefined) window.clearTimeout(draftFlightTimer);
+    if (draftFlightFrame !== undefined) window.cancelAnimationFrame(draftFlightFrame);
+    draftFlightTimer = undefined;
+    draftFlightFrame = undefined;
+    setDraftFlights([]);
+    setDraftFlightsStarted(false);
+    setManualReview(null);
+    setManualReviewLabels([]);
     setCanvasNotice("Draft preview discarded. Your saved layout has not changed.");
   }
 
@@ -827,6 +909,19 @@ export function WeddingSeatingCanvas(props: {
                 </g>}</For>
               </svg>
             </Show>
+            <For each={draftFlights()}>{(flight) => {
+              const position = () => draftFlightsStarted() ? flight.to : flight.from;
+              return <div
+                data-seat-flight={flight.personId}
+                aria-hidden="true"
+                class="pointer-events-none absolute z-40 max-w-28 truncate rounded-full border border-sky-300 bg-white px-2 py-1 text-[10px] font-bold text-sky-950 shadow-lg"
+                style={{
+                  transform: `translate(${position().x - 42}px, ${position().y - 16}px) scale(${draftFlightsStarted() ? 0.92 : 1})`,
+                  opacity: draftFlightsStarted() ? 0.96 : 0.68,
+                  transition: `transform 520ms cubic-bezier(0.16, 1, 0.3, 1) ${flight.delayMs}ms, opacity 220ms ease ${flight.delayMs}ms`,
+                }}
+              >{flight.label}</div>;
+            }}</For>
             <For each={tables()}>{(table) => {
               const seated = () => peopleAt(table.id);
               return <div
@@ -931,6 +1026,19 @@ export function WeddingSeatingCanvas(props: {
         ...(person().socialGroups ?? []),
       ].filter(Boolean).join(" · ") || "No additional guest notes recorded."}</p>
     </div>}</Show>
+    <Show when={manualReviewLabels().length > 0}>
+      <section class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950" aria-label="Placement co-pilot">
+        <p class="font-semibold">Placement needs a quick review</p>
+        <p class="mt-1 text-xs leading-5">{manualReviewLabels()[0]} Your chosen seat remains in place so you can compare it with the room markers.</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button type="button" class="min-h-10 rounded-lg border border-rose-300 bg-white px-3 text-xs font-semibold" onClick={undoCanvasEdit}>Undo last placement</button>
+          <button type="button" class="min-h-10 rounded-lg border border-rose-300 bg-white px-3 text-xs font-semibold" onClick={() => {
+            viewport?.scrollIntoView({ behavior: "smooth", block: "center" });
+            setCanvasNotice("Rule markers are visible in the room. Review them, then choose another chair or keep this unsaved placement.");
+          }}>View rule markers</button>
+        </div>
+      </section>
+    </Show>
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <button type="button" disabled={props.saving} class="min-h-11 rounded-lg bg-wedding-primary px-4 text-sm font-semibold text-white disabled:opacity-50" onClick={save}>{props.saving ? "Saving…" : "Save visual seating plan"}</button>
       <Show when={props.draftResult && draftStatus() === "idle"}>

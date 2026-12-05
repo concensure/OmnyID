@@ -1,6 +1,6 @@
 # OmnyID 2D living room canvas tasks
 
-Status: WED-435 in progress
+Status: WED-435 implementation complete — private release not yet requested
 
 Companion specification: `OmnyID 2D living room canvas spec.md`
 
@@ -21,14 +21,15 @@ Status key: `[x]` complete, `[~]` in progress, `[ ]` not started.
   accessibility and acceptance scenarios.
 - [x] Add pure helpers for mappable draft placements, table-capacity display and
   constraint overlay endpoints, with unit tests.
-- [~] Extend the canvas with draft preview state, bounded animation and
-  Save/Discard lifecycle.
+- [x] Extend the canvas with staggered guest travel, bounded draft preview
+  state, and Save/Discard lifecycle.
 - [x] Draw generic violation overlays and capacity indicators from existing hard
   violations; add accessible descriptions.
 - [x] Render alternative mini floor-plan thumbnails from each candidate result.
-- [ ] Add manual-drag co-pilot message using the same existing violation result.
+- [x] Add a manual-drag co-pilot message using the existing optimiser result,
+  generic rule type and Undo/View-marker controls.
 - [x] Add desktop, mobile and reduced-motion browser coverage for the room,
   draft preview/discard and rule connector states.
 - [x] Commit the initial implementation and record its local build/test evidence.
-- [ ] Complete the remaining browser coverage and feature slices before any
-  Oracle deployment.
+- [x] Complete the scoped browser coverage and feature slices. Keep this private
+  implementation off Oracle until a release is explicitly requested.

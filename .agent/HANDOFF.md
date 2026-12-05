@@ -14774,3 +14774,12 @@ production Vite build were rerun from that clean exact SHA; the standard
 large-chunk warning remains, without a build failure. This commit is pushed to
 `origin/agent/codex/WED-429` only after the documentation update; Oracle remains
 on the WED-434 release.
+
+Final WED-435 implementation adds staggered guest-flight chips from the room's
+tray edge to their actual resolved chairs (bounded to 900 ms; skipped for
+reduced motion). Manual drag/tap now asks the existing optimiser for a
+read-only check using the *current local canvas tables*, then keeps the choice
+visible and offers generic co-pilot text plus Undo/View rule markers. No manual
+review creates an AFP event, changes a constraint, autosaves, or reveals a
+private relationship note. WED-435 is implementation-complete but deliberately
+not released to Oracle because this user request did not authorise deployment.

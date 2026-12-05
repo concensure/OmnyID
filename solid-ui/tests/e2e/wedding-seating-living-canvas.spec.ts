@@ -70,3 +70,14 @@ test("an evaluated keep-apart conflict has a visible room-level dotted connector
   await expect(page.getByText(/including 1 dotted guest connection/)).toBeVisible();
   await expect(page.locator('svg line[stroke="#e11d48"]')).toHaveCount(1);
 });
+
+test("manual placement keeps the choice visible and offers the rule co-pilot undo", async ({ page }) => {
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?copilot=1", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /Alex.*Drag to a table/ }).click();
+  await page.getByRole("button", { name: "Round table empty chair 1. Drop or select a guest here." }).click();
+  const coPilot = page.getByRole("region", { name: "Placement co-pilot" });
+  await expect(coPilot).toBeVisible();
+  await expect(coPilot.getByText("A keep-apart rule needs review.")).toBeVisible();
+  await coPilot.getByRole("button", { name: "Undo last placement" }).click();
+  await expect(page.getByText("2 to seat")).toBeVisible();
+});

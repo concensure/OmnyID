@@ -30,9 +30,22 @@ function Fixture() {
   const params = new URLSearchParams(window.location.search);
   const previewMode = params.get("draft") === "1";
   const conflictMode = params.get("conflict") === "1";
-  const result = conflictMode ? conflictRoom : previewMode ? savedRoom : null;
+  const coPilotMode = params.get("copilot") === "1";
+  const result = conflictMode ? conflictRoom : previewMode || coPilotMode ? savedRoom : null;
   return <>
-    <WeddingSeatingCanvas workspaceId="fixture-workspace" people={people} tables={previewMode || conflictMode ? sourceTables : []} result={result} draftResult={previewMode ? draft : null} onApply={() => setSaved(true)} />
+    <WeddingSeatingCanvas
+      workspaceId="fixture-workspace"
+      people={people}
+      tables={previewMode || conflictMode || coPilotMode ? sourceTables : []}
+      result={result}
+      draftResult={previewMode ? draft : null}
+      onReviewAssignments={coPilotMode ? (assignments) => ({
+        ...savedRoom,
+        assignments: [...assignments],
+        hardViolations: [{ type: "conflict_same_table" as const, personId: "alex", relatedPersonId: "billie", tableId: "fixture-round", label: "Private rule note." }],
+      }) : undefined}
+      onApply={() => setSaved(true)}
+    />
     <Show when={saved()}><p role="status">Fixture save prepared.</p></Show>
   </>;
 }

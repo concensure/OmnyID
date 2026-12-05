@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildWeddingSeatingDraftPreview,
+  buildWeddingSeatingManualPlacementReview,
   buildWeddingSeatingViolationConnectors,
   buildWeddingSeatingViolationMarkers,
 } from "@/lib/weddingSeatingCanvasPreviewState";
@@ -51,4 +52,16 @@ test("violation connectors only join guests resolved to existing current chairs"
     tables: [table],
     assignments: [{ personId: "a", personLabel: "A", tableId: "table-a", tableLabel: "Round one", seatId: "table-a:seat:1", score: 0, reasonLabels: [] }],
   }), []);
+});
+
+test("manual placement review uses existing violation types without revealing rule notes", () => {
+  const review = buildWeddingSeatingManualPlacementReview({
+    personIds: ["a"],
+    tableId: "table-a",
+    violations: [
+      { type: "conflict_same_table", personId: "a", relatedPersonId: "b", tableId: "table-a", label: "Private relationship note must not appear." },
+      { type: "table_capacity", tableId: "table-other", label: "Unrelated table." },
+    ],
+  });
+  assert.deepEqual(review, { labels: ["A keep-apart rule needs review."] });
 });

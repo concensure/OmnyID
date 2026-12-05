@@ -5402,3 +5402,8 @@ Alternative thumbnails preserve an option's supplied table geometry, falling bac
 to the current saved layout when the optimiser does not emit one. They exclude
 recovery-only synthetic tables for missing assignments, mark those guests as
 unplaced, and remain pure presentational data with no write path.
+
+Manual placement review sends the current local chair assignments and canvas
+table geometry through the existing optimiser only. Its result is a temporary
+generic co-pilot hint with Undo and marker controls; it is not persisted, cannot
+create rules, and never renders the optimiser's private label/note text.

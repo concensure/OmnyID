@@ -26,6 +26,10 @@ export type WeddingSeatingViolationConnector = {
   to: { x: number; y: number };
 };
 
+export type WeddingSeatingManualPlacementReview = {
+  labels: string[];
+};
+
 /**
  * Maps an optimiser proposal only onto chairs that already exist in the couple's
  * editable room. It is intentionally presentation-only: a missing table or
@@ -134,4 +138,28 @@ export function weddingSeatingTableOccupancy(
   tableId: string,
 ): number {
   return assignments.filter((assignment) => assignment.tableId === tableId).length;
+}
+
+/** Turns already-evaluated rule types into a safe, actionable room-level hint. */
+export function buildWeddingSeatingManualPlacementReview(input: {
+  violations: readonly WeddingSeatingOptimizationHardViolation[];
+  personIds: readonly string[];
+  tableId: string;
+}): WeddingSeatingManualPlacementReview | null {
+  const moved = new Set(input.personIds);
+  const relevant = input.violations.filter((violation) => (
+    violation.tableId === input.tableId
+    || (violation.personId ? moved.has(violation.personId) : false)
+    || (violation.relatedPersonId ? moved.has(violation.relatedPersonId) : false)
+  ));
+  const genericLabel = (violation: WeddingSeatingOptimizationHardViolation): string => {
+    if (violation.type === "conflict_same_table") return "A keep-apart rule needs review.";
+    if (violation.type === "required_together_separate") return "A sit-together rule needs review.";
+    if (violation.type === "table_capacity") return "This table is over its planned seat count.";
+    if (violation.type === "accessibility_table_required" || violation.type === "required_table_feature") return "An accessibility or table-feature rule needs review.";
+    if (violation.type === "child_without_guardian") return "A guardian seating rule needs review.";
+    return "A preserved placement needs review.";
+  };
+  const labels = [...new Set(relevant.map(genericLabel))];
+  return labels.length > 0 ? { labels } : null;
 }

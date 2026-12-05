@@ -831,6 +831,20 @@ export function WeddingSeatingPanel(props: {
             result={props.state.seatingPlan.acceptedOptimization}
             draftResult={displayedPreview()}
             saving={saving()}
+            onReviewAssignments={(assignments, currentTables) => buildWeddingSeatingOptimizationResult({
+              people: props.state.seatingPlan.optimizationPeople,
+              tables: currentTables.map((table) => ({
+                ...(props.state.seatingPlan.optimizationTables.find((candidate) => candidate.id === table.id) ?? {}),
+                id: table.id,
+                label: table.label,
+                capacity: table.capacity,
+              })),
+              preservedAssignments: assignments.map((assignment) => ({
+                ...assignment,
+                placementIntent: "manual" as const,
+                preservePlacement: true,
+              })),
+            })}
             onApply={(result) => setConfirmation({ kind: "alternative", result })}
           />
         </div>

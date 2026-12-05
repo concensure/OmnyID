@@ -6404,7 +6404,7 @@ tasks:
       - Oracle preflight and post-deploy proof passed (backup verification pass; root and /var at 73%); Caddy validated and `/wedding/`, `/workspace/` and `/docs/` returned 200 while `/healthz` returned expected 401
   - id: WED-435
     title: Make the private 2D seating room visibly fill, explain constraints and compare alternatives
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6422,3 +6422,4 @@ tasks:
       - initial vertical slice maps optimiser proposals only onto the couple’s existing chair geometry, previews the mapped seats as unsaved local state, supports discard, and derives generic capacity/guest markers exclusively from existing hard violations
       - continued 2026-12-05 with SVG dotted connectors between resolved chairs for existing evaluated pair violations and pure read-only alternative floor-plan thumbnails; browser coverage exercises reduced-motion preview/discard and the connector
       - source commit `f9f14c48854b4dc0096973ebe9ea56c1255c7aa6` passed 29 focused pure seating tests, 7 browser seating-canvas scenarios across mobile/desktop/reduced-motion, type-check and a clean exact-SHA production build; it is not deployed
+      - completed implementation 2026-12-05 with staggered local guest travel to mapped chairs and a manual-placement co-pilot that calls the existing optimiser with the current canvas tables, only exposes generic rule types, and preserves Undo/Save authority
