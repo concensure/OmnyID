@@ -5407,3 +5407,16 @@ Manual placement review sends the current local chair assignments and canvas
 table geometry through the existing optimiser only. Its result is a temporary
 generic co-pilot hint with Undo and marker controls; it is not persisted, cannot
 create rules, and never renders the optimiser's private label/note text.
+
+## 2026-12-05 — The 3D seating miniature is a projection, not another plan (WED-436)
+
+The default private 3D reveal consumes only `buildWeddingSeating3DProjection`
+of the current local 2D room. Its entry is disabled until a table exists, and
+its copy is limited to aggregate table, seated, unseated and area counts. The
+renderer has no optimiser, guest-creation or persistence callback; Escape,
+Back and WebGL failure always leave the authoritative 2D editor unchanged.
+
+The core miniature can be explicitly disabled at build time with
+`VITE_WEDDING_3D_PREVIEW_ENABLED=false`. Decorative constellations and dance
+floor ripples remain separate opt-in capabilities. Default availability does
+not make the view public, enable sharing, or change AFP/revision authority.

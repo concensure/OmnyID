@@ -1,6 +1,6 @@
 # OmnyID 3D miniature reveal specification
 
-Status: in progress — WED-436
+Status: implementation complete — WED-436 (private release not yet requested)
 
 Companion delivery plan: `OmnyID 3D miniature reveal tasks.md`
 
@@ -55,4 +55,3 @@ chair.
   core miniature reveal is the only default effect.
 - The accessible seating list remains available independently of WebGL and the
   control labels work at mobile widths.
-

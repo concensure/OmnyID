@@ -14790,3 +14790,23 @@ type-check. Its clean exact-SHA Vite build completed in 32.12 seconds; the
 existing large-chunk warning remains informational. Push this completed WED-435
 work to `origin/agent/codex/WED-429`; do not deploy it unless the user asks for
 an Oracle release and the production gate is rerun.
+
+## WED-436 private 3D miniature reveal (2026-12-05, implementation complete)
+
+Worktree: `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`. Source
+commit `46608439d8c38d535ef7e6a359e1ba0eac04fa4c` follows the completed 2D
+room work but is **not deployed**. The 2D canvas now offers a disabled-until-a-
+table **Reveal in 3D** control. Its lazy, read-only view uses precisely the
+current local projection, reports only aggregate room counts, treats reduced
+motion as a completed static reveal, returns focus on Back, and retains the
+existing WebGL failure fallback. There is no added persistence, optimiser,
+guest-data store, sharing or public route.
+
+Focused 3D state tests passed 9/9; 12 3D/living-canvas Playwright scenarios
+passed (including 320/375/390/1280px, reduced motion, focus return and
+WebGL-context recovery); typecheck passed. From a clean checkout at the exact
+source SHA, Vite production build completed in 28.58 seconds. It retained the
+pre-existing Tailwind responsive-variant and large-chunk warnings only. The
+next action is a user-authorised production release gate if this private source
+change should be made live; otherwise continue only with the next requested
+seating scope.

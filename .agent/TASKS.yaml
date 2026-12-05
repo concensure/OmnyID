@@ -6426,7 +6426,7 @@ tasks:
       - final source commit `06782a10be0e822bc984c68b8184cf41490333ce` passed 30 focused pure seating tests, 8 living-canvas browser scenarios, type-check and a clean exact-SHA Vite production build; Oracle was intentionally not changed
   - id: WED-436
     title: Reveal the current private seating room as a bounded 3D miniature
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6441,3 +6441,6 @@ tasks:
       - focused state and browser tests cover the launch/read-only lifecycle and the existing optimisation/AFP authority remains unchanged
     progress:
       - created 2026-12-05 after WED-435 completed the first three 2D visual layers; implementation will make the existing isolated renderer an intentional, private third layer rather than a parallel seating path
+      - completed source commit `46608439d8c38d535ef7e6a359e1ba0eac04fa4c`: the normal private core reveal is default-on with an explicit false kill switch, stays disabled for a blank room, and projects only current local tables, placements and areas
+      - focused pure 3D tests passed 9/9; private browser coverage passed 12/12 across 320/375/390/1280px, reduced motion, WebGL recovery, focus return and local 2D-to-3D launch; typecheck passed and the exact clean-SHA production build completed in 28.58 seconds
+      - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made

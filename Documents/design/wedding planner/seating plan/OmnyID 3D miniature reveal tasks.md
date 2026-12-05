@@ -1,6 +1,6 @@
 # OmnyID 3D miniature reveal tasks
 
-Status: WED-436 in progress — private implementation only; no Oracle release requested
+Status: WED-436 implementation complete — private release not yet requested
 
 Companion specification: `OmnyID 3D miniature reveal spec.md`
 
@@ -17,13 +17,13 @@ Status key: `[x]` complete, `[~]` in progress, `[ ]` not started.
 
 ## Delivery
 
-- [~] Expose a disabled-until-room-ready **Reveal in 3D** entry point and make
+- [x] Expose a disabled-until-room-ready **Reveal in 3D** entry point and make
   the private core capability default-on with an explicit kill switch.
-- [ ] Add projection-derived aggregate readiness/copy state and render it in
+- [x] Add projection-derived aggregate readiness/copy state and render it in
   the 3D preview without a new source of truth.
-- [ ] Make the primary action describe the miniature reveal and preserve
+- [x] Make the primary action describe the miniature reveal and preserve
   reduced-motion, focus return and unavailable-WebGL behaviour.
-- [ ] Add focused pure state and browser coverage; type-check and build from a
+- [x] Add focused pure state and browser coverage; type-check and build from a
   clean commit.
-- [ ] Update the task ledger, decision log and handoff, commit, and keep Oracle
+- [x] Update the task ledger, decision log and handoff, commit, and keep Oracle
   unchanged unless a release is explicitly requested.
