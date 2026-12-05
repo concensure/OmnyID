@@ -6464,7 +6464,7 @@ tasks:
       - implementation is deliberately not deployed; Oracle remains on its prior release because no release request was made
   - id: WED-438
     title: Merge and publish the 5 December local Wedding venue guides
-    status: in_progress
+    status: complete
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6477,3 +6477,5 @@ tasks:
       - an exact-SHA static-only Oracle release preserves the running application, Caddy and database and has rollback evidence
     progress:
       - created 2026-12-05 after reviewing Documents/marketing/geo/HANDOVER wedding geo posts 2026-12-05.md and its supplied patch; implementation is restricted to the named files and five catalogue rows
+      - source commit `4e5303ae26ac06108a43eb1196e4cf7e807f79c7` adds the five guides, cards, taxonomy, sitemap entries, catalogue rows and corrected 84-article smoke expectation; wedding website, metadata, security/CSP and catalogue smoke tests pass from the clean release checkout
+      - published 2026-12-05 by static hot-sync only from clean detached worktree `C:/temp/wt/omnyid-wed438-release-4e5303ae`; exact eight-path LF-byte candidate, staged-file and live-file SHA-256 verification, Caddy validation and public endpoint proof are recorded in `.agent/HANDOFF.md`; no image, Caddy, compose or database change was made

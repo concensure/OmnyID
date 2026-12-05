@@ -1,3 +1,50 @@
+## WED-438 five local Wedding venue guides — published on Oracle (Codex, 2026-12-05)
+
+Source branch: `agent/codex/WED-429`; source commit:
+`4e5303ae26ac06108a43eb1196e4cf7e807f79c7`. The handover source was
+`Documents/marketing/geo/HANDOVER wedding geo posts 2026-12-05.md` and its
+supplied patch. The merge deliberately includes only its five reviewed posts:
+
+- `blue-mountains-or-southern-highlands-wedding-guide.html`
+- `how-early-to-book-a-sydney-wedding-venue.html`
+- `northern-beaches-wedding-venue-cost-per-head.html`
+- `wedding-planning-ryde-first-90-days.html`
+- `western-sydney-vs-eastern-suburbs-wedding-venue-costs.html`
+
+It also updates `wedding/blog.html`, `wedding/blog-taxonomy.json`, the
+publication catalogue, `docs/sitemap.xml`, and the website/catalogue smoke
+expectations. The broad `reconcile-wedding-blog.ps1` helper was intentionally
+not retained because it attempts unrelated public-article rewrites; the named
+SEO reconciler was run only against the five posts.
+
+### Validation and static-only Oracle publish
+
+- Clean detached release worktree:
+  `C:/temp/wt/omnyid-wed438-release-4e5303ae` at the exact full source SHA
+  above; `git status --short` was empty.
+- Passed there: `wedding-website-smoke`, `public-metadata-smoke` (107 sitemap
+  pages), `security-csp-smoke`, `blog-catalogue-smoke` (84 articles), and
+  whitespace checks.
+- Oracle preflight: root and `/var` were both 73% used; Caddy validated its
+  mounted `/etc/caddy/Caddyfile`; production static mounts are
+  `/home/ubuntu/omnyid/wedding` and `/home/ubuntu/omnyid/docs`.
+- Candidate: `/home/ubuntu/omnyid-candidates/wed438-4e5303ae`; LF-byte archive
+  SHA-256 `b2c33085a3166212f899b4a6bd7ad5320c3238e85772eec36f68cb249a942ba6`.
+  Its eight staged paths and the eight copied live paths matched the source
+  SHA-256 manifest. The rollback directory holds the three replaced files
+  (`docs/sitemap.xml`, `wedding/blog-taxonomy.json`, `wedding/blog.html`);
+  rollback also removes the five new article files.
+- Post-publish external checks: `/wedding/`, `/docs/`, `/workspace/`, the
+  five new article URLs and `/wedding/blog.html` each returned 200;
+  `https://api.omnyid.com/healthz` returned its expected anonymous 401. The
+  live blog has 84 cards including all five paths and the live sitemap has 107
+  URLs including all five paths.
+
+No image, database, compose or Caddy configuration changed. The branch's
+WED-435 through WED-437 private seating source remains outside this static
+publish and needs the separate full-application release gate if it is to go
+live. Optional owner follow-up: submit the changed sitemap to Search Console
+and Bing.
 
 ## WED-427 etiquette guides and link fixes - ready for Oracle static publish (Claude, 2026-12-02)
 

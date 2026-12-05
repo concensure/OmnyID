@@ -5429,3 +5429,14 @@ in transient WebGL state, clears it when the local projection rebuilds, and
 uses no new guest, rule, persistence or network contract. The matching canvas
 data attribute is test instrumentation for the private renderer lifecycle, not
 a user-data export.
+
+## 2026-12-05 — Geo-guide static release preserves the live static baseline (WED-438)
+
+The five reviewed geo guides are published only with their required public
+index, taxonomy and sitemap files. Before copying, the Oracle copies of those
+three existing files were compared with the candidate and differed solely by
+the planned additions (with line-ending normalisation accounted for); their
+pre-publish versions remain in the candidate rollback directory. This release
+does not rebuild images or restart Caddy, compose, the homeserver or the
+database, so the branch's newer private seating implementation remains a
+separate full-application release concern.
