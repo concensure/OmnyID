@@ -13,6 +13,7 @@ import {
 import { weddingAccountScopedStorageKey } from "@/lib/weddingLocalAccountScope";
 import { buildWeddingSeating3DProjection } from "@/lib/weddingSeating3DProjectionState";
 import { weddingSeating3DPreviewEnabled } from "@/lib/weddingSeating3DPreviewFlagState";
+import { buildWeddingSeating3DRevealState } from "@/lib/weddingSeating3DRevealState";
 import {
   applyWeddingSeatingSeatDrop,
   buildWeddingSeatingChairNodes,
@@ -256,6 +257,7 @@ export function WeddingSeatingCanvas(props: {
       fingerprint: weddingSeatingOptimizationFingerprint(result),
     });
   });
+  const revealState = createMemo(() => buildWeddingSeating3DRevealState(previewProjection()));
 
   const fitCanvas = () => {
     if (!viewport) return;
@@ -740,7 +742,10 @@ export function WeddingSeatingCanvas(props: {
             <button type="button" class="min-h-10 rounded-lg border border-dashed border-wedding-primary/40 px-3 text-left text-xs font-semibold hover:bg-wedding-page" onClick={beginCustomArea}>Draw custom area…</button>
           </div></Show>
         </div>
-        <Show when={previewEnabled}><button ref={previewTrigger} type="button" class="min-h-10 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-950" onClick={() => setShow3D(true)}>3D preview</button></Show>
+        <Show when={previewEnabled}><div>
+          <button ref={previewTrigger} type="button" disabled={!revealState().roomReady} aria-describedby="wedding-3d-reveal-hint" class="min-h-10 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-950 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => setShow3D(true)}>Reveal in 3D</button>
+          <span id="wedding-3d-reveal-hint" class="sr-only">{revealState().launchHint}</span>
+        </div></Show>
         <button type="button" class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold" onClick={() => setFullscreen((value) => !value)}>{fullscreen() ? "Exit full screen" : "Full screen"}</button>
       </div>
     </div>

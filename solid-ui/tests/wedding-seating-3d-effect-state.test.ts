@@ -50,7 +50,9 @@ test("preview stays lazy, read-only and contains explicit cleanup and recovery p
   assert.match(renderer, /webglcontextlost/);
   assert.match(renderer, /resizeObserver\.disconnect\(\)/);
   assert.match(renderer, /renderer\.dispose\(\)/);
-  for (const flag of ["VITE_WEDDING_3D_PREVIEW_ENABLED", "VITE_WEDDING_3D_CONSTELLATIONS_ENABLED", "VITE_WEDDING_3D_RIPPLE_ENABLED"]) {
+  assert.match(dockerfile, /VITE_WEDDING_3D_PREVIEW_ENABLED="true"/);
+  assert.match(oracleProfile, /VITE_WEDDING_3D_PREVIEW_ENABLED: \$\{VITE_WEDDING_3D_PREVIEW_ENABLED:-true\}/);
+  for (const flag of ["VITE_WEDDING_3D_CONSTELLATIONS_ENABLED", "VITE_WEDDING_3D_RIPPLE_ENABLED"]) {
     assert.match(dockerfile, new RegExp(`${flag}=\\"false\\"`));
     assert.match(oracleProfile, new RegExp(`${flag}: \\x24\\{${flag}:-false\\}`));
   }

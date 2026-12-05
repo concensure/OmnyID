@@ -54,6 +54,7 @@ export type WeddingSeating3DProjection = {
   danceFloors: WeddingSeatingFloorFeature[];
   constellationEdges: Array<{ id: string; fromGuestId: string; toGuestId: string }>;
   unresolved: WeddingSeating3DUnresolved[];
+  knownGuestCount: number;
   placedGuestCount: number;
 };
 
@@ -175,6 +176,7 @@ export function buildWeddingSeating3DProjection(input: {
     danceFloors: (input.floorFeatures ?? []).map((floor) => ({ ...floor })),
     constellationEdges,
     unresolved: unresolvedRows,
+    knownGuestCount: input.people.length,
     placedGuestCount: valid.length,
   };
 }

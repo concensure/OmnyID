@@ -7,10 +7,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/workspace/e2e/wedding-seating-3d-preview.html", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("heading", { name: "3D seating preview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your room, revealed in 3D" })).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(1);
     await expect(page.getByText(/Nothing is sent or saved from this view/)).toBeVisible();
-    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Reveal room" }).click();
     await expect(page.getByRole("status")).toContainText("Miniature Reveal is complete");
     await page.getByText("Accessible seating list").click();
     await page.getByRole("button", { name: "Table 1", exact: true }).click();
@@ -39,7 +39,7 @@ test("120 fictional guests render and the 40 guest reveal sustains the target fr
   await expect(page.locator("canvas")).toHaveCount(1);
   await expect(page.getByText(/Nothing is sent or saved from this view/)).toBeVisible();
   await page.goto("/workspace/e2e/wedding-seating-3d-preview.html?guests=40", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Reveal room" }).click();
   const cadence = await page.evaluate(async () => {
     const samples: number[] = [];
     await new Promise<void>((resolve) => {

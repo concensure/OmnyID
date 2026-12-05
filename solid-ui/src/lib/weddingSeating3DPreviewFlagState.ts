@@ -9,7 +9,10 @@ function enabled(env: Record<string, unknown>, key: string): boolean {
 }
 
 export function weddingSeating3DPreviewEnabled(env: Record<string, unknown> = {}): boolean {
-  return enabled(env, WEDDING_SEATING_3D_PREVIEW_FLAG);
+  // The core miniature is now a normal private seating capability. A build can
+  // still explicitly turn it off as a safe operational kill switch.
+  const configured = env[WEDDING_SEATING_3D_PREVIEW_FLAG];
+  return configured === undefined ? true : enabled(env, WEDDING_SEATING_3D_PREVIEW_FLAG);
 }
 
 export function weddingSeating3DConstellationsEnabled(env: Record<string, unknown> = {}): boolean {

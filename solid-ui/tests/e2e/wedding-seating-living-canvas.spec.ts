@@ -81,3 +81,24 @@ test("manual placement keeps the choice visible and offers the rule co-pilot und
   await coPilot.getByRole("button", { name: "Undo last placement" }).click();
   await expect(page.getByText("2 to seat")).toBeVisible();
 });
+
+test("the local 2D room can deliberately reveal its current private miniature", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html", { waitUntil: "domcontentloaded" });
+  const reveal = page.getByRole("button", { name: "Reveal in 3D" });
+  await expect(reveal).toBeDisabled();
+  await expect(reveal).toHaveAccessibleDescription("Add a table to the room before revealing it in 3D.");
+  await page.getByRole("button", { name: "+ Add table" }).click();
+  await page.getByRole("button", { name: /Round.*10 seats/ }).click();
+  await page.getByRole("button", { name: /Alex.*Drag to a table/ }).click();
+  await page.getByRole("button", { name: "Round table 1 empty chair 1. Drop or select a guest here." }).click();
+  await expect(reveal).toBeEnabled();
+  await expect(reveal).toHaveAccessibleDescription("Opens a private, read-only miniature of this current room.");
+  await reveal.click();
+  await expect(page.getByRole("heading", { name: "Your room, revealed in 3D" })).toBeVisible();
+  await expect(page.getByText("1 table · 1 seated guest · 1 unseated guest · 0 planned areas")).toBeVisible();
+  await page.getByRole("button", { name: "Reveal room" }).click();
+  await expect(page.getByRole("status")).toContainText("Miniature Reveal is complete");
+  await page.getByRole("button", { name: "Back to seating plan" }).click();
+  await expect(reveal).toBeFocused();
+});

@@ -28,6 +28,7 @@ test("3D projection contains only allowed identity fields and preserves exact tr
     fingerprint: "revision:7",
   });
   assert.equal(projection.fingerprint, "revision:7");
+  assert.equal(projection.knownGuestCount, 1);
   assert.equal(projection.placedGuestCount, 1);
   assert.deepEqual(projection.tables[0] && {
     x: projection.tables[0].x,
@@ -76,10 +77,11 @@ test("legacy, out-of-range and duplicate-chair records remain unresolved instead
   ]);
 });
 
-test("3D preview flag is strictly off by default", () => {
-  assert.equal(weddingSeating3DPreviewEnabled(), false);
+test("private core 3D reveal is available by default and retains an explicit kill switch", () => {
+  assert.equal(weddingSeating3DPreviewEnabled(), true);
   assert.equal(weddingSeating3DPreviewEnabled({ VITE_WEDDING_3D_PREVIEW_ENABLED: "true" }), true);
-  assert.equal(weddingSeating3DPreviewEnabled({ WEDDING_3D_PREVIEW_ENABLED: "true" }), false);
+  assert.equal(weddingSeating3DPreviewEnabled({ VITE_WEDDING_3D_PREVIEW_ENABLED: "false" }), false);
+  assert.equal(weddingSeating3DPreviewEnabled({ WEDDING_3D_PREVIEW_ENABLED: "false" }), true);
   assert.equal(weddingSeating3DConstellationsEnabled(), false);
   assert.equal(weddingSeating3DRippleEnabled(), false);
   assert.equal(weddingSeating3DConstellationsEnabled({ VITE_WEDDING_3D_CONSTELLATIONS_ENABLED: "yes" }), true);

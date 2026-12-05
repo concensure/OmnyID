@@ -5,6 +5,7 @@ import {
   type WeddingSeating3DEffect,
 } from "@/lib/weddingSeating3DEffectState";
 import type { WeddingSeating3DProjection } from "@/lib/weddingSeating3DProjectionState";
+import { buildWeddingSeating3DRevealState } from "@/lib/weddingSeating3DRevealState";
 import {
   weddingSeating3DConstellationsEnabled,
   weddingSeating3DRippleEnabled,
@@ -38,6 +39,7 @@ export default function WeddingSeating3DPreview(props: {
   let lastFingerprint = "";
 
   const activeEffectAvailable = createMemo(() => weddingSeating3DEffectAvailable(props.projection, effect()));
+  const revealState = createMemo(() => buildWeddingSeating3DRevealState(props.projection));
   const selectedGuestHasConnections = createMemo(() => {
     const selection = selected();
     if (selection?.kind !== "guest") return true;
@@ -127,8 +129,9 @@ export default function WeddingSeating3DPreview(props: {
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-wedding-primary">Private · read only</p>
-        <h3 id="wedding-3d-preview-title" class="mt-1 text-base font-bold text-wedding-ink">3D seating preview</h3>
-        <p class="mt-1 text-xs leading-5 text-wedding-ink/65">This view uses the current seating revision. It cannot move guests, save changes or contact anyone.</p>
+        <h3 id="wedding-3d-preview-title" class="mt-1 text-base font-bold text-wedding-ink">Your room, revealed in 3D</h3>
+        <p class="mt-1 text-xs leading-5 text-wedding-ink">{revealState().summary}</p>
+        <p class="mt-1 text-xs leading-5 text-wedding-ink/65">This view uses the current local room. It cannot move guests, save changes or contact anyone.</p>
       </div>
       <button ref={backButton} type="button" class="min-h-11 rounded-lg border border-wedding-border bg-white px-4 text-sm font-semibold" onClick={props.onBack}>Back to seating plan</button>
     </div>
@@ -161,7 +164,7 @@ export default function WeddingSeating3DPreview(props: {
               <Show when={!activeEffectAvailable()}><p class="rounded-lg bg-amber-50 p-2 text-xs text-amber-950">{effect() === "guest_constellations" ? "No shared saved guest groups are available for this plan." : effect() === "dance_floor_ripple" ? "Add a dance floor in the 2D plan before using this effect." : "Assign at least one guest to a chair first."}</p></Show>
               <Show when={effect() === "guest_constellations" && selected()?.kind === "guest" && !selectedGuestHasConnections()}><p class="rounded-lg bg-wedding-page p-2 text-xs">This guest has no shared saved group in the current seating plan.</p></Show>
               <div class="flex flex-wrap gap-2">
-                <button type="button" disabled={!activeEffectAvailable() || status() === "loading"} class="min-h-10 rounded-lg bg-wedding-primary px-3 text-xs font-semibold text-white disabled:opacity-45" onClick={play}>{status() === "complete" || status() === "stopped" ? "Replay" : "Play"}</button>
+                <button type="button" disabled={!activeEffectAvailable() || status() === "loading"} class="min-h-10 rounded-lg bg-wedding-primary px-3 text-xs font-semibold text-white disabled:opacity-45" onClick={play}>{status() === "complete" || status() === "stopped" ? "Reveal room again" : "Reveal room"}</button>
                 <button type="button" disabled={status() !== "playing"} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold disabled:opacity-45" onClick={stop}>Stop</button>
               </div>
               <label class="flex min-h-10 items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={namesVisible()} onChange={(event) => setNamesVisible(event.currentTarget.checked)} /> Show names</label>

@@ -6424,3 +6424,20 @@ tasks:
       - source commit `f9f14c48854b4dc0096973ebe9ea56c1255c7aa6` passed 29 focused pure seating tests, 7 browser seating-canvas scenarios across mobile/desktop/reduced-motion, type-check and a clean exact-SHA production build; it is not deployed
       - completed implementation 2026-12-05 with staggered local guest travel to mapped chairs and a manual-placement co-pilot that calls the existing optimiser with the current canvas tables, only exposes generic rule types, and preserves Undo/Save authority
       - final source commit `06782a10be0e822bc984c68b8184cf41490333ce` passed 30 focused pure seating tests, 8 living-canvas browser scenarios, type-check and a clean exact-SHA Vite production build; Oracle was intentionally not changed
+  - id: WED-436
+    title: Reveal the current private seating room as a bounded 3D miniature
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 18f71b2d5030dcc4a706e59f4535c2cef54ba7cf
+    depends_on: [WED-435]
+    files: [Documents/design/wedding planner/seating plan/OmnyID 3D miniature reveal spec.md, Documents/design/wedding planner/seating plan/OmnyID 3D miniature reveal tasks.md, solid-ui/src/components/WeddingSeatingCanvas.tsx, solid-ui/src/components/WeddingSeating3DPreview.tsx, solid-ui/src/lib/weddingSeating3DPreviewFlagState.ts, solid-ui/src/lib/weddingSeating3DRevealState.ts, solid-ui/tests, Dockerfile, docker-compose.oracle.minimal.yml, .agent/TASKS.yaml, .agent/DECISIONS.md, .agent/HANDOFF.md]
+    acceptance:
+      - a deliberately invoked 3D reveal is available from a non-empty private 2D room without a production-only feature flag
+      - the miniature consumes exactly the current local tables, assignments and floor features; it cannot write, optimise, create guests or become a second editor
+      - the reveal communicates current table, seated, unseated and area counts without exposing private relationship or constraint notes
+      - reduced-motion, keyboard return and unavailable-WebGL fallback remain usable
+      - focused state and browser tests cover the launch/read-only lifecycle and the existing optimisation/AFP authority remains unchanged
+    progress:
+      - created 2026-12-05 after WED-435 completed the first three 2D visual layers; implementation will make the existing isolated renderer an intentional, private third layer rather than a parallel seating path
