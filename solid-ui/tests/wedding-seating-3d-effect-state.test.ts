@@ -52,6 +52,8 @@ test("preview stays lazy, read-only and contains explicit cleanup and recovery p
   assert.match(renderer, /renderer\.dispose\(\)/);
   assert.match(dockerfile, /VITE_WEDDING_3D_PREVIEW_ENABLED="true"/);
   assert.match(oracleProfile, /VITE_WEDDING_3D_PREVIEW_ENABLED: \$\{VITE_WEDDING_3D_PREVIEW_ENABLED:-true\}/);
+  assert.match(dockerfile, /VITE_WEDDING_LIVING_SEATING_ENABLED="true"/);
+  assert.match(oracleProfile, /VITE_WEDDING_LIVING_SEATING_ENABLED: \$\{VITE_WEDDING_LIVING_SEATING_ENABLED:-true\}/);
   for (const flag of ["VITE_WEDDING_3D_CONSTELLATIONS_ENABLED", "VITE_WEDDING_3D_RIPPLE_ENABLED"]) {
     assert.match(dockerfile, new RegExp(`${flag}=\\"true\\"`));
     assert.match(oracleProfile, new RegExp(`${flag}: \\x24\\{${flag}:-true\\}`));
