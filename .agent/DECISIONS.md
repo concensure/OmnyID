@@ -5440,3 +5440,11 @@ pre-publish versions remain in the candidate rollback directory. This release
 does not rebuild images or restart Caddy, compose, the homeserver or the
 database, so the branch's newer private seating implementation remains a
 separate full-application release concern.
+# 2026-12-06: Living seating remains a private UI projection
+
+The reviewed living seating canvas ships only as compiled Workspace UI assets.
+It reuses the existing revision-protected Save path; preview, drag preflight,
+local undo and 3D presentation do not create another seating persistence or
+sharing channel. The constellations and ripple effects are enabled only inside
+the private preview after the stated human gates, and continue to exclude guest
+likenesses and relationship-note disclosure.

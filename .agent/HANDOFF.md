@@ -14875,3 +14875,31 @@ and private 3D miniature. The only required remaining step is a
 user-authorised release gate and Oracle promotion. Optional future work is
 additional table/area styling, richer (still generic) 3D constraint cues, and
 real-user usability testing; none is necessary to satisfy the original scope.
+## WED-439 reviewed seating-canvas gaps — live on Oracle (2026-12-06)
+
+Source `a4215934e9fe4bb360b1136909ca0cdab5a07dc8` on
+`agent/codex/WED-429` closes the reviewed private-canvas gaps: visible action
+feedback, non-overlapping table placement, copy/remove/lock and arrow-key table
+controls, searchable saved-group guest discovery, touch-safe tool palettes,
+blank-space panning, Ctrl/Cmd-wheel zoom, pre-drop valid/invalid feedback,
+dense-table initials, and unsaved-leave protection. The workspace renderer is
+split behind the stable `WeddingSeatingCanvas` import, with focused pure,
+browser and accessibility coverage. 3D remains private/read-only; approved
+constellation and ripple defaults are on with no sharing path.
+
+Clean detached release worktree `C:/temp/release/omnyid-wed439-a4215934` was at
+that exact SHA and clean before type-check and Vite production build passed.
+Focused state tests passed 12/12; the 390px Playwright/Axe seating path and the
+new palette/table-control browser test passed. The production UI archive SHA-256
+was `84aa2b13f0da1cef033848eeaa94e99d390b27adc78c1bf171d411960e9bdf28`.
+
+Oracle promotion was UI-only: existing workspace assets were backed up to
+`/home/ubuntu/omnyid-candidates/wed439-a4215934/rollback/workspace-assets-before.tgz`
+(SHA-256 `1e224c16db2443a11c799f4706a2d6998e5806d566b95a1e4f8cd81cce533148`),
+then the verified archive was staged and copied to the shared workspace volume.
+The live `/workspace/` page references `main-D7qjyfZH.js` from this exact build.
+No homeserver, database, Caddy configuration or public-sharing setting changed.
+Root and `/var` were 73% used (about 13 GB free); Caddy validated and
+`/wedding/`, `/workspace/` and `/docs/` returned 200. `/healthz` returned its
+expected protected 401. The pre-existing once-per-second slow `messages`
+knowledge-card query warnings remain; no new fatal/panic log entry was observed.

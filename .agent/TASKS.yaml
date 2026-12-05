@@ -6481,7 +6481,7 @@ tasks:
       - published 2026-12-05 by static hot-sync only from clean detached worktree `C:/temp/wt/omnyid-wed438-release-4e5303ae`; exact eight-path LF-byte candidate, staged-file and live-file SHA-256 verification, Caddy validation and public endpoint proof are recorded in `.agent/HANDOFF.md`; no image, Caddy, compose or database change was made
   - id: WED-439
     title: Close the reviewed Wedding seating canvas interaction and presentation gaps
-    status: in_progress
+    status: completed
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6496,3 +6496,4 @@ tasks:
       - focused state, type and browser tests pass, followed by an exact-SHA Oracle application release after the stated human gates
     progress:
       - created 2026-12-05 from Documents/design/wedding planner/seating plan/seating implementation gap.md; implementation starts by mapping each observed gap to the existing private canvas projection and preserving its save/revision authority
+      - completed 2026-12-06 at source SHA a4215934e9fe4bb360b1136909ca0cdab5a07dc8; exact-SHA UI assets were promoted on Oracle after type, build, focused state and browser checks
