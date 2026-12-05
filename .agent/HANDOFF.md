@@ -14751,3 +14751,8 @@ discard it back to the local snapshot, and surface generic table/person capacity
 or rule markers. It does not write AFP until the existing Save/confirmation path
 runs. Alternative thumbnails, SVG pair connectors, richer flight motion and
 manual co-pilot messaging remain WED-435 work.
+
+Initial implementation commit: `1005fc415369eed84b72f7ab63ea5c0720796806`
+on `C:/temp/wt/omnyid-wed429` (`agent/codex/WED-429`). Focused seating tests
+passed 27/27, `npm run typecheck` passed, and the Vite production build passed
+from the clean exact commit. No WED-435 change has been deployed to Oracle.

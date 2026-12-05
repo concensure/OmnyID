@@ -28,5 +28,6 @@ Status key: `[x]` complete, `[~]` in progress, `[ ]` not started.
 - [ ] Render alternative mini floor-plan thumbnails from each candidate result.
 - [ ] Add manual-drag co-pilot message using the same existing violation result.
 - [ ] Add desktop, mobile and reduced-motion browser coverage.
-- [ ] Commit the implementation and record build/test/release evidence before
-  any Oracle deployment.
+- [x] Commit the initial implementation and record its local build/test evidence.
+- [ ] Complete the remaining browser coverage and feature slices before any
+  Oracle deployment.
