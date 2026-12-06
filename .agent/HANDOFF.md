@@ -14953,3 +14953,45 @@ Root and `/var` were 73% used (about 13 GB free); Caddy validated and
 `/wedding/`, `/workspace/` and `/docs/` returned 200. `/healthz` returned its
 expected protected 401. The pre-existing once-per-second slow `messages`
 knowledge-card query warnings remain; no new fatal/panic log entry was observed.
+## WED-442 Wedding invitation delivery, RSVP and Memories — live on Oracle (2026-12-06)
+
+Source `5f8f57faef27eb3c0a7395644b606fa25c2164a9` is live from the clean detached
+release checkout `C:/temp/wt/omnyid-wed442-release-5f8f57fa`. The central
+Wedding partner-invitation route now uses the platform transactional sender, so
+co-owner and seating-only invitations use the configured provider/fallbacks for
+all accounts rather than the inviter's personal mailbox transport. The RSVP
+surface now keeps guest-list controls in Guests and visibly leads couples through
+RSVP details to the invitation-website editor. Memories adds an evidence-only,
+animated vertical decisions timeline, and the Photo Wall redraws the hover-dwell
+tile last so adjacent tiles cannot cover its enlarged lower/right edge. This
+release also contains WED-441's account-wide later-stage task gate, disabled-empty
+Gantt explanation and direct Seating action.
+
+- Local validation: TypeScript, line budget and 10 focused Wedding state/UI
+  tests passed. The Windows MSVC Rust compiler still crashes with
+  `STATUS_ACCESS_VIOLATION` before diagnostics (also reproducible for the
+  non-test library check); the isolated native ARM64 Docker release build passed
+  in 15m17s.
+- Candidate: `/home/ubuntu/omnyid-candidates/wed442-5f8f57fa`, with exact
+  `SOURCE_COMMIT`, runtime archive SHA-256
+  `654d1fd710c6661116197cba9ed6cc17941b7a03379c7373e584e8adfa731c85`,
+  UI archive SHA-256
+  `92c8ffde363d852458b6cfd03ee8137826a3956f273352fcabf037639a095edf`,
+  and ARM64 homeserver image
+  `sha256:6104bbb9b6947713857ef89eee14814159c2e92efea912268259058bdbd5acbf`.
+  Its `org.opencontainers.image.revision` label is the full source SHA.
+- The existing runtime stage helper omitted two `include_str!` installer files;
+  the first candidate-only build was stopped before promotion, then those files
+  were copied from the frozen checkout (hashes are retained in the candidate) and
+  the rebuilt candidate passed. This was not a live-tree build.
+- Before the no-build Compose swap, the prior homeserver image was tagged
+  `omnyid-homeserver:rollback-wed442-pre-5f8f57fa`; Caddy, compose, environment
+  and workspace-assets rollback data are in
+  `/home/ubuntu/omnyid-candidates/wed442-5f8f57fa/rollback/predeploy-20261206T065907Z`.
+  Caddy validated before and after. Only homeserver was recreated; no migration
+  or Caddy route changed.
+- Post-release: `/wedding/`, `/workspace/` and `/docs/` returned 200; anonymous
+  `/healthz` returned its expected 401. The homeserver is running
+  `omnyid-homeserver:wed442-5f8f57fa` and the static volume contains
+  `main-DKLxsX-6.js`. Existing Gmail OAuth and slow knowledge-card-query warnings
+  continue unchanged.

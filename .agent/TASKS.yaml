@@ -6534,7 +6534,7 @@ tasks:
       - passed TypeScript, line budget, 21 focused state tests and a production Vite build; not promoted to Oracle because this request did not include a production-release instruction
   - id: WED-442
     title: Repair Wedding invitations and complete RSVP and Memories entry points
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6549,3 +6549,5 @@ tasks:
       - the prior WED-441 planning gates, Gantt state and Seating action ship in the same Oracle release
     progress:
       - implementation started 2026-12-06 from clean source SHA 36abbd61fa53289a2f27bcaeb63aa9f944ebf4cc
+      - completed and promoted 2026-12-06 at source SHA 5f8f57faef27eb3c0a7395644b606fa25c2164a9; Oracle serves the exact arm64 homeserver image and main-DKLxsX-6.js workspace bundle
+      - local TypeScript, line budgets and 10 focused Wedding tests passed; native Oracle release build passed in 15m17s after the existing runtime staging helper's two omitted compile-time installer files were copied from the same frozen SHA
