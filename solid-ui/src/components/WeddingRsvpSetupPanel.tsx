@@ -247,7 +247,7 @@ export function WeddingRsvpSetupPanel(props: {
   };
 
   return (
-    <section class="mt-3 min-w-0 rounded-[24px] border border-teal-100 bg-teal-50/70 p-3 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none sm:rounded-[28px] sm:p-4" aria-labelledby="wedding-rsvp-setup-title">
+    <section id="wedding-rsvp-setup" class="mt-3 min-w-0 rounded-[24px] border border-teal-100 bg-teal-50/70 p-3 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none sm:rounded-[28px] sm:p-4" aria-labelledby="wedding-rsvp-setup-title">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
           <h3 id="wedding-rsvp-setup-title" class="text-base font-semibold text-teal-950">RSVP setup</h3>

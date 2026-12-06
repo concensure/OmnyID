@@ -6532,3 +6532,20 @@ tasks:
       - completed locally 2026-12-06: automatic later-stage catalogue suggestions now require both a saved working budget and at least one guest-row estimate; persisted/manual work is not hidden
       - Draft Seating Plan now routes to the seating workspace, and an empty Gantt control is visibly disabled with hover and assistive explanation of the dated-task/event and wedding-date lead-time prerequisites
       - passed TypeScript, line budget, 21 focused state tests and a production Vite build; not promoted to Oracle because this request did not include a production-release instruction
+  - id: WED-442
+    title: Repair Wedding invitations and complete RSVP and Memories entry points
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 36abbd61fa53289a2f27bcaeb63aa9f944ebf4cc
+    depends_on: [WED-441]
+    files: [src/server/wedding_partner_sharing_routes.rs, solid-ui/src/components/WeddingSeatingCollaboratorsCard.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/WeddingRsvpSetupPanel.tsx, solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/PhotoWallRiverCanvas.tsx, solid-ui/src/components/WeddingMemoriesDecisionTimeline.tsx, solid-ui/src/lib/weddingMemoriesDecisionTimelineState.ts, solid-ui/tests/wedding-*.test.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - partner and seating-only invitations use the platform transactional email delivery path for every account
+      - the RSVP surface excludes guest-list management and visibly leads couples to invitation-website creation
+      - a hovered Photo Wall preview paints above neighbouring tiles
+      - Memories contains an evidence-backed, dynamic vertical decision timeline without inventing dates
+      - the prior WED-441 planning gates, Gantt state and Seating action ship in the same Oracle release
+    progress:
+      - implementation started 2026-12-06 from clean source SHA 36abbd61fa53289a2f27bcaeb63aa9f944ebf4cc

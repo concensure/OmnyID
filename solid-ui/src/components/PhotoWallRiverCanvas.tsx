@@ -158,6 +158,9 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
     if (!hoveredId || focusedId) dwellId = null;
     const activeDwell = dwellId && !focusedId ? dwellId : null;
     const motionScale = reducedMotion() ? 0 : 1;
+    // The dwell preview deliberately paints after every river tile. Otherwise
+    // the next tile in reading order can cover its enlarged lower/right edge.
+    let dwellPreview: { photo: PhotoWallRiverPhoto; rect: Rect; brightness: number } | null = null;
 
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
       const row = rows[rowIndex];
@@ -195,8 +198,16 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
         // of allowing a later neighbouring tile to cover its zoom animation.
         if (focusedId === photo.id) continue;
         drawn.push(rect);
+        if (activeDwell === photo.id) {
+          dwellPreview = { photo, rect, brightness: 1 + wake * 0.16 };
+          continue;
+        }
         drawPhoto(ctx, photo, rect, 1 + wake * 0.16, focusProgress * 3);
       }
+    }
+
+    if (dwellPreview && !focusedId) {
+      drawPhoto(ctx, dwellPreview.photo, dwellPreview.rect, dwellPreview.brightness, focusProgress * 3);
     }
 
     if (focusedId) {

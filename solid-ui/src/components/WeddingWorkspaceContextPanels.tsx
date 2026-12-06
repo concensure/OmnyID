@@ -30,6 +30,7 @@ import { WeddingHomeOverviewGrid } from "@/components/WeddingHomeOverviewGrid";
 import { WeddingImportantDetailsPanel } from "@/components/WeddingImportantDetailsPanel";
 import { WeddingInspirationPanel } from "@/components/WeddingInspirationPanel";
 import { WeddingMealChoiceCataloguePanel } from "@/components/WeddingMealChoiceCataloguePanel";
+import { WeddingMemoriesDecisionTimeline } from "@/components/WeddingMemoriesDecisionTimeline";
 import { WeddingPhotoWall } from "@/components/WeddingPhotoWall";
 import { WeddingNextStepCard } from "@/components/WeddingNextStepCard";
 import { WeddingPlanningTasksPanel } from "@/components/WeddingPlanningTasksPanel";
@@ -515,6 +516,7 @@ export function WeddingWorkspaceContextPanels(props: {
       </Show>
 
       <Show when={activeMenu() === "memories"}>
+        <WeddingMemoriesDecisionTimeline state={props.state} />
         <WeddingPhotoWall
           weddingPlanId={props.state.workspace.metadata.weddingPlanId}
           responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId}
@@ -580,7 +582,7 @@ export function WeddingWorkspaceContextPanels(props: {
         </section>
       </div>
 
-      <div hidden={activeMenu() !== "guests" && activeMenu() !== "people" && activeMenu() !== "rsvp"} class={activeMenu() === "people" ? "mt-3" : ""}>
+      <div hidden={activeMenu() !== "guests" && activeMenu() !== "people"} class={activeMenu() === "people" ? "mt-3" : ""}>
         <WeddingGuestOperationsCard
           state={props.state.guestTracking}
           metadata={props.state.workspace.metadata}
@@ -589,29 +591,6 @@ export function WeddingWorkspaceContextPanels(props: {
           onSaveGuestRules={saveGuestRules}
           onApproveFinalCount={approveGuestFinalCount}
         />
-        <WeddingRsvpSetupPanel
-          current={rsvpSetup()}
-          defaultHostLabel={rsvpHostLabel()}
-          culturallyDiverseCelebration={culturallyDiverseCelebration()}
-          weddingDate={rsvpWeddingDate()}
-          guestTracking={props.state.guestTracking}
-          metadata={props.state.workspace.metadata}
-          mealChoiceState={mealChoiceState()}
-          onSaveMealChoices={saveMealChoices}
-          onSave={saveRsvpSetup}
-          saveProjection={props.saveProjection}
-          onCulturallyDiverseCelebrationChange={saveCulturallyDiverseCelebration}
-        />
-        <Show when={rsvpSetup()}>{(setup) => (
-          <WeddingRsvpOperationsPanel
-            setup={setup()}
-            guestTracking={props.state.guestTracking}
-            metadata={props.state.workspace.metadata}
-            afpMessages={props.state.afpMessages}
-            onSaveProjection={props.saveProjection}
-            onRefreshWorkspace={props.onRefreshWorkspace}
-          />
-        )}</Show>
         <div class="mt-3">
           <WeddingBoundaryManagementCard
             state={props.state.boundaryState}
@@ -642,6 +621,41 @@ export function WeddingWorkspaceContextPanels(props: {
           </div>
         </Show>
       </div>
+
+      <Show when={activeMenu() === "rsvp"}>
+        <section class="rounded-[24px] border border-teal-100 bg-gradient-to-br from-teal-50 via-white to-rose-50 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none sm:rounded-[28px]" aria-labelledby="wedding-rsvp-home-title">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-teal-800/70">RSVP</p>
+          <h3 id="wedding-rsvp-home-title" class="mt-1 text-lg font-semibold text-teal-950">Your invitation website starts here</h3>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-teal-950/70">Set the guest-facing facts once, then create, preview and publish a private invitation website from the same RSVP setup. Guest-list management stays in Guests.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a href="#wedding-rsvp-setup" class="inline-flex min-h-11 items-center rounded-xl bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900">Set RSVP details</a>
+            <a href={rsvpSetup() ? "#wedding-rsvp-invitation-site" : "#wedding-rsvp-setup"} class="inline-flex min-h-11 items-center rounded-xl border border-teal-200 bg-white px-4 text-sm font-semibold text-teal-950 hover:bg-teal-50">{rsvpSetup() ? "Create invitation website" : "Set RSVP details to create website"}</a>
+          </div>
+        </section>
+        <WeddingRsvpSetupPanel
+          current={rsvpSetup()}
+          defaultHostLabel={rsvpHostLabel()}
+          culturallyDiverseCelebration={culturallyDiverseCelebration()}
+          weddingDate={rsvpWeddingDate()}
+          guestTracking={props.state.guestTracking}
+          metadata={props.state.workspace.metadata}
+          mealChoiceState={mealChoiceState()}
+          onSaveMealChoices={saveMealChoices}
+          onSave={saveRsvpSetup}
+          saveProjection={props.saveProjection}
+          onCulturallyDiverseCelebrationChange={saveCulturallyDiverseCelebration}
+        />
+        <Show when={rsvpSetup()}>{(setup) => (
+          <WeddingRsvpOperationsPanel
+            setup={setup()}
+            guestTracking={props.state.guestTracking}
+            metadata={props.state.workspace.metadata}
+            afpMessages={props.state.afpMessages}
+            onSaveProjection={props.saveProjection}
+            onRefreshWorkspace={props.onRefreshWorkspace}
+          />
+        )}</Show>
+      </Show>
 
       <div hidden={activeMenu() !== "seating"}>
         <WeddingSeatingPanel

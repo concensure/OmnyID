@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use sqlx::Row;
 use ulid::Ulid;
 
-use crate::gateway::smtp_out::{OutgoingEmailRequest, send_outgoing_email};
+use crate::gateway::smtp_out::send_transactional_email;
 
 use super::{
     AppState, RateLimitPolicy,
@@ -68,6 +68,10 @@ fn partner_invite_email_body(
     format!(
         "{display_name} invited you to help with the same wedding in OmnyID Wedding as {role_label}. Sign in with this email address, then accept the invitation:\n\n{invite_url}\n\nThis private link expires exactly seven days after it was created: {expiry}. Your personal workspace and contacts are not shared. Seating-only roles cannot open the couple's other Wedding or account data."
     )
+}
+
+fn partner_invite_email_subject(display_name: &str) -> String {
+    format!("{display_name} invited you to share a Wedding plan")
 }
 
 fn encryption_key() -> Result<[u8; 32], (StatusCode, String)> {
@@ -223,18 +227,16 @@ async fn create_invite_http(
         .trim_end_matches('/')
         .to_string();
     let invite_url = format!("{origin}/workspace/#wedding-partner-invite={token}");
-    let outgoing = OutgoingEmailRequest {
-        thread_id: format!("wedding-partner:{invite_id}"),
-        message_id: invite_id.clone(),
-        parent_id: None,
-        to: vec![email],
-        subject: format!("{} invited you to share a Wedding plan", user.display_name),
-        body: partner_invite_email_body(&user.display_name, role_label, &invite_url, expires_at),
-        in_reply_to: None,
-        references: vec![],
-        attachments: vec![],
-    };
-    let delivered = send_outgoing_email(&outgoing).await.is_ok();
+    // Partner sharing is a platform transaction, not a message from the
+    // inviter's personal mailbox. The transactional sender selects the
+    // configured provider and its fallbacks for every account type.
+    let delivered = send_transactional_email(
+        &email,
+        &partner_invite_email_subject(&user.display_name),
+        &partner_invite_email_body(&user.display_name, role_label, &invite_url, expires_at),
+    )
+    .await
+    .is_ok();
     Ok(Json(
         json!({ "invite_id": invite_id, "invite_url": invite_url, "delivered": delivered, "expires_in_days": INVITE_LIFETIME_DAYS, "expires_at": expires_at.to_rfc3339(), "role": role }),
     ))
@@ -706,6 +708,10 @@ mod tests {
         );
         assert!(body.contains("expires exactly seven days after it was created"));
         assert!(body.contains("Tuesday, 1 December 2026 at 07:30 UTC"));
+        assert_eq!(
+            super::partner_invite_email_subject("Alex"),
+            "Alex invited you to share a Wedding plan"
+        );
     }
 
     #[test]
