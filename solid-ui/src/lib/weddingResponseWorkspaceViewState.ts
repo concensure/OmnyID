@@ -829,7 +829,7 @@ export function buildWeddingResponseWorkspaceViewState(input: WeddingResponseWor
   const activeProjectionTaskItems = addWeddingResearchTasks(projectionTaskItems.filter((task) => (
     !isClosedVendorPursuitTask(task)
     && record(task.metadata).production_remaining_work_task !== true
-  )), planningWindow.weddingDate);
+  )), planningWindow.weddingDate, { planBudgetReady: (budgetTracking.budgetTargetAmount ?? 0) > 0 && guestTracking.guestRowCount > 0 });
   const userFacingProjectionTaskItems = applyWeddingTaskResponsibilityProjection(
     activeProjectionTaskItems.filter(isUserFacingWeddingPlanningTask),
     input.afpMessages,

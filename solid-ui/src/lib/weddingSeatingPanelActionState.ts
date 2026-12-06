@@ -7,13 +7,14 @@ export function buildWeddingSeatingDraftSidebarAction(
 ): WeddingWorkspaceSidebarAction {
   const canDraft = seatingPlan.guestRowsConsidered > 0;
   return {
-    kind: "open_tasks",
+    kind: canDraft ? "open_workspace_menu" : "open_tasks",
     label: canDraft ? "Draft seating plan" : "Add attending guests",
     enabled: true,
     reason: canDraft
       ? null
       : "Add attending guests before drafting a seating plan.",
     metadata: {
+      ...(canDraft ? { wedding_workspace_menu: "seating" } : {}),
       wedding_seating_draft: {
         version: 1,
         guest_rows_considered: seatingPlan.guestRowsConsidered,

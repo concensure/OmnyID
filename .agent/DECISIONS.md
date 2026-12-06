@@ -1,3 +1,14 @@
+# 2026-12-06: Generated Wedding tasks respect the planning foundation
+
+Catalogue suggestions are optional planning prompts, not evidence that the couple
+has reached a later lifecycle stage. Every account therefore keeps later-stage
+generated tasks out of its live overview until it has recorded both a working
+budget and a guest estimate. This suppresses only generated suggestions;
+couple-created or persisted tasks remain visible. A blank timeline is an
+unavailable visualisation, not an empty-looking chart: its disabled Gantt action
+states that it needs a dated task or event, while a wedding date enables lead-time
+placement.
+
 # 2026-12-06: A blank seating canvas remains a usable planner state
 
 The reviewed living-seating capability is gated only by the deployment feature

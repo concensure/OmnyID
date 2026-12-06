@@ -53,6 +53,7 @@ export function WeddingTimelinePanel(props: {
     startLabel: props.state.ganttTimeline.rangeStartLabel,
     endLabel: props.state.ganttTimeline.rangeEndLabel,
   }));
+  const ganttUnavailableReason = () => "Add at least one task or event with a date. Setting your wedding date also lets OmnyID place lead-time tasks on the chart.";
   const mobileGanttAxisTicks = createMemo(() => weddingGanttMobileAxisTicks(ganttAxisTicks()));
   const taskActionFor = (itemId: string) => {
     const task = props.state.planningTaskItems.find((item) => item.id === itemId);
@@ -134,21 +135,28 @@ export function WeddingTimelinePanel(props: {
         >
           Open wedding tasks
         </button>
-          <button
-            type="button"
-            class="min-h-11 flex-1 rounded-lg border border-wedding-secondary bg-white px-4 text-sm font-semibold text-wedding-secondary transition hover:bg-wedding-slate sm:flex-none"
-            disabled={props.state.ganttTimeline.rows.length === 0}
-            title={props.state.ganttTimeline.rows.length === 0 ? "Add at least one dated task to use the Gantt chart." : undefined}
-            aria-pressed={showGantt()}
-            data-magic-action="toggle"
-            data-magic-icon="timeline"
-            data-magic-label={showGantt() ? "Hide Gantt chart" : "Show Gantt chart"}
-            data-magic-id="wedding:timeline:gantt"
-            onClick={() => setShowGantt((value) => !value)}
-          >
-            {showGantt() ? "Hide Gantt chart" : "Show Gantt chart"}
-          </button>
+          <span class="flex-1 sm:flex-none" title={props.state.ganttTimeline.rows.length === 0 ? ganttUnavailableReason() : undefined}>
+            <button
+              type="button"
+              class="min-h-11 w-full rounded-lg border border-wedding-secondary bg-white px-4 text-sm font-semibold text-wedding-secondary transition hover:bg-wedding-slate disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-100 sm:w-auto"
+              disabled={props.state.ganttTimeline.rows.length === 0}
+              aria-describedby={props.state.ganttTimeline.rows.length === 0 ? "wedding-gantt-unavailable" : undefined}
+              aria-pressed={showGantt()}
+              data-magic-action="toggle"
+              data-magic-icon="timeline"
+              data-magic-label={showGantt() ? "Hide Gantt chart" : "Show Gantt chart"}
+              data-magic-id="wedding:timeline:gantt"
+              onClick={() => setShowGantt((value) => !value)}
+            >
+              {showGantt() ? "Hide Gantt chart" : "Show Gantt chart"}
+            </button>
+          </span>
       </div>
+      <Show when={props.state.ganttTimeline.rows.length === 0}>
+        <p id="wedding-gantt-unavailable" class="mt-2 text-xs leading-5 text-wedding-ink/65">
+          {ganttUnavailableReason()}
+        </p>
+      </Show>
       <WeddingTaskComposer weddingPlanId={props.state.workspace.metadata.weddingPlanId} responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId} saveProjection={props.saveProjection} onRefreshWorkspace={props.onRefreshWorkspace} people={props.state.helperContactNames} />
       <Show when={dateNotice()}>{(message) => <p class="mt-2 text-sm text-wedding-ink/70" role="status">{message()}</p>}</Show>
       <div class="mt-3 flex flex-wrap gap-2 phone:flex sm:hidden">

@@ -6514,3 +6514,21 @@ tasks:
     progress:
       - completed 2026-12-06 at source SHA dce8deec57cd9cc66b9a3bed72ce8e31fd284894; clean exact-SHA typecheck, production build, focused state tests (19/19) and website smoke passed
       - static-only Oracle promotion copied the verified workspace bundle and public quiz from candidate /home/ubuntu/omnyid-candidates/wed440-dce8deec; external /wedding/, /workspace/, /docs/ and quiz smoke checks returned 200, while the protected API health endpoint returned its expected 401
+  - id: WED-441
+    title: Gate premature Wedding work and restore direct Seating and Timeline actions
+    status: done
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 38e940940c9ef7a3c86c0cd6e55e38646cbf0ebe
+    depends_on: [WED-440]
+    files: [solid-ui/src/components/WeddingSeatingPanel.tsx, solid-ui/src/components/WeddingTimelinePanel.tsx, solid-ui/src/lib/weddingSeatingPanelActionState.ts, solid-ui/src/lib/weddingResponseWorkspaceViewState.ts, solid-ui/src/lib/weddingGanttTimelineState.ts, solid-ui/tests/wedding-*.test.ts, .agent/TASKS.yaml, .agent/HANDOFF.md]
+    acceptance:
+      - generated tasks cannot appear ahead of their incomplete catalogue prerequisites for any account
+      - an empty Gantt chart is visibly unavailable and explains the exact setup required before it can render
+      - Draft Seating Plan opens the shared seating canvas directly
+      - RSVP invitation-website specification and task status are accurately reported without treating prepare-only sharing as delivery
+    progress:
+      - completed locally 2026-12-06: automatic later-stage catalogue suggestions now require both a saved working budget and at least one guest-row estimate; persisted/manual work is not hidden
+      - Draft Seating Plan now routes to the seating workspace, and an empty Gantt control is visibly disabled with hover and assistive explanation of the dated-task/event and wedding-date lead-time prerequisites
+      - passed TypeScript, line budget, 21 focused state tests and a production Vite build; not promoted to Oracle because this request did not include a production-release instruction

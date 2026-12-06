@@ -95,10 +95,15 @@ function correctedPrebuiltDeadline(task: WeddingPlanningTaskItem, weddingDate?: 
 export function addWeddingResearchTasks(
   tasks: readonly WeddingPlanningTaskItem[],
   weddingDate?: string | null,
+  options: { planBudgetReady?: boolean } = {},
 ): WeddingPlanningTaskItem[] {
   const result = tasks.map((task) => withWeddingJourneyStage(correctedPrebuiltDeadline(task, weddingDate)));
   const searchable = result.map((task) => `${task.id} ${task.title}`.toLowerCase());
   for (const template of WEDDING_CATALOGUE_WORKSPACE_TASKS) {
+    // Catalogue rows are planning suggestions, not work that every couple has
+    // already reached. The first step must have both a working budget and
+    // guest estimate before any later-stage suggestion becomes a live task.
+    if (template.stageId !== "plan_budget" && options.planBudgetReady === false) continue;
     if (searchable.some((value) => value.includes(template.id) || value.includes(template.title.toLowerCase()))) continue;
     result.push(withWeddingJourneyStage({
       id: `wedding-research:${template.id}`,

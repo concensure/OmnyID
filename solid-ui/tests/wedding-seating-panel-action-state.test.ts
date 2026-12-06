@@ -36,15 +36,16 @@ function seatingPlan(input: Partial<WeddingSeatingPlanState> = {}): WeddingSeati
   };
 }
 
-test("buildWeddingSeatingDraftSidebarAction opens tasks with seating context", () => {
+test("buildWeddingSeatingDraftSidebarAction opens the seating canvas with seating context", () => {
   const action = buildWeddingSeatingDraftSidebarAction(seatingPlan());
 
-  assert.equal(action.kind, "open_tasks");
+  assert.equal(action.kind, "open_workspace_menu");
   assert.equal(action.label, "Draft seating plan");
   assert.equal(action.enabled, true);
   assert.equal(action.reason, null);
   assert.deepEqual(action.contextLabels, ["Seating plan", "4 attending guests", "1 suggested table"]);
   assert.equal(action.metadata?.wedding_seating_draft?.unassigned_attending_count, 3);
+  assert.equal(action.metadata?.wedding_workspace_menu, "seating");
 });
 
 test("buildWeddingSeatingDraftSidebarAction guides empty seating back to guest entry", () => {

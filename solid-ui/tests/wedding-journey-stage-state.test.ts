@@ -32,6 +32,12 @@ test("research tasks are de-duplicated and ordered chronologically within catego
   assert.ok(Date.parse(final[0]!.dueAt ?? "") <= Date.parse(final.at(-1)!.dueAt ?? ""));
 });
 
+test("later-stage research suggestions wait for the plan and budget gate", () => {
+  const tasks = addWeddingResearchTasks([], "2027-11-20", { planBudgetReady: false });
+  assert.equal(tasks.some((item) => /permits and event insurance/i.test(item.title)), false);
+  assert.equal(tasks.some((item) => /send wedding invitations/i.test(item.title)), false);
+});
+
 test("custom tasks persist stage and deadline through AFP", () => {
   const message = weddingCustomTaskToAfpMessage({ title: "Book the MC", stage: "details_invites", dueDate: "2027-08-01", assignee: "Sam", weddingPlanId: "plan-1", responseWorkspaceId: "workspace-1", nowIso: "2026-10-25T00:00:00.000Z" });
   assert.equal(message?.subtype, "wedding_task");

@@ -1,3 +1,21 @@
+## WED-441 planning foundation and direct seating routing — source ready (2026-12-06)
+
+Source work on `agent/codex/WED-429` prevents the automatic Wedding catalogue
+from turning later-stage prompts into apparent account work before both a working
+budget and guest estimate exist. This is shared projection logic for every
+account, not a Photo Wall demo exception; persisted or couple-created tasks are
+unchanged. The Seating card's populated-plan **Draft seating plan** action now
+opens the Seating workspace directly. The empty Gantt control is disabled with a
+hover/assistive explanation: add a dated task or event; an exact wedding date
+also lets lead-time tasks be positioned.
+
+Validation: TypeScript, both line-budget checks, 21 focused journey/seating/
+catalogue/sidebar action tests, and a Vite production build passed. This source
+change is intentionally not on Oracle: the user did not request a production
+promotion in this turn. The RSVP invitation-site implementation was separately
+completed and released as WED-413; the canonical specification and task plan are
+under `Documents/design/wedding planner/RSVP/`.
+
 ## WED-440 seating controls and demo hygiene — live on Oracle (2026-12-06)
 
 Source `dce8deec57cd9cc66b9a3bed72ce8e31fd284894` on
