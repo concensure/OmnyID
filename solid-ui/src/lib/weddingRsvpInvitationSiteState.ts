@@ -22,6 +22,17 @@ export type WeddingRsvpInvitationTheme = {
   fontPairId: WeddingRsvpInvitationFontPairId;
 };
 
+export const WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG: ReadonlyArray<{
+  id: WeddingRsvpInvitationTemplateId;
+  label: string;
+  detail: string;
+  character: string;
+}> = Object.freeze([
+  { id: "eucalyptus", label: "The Letter", detail: "Garden stationery with room for the details guests need.", character: "Romantic stationery" },
+  { id: "editorial", label: "The Issue", detail: "An editorial, type-led invitation for a concise personal story.", character: "Editorial zine" },
+  { id: "intimate", label: "The Ticket", detail: "A playful, relaxed design for a small or casual celebration.", character: "Event poster" },
+]);
+
 export type WeddingRsvpInvitationThemeTokens = WeddingRsvpInvitationTheme & {
   background: string;
   surface: string;
@@ -167,6 +178,7 @@ export type WeddingRsvpInvitationPublicProjection = {
   contractVersion: 1;
   publicId: string | null;
   revision: number;
+  templateId: WeddingRsvpInvitationTemplateId;
   theme: WeddingRsvpInvitationThemeTokens;
   blocks: WeddingRsvpInvitationBlock[];
   footer: typeof weddingRsvpInvitationFooterContract;
@@ -591,6 +603,7 @@ export function projectWeddingRsvpInvitationSite(
   return { projection: {
     contractVersion: 1, publicId: mode === "public" ? normalized.site.publicId : null,
     revision: mode === "public" ? normalized.site.publishedRevision ?? normalized.site.revision : normalized.site.revision,
+    templateId: normalized.site.templateId,
     theme, blocks: publicBlocks, footer: weddingRsvpInvitationFooterContract,
   }, errors: [] };
 }

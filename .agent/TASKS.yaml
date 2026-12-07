@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-11-26
+updated: 2026-12-07
 
 lifecycle:
   allowed_statuses:
@@ -6551,3 +6551,26 @@ tasks:
       - implementation started 2026-12-06 from clean source SHA 36abbd61fa53289a2f27bcaeb63aa9f944ebf4cc
       - completed and promoted 2026-12-06 at source SHA 5f8f57faef27eb3c0a7395644b606fa25c2164a9; Oracle serves the exact arm64 homeserver image and main-DKLxsX-6.js workspace bundle
       - local TypeScript, line budgets and 10 focused Wedding tests passed; native Oracle release build passed in 15m17s after the existing runtime staging helper's two omitted compile-time installer files were copied from the same frozen SHA
+  - id: WED-443
+    title: Implement the RSVP invitation website visual-craft foundation and repair public Binder downloads
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 0e3fe0a3de08fd5b966d65cda5e9bee6d75efdd9
+    depends_on: [WED-442]
+    files: [Documents/design/wedding planner/RSVP/rsvp-invitation-website-visual-craft-tasks.md, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/lib/weddingRsvpInvitationSiteState.ts, solid-ui/src/rsvp.tsx, wedding/invite/**, wedding/assets/fonts/**, wedding/index.html, wedding/assets/js/binder.js, wedding/tests/**, solid-ui/tests/wedding-rsvp-*.test.ts, .agent/**]
+    acceptance:
+      - the RSVP view is the obvious entrance to invitation-site creation and visibly presents all three art-directed starters before any site has been published
+      - template work preserves the released RSVP capability, encryption, append-only response and couple-side sharing authorities; it adds no guest-mail sender, token exposure, public name lookup or parallel store
+      - motion is bounded, first-party and fully reduced-motion-safe; there is no autoplay audio, autoplay video, third-party visual embed or AI-written couple copy
+      - elegant self-hosted fonts have a commercial-use licence record and robust fallback metrics; no third-party font request is introduced
+      - the public Wedding Day Binder exposes two working direct-download controls with no email or JavaScript prerequisite
+      - stale WED-178 guest-list-report P0 claims are rechecked against the released lineage before action, and no already-fixed issue is reimplemented
+      - focused state/UI/public-site checks, typecheck and production build pass before a separate release decision
+    progress:
+      - created 2026-12-07 from released WED-442 record SHA 0e3fe0a3, after reading the visual craft specification and corrected competitor-gap analysis from the primary checkout as design evidence only
+      - VC-01 is implemented: the RSVP view now shows The Letter, The Issue and The Ticket before RSVP setup or a saved site exists, while site creation remains bound to the existing RSVP setup and publishing authority
+      - public projections now carry the non-sensitive selected starter identifier and the first-party renderer applies distinct Letter, Issue and Ticket CSS without remote assets, autoplay or a new data source
+      - public Binder controls now declare native PDF downloads; the two live fixed paths were independently checked and returned HTTP 200 application/pdf while the optional email-delivery status was false
+      - TypeScript, line budgets, 17 focused RSVP invitation state/UI tests, the Wedding website smoke test and a backgrounded production Vite build pass; focused Rust compilation remains in progress in the shared CARGO_TARGET_DIR and is not release evidence yet

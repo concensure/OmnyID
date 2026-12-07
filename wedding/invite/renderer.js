@@ -75,6 +75,7 @@
       const site = await response.json();
       const theme = site.theme || {};
       [["--bg", theme.background], ["--surface", theme.surface], ["--text", theme.text], ["--muted", theme.mutedText], ["--accent", theme.accent], ["--accentText", theme.accentText], ["--display", theme.displayFont], ["--body", theme.bodyFont]].forEach(([key, value]) => { if (typeof value === "string" && value.length < 120) document.documentElement.style.setProperty(key, value); });
+      document.documentElement.dataset.invitationTemplate = ["eucalyptus", "editorial", "intimate"].includes(site.templateId) ? site.templateId : "eucalyptus";
       root.replaceChildren(...(Array.isArray(site.blocks) ? site.blocks : []).map(renderBlock));
       document.title = `${root.querySelector("h1")?.textContent || "Wedding invitation"} — OmnyID Wedding`;
     } catch { unavailable(navigator.onLine ? "This website may have been unpublished or replaced. Ask the couple for the latest link." : "You appear to be offline. Reconnect and try again."); }

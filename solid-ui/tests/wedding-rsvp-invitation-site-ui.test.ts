@@ -36,6 +36,7 @@ test("the public renderer is fixed-schema, first-party and owns its immutable fo
   assert.match(renderer, /textContent = text/);
   assert.match(renderer, /\/workspace\/rsvp\.html#/);
   assert.match(renderer, /public_wedding_asset:/);
+  assert.match(renderer, /dataset\.invitationTemplate/);
 });
 
 test("the Solid editor exposes add, remove, drag and keyboard-equivalent movement", () => {
@@ -48,4 +49,25 @@ test("the Solid editor exposes add, remove, drag and keyboard-equivalent movemen
   assert.match(editor, /metadata removed/i);
   assert.match(editor, /Save draft/);
   assert.match(editor, />Publish</);
+});
+
+test("the RSVP view shows every invitation starter before a couple has a saved site", () => {
+  const context = read("src/components/WeddingWorkspaceContextPanels.tsx");
+  const catalog = read("src/lib/weddingRsvpInvitationSiteState.ts");
+  assert.match(context, /Your invitation website starts here/);
+  assert.match(context, /WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG/);
+  assert.match(context, /Invitation website starters/);
+  assert.match(context, /No AI-written copy, autoplay audio or external visual embeds/);
+  assert.match(catalog, /label: "The Letter"/);
+  assert.match(catalog, /label: "The Issue"/);
+  assert.match(catalog, /label: "The Ticket"/);
+});
+
+test("the three public starters have distinct first-party visual treatment and reduced-motion support", () => {
+  const styles = read("../wedding/invite/styles-v2.css");
+  assert.match(styles, /data-invitation-template="eucalyptus"/);
+  assert.match(styles, /data-invitation-template="editorial"/);
+  assert.match(styles, /data-invitation-template="intimate"/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(styles, /https?:\/\//);
 });

@@ -5470,3 +5470,17 @@ local undo and 3D presentation do not create another seating persistence or
 sharing channel. The constellations and ripple effects are enabled only inside
 the private preview after the stated human gates, and continue to exclude guest
 likenesses and relationship-note disclosure.
+## 2026-12-07 — RSVP visual craft stays inside the released RSVP authority (WED-443)
+
+The visual-craft work begins from WED-442's released RSVP-site implementation, not the stale
+WED-178 checkout. The RSVP view is the only entrance to the three visible starters, but choosing a
+starter remains a local drafting choice until the existing RSVP setup, revisioned site save,
+recoverable-key and publish flows are satisfied. The public projection may contain the non-sensitive
+starter identifier so its first-party renderer can distinguish The Letter, The Issue and The Ticket;
+it contains no guest name, household, token, response or new tracking field.
+
+The scope permits bounded first-party visual treatment and a complete reduced-motion path. It does
+not permit autoplay audio/video, third-party visual embeds or font delivery, AI-written couple copy,
+guest-email sending, public guest lookup or a parallel RSVP/guest store. No published couple sites
+exist at the start, so forward-safe compatibility remains code policy rather than a migration of an
+existing public page.

@@ -77,6 +77,7 @@ import { weddingGuestFinalCountApprovalToAfpSendInput, weddingGuestFinalCountCho
 import type { WeddingGuestFinalCountOption } from "@/lib/weddingGuestTrackingState";
 import { saveWeddingTaskCompletion } from "@/lib/weddingTaskCompletionLocalState";
 import { weddingTaskCompletionToAfpSendInput } from "@/lib/weddingTaskCompletionProjectionState";
+import { WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG } from "@/lib/weddingRsvpInvitationSiteState";
 
 function weddingLocationAdviceLabel(state: WeddingResponseWorkspaceViewState): string {
   const locationLabel = state.workspace.artifacts
@@ -626,10 +627,20 @@ export function WeddingWorkspaceContextPanels(props: {
         <section class="rounded-[24px] border border-teal-100 bg-gradient-to-br from-teal-50 via-white to-rose-50 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none sm:rounded-[28px]" aria-labelledby="wedding-rsvp-home-title">
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-teal-800/70">RSVP</p>
           <h3 id="wedding-rsvp-home-title" class="mt-1 text-lg font-semibold text-teal-950">Your invitation website starts here</h3>
-          <p class="mt-1 max-w-2xl text-sm leading-6 text-teal-950/70">Set the guest-facing facts once, then create, preview and publish a private invitation website from the same RSVP setup. Guest-list management stays in Guests.</p>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-teal-950/70">Choose a visual direction, then set the guest-facing facts once to create, preview and publish a private invitation website. Guest-list management stays in Guests.</p>
+          <div class="mt-4 grid gap-2 sm:grid-cols-3" aria-label="Invitation website starters">
+            <For each={WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG}>{(template) => (
+              <a href="#wedding-rsvp-setup" class="min-h-28 rounded-2xl border border-teal-200/80 bg-white/90 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-teal-800/70">{template.character}</span>
+                <strong class="mt-1 block text-sm text-teal-950">{template.label}</strong>
+                <span class="mt-1 block text-xs leading-5 text-teal-950/70">{template.detail}</span>
+              </a>
+            )}</For>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-teal-950/65">Each uses your own words and photos. No AI-written copy, autoplay audio or external visual embeds.</p>
           <div class="mt-3 flex flex-wrap gap-2">
             <a href="#wedding-rsvp-setup" class="inline-flex min-h-11 items-center rounded-xl bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900">Set RSVP details</a>
-            <a href={rsvpSetup() ? "#wedding-rsvp-invitation-site" : "#wedding-rsvp-setup"} class="inline-flex min-h-11 items-center rounded-xl border border-teal-200 bg-white px-4 text-sm font-semibold text-teal-950 hover:bg-teal-50">{rsvpSetup() ? "Create invitation website" : "Set RSVP details to create website"}</a>
+            <a href={rsvpSetup() ? "#wedding-rsvp-invitation-site" : "#wedding-rsvp-setup"} class="inline-flex min-h-11 items-center rounded-xl border border-teal-200 bg-white px-4 text-sm font-semibold text-teal-950 hover:bg-teal-50">{rsvpSetup() ? "Edit invitation website" : "Set RSVP details to make your site"}</a>
           </div>
         </section>
         <WeddingRsvpSetupPanel

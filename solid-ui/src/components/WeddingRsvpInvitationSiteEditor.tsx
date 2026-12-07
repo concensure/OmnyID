@@ -4,6 +4,7 @@ import {
   applyWeddingRsvpInvitationSiteCommand,
   createWeddingRsvpInvitationSiteDraft,
   projectWeddingRsvpInvitationSite,
+  WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG,
   type WeddingRsvpInvitationBlock,
   type WeddingRsvpInvitationBindingField,
   type WeddingRsvpInvitationSiteState,
@@ -30,11 +31,6 @@ import {
 import type { WeddingRsvpSetupState } from "@/lib/weddingRsvpSetupState";
 import { friendlyErrorText } from "@/lib/visibleErrorText";
 
-const TEMPLATE_LABELS: Array<{ id: WeddingRsvpInvitationTemplateId; label: string; detail: string }> = [
-  { id: "eucalyptus", label: "Eucalyptus", detail: "Modern classic garden styling with calm eucalyptus and ivory." },
-  { id: "editorial", label: "Editorial", detail: "Minimal, type-led layout for a concise personal invitation." },
-  { id: "intimate", label: "Intimate", detail: "Soft romantic styling suited to a small or relaxed celebration." },
-];
 const BLOCK_LABEL: Record<string, string> = { hero: "Welcome", details: "Wedding details", schedule: "Schedule", map: "Getting there", rsvp: "RSVP", photo: "Photo", text: "Text" };
 
 function facts(setup: WeddingRsvpSetupState) {
@@ -110,7 +106,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
     if (dirty() && !window.confirm("Switching starter will replace the unsaved section layout. Continue?")) return;
     const next = createWeddingRsvpInvitationSiteDraft(id, { weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId }, facts(props.setup));
     next.revision = site().revision; next.publicId = site().publicId; next.publishedRevision = site().publishedRevision;
-    setSite(next); setNotice(`${TEMPLATE_LABELS.find((item) => item.id === id)?.label} starter applied. Review and save it before publishing.`);
+    setSite(next); setNotice(`${WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG.find((item) => item.id === id)?.label} starter applied. Review and save it before publishing.`);
   }
   function command(commandInput: Parameters<typeof applyWeddingRsvpInvitationSiteCommand>[1]) {
     const result = applyWeddingRsvpInvitationSiteCommand(site(), commandInput);
@@ -224,7 +220,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
     <Show when={loaded()} fallback={<p role="status" class="mt-3 text-sm">Checking website publishing…</p>}>
       <Show when={!enabled()}><p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Invitation website publishing is switched off in this environment. Existing RSVP setup remains available.</p></Show>
       <Show when={enabled()}>
-        <fieldset class="mt-3"><legend class="text-xs font-semibold text-teal-950">Choose a starter</legend><div class="mt-2 grid gap-2 sm:grid-cols-3"><For each={TEMPLATE_LABELS}>{(item) => <button type="button" aria-pressed={site().templateId === item.id} class="min-h-20 rounded-xl border p-3 text-left text-xs aria-pressed:border-teal-700 aria-pressed:bg-teal-50" onClick={() => template(item.id)}><strong class="block text-sm">{item.label}</strong><span class="mt-1 block leading-5">{item.detail}</span></button>}</For></div></fieldset>
+        <fieldset class="mt-3"><legend class="text-xs font-semibold text-teal-950">Choose a starter</legend><div class="mt-2 grid gap-2 sm:grid-cols-3"><For each={WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG}>{(item) => <button type="button" aria-pressed={site().templateId === item.id} class="min-h-20 rounded-xl border p-3 text-left text-xs aria-pressed:border-teal-700 aria-pressed:bg-teal-50" onClick={() => template(item.id)}><strong class="block text-sm">{item.label}</strong><span class="mt-1 block leading-5">{item.detail}</span></button>}</For></div></fieldset>
         <div class="mt-3 rounded-xl border border-teal-100 p-3"><p class="text-xs font-semibold">Add a section</p><div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"><For each={["text", "photo", "schedule", "map"] as const}>{(type) => <button type="button" class="min-h-11 rounded-lg border border-teal-200 text-xs font-semibold" onClick={() => command({ type: "add", block: freshBlock(type) })}>+ {BLOCK_LABEL[type]}</button>}</For></div></div>
         <div class="mt-3 grid gap-2">
           <For each={site().blocks}>{(block, index) => <article draggable={block.type !== "unsupported"} onDragStart={() => setDraggedBlockId(block.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => reorderDrop(block.id)} class="rounded-xl border border-teal-100 p-3">

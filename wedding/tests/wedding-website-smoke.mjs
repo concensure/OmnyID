@@ -562,6 +562,9 @@ if (/\bAFP\b/.test(weddingHome) || weddingHome.includes('Binder email delivery i
 if (weddingHome.includes('We email you the download links') || !weddingHome.includes('/wedding/downloads/wedding-day-binder-fillable.pdf') || !weddingHome.includes('/wedding/downloads/wedding-day-binder-print.pdf')) {
   failures.push('index.html: Binder must promise and expose direct downloads while email readiness is optional');
 }
+if (!/data-binder-download="fillable"[^>]*\bdownload=/.test(weddingHome) || !/data-binder-download="print"[^>]*\bdownload=/.test(weddingHome)) {
+  failures.push('index.html: both Binder controls must remain direct downloadable PDF links without a JavaScript or email prerequisite');
+}
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');
 }

@@ -395,8 +395,14 @@ fn public_projection(site: &Value, public_id: &str, revision: i64) -> Result<Val
             "content": block.get("content"), "presentation": block.get("presentation"),
         }));
     }
+    let template_id = match site.get("templateId").and_then(Value::as_str) {
+        Some("editorial") => "editorial",
+        Some("intimate") => "intimate",
+        _ => "eucalyptus",
+    };
     Ok(json!({
         "contractVersion": 1, "publicId": public_id, "revision": revision,
+        "templateId": template_id,
         "theme": theme_tokens(site.get("theme").unwrap_or(&Value::Null)).ok_or_else(|| bad("Choose a supported invitation style."))?,
         "blocks": blocks,
         "footer": {
@@ -776,6 +782,7 @@ mod tests {
     fn public_projection_strips_bindings_and_enforces_footer() {
         let projection = public_projection(&valid_site(), "abcdefghijklmnopqrstuvwx", 3).unwrap();
         assert_eq!(projection["revision"], 3);
+        assert_eq!(projection["templateId"], "eucalyptus");
         assert_eq!(projection["footer"]["label"], "Made with OmnyID Weddings");
         assert!(projection["blocks"][0].get("bindings").is_none());
         assert!(!projection.to_string().contains("workspace-1"));

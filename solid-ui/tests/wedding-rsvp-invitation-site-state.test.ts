@@ -228,6 +228,7 @@ test("public projection is revisioned, sanitised and always appends the immutabl
   assert.deepEqual(result.errors, []);
   assert.equal(result.projection?.publicId, site.publicId);
   assert.equal(result.projection?.revision, site.publishedRevision);
+  assert.equal(result.projection?.templateId, "eucalyptus");
   assert.deepEqual(result.projection?.footer, weddingRsvpInvitationFooterContract);
   assert.equal(result.projection?.footer.label, "Made with OmnyID Weddings");
   assert.equal(result.projection?.footer.logoAsset, "/wedding/assets/logo/omnyid-logo.png");

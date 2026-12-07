@@ -14995,3 +14995,32 @@ Gantt explanation and direct Seating action.
   `omnyid-homeserver:wed442-5f8f57fa` and the static volume contains
   `main-DKLxsX-6.js`. Existing Gmail OAuth and slow knowledge-card-query warnings
   continue unchanged.
+## WED-443 RSVP visual-craft foundation — implementation in progress (2026-12-07)
+
+Worktree: `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`, starting SHA
+`0e3fe0a3de08fd5b966d65cda5e9bee6d75efdd9` (the WED-442 release record).
+
+- The input visual-craft specification and corrected competitor gap analysis were found only in the
+  primary checkout. They were read as design evidence; no WED-178 code or state was brought into
+  this released lineage. The concrete task plan is now
+  `Documents/design/wedding planner/RSVP/rsvp-invitation-website-visual-craft-tasks.md`.
+- RSVP now visibly leads every couple to all three starters before setup or publication exists:
+  **The Letter**, **The Issue** and **The Ticket**. Selecting/building remains behind the existing
+  RSVP setup, site save, encrypted-key recovery and publication authority; it creates no guest,
+  capability or outgoing message.
+- The public invitation projection now includes a safe template identifier, and the first-party
+  renderer uses it for three distinct CSS layouts. It adds no remote asset, video, audio, tracking
+  or guest data. Self-hosted licensed font files, gallery, themed RSVP continuity and motion controls
+  are explicitly sequenced in WED-443 rather than falsely claimed complete.
+- The two Wedding Day Binder links now request native file downloads. Oracle's current fixed PDF
+  paths independently returned `200 application/pdf` for both fillable and print editions; optional
+  Binder email delivery is presently `enabled:false`, but downloads never depend on it.
+- The stale guest-list report P0s were rechecked: current code separates ungrouped same-surname
+  people, treats ambiguous RSVP prose as pending, and has no former 80-row guest-list slice. Do not
+  act on those obsolete P0s.
+
+Validation passed: `npm run typecheck`; line budgets; 17 focused RSVP invitation state/UI tests;
+`wedding-website-smoke`; and a production Vite build (33.40s, log at
+`C:\temp\wed443-vite-build-20261207.log`). A focused Rust compile is still running in the shared
+`C:\cargo-target` directory and is not release evidence yet. No release candidate, deployment or
+Oracle mutation was made.
