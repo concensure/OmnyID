@@ -47,6 +47,7 @@ $runtimeDirectories = @(
     "schemas",
     "service-adapter-templates",
     "src",
+    "tests/fixtures",
     "wedding"
 )
 

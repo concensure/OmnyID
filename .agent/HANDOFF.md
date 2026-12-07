@@ -11,8 +11,12 @@ No new sharing, optimiser, data store, or guest-facing path was introduced.
 Validation passed locally: TypeScript; 18 focused layout/seat-state tests; 10
 Playwright living-room scenarios across mobile, desktop and reduced-motion;
 six native Rust projection-route tests; line-budget checks; and a Vite
-production build. The next action is an exact-clean-SHA Oracle release that
-includes this work and the already-committed WED-443 RSVP visual-craft change.
+production build. During the isolated Oracle candidate build, Docker correctly
+rejected the runtime stage because its shared staging contract had omitted the
+Dockerfile-required `tests/fixtures` tree. The source contract now includes it;
+the next action is a fresh exact-clean-SHA candidate build and release, with no
+server-side file exception. It includes this work and the already-committed
+WED-443 RSVP visual-craft change.
 
 ## WED-441 planning foundation and direct seating routing — source ready (2026-12-06)
 
