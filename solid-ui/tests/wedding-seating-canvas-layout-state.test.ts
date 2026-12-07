@@ -4,6 +4,8 @@ import test from "node:test";
 import {
   buildWeddingSeatingCanvasTables,
   findWeddingSeatingCanvasOpenPosition,
+  normalizeWeddingSeatingCanvasTables,
+  normalizeWeddingSeatingFloorFeatures,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
   WEDDING_SEATING_TABLE_PRESETS,
@@ -80,12 +82,12 @@ test("capacity controls are bounded and cannot create unreasonable table sizes",
   assert.equal(resizeWeddingSeatingCanvasTable({ ...table!, capacity: 40 }, 1).capacity, 40);
 });
 
-test("persisted layouts round coordinates and keep the head-table shape", () => {
+test("persisted layouts round coordinates and repair rotations to the canvas quarter-turn grid", () => {
   const [table] = buildWeddingSeatingCanvasTables([], result({
     tableLayout: [{ tableId: "head", label: "Head table", shape: "head", capacity: 8, x: 18.126, y: 20.994, rotation: 135 }],
   }));
   assert.deepEqual(weddingSeatingTableLayout([table!]), [
-    { tableId: "head", label: "Head table", shape: "head", capacity: 8, x: 18.13, y: 20.99, rotation: 135 },
+    { tableId: "head", label: "Head table", shape: "head", capacity: 8, x: 18.13, y: 20.99, rotation: 180 },
   ]);
 });
 
@@ -96,4 +98,19 @@ test("seat coordinates rotate around rectangular and head tables without rotatin
   assert.ok(before.y < 0);
   assert.ok(after.x > 0);
   assert.ok(Math.abs(after.y) < 0.001);
+});
+
+test("recovered room geometry is bounded and duplicate table or area ids cannot overlap state", () => {
+  const tables = normalizeWeddingSeatingCanvasTables([
+    { id: "safe", tableId: "other", label: "  ", shape: "rectangle", capacity: Number.POSITIVE_INFINITY, x: Number.NaN, y: 99, rotation: 47 },
+    { id: "safe", tableId: "safe", label: "Duplicate", shape: "round", capacity: 10, x: 1, y: 1, rotation: 0 },
+  ] as never);
+  assert.deepEqual(tables, [{
+    id: "safe", tableId: "safe", label: "Rectangular table 1", shape: "rectangle", capacity: 8, x: 8, y: 76, rotation: 90,
+  }]);
+  const floors = normalizeWeddingSeatingFloorFeatures([
+    { id: "dance", label: "  ", kind: "dance_floor", x: -1, y: Number.NaN, width: 200, height: 1, rotation: -91 },
+    { id: "dance", label: "Ignored duplicate", kind: "dance_floor", x: 1, y: 1, width: 10, height: 10, rotation: 0 },
+  ] as never);
+  assert.deepEqual(floors, [{ id: "dance", label: "Area", kind: "dance_floor", x: 0, y: 45, width: 60, height: 8, rotation: 270 }]);
 });

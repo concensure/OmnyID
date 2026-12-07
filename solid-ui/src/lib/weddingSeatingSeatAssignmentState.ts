@@ -22,6 +22,45 @@ export type WeddingSeatingSeatDropResult = {
   swappedPersonId?: string;
 };
 
+/**
+ * Reconcile stale persisted assignments before they reach the interactive
+ * room. A person can have one table link, and a valid chair can have one
+ * person. We retain a legacy table-only assignment as unresolved rather than
+ * silently moving a guest to a guessed chair.
+ */
+export function reconcileWeddingSeatingCanvasAssignments(input: {
+  assignments: readonly WeddingSeatingOptimizationAssignment[];
+  people: readonly WeddingSeatingPersonNode[];
+  tables: readonly WeddingSeatingCanvasTable[];
+}): WeddingSeatingOptimizationAssignment[] {
+  const peopleById = new Map(input.people.map((person) => [person.id, person]));
+  const tablesById = new Map(input.tables.map((table) => [table.id, table]));
+  const seenPeople = new Set<string>();
+  const perTable = new Map<string, number>();
+  const occupiedSeats = new Set<string>();
+  const repaired: WeddingSeatingOptimizationAssignment[] = [];
+  for (const assignment of input.assignments) {
+    const person = peopleById.get(assignment.personId);
+    const table = tablesById.get(assignment.tableId);
+    if (!person || !table || seenPeople.has(person.id) || (perTable.get(table.id) ?? 0) >= table.capacity) continue;
+    seenPeople.add(person.id);
+    perTable.set(table.id, (perTable.get(table.id) ?? 0) + 1);
+    const validSeat = weddingSeatingAssignmentHasValidSeat(assignment, input.tables) ? assignment.seatId! : null;
+    const seatId = validSeat && !occupiedSeats.has(validSeat) ? validSeat : null;
+    if (seatId) occupiedSeats.add(seatId);
+    repaired.push({
+      ...assignment,
+      personId: person.id,
+      personLabel: person.label,
+      tableId: table.id,
+      tableLabel: table.label,
+      seatId,
+      reasonLabels: Array.isArray(assignment.reasonLabels) ? assignment.reasonLabels.filter((label): label is string => typeof label === "string").slice(0, 20) : [],
+    });
+  }
+  return repaired;
+}
+
 export function weddingSeatingSeatId(tableId: string, zeroBasedIndex: number): string {
   return `${tableId}:seat:${Math.max(0, Math.trunc(zeroBasedIndex)) + 1}`;
 }

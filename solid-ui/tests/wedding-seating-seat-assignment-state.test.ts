@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   applyWeddingSeatingSeatDrop,
   buildWeddingSeatingChairNodes,
+  reconcileWeddingSeatingCanvasAssignments,
   weddingSeatingHighestOccupiedSeatOrdinal,
   weddingSeatingSeatId,
   weddingSeatingSeatOrdinal,
@@ -170,4 +171,21 @@ test("a partial multi-drop keeps an existing target guest instead of overfilling
   assert.deepEqual(result.acceptedPersonIds, ["alex"]);
   assert.equal(result.assignments.filter((item) => item.tableId === "one").length, 2);
   assert.equal(result.assignments.find((item) => item.personId === "casey")?.tableId, "two");
+});
+
+test("recovered assignments never duplicate a guest or chair and drop dangling table links", () => {
+  const repaired = reconcileWeddingSeatingCanvasAssignments({
+    people,
+    tables,
+    assignments: [
+      assignment("alex", "one", "one:seat:1"),
+      assignment("alex", "two", "two:seat:1"),
+      assignment("billie", "one", "one:seat:1"),
+      assignment("casey", "missing", "missing:seat:1"),
+    ],
+  });
+  assert.deepEqual(repaired.map((item) => [item.personId, item.tableId, item.seatId]), [
+    ["alex", "one", "one:seat:1"],
+    ["billie", "one", null],
+  ]);
 });

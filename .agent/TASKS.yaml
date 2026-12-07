@@ -6574,3 +6574,21 @@ tasks:
       - public projections keep the existing capability, encryption, revision and couple-side sharing authorities; gallery assets are capped at eight with server-side public-asset validation and accessible text requirements; unedited starter prompts cannot publish as couple copy
       - public Binder controls declare native PDF downloads; the two live fixed paths were independently checked and returned HTTP 200 application/pdf while the optional email-delivery status was false
       - validation passed locally: TypeScript, line budgets, 18 focused RSVP invitation state/UI tests, Wedding website smoke, a production Vite build, and 5 focused Rust route tests from the exact compiled test executable; a clean exact-SHA release candidate and Oracle promotion remain the requested release step
+  - id: WED-444
+    title: Harden the private seating canvas against malformed plans and interrupted edits
+    status: ready_for_release
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: dacb26b25681d15f966fc22ce2579f8fa00683ce
+    depends_on: [WED-443]
+    files: [solid-ui/src/components/SeatingCanvasWorkspace.tsx, solid-ui/src/lib/weddingSeatingCanvasLayoutState.ts, solid-ui/src/lib/weddingSeatingSeatAssignmentState.ts, solid-ui/tests/wedding-seating-*.test.ts, src/server/wedding_seating_projection_routes.rs, .agent/**]
+    acceptance:
+      - recovered canvas state has bounded geometry, unique table and area identities, and no duplicate or dangling guest-to-chair links
+      - a click, cancelled pointer gesture, or rapid creation action cannot create an accidental unsaved mutation or colliding canvas entity id
+      - the projection endpoint rejects malformed seating geometry before it can become a persisted plan, while retaining empty first-room support and revision authority
+      - focused TypeScript, browser, Rust, type and production-build checks pass before exact-SHA Oracle promotion
+    progress:
+      - created 2026-12-08 after the RSVP visual-craft implementation was completed but before its requested Oracle promotion; scope is bounded hardening of the existing private room rather than a second seating editor
+      - implementation adds client-side recovery for bounded table/area geometry and unique guest/chair links, collision-resistant canvas ids, and movement-only history entries; the projection endpoint now rejects malformed geometry, duplicate people and duplicate chair claims before persistence while retaining an empty first room
+      - passed TypeScript, 18 focused seating-state tests, 10 browser room scenarios, 6 focused Rust projection-route tests, line-budget checks and a Vite production build; exact-SHA Oracle release is the remaining requested step

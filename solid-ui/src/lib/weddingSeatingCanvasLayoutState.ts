@@ -1,4 +1,5 @@
 import type {
+  WeddingSeatingFloorFeature,
   WeddingSeatingOptimizationResult,
   WeddingSeatingTableLayout,
   WeddingSeatingTableNode,
@@ -13,6 +14,69 @@ export const WEDDING_SEATING_TABLE_PRESETS = {
   head: { label: "Head table", capacity: 10 },
   sweetheart: { label: "Sweetheart table", capacity: 2 },
 } as const satisfies Record<WeddingSeatingTableLayout["shape"], { label: string; capacity: number }>;
+
+const TABLE_SHAPES = new Set<WeddingSeatingTableLayout["shape"]>(["round", "square", "rectangle", "head", "sweetheart"]);
+const FLOOR_KINDS = new Set<WeddingSeatingFloorFeature["kind"]>(["venue_room", "dance_floor", "dj_booth", "band_stage", "bar", "buffet", "cake_table", "gift_table", "photo_booth", "lounge", "entrance", "custom"]);
+
+function bounded(value: unknown, minimum: number, maximum: number, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(minimum, Math.min(maximum, value)) : fallback;
+}
+
+function normalizedRotation(value: unknown, round = false): number {
+  if (round) return 0;
+  const rotation = bounded(value, -360, 360, 0);
+  return ((Math.round(rotation / 90) * 90) % 360 + 360) % 360;
+}
+
+function cleanLabel(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 80) : fallback;
+}
+
+/**
+ * Keep a recovered plan drawable even when an older ledger entry or a
+ * hand-crafted fixture contains stale geometry. Persistence has a matching
+ * server gate; this is the local recovery boundary for an already-read plan.
+ */
+export function normalizeWeddingSeatingCanvasTables(tables: readonly WeddingSeatingCanvasTable[]): WeddingSeatingCanvasTable[] {
+  const ids = new Set<string>();
+  return tables.flatMap((table, index) => {
+    const id = typeof table.id === "string" ? table.id.trim().slice(0, 160) : "";
+    if (!id || ids.has(id)) return [];
+    ids.add(id);
+    const shape = TABLE_SHAPES.has(table.shape) ? table.shape : "round";
+    const fallback = WEDDING_SEATING_TABLE_PRESETS[shape];
+    return [{
+      ...table,
+      id,
+      tableId: id,
+      label: cleanLabel(table.label, `${fallback.label} ${index + 1}`),
+      shape,
+      capacity: Math.round(bounded(table.capacity, 1, 40, fallback.capacity)),
+      x: bounded(table.x, 0, 82, 8 + (index % 3) * 31),
+      y: bounded(table.y, 0, 76, 9 + Math.floor(index / 3) * 31),
+      rotation: normalizedRotation(table.rotation, shape === "round"),
+    }];
+  });
+}
+
+export function normalizeWeddingSeatingFloorFeatures(features: readonly WeddingSeatingFloorFeature[]): WeddingSeatingFloorFeature[] {
+  const ids = new Set<string>();
+  return features.flatMap((feature) => {
+    const id = typeof feature.id === "string" ? feature.id.trim().slice(0, 160) : "";
+    if (!id || ids.has(id) || !FLOOR_KINDS.has(feature.kind)) return [];
+    ids.add(id);
+    return [{
+      ...feature,
+      id,
+      label: cleanLabel(feature.label, "Area"),
+      x: bounded(feature.x, 0, 88, 45),
+      y: bounded(feature.y, 0, 84, 45),
+      width: bounded(feature.width, 8, 60, 24),
+      height: bounded(feature.height, 8, 60, 20),
+      rotation: normalizedRotation(feature.rotation),
+    }];
+  });
+}
 
 /**
  * Suggest a deliberate, visible first position for a new table. This is only a
@@ -44,7 +108,11 @@ export function buildWeddingSeatingCanvasTables(
   sourceTables: readonly WeddingSeatingTableNode[],
   result: WeddingSeatingOptimizationResult | null,
 ): WeddingSeatingCanvasTable[] {
-  const sourceById = new Map(sourceTables.map((table) => [table.id, table]));
+  const sourceById = new Map<string, WeddingSeatingTableNode>();
+  for (const table of sourceTables) {
+    const id = typeof table.id === "string" ? table.id.trim().slice(0, 160) : "";
+    if (id && !sourceById.has(id)) sourceById.set(id, { ...table, id });
+  }
   for (const assignment of result?.assignments ?? []) {
     if (!sourceById.has(assignment.tableId)) {
       sourceById.set(assignment.tableId, {
@@ -54,13 +122,28 @@ export function buildWeddingSeatingCanvasTables(
       });
     }
   }
-  const savedById = new Map((result?.tableLayout ?? []).map((table) => [table.tableId, table]));
+  const savedById = new Map<string, WeddingSeatingTableLayout>();
+  for (const table of result?.tableLayout ?? []) {
+    const tableId = typeof table.tableId === "string" ? table.tableId.trim().slice(0, 160) : "";
+    if (!tableId || savedById.has(tableId)) continue;
+    const shape = TABLE_SHAPES.has(table.shape) ? table.shape : "round";
+    const fallback = WEDDING_SEATING_TABLE_PRESETS[shape];
+    savedById.set(tableId, {
+      tableId,
+      label: cleanLabel(table.label, tableId),
+      shape,
+      capacity: Math.round(bounded(table.capacity, 1, 40, fallback.capacity)),
+      x: bounded(table.x, 0, 82, 8),
+      y: bounded(table.y, 0, 76, 9),
+      rotation: normalizedRotation(table.rotation, shape === "round"),
+    });
+  }
   const orderedIds = [
     ...(result?.tableLayout ?? []).map((table) => table.tableId),
     ...sourceById.keys(),
   ].filter((id, index, all) => all.indexOf(id) === index);
 
-  return orderedIds.map((id, index) => {
+  return normalizeWeddingSeatingCanvasTables(orderedIds.map((id, index) => {
     const source = sourceById.get(id);
     const saved = savedById.get(id);
     const label = saved?.label || source?.label || `Table ${index + 1}`;
@@ -76,7 +159,7 @@ export function buildWeddingSeatingCanvasTables(
       y: saved?.y ?? 9 + Math.floor(index / 3) * 31,
       rotation: shape === "round" ? 0 : saved?.rotation ?? 0,
     };
-  });
+  }));
 }
 
 export function rotateWeddingSeatingCanvasTable(
@@ -97,7 +180,7 @@ export function resizeWeddingSeatingCanvasTable(
 export function weddingSeatingTableLayout(
   tables: readonly WeddingSeatingCanvasTable[],
 ): WeddingSeatingTableLayout[] {
-  return tables.map((table) => ({
+  return normalizeWeddingSeatingCanvasTables(tables).map((table) => ({
     tableId: table.id,
     label: table.label,
     shape: table.shape,

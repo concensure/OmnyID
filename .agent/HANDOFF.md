@@ -1,3 +1,19 @@
+## WED-444 private seating-canvas hardening — ready for exact-SHA Oracle release (2026-12-08)
+
+Source work on `agent/codex/WED-429` adds two bounded reliability layers to
+the existing visual room. The client recovers stale canvas geometry into safe
+bounds, keeps only unique entities and guest/chair links, gives newly created
+objects collision-resistant ids, and records a drag only after it actually
+moves. The revisioned server projection now refuses malformed geometry,
+duplicate people, or duplicate seat claims; an empty first room remains valid.
+No new sharing, optimiser, data store, or guest-facing path was introduced.
+
+Validation passed locally: TypeScript; 18 focused layout/seat-state tests; 10
+Playwright living-room scenarios across mobile, desktop and reduced-motion;
+six native Rust projection-route tests; line-budget checks; and a Vite
+production build. The next action is an exact-clean-SHA Oracle release that
+includes this work and the already-committed WED-443 RSVP visual-craft change.
+
 ## WED-441 planning foundation and direct seating routing — source ready (2026-12-06)
 
 Source work on `agent/codex/WED-429` prevents the automatic Wedding catalogue

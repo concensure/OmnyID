@@ -1,3 +1,13 @@
+# 2026-12-08: Seating canvas recovers defensively and persists only canonical room geometry
+
+The private room treats persisted geometry as untrusted at both boundaries.
+The browser clamps drawable table and floor-area dimensions, retains the first
+unique entity id, normalises rotations to the editor's quarter-turn grid, and
+returns people with dangling or duplicate table/chair links to the unseated
+tray rather than guessing a placement. The server rejects those malformed
+plans before the revisioned AFP projection is stored. An explicit empty
+assignment list remains a valid first-room save.
+
 # 2026-12-06: Generated Wedding tasks respect the planning foundation
 
 Catalogue suggestions are optional planning prompts, not evidence that the couple

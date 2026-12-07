@@ -8,6 +8,8 @@ import { apiUrlForPath } from "@/lib/api";
 import {
   buildWeddingSeatingCanvasTables,
   findWeddingSeatingCanvasOpenPosition,
+  normalizeWeddingSeatingCanvasTables,
+  normalizeWeddingSeatingFloorFeatures,
   resizeWeddingSeatingCanvasTable,
   rotateWeddingSeatingCanvasTable,
   WEDDING_SEATING_TABLE_PRESETS,
@@ -21,6 +23,7 @@ import { buildWeddingSeating3DRevealState } from "@/lib/weddingSeating3DRevealSt
 import {
   applyWeddingSeatingSeatDrop,
   buildWeddingSeatingChairNodes,
+  reconcileWeddingSeatingCanvasAssignments,
   weddingSeatingAssignmentHasResolvedSeat,
   weddingSeatingHighestOccupiedSeatOrdinal,
 } from "@/lib/weddingSeatingSeatAssignmentState";
@@ -133,9 +136,12 @@ export function WeddingSeatingCanvas(props: {
     if (initializedFor === fingerprint) return;
     initializedFor = fingerprint;
     const hasSavedCanvas = Boolean(props.result && ((props.result.tableLayout?.length ?? 0) > 0 || props.result.assignments.length > 0 || (props.result.floorFeatures?.length ?? 0) > 0 || props.result.venuePlan));
-    setTables(hasSavedCanvas ? buildWeddingSeatingCanvasTables(props.tables, props.result) : []);
-    setAssignments(hasSavedCanvas ? props.result?.assignments ?? [] : []);
-    setFloorFeatures(hasSavedCanvas ? props.result?.floorFeatures ?? [] : []);
+    const recoveredTables = hasSavedCanvas ? buildWeddingSeatingCanvasTables(props.tables, props.result) : [];
+    setTables(recoveredTables);
+    setAssignments(hasSavedCanvas ? reconcileWeddingSeatingCanvasAssignments({
+      assignments: props.result?.assignments ?? [], people: props.people, tables: recoveredTables,
+    }) : []);
+    setFloorFeatures(hasSavedCanvas ? normalizeWeddingSeatingFloorFeatures(props.result?.floorFeatures ?? []) : []);
     setVenuePlan(hasSavedCanvas ? props.result?.venuePlan ?? null : null);
     setUndoStack([]);
     setRedoStack([]);
@@ -158,9 +164,12 @@ export function WeddingSeatingCanvas(props: {
   }
 
   function restoreCanvasSnapshot(snapshot: SeatingCanvasSnapshot): void {
-    setTables(snapshot.tables.map((table) => ({ ...table })));
-    setFloorFeatures(snapshot.floorFeatures.map((feature) => ({ ...feature })));
-    setAssignments(snapshot.assignments.map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })));
+    const recoveredTables = normalizeWeddingSeatingCanvasTables(snapshot.tables);
+    setTables(recoveredTables);
+    setFloorFeatures(normalizeWeddingSeatingFloorFeatures(snapshot.floorFeatures));
+    setAssignments(reconcileWeddingSeatingCanvasAssignments({
+      assignments: snapshot.assignments, people: props.people, tables: recoveredTables,
+    }));
     setVenuePlan(snapshot.venuePlan ? structuredClone(snapshot.venuePlan) : null);
     setSelectedPersonIds([]);
   }
@@ -285,7 +294,7 @@ export function WeddingSeatingCanvas(props: {
     recordCanvasEdit();
     const index = tables().length + 1;
     const preset = WEDDING_SEATING_TABLE_PRESETS[shape];
-    const id = `canvas-table-${Date.now()}`;
+    const id = canvasEntityId("canvas-table");
     const position = findWeddingSeatingCanvasOpenPosition(tables());
     setTables((current) => [...current, {
       id,
@@ -313,6 +322,11 @@ export function WeddingSeatingCanvas(props: {
     return Math.random();
   }
 
+  function canvasEntityId(prefix: string): string {
+    const uuid = globalThis.crypto?.randomUUID?.();
+    return uuid ? `${prefix}-${uuid}` : `${prefix}-${Date.now()}-${Math.floor(randomUnit() * 0x1_0000_0000).toString(36)}`;
+  }
+
   function addFloorFeature(kind: WeddingSeatingFloorFeature["kind"], label: string, width = 18, height = 12): void {
     if (kind === "dance_floor" && floorFeatures().some((floor) => floor.kind === "dance_floor")) {
       setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
@@ -321,7 +335,7 @@ export function WeddingSeatingCanvas(props: {
     recordCanvasEdit();
     const position = findWeddingSeatingCanvasOpenPosition(tables(), { offset: (floorFeatures().length % 5) * 3 });
     setFloorFeatures((current) => [...current, {
-      id: `${kind}-${Date.now()}`,
+      id: canvasEntityId(kind),
       label,
       kind,
       x: position.x,
@@ -469,10 +483,10 @@ export function WeddingSeatingCanvas(props: {
     const start = { x: table.x, y: table.y };
     const target = event.currentTarget as HTMLElement;
     setDraggingTableId(tableId);
-    recordCanvasEdit();
     target.setPointerCapture(event.pointerId);
     let frame = 0;
     let latestSnap: WeddingSeatingSnapResult | null = null;
+    let changed = false;
     const onMove = (move: PointerEvent) => {
       const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
       const dy = (move.clientY - startY) / Math.max(zoom(), 0.1) / 620 * 100;
@@ -485,6 +499,10 @@ export function WeddingSeatingCanvas(props: {
         tables: tables(),
       }) : { x: rawX, y: rawY, alignedXWith: null, alignedYWith: null };
       setActiveAlignment(latestSnap);
+      if (!changed) {
+        changed = true;
+        recordCanvasEdit();
+      }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => updateTable(tableId, (item) => ({
         ...item,
@@ -496,7 +514,7 @@ export function WeddingSeatingCanvas(props: {
       setDraggingTableId(null);
       setActiveAlignment(null);
       const alignments = [latestSnap?.alignedXWith, latestSnap?.alignedYWith].filter(Boolean);
-      if (alignments.length > 0) setCanvasNotice(`${table.label} aligned with ${[...new Set(alignments)].join(" and ")}. Confirm real dimensions with the venue.`);
+      if (changed && alignments.length > 0) setCanvasNotice(`${table.label} aligned with ${[...new Set(alignments)].join(" and ")}. Confirm real dimensions with the venue.`);
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", onUp);
       target.removeEventListener("pointercancel", onUp);
@@ -515,11 +533,15 @@ export function WeddingSeatingCanvas(props: {
     const startX = event.clientX;
     const startY = event.clientY;
     const target = event.currentTarget as HTMLElement;
-    recordCanvasEdit();
     target.setPointerCapture(event.pointerId);
+    let changed = false;
     const onMove = (move: PointerEvent) => {
       const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
       const dy = (move.clientY - startY) / Math.max(zoom(), 0.1) / 620 * 100;
+      if (!changed) {
+        changed = true;
+        recordCanvasEdit();
+      }
       setFloorFeatures((current) => current.map((item) => item.id === floorId ? {
         ...item,
         x: Math.max(0, Math.min(88, floor.x + dx)),
@@ -589,7 +611,7 @@ export function WeddingSeatingCanvas(props: {
 
   function duplicateTable(table: WeddingSeatingCanvasTable): void {
     recordCanvasEdit();
-    const id = `canvas-table-${Date.now()}`;
+    const id = canvasEntityId("canvas-table");
     const position = findWeddingSeatingCanvasOpenPosition(tables(), { offset: 3 });
     setTables((current) => [...current, { ...table, id, tableId: id, label: `${table.label} copy`, ...position }]);
     setCanvasNotice(`${table.label} duplicated in open space. It has no guest assignments yet.`);
@@ -700,8 +722,12 @@ export function WeddingSeatingCanvas(props: {
       setCanvasNotice("Record a real known distance on the venue plan before saving this seating revision.");
       return;
     }
+    const repairedAssignments = reconcileWeddingSeatingCanvasAssignments({
+      assignments: assignments(), people: props.people, tables: tables(),
+    });
+    setAssignments(repairedAssignments);
     props.onApply({
-      assignments: assignments(),
+      assignments: repairedAssignments,
       tableLayout: weddingSeatingTableLayout(tables()),
       floorFeatures: floorFeatures(),
       venuePlan: venuePlan(),
@@ -864,11 +890,13 @@ export function WeddingSeatingCanvas(props: {
                 x: Math.max(0, Math.min(88, (event.clientX - bounds.left) * 100 / Math.max(bounds.width, 1))),
                 y: Math.max(0, Math.min(84, (event.clientY - bounds.top) * 100 / Math.max(bounds.height, 1))),
               };
-              const id = `custom-${Date.now()}`;
+              const id = canvasEntityId("custom");
+              let drawn = false;
               recordCanvasEdit();
               setFloorFeatures((current) => [...current, { id, label: "Custom area", kind: "custom", x: start.x, y: start.y, width: 8, height: 8, rotation: 0 }]);
               canvas.setPointerCapture(event.pointerId);
               const onMove = (move: PointerEvent) => {
+                drawn = true;
                 const currentX = Math.max(0, Math.min(96, (move.clientX - bounds.left) * 100 / Math.max(bounds.width, 1)));
                 const currentY = Math.max(0, Math.min(92, (move.clientY - bounds.top) * 100 / Math.max(bounds.height, 1)));
                 const left = Math.min(start.x, currentX);
@@ -877,11 +905,16 @@ export function WeddingSeatingCanvas(props: {
                 const height = Math.max(8, Math.abs(currentY - start.y) * 1.82);
                 setFloorFeatures((features) => features.map((feature) => feature.id === id ? { ...feature, x: left, y: top, width: Math.min(60, width), height: Math.min(60, height) } : feature));
               };
-              const onUp = () => {
+              const onUp = (up: PointerEvent) => {
                 canvas.removeEventListener("pointermove", onMove);
                 canvas.removeEventListener("pointerup", onUp);
                 canvas.removeEventListener("pointercancel", onUp);
                 setDrawingCustomArea(false);
+                if (!drawn && up.type === "pointercancel") {
+                  setFloorFeatures((features) => features.filter((feature) => feature.id !== id));
+                  setCanvasNotice("Custom area drawing cancelled.");
+                  return;
+                }
                 setCanvasNotice("Custom area drawn. Drag, resize or rename it before saving.");
               };
               canvas.addEventListener("pointermove", onMove);

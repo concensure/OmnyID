@@ -147,6 +147,82 @@ fn valid_venue_plan(value: Option<&Value>) -> bool {
         && valid_room_dimensions
 }
 
+fn bounded_number(record: &Map<String, Value>, key: &str, minimum: f64, maximum: f64) -> bool {
+    record
+        .get(key)
+        .and_then(Value::as_f64)
+        .is_some_and(|number| number.is_finite() && (minimum..=maximum).contains(&number))
+}
+
+fn bounded_text(record: &Map<String, Value>, key: &str, maximum: usize) -> bool {
+    record
+        .get(key)
+        .and_then(Value::as_str)
+        .is_some_and(|text| !text.trim().is_empty() && text.len() <= maximum)
+}
+
+fn valid_seating_geometry(content: &Value) -> bool {
+    let Some(content) = content.as_object() else { return false };
+    let valid_layout = content.get("table_layout").map_or(true, |value| {
+        let Some(items) = value.as_array() else { return false };
+        if items.len() > 80 { return false; }
+        let mut ids = std::collections::HashSet::new();
+        items.iter().all(|item| {
+            let Some(record) = item.as_object() else { return false };
+            let Some(id) = record.get("tableId").and_then(Value::as_str) else { return false };
+            ids.insert(id) && !id.trim().is_empty() && id.len() <= 160
+                && bounded_text(record, "label", 80)
+                && matches!(record.get("shape").and_then(Value::as_str), Some("round" | "square" | "rectangle" | "head" | "sweetheart"))
+                && bounded_number(record, "capacity", 1.0, 40.0)
+                && record.get("capacity").and_then(Value::as_i64).is_some()
+                && bounded_number(record, "x", 0.0, 82.0)
+                && bounded_number(record, "y", 0.0, 76.0)
+                && matches!(record.get("rotation").and_then(Value::as_i64), Some(0 | 90 | 180 | 270))
+        })
+    });
+    let valid_features = content.get("floor_features").map_or(true, |value| {
+        let Some(items) = value.as_array() else { return false };
+        if items.len() > 8 { return false; }
+        let mut ids = std::collections::HashSet::new();
+        items.iter().all(|item| {
+            let Some(record) = item.as_object() else { return false };
+            let Some(id) = record.get("id").and_then(Value::as_str) else { return false };
+            ids.insert(id) && !id.trim().is_empty() && id.len() <= 160
+                && bounded_text(record, "label", 80)
+                && matches!(record.get("kind").and_then(Value::as_str), Some("venue_room" | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "cake_table" | "gift_table" | "photo_booth" | "lounge" | "entrance" | "custom"))
+                && bounded_number(record, "x", 0.0, 88.0)
+                && bounded_number(record, "y", 0.0, 84.0)
+                && bounded_number(record, "width", 8.0, 60.0)
+                && bounded_number(record, "height", 8.0, 60.0)
+                && matches!(record.get("rotation").and_then(Value::as_i64), Some(0 | 90 | 180 | 270))
+        })
+    });
+    let valid_assignments = content.get("assignments").map_or(false, |value| {
+        let Some(items) = value.as_array() else { return false };
+        if items.len() > 1000 { return false; }
+        let mut people = std::collections::HashSet::new();
+        let mut chairs = std::collections::HashSet::new();
+        items.iter().all(|item| {
+            let Some(record) = item.as_object() else { return false };
+            let Some(person_id) = record.get("personId").and_then(Value::as_str) else { return false };
+            let Some(table_id) = record.get("tableId").and_then(Value::as_str) else { return false };
+            if !people.insert(person_id) || person_id.trim().is_empty() || table_id.trim().is_empty() || person_id.len() > 160 || table_id.len() > 160 { return false; }
+            match record.get("seatId") {
+                None | Some(Value::Null) => true,
+                Some(Value::String(seat_id)) => {
+                    let prefix = format!("{table_id}:seat:");
+                    let valid = seat_id.strip_prefix(&prefix)
+                        .and_then(|ordinal| ordinal.parse::<u16>().ok())
+                        .is_some_and(|ordinal| ordinal > 0 && ordinal <= 40);
+                    valid && chairs.insert(seat_id)
+                }
+                _ => false,
+            }
+        })
+    });
+    valid_layout && valid_features && valid_assignments
+}
+
 fn seating_artifact_id(message: &AFPMessage) -> Option<String> {
     let kind = message.kind.as_deref().or(message.subtype.as_deref())?;
     match kind {
@@ -252,6 +328,7 @@ fn is_seating_projection(message: &AFPMessage, plan: &str, workspace: &str) -> b
                     .get("assignments")
                     .and_then(Value::as_array)
                     .is_some()
+                && valid_seating_geometry(&message.content)
                 && valid_venue_plan(message.content.get("venue_plan"))
         }
         "wedding_seating_draft_archive" => {
@@ -631,5 +708,37 @@ mod tests {
         assert!(is_seating_projection(&empty, "plan-one", "workspace-one"));
         empty.content.as_object_mut().unwrap().remove("assignments");
         assert!(!is_seating_projection(&empty, "plan-one", "workspace-one"));
+    }
+
+    #[test]
+    fn rejects_malformed_or_conflicting_canvas_geometry_before_persistence() {
+        let mut valid = message("wedding_seating_optimization");
+        valid.content["table_layout"] = json!([{
+            "tableId": "table-1", "label": "Round one", "shape": "round",
+            "capacity": 10, "x": 20.0, "y": 30.0, "rotation": 0
+        }]);
+        valid.content["floor_features"] = json!([{
+            "id": "dance", "label": "Dance floor", "kind": "dance_floor",
+            "x": 40.0, "y": 40.0, "width": 25.0, "height": 20.0, "rotation": 90
+        }]);
+        assert!(is_seating_projection(&valid, "plan-one", "workspace-one"));
+
+        let mut outside_room = valid.clone();
+        outside_room.content["table_layout"][0]["x"] = json!(99.0);
+        assert!(!is_seating_projection(&outside_room, "plan-one", "workspace-one"));
+
+        let mut duplicate_guest = valid.clone();
+        duplicate_guest.content["assignments"] = json!([
+            {"personId":"one", "tableId":"table-1", "seatId":"table-1:seat:1"},
+            {"personId":"one", "tableId":"table-1", "seatId":"table-1:seat:2"}
+        ]);
+        assert!(!is_seating_projection(&duplicate_guest, "plan-one", "workspace-one"));
+
+        let mut duplicate_chair = valid;
+        duplicate_chair.content["assignments"] = json!([
+            {"personId":"one", "tableId":"table-1", "seatId":"table-1:seat:1"},
+            {"personId":"two", "tableId":"table-1", "seatId":"table-1:seat:1"}
+        ]);
+        assert!(!is_seating_projection(&duplicate_chair, "plan-one", "workspace-one"));
     }
 }
