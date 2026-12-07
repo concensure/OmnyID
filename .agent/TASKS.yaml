@@ -6553,7 +6553,7 @@ tasks:
       - local TypeScript, line budgets and 10 focused Wedding tests passed; native Oracle release build passed in 15m17s after the existing runtime staging helper's two omitted compile-time installer files were copied from the same frozen SHA
   - id: WED-443
     title: Implement the RSVP invitation website visual-craft foundation and repair public Binder downloads
-    status: in_progress
+    status: completed
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6570,7 +6570,7 @@ tasks:
       - focused state/UI/public-site checks, typecheck and production build pass before a separate release decision
     progress:
       - created 2026-12-07 from released WED-442 record SHA 0e3fe0a3, after reading the visual craft specification and corrected competitor-gap analysis from the primary checkout as design evidence only
-      - VC-01 is implemented: the RSVP view now shows The Letter, The Issue and The Ticket before RSVP setup or a saved site exists, while site creation remains bound to the existing RSVP setup and publishing authority
-      - public projections now carry the non-sensitive selected starter identifier and the first-party renderer applies distinct Letter, Issue and Ticket CSS without remote assets, autoplay or a new data source
-      - public Binder controls now declare native PDF downloads; the two live fixed paths were independently checked and returned HTTP 200 application/pdf while the optional email-delivery status was false
-      - TypeScript, line budgets, 17 focused RSVP invitation state/UI tests, the Wedding website smoke test and a backgrounded production Vite build pass; focused Rust compilation remains in progress in the shared CARGO_TARGET_DIR and is not release evidence yet
+      - VC-01 through VC-04 are implemented: the RSVP view presents all three starters before setup; the stable invitation contract adds a bounded motion preference and gallery; the public renderer has distinct Letter, Issue and Ticket treatments, self-hosted OFL Young Serif and DM Sans fonts, local .ics download, no autoplay/external embeds, and a protected RSVP hand-off that carries only the public site ID in the query while retaining the capability token only in the fragment
+      - public projections keep the existing capability, encryption, revision and couple-side sharing authorities; gallery assets are capped at eight with server-side public-asset validation and accessible text requirements; unedited starter prompts cannot publish as couple copy
+      - public Binder controls declare native PDF downloads; the two live fixed paths were independently checked and returned HTTP 200 application/pdf while the optional email-delivery status was false
+      - validation passed locally: TypeScript, line budgets, 18 focused RSVP invitation state/UI tests, Wedding website smoke, a production Vite build, and 5 focused Rust route tests from the exact compiled test executable; a clean exact-SHA release candidate and Oracle promotion remain the requested release step

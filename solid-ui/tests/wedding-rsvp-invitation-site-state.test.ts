@@ -93,6 +93,7 @@ test("three research-tuned templates share one schema and exactly one RSVP secti
     assert.equal(site.blocks.filter((block) => block.type === "rsvp").length, 1);
     assert.equal(site.publicId, null);
     assert.equal(site.status, "draft");
+    assert.equal(site.motion, "calm");
     assert.equal(site.weddingPlanId, metadata.wedding_plan_id);
     assert.equal(site.responseWorkspaceId, metadata.response_workspace_id);
     assert.doesNotMatch(JSON.stringify(site), /guest|household|capability_token|email/i);
@@ -125,7 +126,7 @@ test("theme registry accepts only matched accessible style combinations", () => 
   });
   assert.equal(tokens?.background, "#fffdf8");
   assert.equal(tokens?.accentText, "#ffffff");
-  assert.match(tokens?.displayFont ?? "", /Georgia/);
+  assert.match(tokens?.displayFont ?? "", /Young Serif/);
   assert.equal(weddingRsvpInvitationThemeTokens({
     id: "soft_romantic",
     paletteId: "editorial_ink",
@@ -224,6 +225,8 @@ test("public projection is revisioned, sanitised and always appends the immutabl
   assert.ok(draftPublic.errors.some((error) => /only a published invitation/i.test(error)));
 
   const site = published(draft);
+  const hero = site.blocks.find((block) => block.type === "hero");
+  if (hero?.type === "hero") hero.content.introduction = "We are delighted to celebrate together.";
   const result = projectWeddingRsvpInvitationSite(site, "public");
   assert.deepEqual(result.errors, []);
   assert.equal(result.projection?.publicId, site.publicId);
@@ -262,6 +265,27 @@ test("photo assets require bounded references and meaningful alt handling before
   photo.content.altText = "Alex and Sam walking through the garden";
   const valid = projectWeddingRsvpInvitationSite(site, "preview");
   assert.ok(valid.projection);
+});
+
+test("gallery is capped, sanitised and needs alt text while publication blocks unedited prompts", () => {
+  const site = createWeddingRsvpInvitationSiteDraft("eucalyptus", metadata, facts, "2027-01-01T00:00:00.000Z");
+  const hero = site.blocks.find((block) => block.type === "hero")!;
+  if (hero.type === "hero") hero.content.introduction = "A personal welcome.";
+  const text = site.blocks.find((block) => block.type === "text");
+  if (text?.type === "text") text.content.paragraphs = ["A personal note."];
+  const added = applyWeddingRsvpInvitationSiteCommand(site, { type: "add", block: {
+    id: `${site.siteId}:block:gallery:test`, type: "gallery", enabled: true, bindings: [], presentation: { align: "left", tone: "plain" },
+    content: { heading: "Photos", images: [{ assetRef: "public_wedding_asset:gallery-photo-1", altText: null, decorative: false, caption: null }] },
+  } });
+  assert.equal(added.changed, true);
+  assert.ok(projectWeddingRsvpInvitationSite(added.site, "preview").errors.some((error) => /gallery.*description/i.test(error)));
+  const gallery = added.site.blocks.find((block) => block.type === "gallery");
+  assert.ok(gallery?.type === "gallery");
+  if (gallery?.type === "gallery") gallery.content.images[0]!.altText = "Friends laughing at sunset";
+  const projection = projectWeddingRsvpInvitationSite(published(added.site), "public");
+  assert.equal(projection.projection?.motion, "calm");
+  assert.ok(projection.projection?.blocks.some((block) => block.type === "gallery"));
+  assert.equal(applyWeddingRsvpInvitationSiteCommand(added.site, { type: "set_motion", motion: "lively" }).site.motion, "lively");
 });
 
 test("AFP round-trip restores only the latest exact Wedding workspace revision", () => {

@@ -1,6 +1,6 @@
 # RSVP invitation website visual craft — implementation tasks
 
-Status: in progress (WED-443)
+Status: implementation complete; Oracle promotion requested (WED-443)
 Created: 2026-12-07
 Baseline: `0e3fe0a3de08fd5b966d65cda5e9bee6d75efdd9` on `agent/codex/WED-429` (the WED-442 release record).
 
@@ -84,7 +84,8 @@ the primary checkout; this task starts from the released RSVP-site lineage, neve
 3. Run the craft review: swap, squint, cover-the-logo, real-photo and human-copy checks. Two
    reviewers, including one non-author, approve before production promotion.
 4. Run an exact-SHA clean candidate build and obtain a separate release request before Oracle
-   deployment.
+   deployment. The user supplied that release request on 2026-12-07 after this task plan was
+   created.
 
 ## Parallel public repair: Wedding Day Binder
 

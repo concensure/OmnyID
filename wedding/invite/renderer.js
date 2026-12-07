@@ -25,6 +25,16 @@
     const link = element("a", `button${secondary ? " secondary" : ""}`, label);
     link.href = href; return link;
   }
+  function calendarLink(details) {
+    const date = String(details?.dateText || "").match(/^\d{4}-\d{2}-\d{2}$/)?.[0];
+    if (!date) return null;
+    const stamp = date.replaceAll("-", "");
+    const title = root.querySelector("h1")?.textContent?.trim() || "Wedding";
+    const venue = [details.venueName, details.address].filter(Boolean).join(", ");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `DTSTART;VALUE=DATE:${stamp}`, `SUMMARY:${title.replace(/[\\,;]/g, "\\$&")}`, venue ? `LOCATION:${venue.replace(/[\\,;]/g, "\\$&")}` : "", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const link = button("Add to calendar", url, true); link.download = "wedding.ics"; return link;
+  }
   function renderBlock(block) {
     const content = block.content || {};
     const node = section(block.type === "hero" ? "hero" : "");
@@ -39,7 +49,7 @@
       [["Date", content.dateText], ["Time", content.timeText], ["Venue", content.venueName], ["Address", content.address], ["Dress", content.dressGuidance], ["Transport and parking", content.transportAndParking]].forEach(([label, value]) => {
         if (!value) return; const fact = element("div", "fact"); append(fact, element("strong", "", label), paragraph(value)); list.append(fact);
       });
-      node.append(list);
+      node.append(list); const calendar = calendarLink(content); if (calendar) node.append(calendar);
     } else if (block.type === "schedule") {
       append(node, element("h2", "", content.heading || "The day"));
       const list = element("ul", "schedule");
@@ -50,11 +60,16 @@
       const href = safeHref(content.directionsUrl); if (href) append(node, button("Open directions", href, true));
     } else if (block.type === "rsvp") {
       node.id = "rsvp"; append(node, element("h2", "", content.heading || "Can you join us?"), paragraph(content.deadlineText, "muted"));
-      if (token) append(node, paragraph("Your protected link is ready. OmnyID will open only the people named on your invitation."), button("Reply to this invitation", `/workspace/rsvp.html#${token}`));
+      if (token) append(node, paragraph("Your protected link is ready. OmnyID will open only the people named on your invitation."), button("Reply to this invitation", `/workspace/rsvp.html?site=${encodeURIComponent(publicId)}#${token}`));
       else append(node, paragraph("Ask the couple for your protected invitation link. This public website does not reveal guest names or allow a response by itself."), paragraph(content.helpText, "muted"));
     } else if (block.type === "photo") {
       const asset = assetHref(content);
       if (asset) { const image = element("img", "photo"); image.src = asset; image.alt = content.decorative ? "" : String(content.altText || ""); append(node, image, paragraph(content.caption, "muted")); }
+    } else if (block.type === "gallery") {
+      append(node, content.heading ? element("h2", "", content.heading) : null);
+      const gallery = element("div", "gallery");
+      (Array.isArray(content.images) ? content.images.slice(0, 8) : []).forEach((item) => { const asset = assetHref(item); if (!asset) return; const figure = element("figure"); const image = element("img", "photo"); image.src = asset; image.alt = item.decorative ? "" : String(item.altText || ""); append(figure, image, paragraph(item.caption, "muted")); gallery.append(figure); });
+      node.append(gallery);
     } else if (block.type === "text") {
       append(node, content.heading ? element("h2", "", content.heading) : null);
       (Array.isArray(content.paragraphs) ? content.paragraphs : []).forEach((text) => append(node, paragraph(text)));
@@ -76,6 +91,7 @@
       const theme = site.theme || {};
       [["--bg", theme.background], ["--surface", theme.surface], ["--text", theme.text], ["--muted", theme.mutedText], ["--accent", theme.accent], ["--accentText", theme.accentText], ["--display", theme.displayFont], ["--body", theme.bodyFont]].forEach(([key, value]) => { if (typeof value === "string" && value.length < 120) document.documentElement.style.setProperty(key, value); });
       document.documentElement.dataset.invitationTemplate = ["eucalyptus", "editorial", "intimate"].includes(site.templateId) ? site.templateId : "eucalyptus";
+      document.documentElement.dataset.invitationMotion = site.motion === "lively" ? "lively" : "calm";
       root.replaceChildren(...(Array.isArray(site.blocks) ? site.blocks : []).map(renderBlock));
       document.title = `${root.querySelector("h1")?.textContent || "Wedding invitation"} — OmnyID Wedding`;
     } catch { unavailable(navigator.onLine ? "This website may have been unpublished or replaced. Ask the couple for the latest link." : "You appear to be offline. Reconnect and try again."); }

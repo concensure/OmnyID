@@ -5484,3 +5484,13 @@ not permit autoplay audio/video, third-party visual embeds or font delivery, AI-
 guest-email sending, public guest lookup or a parallel RSVP/guest store. No published couple sites
 exist at the start, so forward-safe compatibility remains code policy rather than a migration of an
 existing public page.
+## 2026-12-07 — RSVP visual craft remains an additive v1 extension (WED-443)
+
+The existing `wedding_rsvp_invitation_site.v1` object remains the single source
+of invitation-site authority. WED-443 adds only bounded optional fields
+(`motion` and a capped gallery block) and projects the safe public site ID,
+template and theme to the renderer. The protected RSVP route receives that
+public ID as a query parameter for visual continuity; the household capability
+continues to be fragment-only and is never fetched, stored or logged as a site
+identifier. Self-hosted OFL Young Serif and DM Sans subsets replace invented
+font names, with a repository notice and no runtime font origin.

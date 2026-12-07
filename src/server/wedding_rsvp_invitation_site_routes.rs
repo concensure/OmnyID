@@ -259,7 +259,7 @@ fn validate_block(block: &Value, ids: &mut HashSet<String>) -> Result<bool, (Sta
         }
         return Ok(false);
     }
-    if !matches!(block_type, "hero" | "details" | "schedule" | "map" | "rsvp" | "photo" | "text") {
+    if !matches!(block_type, "hero" | "details" | "schedule" | "map" | "rsvp" | "photo" | "gallery" | "text") {
         return Err(bad("The invitation contains an unsupported section type."));
     }
     let content = object
@@ -273,6 +273,7 @@ fn validate_block(block: &Value, ids: &mut HashSet<String>) -> Result<bool, (Sta
         "map" => allowed_keys(content, &["heading", "venueName", "address", "directionsUrl"]),
         "rsvp" => allowed_keys(content, &["heading", "deadlineText", "helpText"]),
         "photo" => allowed_keys(content, &["assetRef", "altText", "decorative", "caption"]),
+        "gallery" => allowed_keys(content, &["heading", "images"]),
         "text" => allowed_keys(content, &["heading", "paragraphs", "presentation", "links"]),
         _ => false,
     };
@@ -283,6 +284,15 @@ fn validate_block(block: &Value, ids: &mut HashSet<String>) -> Result<bool, (Sta
         if !asset.starts_with("public_wedding_asset:") || !valid_id(asset) {
             return Err(bad("Publish the selected photo before using it on the invitation."));
         }
+    }
+    if block_type == "gallery" {
+        let images = content.get("images").and_then(Value::as_array).ok_or_else(|| bad("A gallery needs a bounded photo list."))?;
+        if images.len() > 8 || images.iter().any(|image| {
+            let Some(image) = image.as_object() else { return true; };
+            !allowed_keys(image, &["assetRef", "altText", "decorative", "caption"])
+                || !image.get("assetRef").and_then(Value::as_str).is_some_and(|asset| asset.starts_with("public_wedding_asset:") && valid_id(asset))
+                || !bounded_tree(&Value::Object(image.clone()), 0)
+        }) { return Err(bad("A gallery supports up to eight prepared public invitation photos.")); }
     }
     Ok(block_type == "rsvp")
 }
@@ -325,6 +335,9 @@ fn validate_site(site: &Value, plan: &str, workspace: &str) -> Result<(), (Statu
     {
         return Err(bad("Choose a supported invitation template and style."));
     }
+    if !matches!(site.get("motion").and_then(Value::as_str).unwrap_or("calm"), "calm" | "lively") {
+        return Err(bad("Choose a supported invitation motion setting."));
+    }
     let blocks = site
         .get("blocks")
         .and_then(Value::as_array)
@@ -362,10 +375,10 @@ fn fingerprint(value: &Value) -> String {
 fn theme_tokens(theme: &Value) -> Option<Value> {
     let palette = theme.get("paletteId")?.as_str()?;
     let (background, surface, text, muted, accent, accent_text, display, body, botanical) = match palette {
-        "eucalyptus_ivory" => ("#fffcf5", "#ffffff", "#183d36", "#4c625d", "#14665b", "#ffffff", "OmnyID Classic, Georgia, serif", "OmnyID Sans, Arial, sans-serif", true),
-        "dusty_blue_ivory" => ("#fffdf8", "#ffffff", "#203743", "#52636c", "#315c73", "#ffffff", "OmnyID Classic, Georgia, serif", "OmnyID Sans, Arial, sans-serif", true),
-        "editorial_ink" => ("#fffdf9", "#ffffff", "#171717", "#5d5a56", "#874131", "#ffffff", "OmnyID Editorial, Georgia, serif", "OmnyID Sans, Arial, sans-serif", false),
-        "romantic_sage" => ("#fff9f7", "#ffffff", "#3e2b2b", "#665657", "#76505a", "#ffffff", "OmnyID Gentle, Georgia, serif", "OmnyID Sans, Arial, sans-serif", false),
+        "eucalyptus_ivory" => ("#fffcf5", "#ffffff", "#183d36", "#4c625d", "#14665b", "#ffffff", "Young Serif, Georgia, serif", "DM Sans, Arial, sans-serif", true),
+        "dusty_blue_ivory" => ("#fffdf8", "#ffffff", "#203743", "#52636c", "#315c73", "#ffffff", "Young Serif, Georgia, serif", "DM Sans, Arial, sans-serif", true),
+        "editorial_ink" => ("#fffdf9", "#ffffff", "#171717", "#5d5a56", "#874131", "#ffffff", "Young Serif, Georgia, serif", "DM Sans, Arial, sans-serif", false),
+        "romantic_sage" => ("#fff9f7", "#ffffff", "#3e2b2b", "#665657", "#76505a", "#ffffff", "Young Serif, Georgia, serif", "DM Sans, Arial, sans-serif", false),
         _ => return None,
     };
     Some(json!({
@@ -402,7 +415,7 @@ fn public_projection(site: &Value, public_id: &str, revision: i64) -> Result<Val
     };
     Ok(json!({
         "contractVersion": 1, "publicId": public_id, "revision": revision,
-        "templateId": template_id,
+        "templateId": template_id, "motion": if site.get("motion").and_then(Value::as_str) == Some("lively") { "lively" } else { "calm" },
         "theme": theme_tokens(site.get("theme").unwrap_or(&Value::Null)).ok_or_else(|| bad("Choose a supported invitation style."))?,
         "blocks": blocks,
         "footer": {
@@ -762,7 +775,7 @@ mod tests {
             "siteId":"wedding_rsvp_invitation_site:plan-1","contractVersion":1,
             "weddingPlanId":"plan-1","responseWorkspaceId":"workspace-1",
             "theme":{"id":"modern_classic_garden","paletteId":"eucalyptus_ivory","fontPairId":"classic_serif"},
-            "rsvpCollectionEnabled":true,
+            "rsvpCollectionEnabled":true, "motion":"calm",
             "blocks":[{"id":"hero-1","type":"hero","enabled":true,"content":{"heading":"Alex & Sam","introduction":"Join us","assetRef":null,"altText":null,"decorative":false,"rsvpJumpLabel":"RSVP"},"bindings":[],"presentation":{"align":"center","tone":"soft"}},{"id":"rsvp-1","type":"rsvp","enabled":true,"content":{"heading":"Can you join us?","deadlineText":"1 October","helpText":"Use your private link."},"bindings":[],"presentation":{"align":"center","tone":"accent"}}]
         })
     }
@@ -786,6 +799,24 @@ mod tests {
         assert_eq!(projection["footer"]["label"], "Made with OmnyID Weddings");
         assert!(projection["blocks"][0].get("bindings").is_none());
         assert!(!projection.to_string().contains("workspace-1"));
+    }
+
+    #[test]
+    fn gallery_and_motion_are_bounded_before_a_public_projection() {
+        let mut site = valid_site();
+        site["motion"] = json!("lively");
+        site["blocks"].as_array_mut().unwrap().push(json!({
+            "id":"gallery-1","type":"gallery","enabled":true,
+            "content":{"heading":"Photos","images":[{"assetRef":"public_wedding_asset:gallery-photo-1","altText":"A garden ceremony","decorative":false,"caption":null}]},
+            "bindings":[],"presentation":{"align":"left","tone":"plain"}
+        }));
+        assert!(validate_site(&site, "plan-1", "workspace-1").is_ok());
+        let projection = public_projection(&site, "abcdefghijklmnopqrstuvwx", 3).unwrap();
+        assert_eq!(projection["motion"], "lively");
+        assert_eq!(projection["blocks"].as_array().unwrap().last().unwrap()["type"], "gallery");
+
+        site["blocks"].as_array_mut().unwrap().last_mut().unwrap()["content"]["images"] = json!(vec![json!({"assetRef":"public_wedding_asset:photo-1"}); 9]);
+        assert!(validate_site(&site, "plan-1", "workspace-1").is_err());
     }
 
     #[test]

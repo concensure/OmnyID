@@ -31,12 +31,15 @@ test("the public renderer is fixed-schema, first-party and owns its immutable fo
   const html = read("../wedding/invite/index.html");
   const renderer = read("../wedding/invite/renderer.js");
   assert.match(html, /class="omnyid-footer"/);
+  assert.match(html, /<noscript>/);
   assert.match(html, /Made with <a href="\/wedding\/index\.html">OmnyID Weddings/);
   assert.doesNotMatch(renderer, /innerHTML|outerHTML|insertAdjacentHTML|eval\(/);
   assert.match(renderer, /textContent = text/);
-  assert.match(renderer, /\/workspace\/rsvp\.html#/);
+  assert.match(renderer, /\/workspace\/rsvp\.html\?site=/);
   assert.match(renderer, /public_wedding_asset:/);
   assert.match(renderer, /dataset\.invitationTemplate/);
+  assert.match(renderer, /Add to calendar/);
+  assert.match(renderer, /block\.type === "gallery"/);
 });
 
 test("the Solid editor exposes add, remove, drag and keyboard-equivalent movement", () => {
@@ -47,6 +50,8 @@ test("the Solid editor exposes add, remove, drag and keyboard-equivalent movemen
   assert.match(editor, />Move down</);
   assert.match(editor, />Remove</);
   assert.match(editor, /metadata removed/i);
+  assert.match(editor, /Choose up to eight photos/);
+  assert.match(editor, /Motion/);
   assert.match(editor, /Save draft/);
   assert.match(editor, />Publish</);
 });
@@ -69,5 +74,8 @@ test("the three public starters have distinct first-party visual treatment and r
   assert.match(styles, /data-invitation-template="editorial"/);
   assert.match(styles, /data-invitation-template="intimate"/);
   assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.match(styles, /data-invitation-motion="lively"/);
+  assert.match(styles, /young-serif-latin\.woff2/);
+  assert.doesNotMatch(styles, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
   assert.doesNotMatch(styles, /https?:\/\//);
 });

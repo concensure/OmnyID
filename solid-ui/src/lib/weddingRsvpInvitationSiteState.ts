@@ -13,7 +13,7 @@ export type WeddingRsvpInvitationThemeId = "modern_classic_garden" | "modern_min
 export type WeddingRsvpInvitationPaletteId = "eucalyptus_ivory" | "dusty_blue_ivory" | "editorial_ink" | "romantic_sage";
 export type WeddingRsvpInvitationFontPairId = "classic_serif" | "editorial_serif" | "gentle_serif";
 export type WeddingRsvpInvitationSiteStatus = "draft" | "published" | "unpublished" | "archived";
-export type WeddingRsvpInvitationBlockType = "hero" | "details" | "schedule" | "map" | "rsvp" | "photo" | "text";
+export type WeddingRsvpInvitationBlockType = "hero" | "details" | "schedule" | "map" | "rsvp" | "photo" | "gallery" | "text";
 export type WeddingRsvpInvitationBindingField = "date" | "time" | "time_zone" | "venue" | "address" | "events" | "rsvp_deadline";
 
 export type WeddingRsvpInvitationTheme = {
@@ -113,6 +113,12 @@ export type WeddingRsvpInvitationPhotoBlock = BlockBase<"photo", {
   caption: string | null;
 }>;
 
+/** A small, intentional collection rather than an unbounded social feed. */
+export type WeddingRsvpInvitationGalleryBlock = BlockBase<"gallery", {
+  heading: string | null;
+  images: Array<{ assetRef: string; altText: string | null; decorative: boolean; caption: string | null }>;
+}>;
+
 export type WeddingRsvpInvitationTextBlock = BlockBase<"text", {
   heading: string | null;
   paragraphs: string[];
@@ -127,6 +133,7 @@ export type WeddingRsvpInvitationBlock =
   | WeddingRsvpInvitationMapBlock
   | WeddingRsvpInvitationRsvpBlock
   | WeddingRsvpInvitationPhotoBlock
+  | WeddingRsvpInvitationGalleryBlock
   | WeddingRsvpInvitationTextBlock;
 
 export type WeddingRsvpInvitationUnsupportedBlock = {
@@ -147,6 +154,7 @@ export type WeddingRsvpInvitationSiteState = {
   publishedRevision: number | null;
   publicId: string | null;
   theme: WeddingRsvpInvitationTheme;
+  motion: "calm" | "lively";
   rsvpCollectionEnabled: boolean;
   blocks: Array<WeddingRsvpInvitationBlock | WeddingRsvpInvitationUnsupportedBlock>;
   publicationReceiptId: string | null;
@@ -179,6 +187,7 @@ export type WeddingRsvpInvitationPublicProjection = {
   publicId: string | null;
   revision: number;
   templateId: WeddingRsvpInvitationTemplateId;
+  motion: "calm" | "lively";
   theme: WeddingRsvpInvitationThemeTokens;
   blocks: WeddingRsvpInvitationBlock[];
   footer: typeof weddingRsvpInvitationFooterContract;
@@ -191,7 +200,8 @@ export type WeddingRsvpInvitationSiteCommand =
   | { type: "remove"; blockId: string }
   | { type: "duplicate"; blockId: string; newBlockId: string }
   | { type: "set_enabled"; blockId: string; enabled: boolean }
-  | { type: "set_theme"; theme: WeddingRsvpInvitationTheme };
+  | { type: "set_theme"; theme: WeddingRsvpInvitationTheme }
+  | { type: "set_motion"; motion: "calm" | "lively" };
 
 export type WeddingRsvpInvitationSiteCommandResult = {
   site: WeddingRsvpInvitationSiteState;
@@ -216,26 +226,26 @@ const THEME_TOKENS: Record<WeddingRsvpInvitationPaletteId, WeddingRsvpInvitation
   eucalyptus_ivory: {
     id: "modern_classic_garden", paletteId: "eucalyptus_ivory", fontPairId: "classic_serif",
     background: "#fffcf5", surface: "#ffffff", text: "#183d36", mutedText: "#4c625d",
-    accent: "#14665b", accentText: "#ffffff", displayFont: "OmnyID Classic, Georgia, serif",
-    bodyFont: "OmnyID Sans, Arial, sans-serif", botanicalDetail: true,
+    accent: "#14665b", accentText: "#ffffff", displayFont: "Young Serif, Georgia, serif",
+    bodyFont: "DM Sans, Arial, sans-serif", botanicalDetail: true,
   },
   dusty_blue_ivory: {
     id: "modern_classic_garden", paletteId: "dusty_blue_ivory", fontPairId: "classic_serif",
     background: "#fffdf8", surface: "#ffffff", text: "#203743", mutedText: "#52636c",
-    accent: "#315c73", accentText: "#ffffff", displayFont: "OmnyID Classic, Georgia, serif",
-    bodyFont: "OmnyID Sans, Arial, sans-serif", botanicalDetail: true,
+    accent: "#315c73", accentText: "#ffffff", displayFont: "Young Serif, Georgia, serif",
+    bodyFont: "DM Sans, Arial, sans-serif", botanicalDetail: true,
   },
   editorial_ink: {
     id: "modern_minimal", paletteId: "editorial_ink", fontPairId: "editorial_serif",
     background: "#fffdf9", surface: "#ffffff", text: "#171717", mutedText: "#5d5a56",
-    accent: "#874131", accentText: "#ffffff", displayFont: "OmnyID Editorial, Georgia, serif",
-    bodyFont: "OmnyID Sans, Arial, sans-serif", botanicalDetail: false,
+    accent: "#874131", accentText: "#ffffff", displayFont: "Young Serif, Georgia, serif",
+    bodyFont: "DM Sans, Arial, sans-serif", botanicalDetail: false,
   },
   romantic_sage: {
     id: "soft_romantic", paletteId: "romantic_sage", fontPairId: "gentle_serif",
     background: "#fff9f7", surface: "#ffffff", text: "#3e2b2b", mutedText: "#665657",
-    accent: "#76505a", accentText: "#ffffff", displayFont: "OmnyID Gentle, Georgia, serif",
-    bodyFont: "OmnyID Sans, Arial, sans-serif", botanicalDetail: false,
+    accent: "#76505a", accentText: "#ffffff", displayFont: "Young Serif, Georgia, serif",
+    bodyFont: "DM Sans, Arial, sans-serif", botanicalDetail: false,
   },
 };
 
@@ -245,7 +255,7 @@ const TEMPLATE_THEME: Record<WeddingRsvpInvitationTemplateId, WeddingRsvpInvitat
   intimate: { id: "soft_romantic", paletteId: "romantic_sage", fontPairId: "gentle_serif" },
 };
 
-const BLOCK_TYPES = new Set<WeddingRsvpInvitationBlockType>(["hero", "details", "schedule", "map", "rsvp", "photo", "text"]);
+const BLOCK_TYPES = new Set<WeddingRsvpInvitationBlockType>(["hero", "details", "schedule", "map", "rsvp", "photo", "gallery", "text"]);
 const STATUSES = new Set<WeddingRsvpInvitationSiteStatus>(["draft", "published", "unpublished", "archived"]);
 const TEMPLATE_IDS = new Set<WeddingRsvpInvitationTemplateId>(["eucalyptus", "editorial", "intimate"]);
 const BINDING_FIELDS = new Set<WeddingRsvpInvitationBindingField>(["date", "time", "time_zone", "venue", "address", "events", "rsvp_deadline"]);
@@ -340,7 +350,7 @@ function seedBlocks(siteId: string, templateId: WeddingRsvpInvitationTemplateId,
   const heading = clean(facts.coupleNames, 140) || "Our wedding";
   const hero = baseBlock(siteId, "hero", {
     heading,
-    introduction: clean(facts.introduction, 280) || "We would love you to celebrate with us.",
+    introduction: clean(facts.introduction, 280) || "Add a short welcome in your own words.",
     assetRef: null, altText: null, decorative: false, rsvpJumpLabel: "RSVP",
   }, [], templateId === "editorial" ? "plain" : "soft");
   const details = baseBlock(siteId, "details", {
@@ -360,8 +370,8 @@ function seedBlocks(siteId: string, templateId: WeddingRsvpInvitationTemplateId,
   }, [binding("rsvp_deadline", facts)], "accent");
   const photo = baseBlock(siteId, "photo", { assetRef: null, altText: null, decorative: false, caption: null }, [], "soft");
   const note = baseBlock(siteId, "text", {
-    heading: templateId === "editorial" ? "Good to know" : "A note from us",
-    paragraphs: templateId === "editorial" ? ["Dress, transport and other helpful details will appear here."] : ["We cannot wait to share this day with you."],
+    heading: templateId === "editorial" ? "Helpful details" : "A note from us",
+    paragraphs: ["Add the detail you want people to know."],
     presentation: templateId === "editorial" ? "faq" as const : "paragraphs" as const,
     links: [],
   });
@@ -389,7 +399,7 @@ export function createWeddingRsvpInvitationSiteDraft(
     siteId, contractVersion: 1, weddingPlanId: metadata.weddingPlanId,
     responseWorkspaceId: metadata.responseWorkspaceId, templateId: selected, status: "draft",
     revision: 1, publishedRevision: null, publicId: null, theme: { ...TEMPLATE_THEME[selected] },
-    rsvpCollectionEnabled: true, blocks: seedBlocks(siteId, selected, facts),
+    rsvpCollectionEnabled: true, motion: "calm", blocks: seedBlocks(siteId, selected, facts),
     publicationReceiptId: null, priorPublishedRevision: null, updatedAt: nowIso, publishedAt: null,
   };
 }
@@ -465,6 +475,13 @@ function normalizeBlock(value: unknown, index: number): { block: WeddingRsvpInvi
     assetRef: safeAssetRef(content.assetRef ?? content.asset_ref), altText: nullable(content.altText ?? content.alt_text, 300),
     decorative: content.decorative === true, caption: nullable(content.caption, 240),
   } }, warnings: [] };
+  if (type === "gallery") {
+    const images = Array.isArray(content.images) ? content.images.slice(0, 8).flatMap((item) => {
+      const image = record(item); const assetRef = safeAssetRef(image.assetRef ?? image.asset_ref);
+      return assetRef ? [{ assetRef, altText: nullable(image.altText ?? image.alt_text, 300), decorative: image.decorative === true, caption: nullable(image.caption, 240) }] : [];
+    }) : [];
+    return { block: { ...common, type, content: { heading: nullable(content.heading, 120), images } }, warnings: [] };
+  }
   const paragraphs = Array.isArray(content.paragraphs) ? content.paragraphs.map((item) => clean(item, 1200)).filter(Boolean).slice(0, 12) : [];
   return { block: { ...common, type: "text", content: {
     heading: nullable(content.heading, 120), paragraphs,
@@ -505,6 +522,7 @@ export function normalizeWeddingRsvpInvitationSite(value: unknown): WeddingRsvpI
     ids.add(entry.block.id);
   }
   const rsvpCollectionEnabled = source.rsvpCollectionEnabled !== false && source.rsvp_collection_enabled !== false;
+  const motion = source.motion === "lively" ? "lively" as const : "calm" as const;
   const rsvpCount = blocks.filter((entry) => entry.block.type === "rsvp").length;
   if (rsvpCollectionEnabled && rsvpCount !== 1) errors.push("RSVP collection requires exactly one RSVP section.");
   if (rsvpCount > 1) errors.push("Only one RSVP section is allowed.");
@@ -514,7 +532,7 @@ export function normalizeWeddingRsvpInvitationSite(value: unknown): WeddingRsvpI
   if (status === "published" && (!publicId || publishedRevision === null)) errors.push("A published invitation needs a public ID and published revision.");
   const site: WeddingRsvpInvitationSiteState = {
     siteId, contractVersion: 1, weddingPlanId, responseWorkspaceId, templateId, status, revision,
-    publishedRevision, publicId, theme: normalizedTheme, rsvpCollectionEnabled,
+    publishedRevision, publicId, theme: normalizedTheme, motion, rsvpCollectionEnabled,
     blocks: blocks.map((entry) => entry.block),
     publicationReceiptId: nullable(source.publicationReceiptId ?? source.publication_receipt_id, 180),
     priorPublishedRevision: integer(source.priorPublishedRevision ?? source.prior_published_revision),
@@ -536,6 +554,7 @@ export function applyWeddingRsvpInvitationSiteCommand(
     if (!weddingRsvpInvitationThemeTokens(command.theme)) return { site, changed: false, notice: "Choose one of the tested invitation styles." };
     return { site: { ...site, theme: { ...command.theme } }, changed: JSON.stringify(site.theme) !== JSON.stringify(command.theme), notice: null };
   }
+  if (command.type === "set_motion") return { site: { ...site, motion: command.motion }, changed: site.motion !== command.motion, notice: null };
   if (command.type === "add") {
     if (site.blocks.length >= WEDDING_RSVP_INVITATION_SITE_MAX_BLOCKS) return { site, changed: false, notice: "An invitation can have up to 30 sections." };
     if (site.blocks.some((item) => item.id === command.block.id)) return { site, changed: false, notice: "Choose a unique section ID." };
@@ -595,7 +614,10 @@ export function projectWeddingRsvpInvitationSite(
   const blocks = normalized.site.blocks.filter((block): block is WeddingRsvpInvitationBlock => block.type !== "unsupported" && block.enabled);
   for (const block of blocks) {
     if ((block.type === "hero" || block.type === "photo") && block.content.assetRef && !block.content.decorative && !block.content.altText) errors.push(`Section ${block.id} needs alt text or an explicit decorative choice.`);
+    if (block.type === "gallery" && block.content.images.some((image) => !image.decorative && !image.altText)) errors.push(`Section ${block.id} needs a description or an explicit decorative choice for every photo.`);
   }
+  if (mode === "public" && blocks.some((block) => block.type === "hero" && /add a short welcome in your own words/i.test(block.content.introduction))) errors.push("Replace the welcome prompt with your own words before publishing.");
+  if (mode === "public" && blocks.some((block) => block.type === "text" && block.content.paragraphs.some((paragraph) => /add the detail you want people to know/i.test(paragraph)))) errors.push("Replace the note prompt with your own words before publishing.");
   const theme = weddingRsvpInvitationThemeTokens(normalized.site.theme);
   if (!theme) errors.push("Choose a supported invitation style.");
   if (errors.length > 0 || !theme) return { projection: null, errors };
@@ -603,7 +625,7 @@ export function projectWeddingRsvpInvitationSite(
   return { projection: {
     contractVersion: 1, publicId: mode === "public" ? normalized.site.publicId : null,
     revision: mode === "public" ? normalized.site.publishedRevision ?? normalized.site.revision : normalized.site.revision,
-    templateId: normalized.site.templateId,
+    templateId: normalized.site.templateId, motion: normalized.site.motion,
     theme, blocks: publicBlocks, footer: weddingRsvpInvitationFooterContract,
   }, errors: [] };
 }

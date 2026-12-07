@@ -31,6 +31,13 @@ type GuestDraft = {
   savedPrivateQuestionIds: string[];
 };
 
+type InvitationTheme = { background?: string; text?: string; accent?: string; displayFont?: string; bodyFont?: string; templateId?: string };
+
+function rsvpInvitationSiteId(): string | null {
+  const value = new URLSearchParams(location.search).get("site") ?? "";
+  return /^[a-z0-9_-]{24,128}$/i.test(value) ? value : null;
+}
+
 function initialAttendance(invitation: WeddingRsvpCapabilityInvitation): Attendance {
   if (invitation.invitation_status === "rsvp_yes") return "attending";
   if (invitation.invitation_status === "rsvp_no") return "not_attending";
@@ -101,6 +108,7 @@ function WeddingRsvpPage() {
   const [latestResponses, setLatestResponses] = createSignal<WeddingRsvpCapabilityLatestResponse[]>([]);
   const [impactLabels, setImpactLabels] = createSignal<string[]>([]);
   const [testExperience, setTestExperience] = createSignal<WeddingRsvpHouseholdExperience | null>(null);
+  const [invitationTheme, setInvitationTheme] = createSignal<InvitationTheme | null>(null);
 
   const attendeeQuestions = createMemo(() => (scope()?.questions ?? []).filter((question) => question.id !== "attendance"));
 
@@ -123,6 +131,13 @@ function WeddingRsvpPage() {
   }
 
   onMount(async () => {
+    const siteId = rsvpInvitationSiteId();
+    if (siteId) {
+      try {
+        const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(siteId)}`, { credentials: "omit", headers: { Accept: "application/json" } });
+        if (response.ok) { const site = await response.json(); setInvitationTheme({ ...(site.theme ?? {}), templateId: site.templateId }); }
+      } catch { /* The protected RSVP still works without optional visual continuity. */ }
+    }
     const testEnvelope = weddingRsvpTestEnvelopeFromHash(window.location.hash);
     if (window.location.hash.startsWith("#test.")) {
       history.replaceState(null, "", `${location.pathname}${location.search}`);
@@ -327,9 +342,9 @@ function WeddingRsvpPage() {
     }
   }
 
-  return <main class="min-h-screen min-w-0 overflow-x-hidden bg-[#f7fbf8] px-3 py-6 text-teal-950 sm:px-6 sm:py-10">
+  return <main data-invitation-template={invitationTheme()?.templateId ?? undefined} class="min-h-screen min-w-0 overflow-x-hidden bg-[#f7fbf8] px-3 py-6 text-teal-950 sm:px-6 sm:py-10" style={{ "background-color": invitationTheme()?.background, color: invitationTheme()?.text, "font-family": invitationTheme()?.bodyFont }}>
     <div class="mx-auto w-full max-w-2xl">
-      <p class="text-sm font-semibold text-teal-800">OmnyID Wedding</p>
+      <p class="text-sm font-semibold text-teal-800" style={{ "font-family": invitationTheme()?.displayFont }}>OmnyID Wedding</p>
       <Switch>
         <Match when={phase() === "loading"}><div class="mt-4 rounded-2xl border border-teal-100 bg-white p-5" role="status">Opening your private RSVP…</div></Match>
         <Match when={phase() === "error"}><section class="mt-4 rounded-2xl border border-rose-200 bg-white p-5"><h1 class="text-2xl font-bold">RSVP unavailable</h1><p class="mt-2 text-sm leading-6 text-teal-900/75">{error()}</p></section></Match>
