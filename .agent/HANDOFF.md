@@ -15087,3 +15087,42 @@ Validation passed: `npm run typecheck`; line budgets; 17 focused RSVP invitation
 `C:\temp\wed443-vite-build-20261207.log`). A focused Rust compile is still running in the shared
 `C:\cargo-target` directory and is not release evidence yet. No release candidate, deployment or
 Oracle mutation was made.
+
+## WED-446/WED-447 bridal-shower guides and early decisions — live on Oracle (2026-12-08)
+
+Source branch: `agent/codex/WED-429`. The static release candidate was the clean
+detached checkout `C:/temp/wt/omnyid-wed447-release-68f52531` at exact source
+SHA `68f525315df9052ff1aaa54b916bb1732ad7b4cb` (WED-446 source commit
+`8b4693022b471f275543a0a36cbdee7ad035864e`).
+
+- WED-446 publishes four reviewed Australian guides: bridal shower vs kitchen
+  tea vs hens party, how to plan a shower/kitchen tea, games, and kitchen-tea
+  gifts. Blog cards, taxonomy, relevant inbound links, sitemap, llms index and
+  publication catalogue were included. The prior unreliable Food Authority PDF
+  link was replaced with the current accessible NSW consumer guidance, which
+  confirms the stated 2-hour/4-hour rule.
+- WED-447 adds distinct decision cards for **Choose and ask your bridal party,
+  including bridesmaids** (12+ months; dated at 12 months) and **Design and
+  order wedding invitations** (6-9 months; dated at eight months). An unrelated
+  generic decision cannot suppress these identified checklist cards. The guest
+  list guide now says invitations arrive around four months before.
+- Candidate checks passed: TypeScript typecheck, 10 focused preparation-task
+  tests, production Vite build (57.26 seconds), blog-catalogue, Wedding-website,
+  public-metadata (111 sitemap pages) and security/CSP smoke tests. The static
+  archive SHA-256 is `b1538d9da679026d67a8e5df46a264ebf7eae94cbd400024e29a7c62a4d2c21b`.
+- Oracle candidate and rollback are retained at
+  `/home/ubuntu/omnyid-candidates/wed447-68f52531`. The rollback contains the
+  prior workspace archive (SHA-256
+  `4fe452fe20756f168a94a086eff1dbd2c65328fd5f65dd0b56d3a13cfbfda772`),
+  prior public files, prior Caddyfile and the explicit list of new article files.
+  Caddy's static mount is read-only, so the verified archive was copied through
+  a short-lived Docker volume mount; the entry HTML was copied last. The live
+  workspace index SHA-256 matches the candidate
+  `2205d0d890f762fbd61fb2283f4f038fa023a8bcd67a80b3fc1b8fc8c2c5e49b`.
+- Caddy validated before and after. `/wedding/`, `/workspace/`, `/docs/`, the
+  blog index, all four new articles and the amended guest-list article return
+  200; the served content contains the four-month wording and current Food
+  Authority URL. `/healthz` remains protected with 401. Caddy and homeserver
+  restart counts are zero; homeserver remains
+  `omnyid-homeserver:wed442-5f8f57fa`. No backend image, database, Caddy
+  configuration, WhatsApp route/traffic or public-sharing setting changed.

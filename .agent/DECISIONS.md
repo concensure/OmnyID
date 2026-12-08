@@ -5515,3 +5515,18 @@ public ID as a query parameter for visual continuity; the household capability
 continues to be fragment-only and is never fetched, stored or logged as a site
 identifier. Self-hosted OFL Young Serif and DM Sans subsets replace invented
 font names, with a repository notice and no runtime font origin.
+
+## 2026-12-08 — WED-447 public planning release is static-only
+
+The requested bridal-party and invitation lead-time cards are emitted from the
+existing preparation-checklist projection with stable checklist identifiers.
+They remain `decision` tasks, but generic existing decision tasks must not
+suppress either card: de-duplication uses the individual checklist identity or
+its specific title. This preserves decision-card visibility without creating a
+new planning store or persistence path.
+
+The corresponding Wedding guides and compiled workspace projection were
+published as a static-only Oracle change. The homeserver remains on the prior
+WED-442 image; no database migration, Caddy configuration, provider setting,
+WhatsApp traffic or public-sharing configuration was changed. The archive and
+rollback snapshot make the static layer independently reversible.
