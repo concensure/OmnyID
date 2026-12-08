@@ -6649,3 +6649,21 @@ tasks:
       - corrected the guest-list guide to say invitations arrive around four months before; reconciled its article metadata and catalogue hash
       - focused preparation-state tests, TypeScript typecheck, blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests passed before promotion
       - completed static-only Oracle promotion from clean candidate 68f525315df9052ff1aaa54b916bb1732ad7b4cb; Caddy validated, public and workspace smoke checks returned 200, health remained protected with 401, and no container restarted
+  - id: WED-448
+    title: Project early preparation decisions into the live Wedding task plan
+    status: done
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 15ae0c7f5798ccbc6c4ae96f6a46c6ae5daac667
+    depends_on: [WED-447]
+    files: [solid-ui/src/lib/weddingResponseWorkspaceViewState.ts, solid-ui/tests/wedding-response-workspace-view-state.test.ts, .agent/**]
+    acceptance:
+      - the bridal-party and invitation templates become actual private planning-task/decision-card inputs once a wedding date is known
+      - no template appears in a fresh plan before a wedding date, preserving the account-wide later-stage task gate
+      - only the two requested early decisions are projected automatically; no unrelated default service tasks are introduced
+      - focused projection tests, typecheck, production build and a clean static-only Oracle promotion prove the visible behaviour
+    progress:
+      - created 2026-12-08 after release audit found that the template catalogue was not yet connected to the live task projection
+      - when a wedding date is known, the live private task projection now adds only the bridal-party and invitation checklist decisions; fresh plans without a date remain free of these and other template defaults
+      - 29 focused workspace/projection tests and TypeScript typecheck pass; clean static candidate build and Oracle promotion remain next

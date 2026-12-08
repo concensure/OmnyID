@@ -44,6 +44,37 @@ test("new wedding accounts receive date, budget, and guest setup as their first 
   );
 });
 
+test("date-anchored plans project only the requested early bridal-party and invitation decisions", () => {
+  const state = buildWeddingResponseWorkspaceViewState({
+    metadata: {
+      ...metadata,
+      wedding_date: "2028-01-20T10:00:00.000Z",
+    },
+    projectionStorage: memoryStorage(),
+    nowIso: "2026-11-11T00:00:00.000Z",
+  });
+
+  const preparation = state.planningTaskItems.filter((task) => ["bridal-party", "wedding-invitations"].includes(String(record(task.metadata).preparation_checklist_item ?? "")));
+  assert.deepEqual(
+    preparation.map((task) => record(task.metadata).preparation_checklist_item),
+    ["bridal-party", "wedding-invitations"],
+  );
+  assert.deepEqual(preparation.map((task) => task.dueLabel), ["12+ months out", "6-9 months out"]);
+  assert.match(preparation[0]?.dueAt ?? "", /^2027-01-20/);
+  assert.match(preparation[1]?.dueAt ?? "", /^2027-05-20/);
+});
+
+test("fresh plans do not project early preparation decisions before the wedding date is known", () => {
+  const state = buildWeddingResponseWorkspaceViewState({
+    metadata,
+    projectionStorage: memoryStorage(),
+    nowIso: "2026-11-11T00:00:00.000Z",
+  });
+
+  assert.equal(state.planningTaskItems.some((task) => record(task.metadata).preparation_checklist_item === "bridal-party"), false);
+  assert.equal(state.planningTaskItems.some((task) => record(task.metadata).preparation_checklist_item === "wedding-invitations"), false);
+});
+
 test("buildWeddingResponseWorkspaceViewState creates category rail and active artifact preview", () => {
   const state = buildWeddingResponseWorkspaceViewState({
     metadata,

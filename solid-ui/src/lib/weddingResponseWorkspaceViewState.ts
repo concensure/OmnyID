@@ -105,6 +105,7 @@ import {
   type WeddingImportParserReadinessState,
 } from "@/lib/weddingImportParserReadinessState";
 import { buildWeddingWorkspaceGeneratedTaskItems } from "@/lib/weddingWorkspaceGeneratedTaskItemsState";
+import { buildWeddingPreparationChecklistTaskItems } from "@/lib/weddingExpectedBehaviorTaskState";
 import { weddingPlanningContextNumber } from "@/lib/weddingPlanVariableChangeState";
 import { addWeddingResearchTasks } from "@/lib/weddingJourneyStageState";
 import { bindWeddingQuoteContext } from "@/lib/weddingNormalizedQuoteState";
@@ -772,11 +773,19 @@ export function buildWeddingResponseWorkspaceViewState(input: WeddingResponseWor
     decisionRecords: input.decisionRecords,
   });
   const loopTaskItems = loopCards.flatMap((card): WeddingPlanningTaskItem[] => card.suggestedTask ? [card.suggestedTask] : []);
-  // Preparation templates are a catalogue, not evidence that this couple chose
-  // those services. Only persisted/user-approved tasks belong in the live plan.
-  // This prevents cake, limousine, bridal-party and similar defaults from
-  // appearing as in-progress account work before the couple selects them.
-  const preparationTaskItems: WeddingPlanningTaskItem[] = [];
+  // Only date-anchored decisions explicitly requested as early planning prompts
+  // are projected. Service templates remain a catalogue: they are not evidence
+  // that a couple has chosen or needs that service.
+  const preparationTaskItems = planningWindow.weddingDate
+    ? buildWeddingPreparationChecklistTaskItems({
+      metadata: {
+        ...record(input.metadata ?? artifacts[0]?.metadata),
+        wedding_date: planningWindow.weddingDate,
+      },
+      existingTaskItems: taskItems,
+      includeTaskIds: ["bridal-party", "wedding-invitations"],
+    })
+    : [];
   const auditCard = expectedBehaviorAuditCard({
     artifacts,
     artifactSummaries: workspace.artifacts,
