@@ -6666,4 +6666,4 @@ tasks:
     progress:
       - created 2026-12-08 after release audit found that the template catalogue was not yet connected to the live task projection
       - when a wedding date is known, the live private task projection now adds only the bridal-party and invitation checklist decisions; fresh plans without a date remain free of these and other template defaults
-      - 29 focused workspace/projection tests and TypeScript typecheck pass; clean static candidate build and Oracle promotion remain next
+      - 29 focused workspace/projection tests and TypeScript typecheck passed; clean candidate 85f85b3e built successfully and its UI-only Oracle promotion completed with Caddy validation, 200 public/workspace checks, protected 401 health and zero restarts

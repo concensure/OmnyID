@@ -15126,3 +15126,25 @@ SHA `68f525315df9052ff1aaa54b916bb1732ad7b4cb` (WED-446 source commit
   restart counts are zero; homeserver remains
   `omnyid-homeserver:wed442-5f8f57fa`. No backend image, database, Caddy
   configuration, WhatsApp route/traffic or public-sharing setting changed.
+
+## WED-448 early decision-card projection — live on Oracle (2026-12-08)
+
+The WED-447 template work was audited after release and found to need a live
+projection connection. WED-448 source
+`85f85b3e2c8387c39efb398cd9344160eb69bdef` fixes that precisely: once a
+wedding date exists, the private plan projects only the two requested early
+decisions (bridal party at 12+ months and invitations at 6-9 months). A plan
+without a wedding date still receives neither default, preserving the earlier
+late-stage task gate. The original static guide release remains unchanged.
+
+The clean detached candidate was
+`C:/temp/wt/omnyid-wed448-release-85f85b3e`. Focused tests passed 29/29; the
+Vite build completed in 62 seconds. Oracle received the checksum-verified
+UI-only archive `9416e4913edb92007212a37c02b26df8260977e7e31c83e489f75596c2bc34f1`.
+Rollback is at `/home/ubuntu/omnyid-candidates/wed448-85f85b3e/rollback`
+(previous workspace archive SHA-256
+`9869a71b072b17a61dd56702dada04b569bd061ff42547df619c99492a863255`).
+Caddy validated; `/workspace/`, `/wedding/`, `/docs/` and a new guide return
+200, `/healthz` returns protected 401, and Caddy/homeserver have zero restarts.
+The homeserver remains `omnyid-homeserver:wed442-5f8f57fa`; no backend,
+database, Caddy configuration, WhatsApp route/traffic or sharing setting changed.
