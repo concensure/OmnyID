@@ -6595,13 +6595,13 @@ tasks:
       - the isolated Oracle candidate build found that the shared runtime staging contract omitted Dockerfile-required tests/fixtures; it is corrected in source before retrying so a candidate never needs an unrecorded server-side file copy
   - id: WED-445
     title: Specify the official WhatsApp Business RSVP channel adapter
-    status: proposed
+    status: in_progress
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: f28ec38ca583e4575d095dd0530634d3f0de5dfe
     depends_on: [WED-443]
-    files: [Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md, Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-tasks.md, .agent/**]
+    files: [Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md, Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-tasks.md, src/server/wedding_rsvp_whatsapp.rs, src/server/wedding_rsvp_response_routes.rs, src/server/mod.rs, postgres/migrations/0184_wedding_rsvp_whatsapp.sql, tests/wedding_rsvp_whatsapp*.rs, .agent/**]
     acceptance:
       - the specification uses the existing canonical AFP RSVP response command and its shared projectors rather than a parallel WhatsApp RSVP or guest store
       - the task plan is dependency ordered and explicitly preserves capability scope, response revision/lock/idempotency, sensitive-answer protection, account isolation and existing web/manual RSVP paths
@@ -6610,3 +6610,4 @@ tasks:
     progress:
       - created 2026-12-08 after auditing the released RSVP capability, invitation-site and response-route contracts at f28ec38c
       - documents define WhatsApp as a bounded channel adapter: confirmed attendance appends the existing wedding_rsvp_response AFP event, while bindings/webhook receipts/outbox are explicitly non-authoritative transport controls
+      - WAI-01 implementation began with a source-only, false-default boundary: explicit feature/allowlist gates, deterministic exact-response parser and confirmation state, raw-body HMAC verifier and redacted provider-message fingerprint; no route, provider client, secret, database write or traffic is enabled by this slice

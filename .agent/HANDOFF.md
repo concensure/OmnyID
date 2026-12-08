@@ -1,4 +1,4 @@
-## WED-445 WhatsApp RSVP design — proposed only (2026-12-08)
+## WED-445 WhatsApp RSVP foundation — implementation in progress (2026-12-08)
 
 Created `Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md`
 and `rsvp-whatsapp-integration-tasks.md` from the supplied prompt after auditing
@@ -10,6 +10,27 @@ sensitive fields, free-form/AI interpretation, personal WhatsApp automation and
 any public guest lookup. No API credentials, external provider call, feature flag
 or production configuration changed. WED-445 is deliberately proposed pending
 the user's official Meta setup plus legal/consent, billing and secret decisions.
+
+The first source-only WAI-01 boundary is now in
+`src/server/wedding_rsvp_whatsapp.rs` and is registered by the homeserver. It
+parses only explicit attendance commands, requires a separate confirmation,
+has false-default inbound/outbound plus exact-workspace allowlist gates,
+verifies raw-body `sha256=` HMAC signatures in constant time, and exposes only
+a one-way provider-message fingerprint. It has no route, provider client,
+database migration/write or secret value, so it cannot receive/send WhatsApp
+traffic or modify an RSVP. Its focused unit tests cover disabled flags,
+allowlists, non-prose parsing, confirmation, HMAC/raw-body mismatch and
+fingerprint scope. `rustfmt --check` and `git diff --check` pass. The focused
+Windows `cargo test wedding_rsvp_whatsapp --lib` compile remains blocked by the
+known MSVC `rustc` `STATUS_ACCESS_VIOLATION` at whole-crate link/compile time
+before the test executable is produced; its output is at
+`C:/temp/wed445-cargo-err.log`. Do not call that a passing test.
+
+Exact copies of both WhatsApp documents were also written at the user-requested
+`C:/Users/ozans/Desktop/projects/OmnyID/Documents/design/wedding planner/RSVP/`
+path; their SHA-256 values match the committed WED-429 copies. That primary
+checkout is already extensively dirty and the two requested files are untracked
+there, so no change was staged or committed from that unrelated checkout.
 
 The independent WED-444 isolated Oracle candidate at
 `/srv/omnyid/runtimes/wed444-f28ec38c` did **not** swap production. Its second
