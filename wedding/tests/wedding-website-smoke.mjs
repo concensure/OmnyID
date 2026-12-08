@@ -27,6 +27,10 @@ const privacyPreferences = readFileSync(resolve(root, 'assets', 'js', 'privacy-p
 const caddyfile = readFileSync(resolve(projectRoot, 'Caddyfile'), 'utf8');
 const expectedPages = [
   'blog.html',
+  'blog/bridal-shower-vs-kitchen-tea-vs-hens-party.html',
+  'blog/how-to-plan-a-bridal-shower-australia.html',
+  'blog/bridal-shower-games-and-activities.html',
+  'blog/kitchen-tea-gift-ideas-australia.html',
   'blog/wedding-guest-list-etiquette-australia.html',
   'blog/wedding-rsvp-etiquette-australia.html',
   'blog/wedding-day-etiquette-australia.html',

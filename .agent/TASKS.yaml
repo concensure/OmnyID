@@ -6611,3 +6611,21 @@ tasks:
       - created 2026-12-08 after auditing the released RSVP capability, invitation-site and response-route contracts at f28ec38c
       - documents define WhatsApp as a bounded channel adapter: confirmed attendance appends the existing wedding_rsvp_response AFP event, while bindings/webhook receipts/outbox are explicitly non-authoritative transport controls
       - WAI-01 implementation began with a source-only, false-default boundary: explicit feature/allowlist gates, deterministic exact-response parser and confirmation state, raw-body HMAC verifier and redacted provider-message fingerprint; no route, provider client, secret, database write or traffic is enabled by this slice
+  - id: WED-446
+    title: Publish bridal shower and kitchen tea wedding guides
+    status: done
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: ef1289b04d901c8c98dd507a8811d3c0cda862cf
+    depends_on: [WED-443]
+    files: [wedding/blog.html, wedding/blog-taxonomy.json, wedding/blog/bridal-shower-vs-kitchen-tea-vs-hens-party.html, wedding/blog/how-to-plan-a-bridal-shower-australia.html, wedding/blog/bridal-shower-games-and-activities.html, wedding/blog/kitchen-tea-gift-ideas-australia.html, wedding/blog/bachelorette-favours-hens-party-bags.html, wedding/blog/wedding-gifts-registry-cash-etiquette.html, wedding/blog/wedding-party-without-the-stress.html, wedding/tests/blog-catalogue-smoke.mjs, wedding/tests/wedding-website-smoke.mjs, docs/sitemap.xml, docs/llms.txt, Documents/marketing/wedding planning/posts/blog/blog-publication-catalogue.csv, .agent/**]
+    acceptance:
+      - four Australian bridal-shower and kitchen-tea guides have public-page metadata, canonical URLs, appropriate schema and searchable taxonomy entries
+      - each guide is reachable from the Wedding blog and has relevant inbound links; sitemap, llms index and catalogue are reconciled
+      - cited safety guidance is current, linked to an accessible primary NSW Food Authority source and stated conservatively
+      - Wedding public metadata, catalogue, CSP and website smoke checks pass before static-only Oracle promotion
+    progress:
+      - created 2026-12-08 from WED-445's clean source tip to land the reviewed dedicated-worktree patch without importing its detached checkout history
+      - landed the four reviewed guides with taxonomy, catalogue, blog and related-guide inbound links; the original timed-out food-safety PDF was replaced with the current accessible NSW Food Authority consumer guidance, which confirms the same rule
+      - blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests pass; static Oracle promotion is grouped with WED-447's decision-card release
