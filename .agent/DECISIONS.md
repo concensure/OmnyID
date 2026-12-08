@@ -5541,3 +5541,11 @@ HTTP webhook, storage and route are intentionally absent. The only defined
 send seam requires both false-by-default flags, exact workspace allowlisting,
 complete configuration and bounded approved-template inputs before a fake
 provider can be invoked in tests. This is not authorisation to enable traffic.
+
+The initial operational schema is similarly non-authoritative. Binding, receipt
+and outbox rows are fully account/plan/workspace/invitation/person/event scoped;
+the sole delivery-required phone field is encrypted and every provider/message
+identifier is one-way hashed. It contains neither a response payload nor a
+guest-status field. The expiry and deletion fields deliberately await the
+separate privacy/legal retention decision before a writer or cleanup worker is
+introduced.

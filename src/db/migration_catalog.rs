@@ -931,4 +931,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Atomic revision, sequence and idempotency guards for AFP-backed Wedding Photo Wall events",
         include_str!("../../postgres/migrations/0182_wedding_photo_wall_event_streams.sql"),
     ),
+    (
+        "0184_wedding_rsvp_whatsapp_transport_controls",
+        "Non-authoritative, content-free binding, receipt, outbox and usage controls for the disabled Wedding RSVP WhatsApp adapter",
+        include_str!("../../postgres/migrations/0184_wedding_rsvp_whatsapp_transport_controls.sql"),
+    ),
 ];

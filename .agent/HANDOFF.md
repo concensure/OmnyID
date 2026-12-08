@@ -15165,7 +15165,12 @@ Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
   initial full Windows compile completed. `cargo fmt --check` remains unsuitable as a pass signal
   because it reports extensive pre-existing formatting drift outside this task; `git diff --check`
   passes.
-- Next internal slice is WAI-03 only after a database/privacy review: non-authoritative binding,
-  receipt and outbox schema with tenant scope and retention. External Meta credentials, policy and
-  template approval, consent/legal wording, entitlement and deployment-secret decisions remain
-  explicit owner gates; do not switch either feature flag on.
+- `0184_wedding_rsvp_whatsapp_transport_controls.sql` is catalogued but not applied. Its account,
+  plan, workspace, invitation, person and event-scoped bindings retain encrypted E.164; receipts,
+  outbox and counters retain only hashes, approved-template identifiers, bounded states and
+  idempotency/retention fields. It has no RSVP-answer or guest-status column and no writer, route,
+  worker or provider call. The embedded migration-catalog test passes. Privacy review must still
+  choose and approve the actual retention/cleanup policy before writing these rows.
+- Next internal slice is the WAI-03 repository/command design after that privacy review. External
+  Meta credentials, policy and template approval, consent/legal wording, entitlement and
+  deployment-secret decisions remain explicit owner gates; do not switch either feature flag on.
