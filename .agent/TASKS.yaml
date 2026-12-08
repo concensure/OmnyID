@@ -6593,3 +6593,20 @@ tasks:
       - implementation adds client-side recovery for bounded table/area geometry and unique guest/chair links, collision-resistant canvas ids, and movement-only history entries; the projection endpoint now rejects malformed geometry, duplicate people and duplicate chair claims before persistence while retaining an empty first room
       - passed TypeScript, 18 focused seating-state tests, 10 browser room scenarios, 6 focused Rust projection-route tests, line-budget checks and a Vite production build; exact-SHA Oracle release is the remaining requested step
       - the isolated Oracle candidate build found that the shared runtime staging contract omitted Dockerfile-required tests/fixtures; it is corrected in source before retrying so a candidate never needs an unrecorded server-side file copy
+  - id: WED-445
+    title: Specify the official WhatsApp Business RSVP channel adapter
+    status: proposed
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: f28ec38ca583e4575d095dd0530634d3f0de5dfe
+    depends_on: [WED-443]
+    files: [Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md, Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-tasks.md, .agent/**]
+    acceptance:
+      - the specification uses the existing canonical AFP RSVP response command and its shared projectors rather than a parallel WhatsApp RSVP or guest store
+      - the task plan is dependency ordered and explicitly preserves capability scope, response revision/lock/idempotency, sensitive-answer protection, account isolation and existing web/manual RSVP paths
+      - official WhatsApp Business Cloud API delivery, consent, webhook authentication, deterministic confirmation, operational idempotency, metering, monitoring, false-default flags and rollback are specified
+      - external Meta credentials, policy/template approval, consent/legal copy, entitlement and deployment-secret decisions are identified as gates; this documentation does not enable traffic
+    progress:
+      - created 2026-12-08 after auditing the released RSVP capability, invitation-site and response-route contracts at f28ec38c
+      - documents define WhatsApp as a bounded channel adapter: confirmed attendance appends the existing wedding_rsvp_response AFP event, while bindings/webhook receipts/outbox are explicitly non-authoritative transport controls

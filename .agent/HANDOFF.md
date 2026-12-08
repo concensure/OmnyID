@@ -1,3 +1,25 @@
+## WED-445 WhatsApp RSVP design — proposed only (2026-12-08)
+
+Created `Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md`
+and `rsvp-whatsapp-integration-tasks.md` from the supplied prompt after auditing
+the current capability, invitation-site and response writer paths. The design
+keeps the existing append-only AFP response as the sole RSVP authority; an
+official WhatsApp Business webhook/outbox layer only binds a consented guest,
+collects an exact confirmed attendance answer and invokes that writer. It excludes
+sensitive fields, free-form/AI interpretation, personal WhatsApp automation and
+any public guest lookup. No API credentials, external provider call, feature flag
+or production configuration changed. WED-445 is deliberately proposed pending
+the user's official Meta setup plus legal/consent, billing and secret decisions.
+
+The independent WED-444 isolated Oracle candidate at
+`/srv/omnyid/runtimes/wed444-f28ec38c` did **not** swap production. Its second
+candidate build stopped before producing an image because the Docker build's
+`typescript-sdk` invocation lacks the ES library configuration required by its
+source (`Map`, `Set`, `Array.from` errors). Oracle remains on
+`omnyid-homeserver:wed442-5f8f57fa`; do not call this release live. Diagnose/fix
+that candidate build contract in source and rebuild from a new clean exact SHA
+before any Compose swap.
+
 ## WED-444 private seating-canvas hardening — ready for exact-SHA Oracle release (2026-12-08)
 
 Source work on `agent/codex/WED-429` adds two bounded reliability layers to

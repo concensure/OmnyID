@@ -1,3 +1,14 @@
+# 2026-12-08: WhatsApp RSVP is a confirmed channel adapter, never a second guest or RSVP authority
+
+An official WhatsApp Business integration may translate a consented, bound, exact
+guest reply into the existing revisioned `wedding_rsvp_response` AFP command only
+after a deterministic confirmation. Pending bindings, provider webhook receipts,
+outbox rows and usage counters are operational replay/delivery controls, not RSVP
+truth. They remain tightly scoped to the canonical owner/plan/workspace/invitation/
+person/event, hold only minimised/digested provider identity where possible, and
+cannot create a count or change a guest directly. The feature remains false by
+default until official Meta, consent, billing and secret-management gates pass.
+
 # 2026-12-08: Seating canvas recovers defensively and persists only canonical room geometry
 
 The private room treats persisted geometry as untrusted at both boundaries.
