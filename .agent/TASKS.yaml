@@ -6629,3 +6629,22 @@ tasks:
       - created 2026-12-08 from WED-445's clean source tip to land the reviewed dedicated-worktree patch without importing its detached checkout history
       - landed the four reviewed guides with taxonomy, catalogue, blog and related-guide inbound links; the original timed-out food-safety PDF was replaced with the current accessible NSW Food Authority consumer guidance, which confirms the same rule
       - blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests pass; static Oracle promotion is grouped with WED-447's decision-card release
+  - id: WED-447
+    title: Add early bridal-party and invitation decisions to Wedding planning
+    status: done
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 8b4693022b471f275543a0a36cbdee7ad035864e
+    depends_on: [WED-446]
+    files: [solid-ui/src/lib/weddingExpectedBehaviorTaskState.ts, solid-ui/tests/wedding-expected-behavior-task-state.test.ts, wedding/blog/wedding-guest-list-etiquette-australia.html, Documents/marketing/wedding planning/posts/blog/blog-publication-catalogue.csv, .agent/**]
+    acceptance:
+      - Wedding decision cards offer an explicit bridal-party decision at least 12 months before the wedding and an invitation-design/order decision 6-9 months before it
+      - explicit preparation-checklist identity, rather than the broad decision kind, prevents an unrelated decision from hiding either new card
+      - dated and undated plans expose accurate lead-time labels, reminders and generated dates with focused regression coverage
+      - guest-list invitation timing says four months and its catalogue content hash matches the publishable article
+    progress:
+      - created 2026-12-08 after the bridal-shower guide commit, for the requested decision-card lead-time corrections and public invitation-timing correction
+      - preparation checklist now creates separate decision-kind cards for asking the bridal party (12+ months, 12-month dated anchor) and designing/ordering invitations (6-9 months, eight-month dated anchor); generic decisions no longer suppress either identified checklist item
+      - corrected the guest-list guide to say invitations arrive around four months before; reconciled its article metadata and catalogue hash
+      - focused preparation-state tests, TypeScript typecheck, blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests pass; static Oracle promotion is next

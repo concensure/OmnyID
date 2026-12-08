@@ -162,6 +162,8 @@ test("buildWeddingPreparationChecklistTaskItems creates concrete selectable prep
   assert.ok(tasks.some((task) => task.kind === "transport" && /limousine|transport/i.test(task.title)));
   assert.ok(tasks.some((task) => task.kind === "attire" && /bridesmaid/i.test(task.title)));
   assert.ok(tasks.some((task) => task.kind === "hen_party" && /hen/i.test(task.title)));
+  assert.ok(tasks.some((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "bridal-party" && task.kind === "decision" && /ask.*bridal party/i.test(task.title)));
+  assert.ok(tasks.some((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "wedding-invitations" && task.kind === "decision" && /design and order.*invitations/i.test(task.title)));
   for (const task of tasks) {
     assert.equal(task.reviewStatus, "needs_review");
     assert.equal(task.approvalState, "draft");
@@ -181,11 +183,37 @@ test("buildWeddingPreparationChecklistTaskItems computes due dates from wedding 
 
   const rings = tasks.find((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "rings");
   const finalSweep = tasks.find((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "vendor-final-confirmation");
+  const bridalParty = tasks.find((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "bridal-party");
+  const invitations = tasks.find((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item === "wedding-invitations");
   assert.ok(rings?.dueAt);
   assert.ok(finalSweep?.dueAt);
+  assert.ok(bridalParty?.dueAt);
+  assert.ok(invitations?.dueAt);
   assert.match(rings.dueAt!, /^2027-06-/);
   assert.match(finalSweep.dueAt!, /^2027-12-30/);
+  assert.match(bridalParty.dueAt!, /^2027-01-20/);
+  assert.match(invitations.dueAt!, /^2027-05-20/);
+  assert.equal(bridalParty.dueLabel, "12+ months out");
+  assert.equal(invitations.dueLabel, "6-9 months out");
   assert.equal((rings.metadata as Record<string, unknown>).schedule_basis, "wedding_date");
+});
+
+test("buildWeddingPreparationChecklistTaskItems keeps specific decision cards when another decision already exists", () => {
+  const tasks = buildWeddingPreparationChecklistTaskItems({
+    metadata,
+    includeTaskIds: ["bridal-party", "wedding-invitations"],
+    existingTaskItems: [{
+      id: "task:unrelated-decision",
+      title: "Choose a wedding ceremony reading",
+      kind: "decision",
+      metadata,
+    }],
+  });
+
+  assert.deepEqual(
+    tasks.map((task) => (task.metadata as Record<string, unknown>).preparation_checklist_item),
+    ["bridal-party", "wedding-invitations"],
+  );
 });
 
 test("buildWeddingPreparationChecklistTaskItems keeps relative alerts when wedding date is unknown", () => {

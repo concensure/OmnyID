@@ -202,6 +202,28 @@ const TASK_TEMPLATES: Record<string, TaskTemplate> = {
 
 const PREPARATION_TASK_TEMPLATES: PreparationTaskTemplate[] = [
   {
+    id: "bridal-party",
+    kind: "decision",
+    title: "Choose and ask your bridal party, including bridesmaids",
+    dueLabel: "12+ months out",
+    monthsBeforeWedding: 12,
+    priority: "high",
+    alertOffsetDays: [90, 60, 30],
+    secondOrderLoop: "commitment_timing",
+    notes: "Decide whether you want a bridal party, who to ask, and the role, time and cost expectations to share before they commit.",
+  },
+  {
+    id: "wedding-invitations",
+    kind: "decision",
+    title: "Design and order wedding invitations",
+    dueLabel: "6-9 months out",
+    monthsBeforeWedding: 8,
+    priority: "high",
+    alertOffsetDays: [90, 60, 30],
+    secondOrderLoop: "guest_logistics",
+    notes: "Confirm wording, guest addresses, RSVP method, key event details, printing lead time and delivery before sending invitations.",
+  },
+  {
     id: "rings",
     kind: "rings",
     title: "Choose, size, order, and insure wedding rings",
@@ -409,7 +431,7 @@ function preparationTaskAlreadyExists(
   const metadata = record(task.metadata);
   const checklistId = clean(metadata.preparation_checklist_item);
   return checklistId === template.id
-    || task.kind === template.kind
+    || (template.kind !== "decision" && task.kind === template.kind)
     || clean(task.title).toLowerCase().includes(template.title.toLowerCase().slice(0, 18));
 }
 
