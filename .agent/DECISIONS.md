@@ -5530,3 +5530,14 @@ published as a static-only Oracle change. The homeserver remains on the prior
 WED-442 image; no database migration, Caddy configuration, provider setting,
 WhatsApp traffic or public-sharing configuration was changed. The archive and
 rollback snapshot make the static layer independently reversible.
+
+## 2026-12-09 — WhatsApp provider readiness is diagnostic-only (WED-445)
+
+The RSVP WhatsApp adapter reads the existing process-secret abstraction only to
+report whether required Cloud API configuration is present. Its startup record
+contains booleans and allowlist count, never credentials, secret paths, phone
+numbers, account identifiers or message data. A live provider implementation,
+HTTP webhook, storage and route are intentionally absent. The only defined
+send seam requires both false-by-default flags, exact workspace allowlisting,
+complete configuration and bounded approved-template inputs before a fake
+provider can be invoked in tests. This is not authorisation to enable traffic.

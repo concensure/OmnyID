@@ -1026,6 +1026,21 @@ pub async fn run() {
     if let Err(message) = validate_startup_deployment_policy() {
         panic!("startup policy validation failed: {message}");
     }
+    let whatsapp_rsvp = wedding_rsvp_whatsapp::configuration_diagnostics_from_env();
+    info!(
+        inbound_enabled = whatsapp_rsvp.inbound_enabled,
+        outbound_enabled = whatsapp_rsvp.outbound_enabled,
+        allowlisted_workspace_count = whatsapp_rsvp.allowlisted_workspace_count,
+        phone_number_id_configured = whatsapp_rsvp.phone_number_id_configured,
+        business_account_id_configured = whatsapp_rsvp.business_account_id_configured,
+        graph_api_version_configured = whatsapp_rsvp.graph_api_version_configured,
+        access_token_configured = whatsapp_rsvp.access_token_configured,
+        app_secret_configured = whatsapp_rsvp.app_secret_configured,
+        webhook_verify_token_configured = whatsapp_rsvp.webhook_verify_token_configured,
+        inbound_ready = whatsapp_rsvp.inbound_ready,
+        outbound_ready = whatsapp_rsvp.outbound_ready,
+        "wedding WhatsApp RSVP adapter startup diagnostic; no webhook or provider client is registered"
+    );
     let database_url = std::env::var("DATABASE_URL")
         .unwrap_or_else(|_| "postgres://afp:afp@postgres:5432/afp".to_string());
     // Retry DB connection with backoff so the homeserver survives container

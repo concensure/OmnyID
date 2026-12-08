@@ -15148,3 +15148,24 @@ Caddy validated; `/workspace/`, `/wedding/`, `/docs/` and a new guide return
 200, `/healthz` returns protected 401, and Caddy/homeserver have zero restarts.
 The homeserver remains `omnyid-homeserver:wed442-5f8f57fa`; no backend,
 database, Caddy configuration, WhatsApp route/traffic or sharing setting changed.
+
+## WED-445 WhatsApp RSVP configuration boundary — implementation in progress (2026-12-09)
+
+Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
+
+- The adapter now emits a redacted startup diagnostic for its two disabled-by-default flags,
+  workspace-allowlist count and configuration *presence* only. It uses the shared secret helper,
+  including its existing `_FILE` convention, without logging a secret, mounted path, phone
+  number or Business Account identifier.
+- A narrow, fake-tested approved-template provider seam rejects disabled, incomplete or malformed
+  requests before the provider is called. It is not a live Meta client: there is no webhook route,
+  storage/migration, outbox, provider request, secret provisioning, Oracle deployment or enabled
+  traffic in this commit.
+- `CARGO_TARGET_DIR=C:\cargo-target cargo test wedding_rsvp_whatsapp --lib` passed 7/7 after the
+  initial full Windows compile completed. `cargo fmt --check` remains unsuitable as a pass signal
+  because it reports extensive pre-existing formatting drift outside this task; `git diff --check`
+  passes.
+- Next internal slice is WAI-03 only after a database/privacy review: non-authoritative binding,
+  receipt and outbox schema with tenant scope and retention. External Meta credentials, policy and
+  template approval, consent/legal wording, entitlement and deployment-secret decisions remain
+  explicit owner gates; do not switch either feature flag on.

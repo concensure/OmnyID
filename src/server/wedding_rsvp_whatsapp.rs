@@ -1,10 +1,11 @@
 //! Fail-closed primitives for the official WhatsApp Business RSVP adapter.
 //!
-//! This module deliberately has no HTTP route or provider client yet.  It is the
-//! narrow, deterministic boundary used by the later signed-webhook and outbox
-//! work: a configuration value cannot send a message by itself, and free-form
-//! WhatsApp content cannot become an RSVP answer.
+//! This module deliberately has no HTTP route or live provider client.  It is
+//! the narrow, deterministic boundary used by the later signed-webhook and
+//! outbox work: a configuration value cannot send a message by itself, and
+//! free-form WhatsApp content cannot become an RSVP answer.
 
+use crate::secret_manager::read_process_secret_trimmed;
 use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -76,6 +77,220 @@ impl WhatsappRsvpFeatures {
     pub(crate) fn outbound_allowed_for(&self, response_workspace_id: &str) -> bool {
         self.inbound && self.outbound && self.allowlisted_workspaces.contains(response_workspace_id)
     }
+}
+
+/// Redacted readiness information for the official Cloud API adapter.  This is
+/// deliberately presence-only: it is safe for a startup diagnostic, but it
+/// never contains a credential, a mounted secret path, a phone number, or a
+/// Business Account identifier.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct WhatsappRsvpConfigurationDiagnostics {
+    pub(crate) inbound_enabled: bool,
+    pub(crate) outbound_enabled: bool,
+    pub(crate) allowlisted_workspace_count: usize,
+    pub(crate) phone_number_id_configured: bool,
+    pub(crate) business_account_id_configured: bool,
+    pub(crate) graph_api_version_configured: bool,
+    pub(crate) access_token_configured: bool,
+    pub(crate) app_secret_configured: bool,
+    pub(crate) webhook_verify_token_configured: bool,
+    pub(crate) inbound_ready: bool,
+    pub(crate) outbound_ready: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct WhatsappProviderConfiguration {
+    phone_number_id_configured: bool,
+    business_account_id_configured: bool,
+    graph_api_version_configured: bool,
+    access_token_configured: bool,
+    app_secret_configured: bool,
+    webhook_verify_token_configured: bool,
+}
+
+fn valid_provider_identifier(value: Option<&str>) -> bool {
+    value.is_some_and(|value| {
+        let value = value.trim();
+        (1..=128).contains(&value.len()) && value.bytes().all(|byte| byte.is_ascii_digit())
+    })
+}
+
+fn valid_graph_api_version(value: Option<&str>) -> bool {
+    let Some(value) = value.map(str::trim) else {
+        return false;
+    };
+    let Some(version) = value.strip_prefix('v') else {
+        return false;
+    };
+    let Some((major, minor)) = version.split_once('.') else {
+        return false;
+    };
+    !major.is_empty()
+        && !minor.is_empty()
+        && major.len() <= 3
+        && minor.len() <= 3
+        && major.bytes().all(|byte| byte.is_ascii_digit())
+        && minor.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn secret_configured(value: Option<&str>) -> bool {
+    value.is_some_and(|value| !value.trim().is_empty())
+}
+
+fn provider_configuration_from_values(
+    phone_number_id: Option<&str>,
+    business_account_id: Option<&str>,
+    graph_api_version: Option<&str>,
+    access_token: Option<&str>,
+    app_secret: Option<&str>,
+    webhook_verify_token: Option<&str>,
+) -> WhatsappProviderConfiguration {
+    WhatsappProviderConfiguration {
+        phone_number_id_configured: valid_provider_identifier(phone_number_id),
+        business_account_id_configured: valid_provider_identifier(business_account_id),
+        graph_api_version_configured: valid_graph_api_version(graph_api_version),
+        access_token_configured: secret_configured(access_token),
+        app_secret_configured: secret_configured(app_secret),
+        webhook_verify_token_configured: secret_configured(webhook_verify_token),
+    }
+}
+
+fn provider_configuration_from_env() -> WhatsappProviderConfiguration {
+    let access_token = read_process_secret_trimmed("OMNYID_WHATSAPP_ACCESS_TOKEN");
+    let app_secret = read_process_secret_trimmed("OMNYID_WHATSAPP_APP_SECRET");
+    let webhook_verify_token = read_process_secret_trimmed("OMNYID_WHATSAPP_WEBHOOK_VERIFY_TOKEN");
+    provider_configuration_from_values(
+        std::env::var("OMNYID_WHATSAPP_PHONE_NUMBER_ID").ok().as_deref(),
+        std::env::var("OMNYID_WHATSAPP_BUSINESS_ACCOUNT_ID")
+            .ok()
+            .as_deref(),
+        std::env::var("OMNYID_WHATSAPP_GRAPH_API_VERSION")
+            .ok()
+            .as_deref(),
+        access_token.as_deref(),
+        app_secret.as_deref(),
+        webhook_verify_token.as_deref(),
+    )
+}
+
+impl WhatsappProviderConfiguration {
+    fn inbound_ready(&self) -> bool {
+        self.phone_number_id_configured
+            && self.business_account_id_configured
+            && self.graph_api_version_configured
+            && self.app_secret_configured
+            && self.webhook_verify_token_configured
+    }
+
+    fn outbound_ready(&self) -> bool {
+        self.inbound_ready() && self.access_token_configured
+    }
+
+    fn diagnostics(
+        &self,
+        features: &WhatsappRsvpFeatures,
+    ) -> WhatsappRsvpConfigurationDiagnostics {
+        WhatsappRsvpConfigurationDiagnostics {
+            inbound_enabled: features.inbound,
+            outbound_enabled: features.outbound,
+            allowlisted_workspace_count: features.allowlisted_workspaces.len(),
+            phone_number_id_configured: self.phone_number_id_configured,
+            business_account_id_configured: self.business_account_id_configured,
+            graph_api_version_configured: self.graph_api_version_configured,
+            access_token_configured: self.access_token_configured,
+            app_secret_configured: self.app_secret_configured,
+            webhook_verify_token_configured: self.webhook_verify_token_configured,
+            inbound_ready: features.inbound && self.inbound_ready(),
+            outbound_ready: features.outbound && self.outbound_ready(),
+        }
+    }
+}
+
+/// This reads configuration solely to expose an intentionally redacted startup
+/// state.  It does not register a route, construct an HTTP client, or contact
+/// Meta; disabled or incomplete configuration remains inert.
+pub(crate) fn configuration_diagnostics_from_env() -> WhatsappRsvpConfigurationDiagnostics {
+    let features = features_from_env();
+    provider_configuration_from_env().diagnostics(&features)
+}
+
+/// The later outbox may use this narrow interface, but this slice intentionally
+/// supplies no live Cloud API implementation.  Keeping the interface free of
+/// free-form copy makes it impossible for a caller to turn an arbitrary RSVP
+/// answer into a provider message.
+pub(crate) trait WhatsappCloudProvider {
+    fn submit_approved_template(
+        &self,
+        request: &WhatsappTemplateSendRequest,
+    ) -> Result<WhatsappProviderReceipt, WhatsappProviderError>;
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct WhatsappTemplateSendRequest {
+    pub(crate) response_workspace_id: String,
+    pub(crate) approved_template_id: String,
+    pub(crate) recipient_e164: String,
+    pub(crate) idempotency_key: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct WhatsappProviderReceipt {
+    /// This must be a one-way provider-message fingerprint, never the raw
+    /// provider identifier.  The future outbox owns the raw provider response.
+    pub(crate) provider_message_fingerprint: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WhatsappProviderError {
+    Disabled,
+    ConfigurationIncomplete,
+    InvalidRequest,
+    ProviderRejected,
+}
+
+fn valid_template_id(value: &str) -> bool {
+    (1..=128).contains(&value.len())
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
+}
+
+fn valid_e164(value: &str) -> bool {
+    let Some(number) = value.strip_prefix('+') else {
+        return false;
+    };
+    (8..=15).contains(&number.len()) && number.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn valid_idempotency_key(value: &str) -> bool {
+    (16..=200).contains(&value.len())
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b':' | b'.')
+        })
+}
+
+/// Guards the only future template-send seam.  The provider is not called
+/// unless both independent flags, the exact workspace allowlist, all required
+/// configuration presence checks and the bounded approved-template request pass.
+pub(crate) fn submit_approved_template<P: WhatsappCloudProvider>(
+    features: &WhatsappRsvpFeatures,
+    configuration: &WhatsappProviderConfiguration,
+    provider: &P,
+    request: &WhatsappTemplateSendRequest,
+) -> Result<WhatsappProviderReceipt, WhatsappProviderError> {
+    if !features.outbound_allowed_for(&request.response_workspace_id) {
+        return Err(WhatsappProviderError::Disabled);
+    }
+    if !configuration.outbound_ready() {
+        return Err(WhatsappProviderError::ConfigurationIncomplete);
+    }
+    if !valid_template_id(&request.approved_template_id)
+        || !valid_e164(&request.recipient_e164)
+        || !valid_idempotency_key(&request.idempotency_key)
+    {
+        return Err(WhatsappProviderError::InvalidRequest);
+    }
+    provider.submit_approved_template(request)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -192,11 +407,30 @@ pub(crate) fn provider_message_fingerprint(
 mod tests {
     use super::{
         conversation_action, features_from_values, parse_attendance_choice,
-        provider_message_fingerprint, webhook_signature_matches, WhatsappAttendanceChoice,
-        WhatsappConversationAction, WhatsappConversationState,
+        provider_configuration_from_values, provider_message_fingerprint,
+        submit_approved_template, webhook_signature_matches, WhatsappAttendanceChoice,
+        WhatsappCloudProvider, WhatsappConversationAction, WhatsappConversationState,
+        WhatsappProviderError, WhatsappProviderReceipt, WhatsappTemplateSendRequest,
     };
     use hmac::{Hmac, Mac};
     use sha2::Sha256;
+    use std::cell::Cell;
+
+    struct FakeProvider {
+        call_count: Cell<u8>,
+    }
+
+    impl WhatsappCloudProvider for FakeProvider {
+        fn submit_approved_template(
+            &self,
+            _request: &WhatsappTemplateSendRequest,
+        ) -> Result<WhatsappProviderReceipt, WhatsappProviderError> {
+            self.call_count.set(self.call_count.get() + 1);
+            Ok(WhatsappProviderReceipt {
+                provider_message_fingerprint: "a".repeat(64),
+            })
+        }
+    }
 
     #[test]
     fn flags_default_closed_and_require_an_exact_workspace_allowlist() {
@@ -280,5 +514,84 @@ mod tests {
         assert_eq!(first.len(), 64);
         assert_eq!(first, provider_message_fingerprint("phone-a", "message-1"));
         assert_ne!(first, provider_message_fingerprint("phone-b", "message-1"));
+    }
+
+    #[test]
+    fn configuration_diagnostics_are_presence_only_and_require_every_secret() {
+        let features = features_from_values(Some("true"), Some("true"), Some("response_workspace:demo"));
+        let incomplete = provider_configuration_from_values(
+            Some("123456"),
+            Some("987654"),
+            Some("v22.0"),
+            Some("access-token"),
+            None,
+            Some("verify-token"),
+        );
+        let diagnostics = incomplete.diagnostics(&features);
+        assert!(diagnostics.phone_number_id_configured);
+        assert!(diagnostics.access_token_configured);
+        assert!(!diagnostics.app_secret_configured);
+        assert!(!diagnostics.inbound_ready);
+        assert!(!diagnostics.outbound_ready);
+
+        let complete = provider_configuration_from_values(
+            Some("123456"),
+            Some("987654"),
+            Some("v22.0"),
+            Some("access-token"),
+            Some("app-secret"),
+            Some("verify-token"),
+        );
+        let complete_diagnostics = complete.diagnostics(&features);
+        assert!(complete_diagnostics.inbound_ready);
+        assert!(complete_diagnostics.outbound_ready);
+        assert_eq!(complete_diagnostics.allowlisted_workspace_count, 1);
+    }
+
+    #[test]
+    fn provider_boundary_is_fail_closed_before_any_provider_call() {
+        let request = WhatsappTemplateSendRequest {
+            response_workspace_id: "response_workspace:demo".into(),
+            approved_template_id: "rsvp_invitation_v1".into(),
+            recipient_e164: "+61412345678".into(),
+            idempotency_key: "whatsapp-outbox:example-unique-key".into(),
+        };
+        let configuration = provider_configuration_from_values(
+            Some("123456"),
+            Some("987654"),
+            Some("v22.0"),
+            Some("access-token"),
+            Some("app-secret"),
+            Some("verify-token"),
+        );
+        let provider = FakeProvider {
+            call_count: Cell::new(0),
+        };
+        let disabled = features_from_values(Some("false"), Some("true"), Some("response_workspace:demo"));
+        assert_eq!(
+            submit_approved_template(&disabled, &configuration, &provider, &request),
+            Err(WhatsappProviderError::Disabled)
+        );
+        assert_eq!(provider.call_count.get(), 0);
+
+        let enabled = features_from_values(Some("true"), Some("true"), Some("response_workspace:demo"));
+        let incomplete = provider_configuration_from_values(
+            Some("123456"),
+            Some("987654"),
+            Some("v22.0"),
+            None,
+            Some("app-secret"),
+            Some("verify-token"),
+        );
+        assert_eq!(
+            submit_approved_template(&enabled, &incomplete, &provider, &request),
+            Err(WhatsappProviderError::ConfigurationIncomplete)
+        );
+        assert_eq!(provider.call_count.get(), 0);
+
+        let receipt = submit_approved_template(&enabled, &configuration, &provider, &request)
+            .expect("valid, allowlisted configuration reaches only the fake boundary");
+        assert_eq!(receipt.provider_message_fingerprint.len(), 64);
+        assert_eq!(provider.call_count.get(), 1);
     }
 }
