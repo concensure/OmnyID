@@ -6647,4 +6647,5 @@ tasks:
       - created 2026-12-08 after the bridal-shower guide commit, for the requested decision-card lead-time corrections and public invitation-timing correction
       - preparation checklist now creates separate decision-kind cards for asking the bridal party (12+ months, 12-month dated anchor) and designing/ordering invitations (6-9 months, eight-month dated anchor); generic decisions no longer suppress either identified checklist item
       - corrected the guest-list guide to say invitations arrive around four months before; reconciled its article metadata and catalogue hash
-      - focused preparation-state tests, TypeScript typecheck, blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests pass; static Oracle promotion is next
+      - focused preparation-state tests, TypeScript typecheck, blog catalogue, Wedding website, public-metadata (111 sitemap pages) and security/CSP smoke tests passed before promotion
+      - completed static-only Oracle promotion from clean candidate 68f525315df9052ff1aaa54b916bb1732ad7b4cb; Caddy validated, public and workspace smoke checks returned 200, health remained protected with 401, and no container restarted
