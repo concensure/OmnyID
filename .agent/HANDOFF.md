@@ -15202,8 +15202,8 @@ Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
 
 ## WED-445 canonical WhatsApp provenance seam — implementation in progress (2026-12-09)
 
-Implementation commit: `f9d85e24cf523a1b7cab779cc66ebd5d48b2cd7f`  
-Worktree: `C:/temp/wt/omnyid-wed429`  
+Implementation commit: `f9d85e24cf523a1b7cab779cc66ebd5d48b2cd7f`
+Worktree: `C:/temp/wt/omnyid-wed429`
 Branch: `agent/codex/WED-429`
 
 - `src/server/wedding_rsvp_response_routes.rs` now has an internal
