@@ -38,6 +38,10 @@ Acceptance: disabled/missing/invalid configuration creates no provider request; 
 
 ## WAI-03 — consented scoped binding and idempotent transport controls
 
+0. Before any writer exists, require an explicitly approved bounded
+   `OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` value. It must be absent by
+   default, represented only as a diagnostic presence bit, and cannot be
+   backfilled from a provider or account default.
 1. Add migrations for pending bindings, webhook receipts, outbox and usage counters as operational records only, with unique constraints, TTL cleanup and account/plan/workspace/invitation/person/event scope.
 2. Add couple-authorised prepare/send/revoke/status commands through `resolve_wedding_scope`, existing invitation visibility and entitlement checks. Require explicit consent/version and a server-generated high-entropy binding nonce.
 3. Encrypt delivery-needed E.164 data; HMAC-pepper provider identities; ensure identifiers/tokens/message bodies do not enter AFP, logs, metrics or normal UI.

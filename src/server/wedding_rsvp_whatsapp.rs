@@ -94,8 +94,43 @@ pub(crate) struct WhatsappRsvpConfigurationDiagnostics {
     pub(crate) access_token_configured: bool,
     pub(crate) app_secret_configured: bool,
     pub(crate) webhook_verify_token_configured: bool,
+    pub(crate) transport_retention_configured: bool,
     pub(crate) inbound_ready: bool,
     pub(crate) outbound_ready: bool,
+}
+
+/// A deliberately explicit legal/privacy gate for the future operational
+/// records.  Until an owner chooses this value, binding, receipt and outbox
+/// writers must remain unavailable even if provider credentials are present.
+/// The duration is never put into startup logs or UI diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct WhatsappTransportRetention {
+    days: u16,
+}
+
+impl WhatsappTransportRetention {
+    pub(crate) fn days(self) -> u16 {
+        self.days
+    }
+}
+
+fn transport_retention_from_value(value: Option<&str>) -> Option<WhatsappTransportRetention> {
+    let value = value?.trim();
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let days = value.parse::<u16>().ok()?;
+    (1..=365)
+        .contains(&days)
+        .then_some(WhatsappTransportRetention { days })
+}
+
+pub(crate) fn transport_retention_from_env() -> Option<WhatsappTransportRetention> {
+    transport_retention_from_value(
+        std::env::var("OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS")
+            .ok()
+            .as_deref(),
+    )
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -189,6 +224,7 @@ impl WhatsappProviderConfiguration {
     fn diagnostics(
         &self,
         features: &WhatsappRsvpFeatures,
+        transport_retention: Option<WhatsappTransportRetention>,
     ) -> WhatsappRsvpConfigurationDiagnostics {
         WhatsappRsvpConfigurationDiagnostics {
             inbound_enabled: features.inbound,
@@ -200,6 +236,7 @@ impl WhatsappProviderConfiguration {
             access_token_configured: self.access_token_configured,
             app_secret_configured: self.app_secret_configured,
             webhook_verify_token_configured: self.webhook_verify_token_configured,
+            transport_retention_configured: transport_retention.is_some(),
             inbound_ready: features.inbound && self.inbound_ready(),
             outbound_ready: features.outbound && self.outbound_ready(),
         }
@@ -211,7 +248,7 @@ impl WhatsappProviderConfiguration {
 /// Meta; disabled or incomplete configuration remains inert.
 pub(crate) fn configuration_diagnostics_from_env() -> WhatsappRsvpConfigurationDiagnostics {
     let features = features_from_env();
-    provider_configuration_from_env().diagnostics(&features)
+    provider_configuration_from_env().diagnostics(&features, transport_retention_from_env())
 }
 
 /// The later outbox may use this narrow interface, but this slice intentionally
@@ -411,6 +448,7 @@ mod tests {
         submit_approved_template, webhook_signature_matches, WhatsappAttendanceChoice,
         WhatsappCloudProvider, WhatsappConversationAction, WhatsappConversationState,
         WhatsappProviderError, WhatsappProviderReceipt, WhatsappTemplateSendRequest,
+        transport_retention_from_value,
     };
     use hmac::{Hmac, Mac};
     use sha2::Sha256;
@@ -527,7 +565,7 @@ mod tests {
             None,
             Some("verify-token"),
         );
-        let diagnostics = incomplete.diagnostics(&features);
+        let diagnostics = incomplete.diagnostics(&features, None);
         assert!(diagnostics.phone_number_id_configured);
         assert!(diagnostics.access_token_configured);
         assert!(!diagnostics.app_secret_configured);
@@ -542,10 +580,27 @@ mod tests {
             Some("app-secret"),
             Some("verify-token"),
         );
-        let complete_diagnostics = complete.diagnostics(&features);
+        let complete_diagnostics = complete.diagnostics(
+            &features,
+            transport_retention_from_value(Some("90")),
+        );
         assert!(complete_diagnostics.inbound_ready);
         assert!(complete_diagnostics.outbound_ready);
+        assert!(complete_diagnostics.transport_retention_configured);
         assert_eq!(complete_diagnostics.allowlisted_workspace_count, 1);
+    }
+
+    #[test]
+    fn retention_is_a_bounded_explicit_gate_not_an_implicit_default() {
+        assert_eq!(transport_retention_from_value(None), None);
+        assert_eq!(transport_retention_from_value(Some("")), None);
+        assert_eq!(transport_retention_from_value(Some("0")), None);
+        assert_eq!(transport_retention_from_value(Some("366")), None);
+        assert_eq!(transport_retention_from_value(Some("90 days")), None);
+        assert_eq!(
+            transport_retention_from_value(Some("90")).map(|value| value.days()),
+            Some(90)
+        );
     }
 
     #[test]

@@ -15174,3 +15174,18 @@ Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
 - Next internal slice is the WAI-03 repository/command design after that privacy review. External
   Meta credentials, policy and template approval, consent/legal wording, entitlement and
   deployment-secret decisions remain explicit owner gates; do not switch either feature flag on.
+
+## WED-445 retention gate — implementation in progress (2026-12-09)
+
+- The future transport writer now requires a separately approved, bounded
+  `OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` configuration value (1–365). It has no default,
+  cannot be inferred from a provider/account setting, and is emitted only as a redacted presence
+  bit in the existing startup diagnostic. The RSVP WhatsApp specification and task plan name this
+  gate explicitly.
+- No webhook, client, route, writer, outbox worker, migration application, secret provisioning,
+  provider traffic or Oracle change was made. The WAI-03 migration remains unapplied and no code
+  can use it yet.
+- The focused native Windows test invocation again reached the known MSVC `0xc0000005`
+  (`STATUS_ACCESS_VIOLATION`) before compiler diagnostics. `rustfmt --edition 2024 --emit stdout`
+  parsed the modified module successfully and `git diff --check` passed. Re-run Rust tests in the
+  Linux release environment before any later deployment; do not call this a native test pass.

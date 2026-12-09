@@ -1037,6 +1037,7 @@ pub async fn run() {
         access_token_configured = whatsapp_rsvp.access_token_configured,
         app_secret_configured = whatsapp_rsvp.app_secret_configured,
         webhook_verify_token_configured = whatsapp_rsvp.webhook_verify_token_configured,
+        transport_retention_configured = whatsapp_rsvp.transport_retention_configured,
         inbound_ready = whatsapp_rsvp.inbound_ready,
         outbound_ready = whatsapp_rsvp.outbound_ready,
         "wedding WhatsApp RSVP adapter startup diagnostic; no webhook or provider client is registered"

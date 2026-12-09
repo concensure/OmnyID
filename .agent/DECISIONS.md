@@ -5549,3 +5549,9 @@ identifier is one-way hashed. It contains neither a response payload nor a
 guest-status field. The expiry and deletion fields deliberately await the
 separate privacy/legal retention decision before a writer or cleanup worker is
 introduced.
+
+Retention is a separate false-by-default configuration gate. A future writer
+may proceed only after the privacy/legal owner supplies a bounded whole-day
+`OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` value; it cannot derive a period
+from provider credentials or an account default. Startup logs report only
+whether that policy is configured.

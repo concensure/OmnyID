@@ -79,6 +79,7 @@ Feature flags and secrets are separate from code and default disabled:
 OMNYID_WEDDING_RSVP_WHATSAPP_ENABLED=false
 OMNYID_WEDDING_RSVP_WHATSAPP_OUTBOUND_ENABLED=false
 OMNYID_WEDDING_RSVP_WHATSAPP_ALLOWLIST=
+OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS=
 OMNYID_WHATSAPP_PHONE_NUMBER_ID=
 OMNYID_WHATSAPP_BUSINESS_ACCOUNT_ID=
 OMNYID_WHATSAPP_GRAPH_API_VERSION=
@@ -87,7 +88,7 @@ OMNYID_WHATSAPP_APP_SECRET_FILE=
 OMNYID_WHATSAPP_WEBHOOK_VERIFY_TOKEN_FILE=
 ```
 
-Secrets are mounted read-only from the deployment secret store, never committed or returned by diagnostics. A feature flag off rejects couple setup and suppresses all outbound calls; a missing credential fails closed. Separate configurable limits cover per-workspace sends, per-phone sends, daily account spend, template use, queue depth, retry budget and inbound abuse. Admin monitoring shows aggregate delivery, confirmed/draft/failed counts, quota and alert states—never message content, phone numbers or guest-sensitive answers. Retain provider receipts only for the minimum support/accounting period, then delete or irreversibly aggregate them.
+Secrets are mounted read-only from the deployment secret store, never committed or returned by diagnostics. The positive whole-day `OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` value is deliberately unset until the privacy/legal owner approves the retention period; a future binding/receipt/outbox writer must refuse to operate without it. A feature flag off rejects couple setup and suppresses all outbound calls; a missing credential fails closed. Separate configurable limits cover per-workspace sends, per-phone sends, daily account spend, template use, queue depth, retry budget and inbound abuse. Admin monitoring shows aggregate delivery, confirmed/draft/failed counts, quota and alert states—never message content, phone numbers or guest-sensitive answers. Retain provider receipts only for the minimum support/accounting period, then delete or irreversibly aggregate them.
 
 Outbound use must observe Meta's applicable consent, template and customer-service-window rules. The sender selects only pre-approved server allowlisted templates; no AI writes guest messages, and no arbitrary couple prose becomes a template. The implementation must re-check the applicable policy and pricing model before switch-on, because those requirements can change.
 
