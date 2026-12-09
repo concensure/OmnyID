@@ -604,6 +604,26 @@ mod tests {
     }
 
     #[test]
+    fn transport_schema_cannot_become_a_parallel_rsvp_or_guest_status_store() {
+        let transport = include_str!("../../postgres/migrations/0184_wedding_rsvp_whatsapp_transport_controls.sql");
+        for forbidden in [
+            "wedding_rsvp_whatsapp_responses",
+            "guest_status",
+            "invitation_status",
+            "rsvp_yes",
+            "rsvp_no",
+        ] {
+            assert!(
+                !transport.contains(forbidden),
+                "WhatsApp transport controls must not persist {forbidden}"
+            );
+        }
+        assert!(transport.contains("encrypted_recipient_e164"));
+        assert!(transport.contains("provider_message_fingerprint"));
+        assert!(transport.contains("idempotency_key"));
+    }
+
+    #[test]
     fn provider_boundary_is_fail_closed_before_any_provider_call() {
         let request = WhatsappTemplateSendRequest {
             response_workspace_id: "response_workspace:demo".into(),

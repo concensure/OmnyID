@@ -15189,3 +15189,13 @@ Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
   (`STATUS_ACCESS_VIOLATION`) before compiler diagnostics. `rustfmt --edition 2024 --emit stdout`
   parsed the modified module successfully and `git diff --check` passed. Re-run Rust tests in the
   Linux release environment before any later deployment; do not call this a native test pass.
+
+## WED-445 canonical-authority guard — implementation in progress (2026-12-09)
+
+- Added a focused architecture test over the transport migration. It rejects a parallel WhatsApp
+  RSVP-response table and guest/invitation response-status fields, while requiring encrypted
+  recipient material, provider-message fingerprinting and idempotency controls. This protects the
+  stated AFP-only RSVP authority from schema drift.
+- The test cannot be executed locally: the focused Cargo invocation again ended at the existing
+  Windows MSVC `STATUS_ACCESS_VIOLATION` before Rust diagnostics. The module was parsed by
+  `rustfmt --emit stdout`, and `git diff --check` passed. No external behaviour changed.
