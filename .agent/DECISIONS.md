@@ -5555,3 +5555,15 @@ may proceed only after the privacy/legal owner supplies a bounded whole-day
 `OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` value; it cannot derive a period
 from provider credentials or an account default. Startup logs report only
 whether that policy is configured.
+
+## 2026-12-09 — WhatsApp uses the existing canonical RSVP writer (WED-445)
+
+The canonical RSVP writer owns concurrency, invitation authority, configured
+answer validation, revisions, AFP response append and impact receipt. Its
+internal-only `Whatsapp` source carries only a scoped binding reference and a
+one-way provider-message fingerprint; WhatsApp source requests are restricted
+to attendance, and may not carry answers, contact details or encrypted private
+envelopes. The variant has no public command or route: a later repository may
+construct it only after it has verified an active, consented, retention-gated
+binding. This preserves the single AFP RSVP authority and keeps existing web
+and manual payloads byte-shape compatible unless the source is WhatsApp.

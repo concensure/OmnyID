@@ -56,6 +56,14 @@ Acceptance: only a reply from the exact bound identity can progress a single sco
 3. Send acknowledgement only through the idempotent outbox after the AFP transaction commits. Direct private/sensitive answers to protected web RSVP.
 4. Treat stale/out-of-order changes as explicit review/current-revision conflicts; do not last-write-wins over web or manual changes.
 
+Implementation note (2026-12-09): the canonical writer now has an internal-only
+typed `Whatsapp` provenance variant. It carries a binding reference and a
+one-way provider-message fingerprint only, keeps the existing per-invitation
+lock/revision/setup/AFP-response/impact-receipt path, and refuses answers,
+contact details and private envelopes. It exposes no callable adapter command
+until WAI-03 can verify an active scoped binding under the approved retention
+policy.
+
 Acceptance: confirmed attendance produces exactly one canonical AFP response and the normal Guest/Home/Seating/Catering projections converge without a WhatsApp-specific count.
 
 ## WAI-05 — couple experience, monitoring and limits

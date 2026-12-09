@@ -6601,7 +6601,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: f28ec38ca583e4575d095dd0530634d3f0de5dfe
     depends_on: [WED-443]
-    files: [Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md, Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-tasks.md, src/server/wedding_rsvp_whatsapp.rs, src/server/wedding_rsvp_response_routes.rs, src/server/mod.rs, postgres/migrations/0184_wedding_rsvp_whatsapp.sql, tests/wedding_rsvp_whatsapp*.rs, .agent/**]
+    files: [Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md, Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-tasks.md, src/server/wedding_rsvp_whatsapp.rs, src/server/wedding_rsvp_response_routes.rs, src/server/mod.rs, postgres/migrations/0184_wedding_rsvp_whatsapp_transport_controls.sql, tests/wedding_rsvp_whatsapp*.rs, .agent/**]
     acceptance:
       - the specification uses the existing canonical AFP RSVP response command and its shared projectors rather than a parallel WhatsApp RSVP or guest store
       - the task plan is dependency ordered and explicitly preserves capability scope, response revision/lock/idempotency, sensitive-answer protection, account isolation and existing web/manual RSVP paths
@@ -6615,6 +6615,7 @@ tasks:
       - WAI-03 has a catalogued but unapplied schema-only transport-control migration: account/plan/workspace/invitation/person/event-scoped bindings keep encrypted E.164 only; receipts and outbox retain only hashes, approved template identifiers, bounded state and idempotency/retention fields. It creates no RSVP response column, guest store, route, worker or provider request. A privacy review must choose the actual retention/cleanup policy before any command can write it.
       - retention is now an explicit false-by-default configuration gate: only an owner-provided whole-day `OMNYID_WEDDING_RSVP_WHATSAPP_RETENTION_DAYS` value from 1 to 365 is accepted, and startup diagnostics reveal only its presence. No account/provider default can silently supply it. Native Windows Rust test compilation currently reproduces the existing `STATUS_ACCESS_VIOLATION` before diagnostics; `rustfmt --emit stdout` parsed the changed module and `git diff --check` passed.
       - the WAI-01 architecture guard now rejects any WhatsApp transport schema carrying a parallel response table name or invitation/guest RSVP status fields, while requiring encrypted recipient, provider-fingerprint and idempotency controls. Its focused native test is pending a Linux build because Windows MSVC again failed before diagnostics with the known access violation.
+      - WAI-04 has an internal-only `ResponseSource::Whatsapp` provenance variant on the existing canonical writer. It accepts only a safe binding reference plus one-way provider-message fingerprint, reuses the same lock/revision/setup/AFP receipt path, and rejects every answer/contact/private-envelope field so those remain on protected web RSVP. No callable WhatsApp command exists until a verified scoped binding repository is implemented.
   - id: WED-446
     title: Publish bridal shower and kitchen tea wedding guides
     status: done

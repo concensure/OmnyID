@@ -15199,3 +15199,27 @@ Source branch/worktree: `agent/codex/WED-429`, `C:/temp/wt/omnyid-wed429`.
 - The test cannot be executed locally: the focused Cargo invocation again ended at the existing
   Windows MSVC `STATUS_ACCESS_VIOLATION` before Rust diagnostics. The module was parsed by
   `rustfmt --emit stdout`, and `git diff --check` passed. No external behaviour changed.
+
+## WED-445 canonical WhatsApp provenance seam — implementation in progress (2026-12-09)
+
+- `src/server/wedding_rsvp_response_routes.rs` now has an internal
+  `ResponseSource::Whatsapp` variant that contributes only `source: whatsapp`,
+  a safe binding reference and a one-way provider-message fingerprint to the
+  already canonical AFP response. It retains the same invitation advisory
+  lock, expected-revision conflict behavior, configured-answer validation and
+  impact receipt as web/manual RSVP.
+- The variant rejects answers, contact details, private-answer markers and
+  encrypted envelopes before a database transaction begins. It therefore
+  cannot turn WhatsApp into a sensitive-answer transport; the protected web
+  RSVP remains required for those details. Existing non-WhatsApp response
+  payloads do not acquire null provenance fields.
+- There is deliberately no public WhatsApp RSVP command, webhook route,
+  binding lookup, writer, provider call, migration application, secret,
+  feature-flag change or Oracle change. WAI-03 still needs an approved
+  retention policy and verified scoped binding repository before any adapter
+  can invoke this seam.
+- `rustfmt --edition 2024 --emit stdout` parsed the changed writer and
+  `git diff --check` passed. A focused Windows Cargo test was started, but the
+  shared-target invocation became contended after compilation and did not
+  yield a trustworthy result; its cargo/rustc processes were stopped rather
+  than misreported. Re-run the focused tests in Linux before release.
