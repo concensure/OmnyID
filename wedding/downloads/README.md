@@ -12,3 +12,9 @@ hot-synced at release time rather than committed to Git.
 Before enabling `OMNYID_WEDDING_BINDER_ENABLED`, copy the exact PDFs to this public
 directory, verify these hashes on the server, and complete one Gmail and one Outlook
 receipt check. A provider acceptance alone is not receipt evidence.
+
+The PDFs are server-managed release assets and deliberately remain outside Git. The
+two exact public paths are served by dedicated Caddy attachment handlers before the
+general Wedding static route. A static release must preserve both files and verify
+their hashes; do not replace them with an email-only flow or a browser-preview-only
+response.

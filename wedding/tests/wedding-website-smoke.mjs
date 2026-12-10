@@ -569,6 +569,13 @@ if (weddingHome.includes('We email you the download links') || !weddingHome.incl
 if (!/data-binder-download="fillable"[^>]*\bdownload=/.test(weddingHome) || !/data-binder-download="print"[^>]*\bdownload=/.test(weddingHome)) {
   failures.push('index.html: both Binder controls must remain direct downloadable PDF links without a JavaScript or email prerequisite');
 }
+for (const [path, filename] of [
+  ['/wedding/downloads/wedding-day-binder-fillable.pdf', 'omnyid-wedding-day-binder-fillable.pdf'],
+  ['/wedding/downloads/wedding-day-binder-print.pdf', 'omnyid-wedding-day-binder-print.pdf']
+]) {
+  const routePattern = new RegExp(`handle ${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[\\s\\S]*?uri strip_prefix /wedding[\\s\\S]*?header Content-Type "application/pdf"[\\s\\S]*?header Content-Disposition "attachment; filename=${filename}"`);
+  if (!routePattern.test(caddyfile)) failures.push(`Caddyfile: ${path} must force its reviewed PDF to download with the expected filename`);
+}
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');
 }

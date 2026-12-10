@@ -15227,3 +15227,19 @@ Branch: `agent/codex/WED-429`
   shared-target invocation became contended after compilation and did not
   yield a trustworthy result; its cargo/rustc processes were stopped rather
   than misreported. Re-run the focused tests in Linux before release.
+
+## WED-449 Binder direct-download repair — implementation in progress (2026-12-10)
+
+- A live `HEAD` check found both existing public Binder endpoints return `200`
+  with `application/pdf`, but no `Content-Disposition` header. Browser PDF
+  viewers can therefore override the apparent download action, matching the
+  reported inert controls.
+- `Caddyfile` now has exact, pre-static handlers for the fillable and
+  print-ready PDFs. Each strips `/wedding`, serves the existing file from
+  `/srv/wedding`, and returns its stable filename as an attachment. The
+  direct HTML anchors remain JavaScript- and email-independent.
+- The focused Wedding website smoke and JavaScript parse checks pass, and
+  `git diff --check` passes. Caddy is not installed locally and Docker Desktop
+  is unavailable; validate the exact candidate Caddyfile in the Oracle Caddy
+  container before any promotion. The PDFs are intentionally server-managed,
+  outside Git; preserve their recorded hashes during the static sync.

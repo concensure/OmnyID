@@ -5567,3 +5567,12 @@ envelopes. The variant has no public command or route: a later repository may
 construct it only after it has verified an active, consented, retention-gated
 binding. This preserves the single AFP RSVP authority and keeps existing web
 and manual payloads byte-shape compatible unless the source is WhatsApp.
+
+## 2026-12-10 — Wedding Day Binder controls are force-download attachments (WED-449)
+
+The two reviewed Binder PDFs remain fixed, same-origin static assets. Their
+dedicated Caddy routes precede the general `/wedding/*` file server and return
+their reviewed filenames with `Content-Disposition: attachment`, rather than
+depending on a browser's PDF viewer or a JavaScript/email fallback. The large
+PDFs are server-managed release assets outside Git; any static release must
+preserve and checksum-verify them before promotion.

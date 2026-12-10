@@ -285,6 +285,28 @@
         import omnyid_proxy
     }
 
+    # The public Binder controls are downloads, rather than in-browser PDF
+    # previews. Keep the two reviewed, server-managed release assets ahead of
+    # the broad Wedding static handler and set an explicit attachment name so
+    # browser PDF-viewer preferences cannot make a click appear inert.
+    handle /wedding/downloads/wedding-day-binder-fillable.pdf {
+        uri strip_prefix /wedding
+        root * /srv/wedding
+        file_server
+        header Content-Type "application/pdf"
+        header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
+        header Cache-Control "public, max-age=14400"
+    }
+
+    handle /wedding/downloads/wedding-day-binder-print.pdf {
+        uri strip_prefix /wedding
+        root * /srv/wedding
+        file_server
+        header Content-Type "application/pdf"
+        header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
+        header Cache-Control "public, max-age=14400"
+    }
+
     handle /wedding/e {
         import omnyid_proxy
     }

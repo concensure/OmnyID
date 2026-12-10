@@ -6672,3 +6672,20 @@ tasks:
       - created 2026-12-08 after release audit found that the template catalogue was not yet connected to the live task projection
       - when a wedding date is known, the live private task projection now adds only the bridal-party and invitation checklist decisions; fresh plans without a date remain free of these and other template defaults
       - 29 focused workspace/projection tests and TypeScript typecheck passed; clean candidate 85f85b3e built successfully and its UI-only Oracle promotion completed with Caddy validation, 200 public/workspace checks, protected 401 health and zero restarts
+  - id: WED-449
+    title: Make Wedding Day Binder downloads explicit browser attachments
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: ccdfcc0a0cb49986131b9e85aa26ef632901c4ae
+    depends_on: [WED-443]
+    files: [Caddyfile, wedding/index.html, wedding/downloads/README.md, wedding/tests/wedding-website-smoke.mjs, Documents/verification/WED-449-*.md, .agent/**]
+    acceptance:
+      - the two visible Binder controls remain direct same-origin links with no email or JavaScript prerequisite
+      - each public PDF response is explicitly served as a named attachment with a PDF content type, so browser PDF-viewer preferences cannot make the control appear inert
+      - production assets retain the reviewed checksums and the static release procedure never removes the server-managed PDFs
+      - focused public-site checks, Caddy validation and a clean exact-SHA release evidence direct download behavior before any Oracle promotion
+    progress:
+      - created 2026-12-10 after a user reported that both visible Binder download controls did not work; public HEAD requests currently return 200 application/pdf for both paths, so the investigation is focused on browser download disposition and release-asset preservation rather than inventing a new email flow
+      - added exact Caddy handlers ahead of `/wedding/*` that retain the same-origin paths but return named `Content-Disposition: attachment` PDF responses; public-site smoke now asserts both direct anchors and attachment-route contracts, and the release-asset README makes hash preservation explicit
