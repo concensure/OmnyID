@@ -15253,3 +15253,30 @@ Branch: `agent/codex/WED-429`
   and exact internal rewrites; promote only that corrected candidate, then
   prove `Content-Disposition` and `Cache-Control` at the Oracle origin and
   through Cloudflare.
+
+## WED-449 Binder browser-download repair — live on Oracle (2026-12-11)
+
+Final source is `624d655e314a7c2457efcc85a95445db0533bc36` on
+`agent/codex/WED-429`. The direct, same-origin PDF anchors and their download
+filenames remain usable without JavaScript. The released `binder.js` now
+intercepts an ordinary click, fetches the same-origin PDF, saves a named object
+URL download, and falls back to the original link if the fetch is interrupted.
+`wedding/index.html` requests `assets/js/binder.js?rev=77e894d6`, so the
+already cached old script cannot mask the fix.
+
+The clean final checkout was
+`C:/temp/wt/omnyid-wed449-release-624d655e`; the preceding clean asset checkout
+was `C:/temp/wt/omnyid-wed449-release-77e894d6`. `node --check`, the Wedding
+website smoke test and `git diff --check` passed. Oracle candidates/rollback
+data are retained at `/home/ubuntu/omnyid-candidates/wed449-77e894d6` and
+`/home/ubuntu/omnyid-candidates/wed449-624d655e`.
+
+The Caddy response-header approach was not shipped: one valid-looking handler
+was omitted from Caddy's adapted route graph and two variants produced PDF
+404s. Each was rolled back immediately. The final Caddyfile removes those dead
+rules, preserves the server-managed PDFs, validates successfully, and does not
+restart Caddy or homeserver. Final public checks: Wedding, workspace and docs
+200; protected health 401; both Binder PDFs 200; Caddy/homeserver restarts 0.
+The local Cloudflare token could not purge the two URLs because its IP allowlist
+rejected this host, but the dynamic Wedding page now references a fresh script
+query key and the public cache-busted script was verified.

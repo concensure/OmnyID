@@ -5568,13 +5568,16 @@ construct it only after it has verified an active, consented, retention-gated
 binding. This preserves the single AFP RSVP authority and keeps existing web
 and manual payloads byte-shape compatible unless the source is WhatsApp.
 
-## 2026-12-10 — Wedding Day Binder controls are force-download attachments (WED-449)
+## 2026-12-10 — Wedding Day Binder controls use a browser-safe download enhancement (WED-449)
 
 The two reviewed Binder PDFs remain fixed, same-origin static assets. Their
-dedicated Caddy routes precede the general `/wedding/*` file server and return
-their reviewed filenames with `Content-Disposition: attachment` and `no-store`,
-rather than depending on a browser's PDF viewer or a JavaScript/email fallback.
-The visible anchors and disabled-email fallbacks use `?download=1` to avoid an
-old inline-PDF cache entry. The large PDFs are server-managed release assets
-outside Git; any static release must preserve and checksum-verify them before
-promotion.
+ordinary anchors and `download` filenames remain the non-JavaScript baseline.
+On a normal click, `binder.js` fetches the same-origin PDF, creates an
+object URL and clicks a temporary named download anchor; an interrupted fetch
+falls back to the ordinary link. This avoids depending on the host's Caddy
+route composition, where otherwise-valid response-header variants either
+disappeared during adaptation or interfered with file serving. The Wedding
+page references a cache-busted version of that small script so a CDN-cached
+prior script cannot mask the repair. The large PDFs remain server-managed
+assets outside Git; any static release must preserve and checksum-verify them
+before promotion.

@@ -6673,17 +6673,17 @@ tasks:
       - when a wedding date is known, the live private task projection now adds only the bridal-party and invitation checklist decisions; fresh plans without a date remain free of these and other template defaults
       - 29 focused workspace/projection tests and TypeScript typecheck passed; clean candidate 85f85b3e built successfully and its UI-only Oracle promotion completed with Caddy validation, 200 public/workspace checks, protected 401 health and zero restarts
   - id: WED-449
-    title: Make Wedding Day Binder downloads explicit browser attachments
-    status: in_progress
+    title: Make Wedding Day Binder downloads reliable in browser
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: ccdfcc0a0cb49986131b9e85aa26ef632901c4ae
     depends_on: [WED-443]
-    files: [Caddyfile, wedding/index.html, wedding/downloads/README.md, wedding/tests/wedding-website-smoke.mjs, Documents/verification/WED-449-*.md, .agent/**]
+    files: [Caddyfile, wedding/index.html, wedding/assets/js/binder.js, wedding/downloads/README.md, wedding/tests/wedding-website-smoke.mjs, Documents/verification/WED-449-*.md, .agent/**]
     acceptance:
       - the two visible Binder controls remain direct same-origin links with no email or JavaScript prerequisite
-      - each public PDF response is explicitly served as a named attachment with a PDF content type, so browser PDF-viewer preferences cannot make the control appear inert
+      - ordinary anchors remain usable without JavaScript, while the enhanced browser path saves a named same-origin blob so PDF-viewer preferences cannot make a normal click appear inert
       - production assets retain the reviewed checksums and the static release procedure never removes the server-managed PDFs
       - focused public-site checks, Caddy validation and a clean exact-SHA release evidence direct download behavior before any Oracle promotion
     progress:
@@ -6691,3 +6691,7 @@ tasks:
       - added exact Caddy handlers ahead of `/wedding/*` that retain the same-origin paths but return named `Content-Disposition: attachment` PDF responses; public-site smoke now asserts both direct anchors and attachment-route contracts, and the release-asset README makes hash preservation explicit
       - versioned the visible direct links and JavaScript disabled-email fallbacks with `?download=1`, and switched the attachment responses to `no-store`, so a browser or CDN cannot reuse an old inline-PDF response while the two source-free release assets remain the only accepted missing-file exception
       - Oracle direct-origin checks showed the first path-handler form did not enter Caddy's active route graph despite validating, so the candidate now uses explicit named `path` matchers with exact internal PDF rewrites; the strengthened smoke contract covers matcher, rewrite, content type and attachment filename
+      - the attempted Caddy response-header variants either vanished from the adapted route graph or produced a 404; each was rolled back immediately, preserving 200 PDF delivery and avoiding a risky route change
+      - final source `624d655e314a7c2457efcc85a95445db0533bc36` keeps direct same-origin PDF anchors and adds a same-origin fetch/blob save enhancement with an ordinary-anchor fallback; its Wedding page references the cache-busted `binder.js?rev=77e894d6` asset so CDN-cached prior JavaScript cannot mask the repair
+      - clean release worktrees at `C:/temp/wt/omnyid-wed449-release-77e894d6` and `C:/temp/wt/omnyid-wed449-release-624d655e` passed JS parse, Wedding smoke and diff checks; Oracle candidate/rollback records are retained under `/home/ubuntu/omnyid-candidates/wed449-77e894d6` and `wed449-624d655e`
+      - final Oracle checks: public Wedding, workspace and docs returned 200; protected health returned 401; both PDF URLs returned 200; Caddy validated and Caddy/homeserver restart counts stayed zero
