@@ -581,6 +581,9 @@ if (weddingStaticHandler < 0 || weddingPrefixStrip < weddingStaticHandler) {
 if (!binderJs.includes('function bindDirectDownloads()') || !binderJs.includes('return response.blob();') || !binderJs.includes('window.URL.createObjectURL(blob)') || !binderJs.includes('download.download = filename') || !binderJs.includes('window.location.assign(href)')) {
   failures.push('Binder: direct controls must use a same-origin blob download with a normal-anchor fallback');
 }
+if (!weddingHome.includes('assets/js/binder.js?rev=77e894d6')) {
+  failures.push('index.html: Binder download fallback must use its cache-busted release asset');
+}
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');
 }
