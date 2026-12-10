@@ -57,8 +57,8 @@
     var fillable = ready.querySelector('[data-binder-download="fillable"]');
     var print = ready.querySelector('[data-binder-download="print"]');
     var continueLink = ready.querySelector('[data-binder-continue]');
-    if (fillable) fillable.href = safePublicUrl(downloads.fillable, '/wedding/downloads/wedding-day-binder-fillable.pdf');
-    if (print) print.href = safePublicUrl(downloads.print, '/wedding/downloads/wedding-day-binder-print.pdf');
+    if (fillable) fillable.href = safePublicUrl(downloads.fillable, '/wedding/downloads/wedding-day-binder-fillable.pdf?download=1');
+    if (print) print.href = safePublicUrl(downloads.print, '/wedding/downloads/wedding-day-binder-print.pdf?download=1');
     if (continueLink) continueLink.href = safePublicUrl(body.continue_url, '/workspace/?auth=register&source=wedding');
     ready.hidden = false;
   }

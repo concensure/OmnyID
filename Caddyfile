@@ -295,7 +295,7 @@
         file_server
         header Content-Type "application/pdf"
         header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
-        header Cache-Control "public, max-age=14400"
+        header Cache-Control "no-store"
     }
 
     handle /wedding/downloads/wedding-day-binder-print.pdf {
@@ -304,7 +304,7 @@
         file_server
         header Content-Type "application/pdf"
         header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
-        header Cache-Control "public, max-age=14400"
+        header Cache-Control "no-store"
     }
 
     handle /wedding/e {

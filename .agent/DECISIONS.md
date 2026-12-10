@@ -5572,7 +5572,9 @@ and manual payloads byte-shape compatible unless the source is WhatsApp.
 
 The two reviewed Binder PDFs remain fixed, same-origin static assets. Their
 dedicated Caddy routes precede the general `/wedding/*` file server and return
-their reviewed filenames with `Content-Disposition: attachment`, rather than
-depending on a browser's PDF viewer or a JavaScript/email fallback. The large
-PDFs are server-managed release assets outside Git; any static release must
-preserve and checksum-verify them before promotion.
+their reviewed filenames with `Content-Disposition: attachment` and `no-store`,
+rather than depending on a browser's PDF viewer or a JavaScript/email fallback.
+The visible anchors and disabled-email fallbacks use `?download=1` to avoid an
+old inline-PDF cache entry. The large PDFs are server-managed release assets
+outside Git; any static release must preserve and checksum-verify them before
+promotion.

@@ -17,6 +17,7 @@ const robots = readFileSync(robotsPath, 'utf8');
 const sitemap = readFileSync(sitemapPath, 'utf8');
 const vendorAcquisitionHtml = readFileSync(vendorAcquisitionPage, 'utf8');
 const weddingJs = readFileSync(resolve(root, 'assets', 'js', 'main.js'), 'utf8');
+const binderJs = readFileSync(resolve(root, 'assets', 'js', 'binder.js'), 'utf8');
 const quoteDecoderJs = readFileSync(resolve(root, 'assets', 'js', 'quote-decoder.js'), 'utf8');
 const quoteStudyJs = readFileSync(resolve(root, 'assets', 'js', 'quote-study.js'), 'utf8');
 const quoteDecoderEngine = readFileSync(resolve(root, 'assets', 'js', 'quote-decoder-engine.js'), 'utf8');
@@ -148,7 +149,7 @@ function isWorkspaceAppLink(url) {
 // The Binder PDFs are mounted release assets on the public host rather than
 // repository files. Keep the exception exact so other missing downloads fail.
 function isRuntimeBinderDownload(url) {
-  return /^\/wedding\/downloads\/wedding-day-binder-(?:fillable|print)\.pdf$/.test(url.split('#')[0]);
+  return /^\/wedding\/downloads\/wedding-day-binder-(?:fillable|print)\.pdf$/.test(url.split('#')[0].split('?')[0]);
 }
 
 function targetPath(fromFile, rawUrl) {
@@ -568,6 +569,9 @@ if (weddingHome.includes('We email you the download links') || !weddingHome.incl
 }
 if (!/data-binder-download="fillable"[^>]*\bdownload=/.test(weddingHome) || !/data-binder-download="print"[^>]*\bdownload=/.test(weddingHome)) {
   failures.push('index.html: both Binder controls must remain direct downloadable PDF links without a JavaScript or email prerequisite');
+}
+if (!weddingHome.includes('wedding-day-binder-fillable.pdf?download=1') || !weddingHome.includes('wedding-day-binder-print.pdf?download=1') || !binderJs.includes("wedding-day-binder-fillable.pdf?download=1") || !binderJs.includes("wedding-day-binder-print.pdf?download=1")) {
+  failures.push('Binder: visible controls and disabled-email fallbacks must use cache-busting direct download URLs');
 }
 for (const [path, filename] of [
   ['/wedding/downloads/wedding-day-binder-fillable.pdf', 'omnyid-wedding-day-binder-fillable.pdf'],

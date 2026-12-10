@@ -6689,3 +6689,4 @@ tasks:
     progress:
       - created 2026-12-10 after a user reported that both visible Binder download controls did not work; public HEAD requests currently return 200 application/pdf for both paths, so the investigation is focused on browser download disposition and release-asset preservation rather than inventing a new email flow
       - added exact Caddy handlers ahead of `/wedding/*` that retain the same-origin paths but return named `Content-Disposition: attachment` PDF responses; public-site smoke now asserts both direct anchors and attachment-route contracts, and the release-asset README makes hash preservation explicit
+      - versioned the visible direct links and JavaScript disabled-email fallbacks with `?download=1`, and switched the attachment responses to `no-store`, so a browser or CDN cannot reuse an old inline-PDF response while the two source-free release assets remain the only accepted missing-file exception

@@ -15243,3 +15243,7 @@ Branch: `agent/codex/WED-429`
   is unavailable; validate the exact candidate Caddyfile in the Oracle Caddy
   container before any promotion. The PDFs are intentionally server-managed,
   outside Git; preserve their recorded hashes during the static sync.
+- The public links and the `binder.js` disabled-email fallbacks now carry
+  `?download=1`, while the exact Caddy routes return `no-store`. This bypasses
+  any older cached inline-PDF response immediately; the smoke helper recognises
+  only these two query-bearing URLs as server-managed release assets.
