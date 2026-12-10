@@ -63,6 +63,46 @@
     ready.hidden = false;
   }
 
+  function bindDirectDownloads() {
+    if (!ready || !window.URL || !window.URL.createObjectURL) return;
+    ready.querySelectorAll('[data-binder-download]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var href = link.href;
+        var filename = link.getAttribute('download') || 'omnyid-wedding-day-binder.pdf';
+        link.setAttribute('aria-busy', 'true');
+        fetch(href, { credentials: 'same-origin' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('binder_download_failed');
+            return response.blob();
+          })
+          .then(function (blob) {
+            var objectUrl = window.URL.createObjectURL(blob);
+            var download = document.createElement('a');
+            download.href = objectUrl;
+            download.download = filename;
+            download.hidden = true;
+            document.body.appendChild(download);
+            download.click();
+            download.remove();
+            window.setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 1000);
+            track('wedding_binder_downloaded', { edition: link.dataset.binderDownload });
+          })
+          .catch(function () {
+            // Keep the ordinary anchor behavior as the resilient fallback for
+            // an offline or interrupted fetch; it remains usable without JS.
+            window.location.assign(href);
+          })
+          .finally(function () {
+            link.removeAttribute('aria-busy');
+          });
+      });
+    });
+  }
+
+  bindDirectDownloads();
+
   fetch('/wedding/binder', { credentials: 'same-origin' })
     .then(function (response) { return response.ok ? response.json() : { enabled: false }; })
     .then(function (result) { setEnabled(result.enabled === true); })

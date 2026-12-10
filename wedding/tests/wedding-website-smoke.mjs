@@ -578,17 +578,8 @@ const weddingPrefixStrip = caddyfile.indexOf('uri strip_prefix /wedding', weddin
 if (weddingStaticHandler < 0 || weddingPrefixStrip < weddingStaticHandler) {
   failures.push('Caddyfile: Wedding static handler must retain its prefix-strip contract');
 }
-for (const [matcher, kind, filename] of [
-  ['wedding_binder_fillable_asset', 'fillable', 'omnyid-wedding-day-binder-fillable.pdf'],
-  ['wedding_binder_print_asset', 'print', 'omnyid-wedding-day-binder-print.pdf']
-]) {
-  const assetPath = `/wedding/downloads/wedding-day-binder-${kind}.pdf`;
-  const matcherIndex = caddyfile.indexOf(`@${matcher} path ${assetPath}`);
-  const attachmentIndex = caddyfile.indexOf(`header @${matcher} Content-Disposition "attachment; filename=${filename}"`, matcherIndex);
-  const cacheIndex = caddyfile.indexOf(`header @${matcher} Cache-Control "no-store"`, matcherIndex);
-  if (matcherIndex < 0 || matcherIndex > weddingStaticHandler || attachmentIndex < matcherIndex || cacheIndex < matcherIndex) {
-    failures.push(`Caddyfile: ${assetPath} must force its reviewed PDF to download with the expected filename and no-store cache policy`);
-  }
+if (!binderJs.includes('function bindDirectDownloads()') || !binderJs.includes('return response.blob();') || !binderJs.includes('window.URL.createObjectURL(blob)') || !binderJs.includes('download.download = filename') || !binderJs.includes('window.location.assign(href)')) {
+  failures.push('Binder: direct controls must use a same-origin blob download with a normal-anchor fallback');
 }
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');

@@ -50,17 +50,6 @@
         max_size 4MB
     }
 
-    # The Binder PDFs are served by the broad Wedding static handler below.
-    # Register their response headers before any mutually-exclusive handle
-    # blocks, so Caddy retains the rules and turns a successful file response
-    # into a named download rather than an in-browser preview.
-    @wedding_binder_fillable_asset path /wedding/downloads/wedding-day-binder-fillable.pdf
-    header @wedding_binder_fillable_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
-    header @wedding_binder_fillable_asset Cache-Control "no-store"
-    @wedding_binder_print_asset path /wedding/downloads/wedding-day-binder-print.pdf
-    header @wedding_binder_print_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
-    header @wedding_binder_print_asset Cache-Control "no-store"
-
     # File conversion routes need a larger body limit for HTML→PDF payloads.
     handle /files/* {
         import conversion_proxy
