@@ -573,14 +573,22 @@ if (!/data-binder-download="fillable"[^>]*\bdownload=/.test(weddingHome) || !/da
 if (!weddingHome.includes('wedding-day-binder-fillable.pdf?download=1') || !weddingHome.includes('wedding-day-binder-print.pdf?download=1') || !binderJs.includes("wedding-day-binder-fillable.pdf?download=1") || !binderJs.includes("wedding-day-binder-print.pdf?download=1")) {
   failures.push('Binder: visible controls and disabled-email fallbacks must use cache-busting direct download URLs');
 }
+const weddingStaticHandler = caddyfile.indexOf('handle /wedding/* {');
+const weddingPrefixStrip = caddyfile.indexOf('uri strip_prefix /wedding', weddingStaticHandler);
+if (weddingStaticHandler < 0 || weddingPrefixStrip < weddingStaticHandler) {
+  failures.push('Caddyfile: Wedding static handler must retain its prefix-strip contract');
+}
 for (const [matcher, kind, filename] of [
-  ['wedding_binder_fillable', 'fillable', 'omnyid-wedding-day-binder-fillable.pdf'],
-  ['wedding_binder_print', 'print', 'omnyid-wedding-day-binder-print.pdf']
+  ['wedding_binder_fillable_asset', 'fillable', 'omnyid-wedding-day-binder-fillable.pdf'],
+  ['wedding_binder_print_asset', 'print', 'omnyid-wedding-day-binder-print.pdf']
 ]) {
-  const routePath = `/wedding/downloads/wedding-day-binder-${kind}.pdf`;
-  const rewritePath = `/downloads/wedding-day-binder-${kind}.pdf`;
-  const routePattern = new RegExp(`@${matcher} path ${routePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?handle @${matcher} \\{[\\s\\S]*?rewrite \\* ${rewritePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?header Content-Type "application/pdf"[\\s\\S]*?header Content-Disposition "attachment; filename=${filename}"`);
-  if (!routePattern.test(caddyfile)) failures.push(`Caddyfile: ${routePath} must force its reviewed PDF to download with the expected filename`);
+  const assetPath = `/wedding/downloads/wedding-day-binder-${kind}.pdf`;
+  const matcherIndex = caddyfile.indexOf(`@${matcher} path ${assetPath}`, weddingPrefixStrip);
+  const attachmentIndex = caddyfile.indexOf(`header @${matcher} Content-Disposition "attachment; filename=${filename}"`, matcherIndex);
+  const cacheIndex = caddyfile.indexOf(`header @${matcher} Cache-Control "no-store"`, matcherIndex);
+  if (matcherIndex < weddingPrefixStrip || attachmentIndex < matcherIndex || cacheIndex < matcherIndex) {
+    failures.push(`Caddyfile: ${assetPath} must force its reviewed PDF to download with the expected filename and no-store cache policy`);
+  }
 }
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');

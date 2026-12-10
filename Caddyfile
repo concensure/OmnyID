@@ -285,30 +285,6 @@
         import omnyid_proxy
     }
 
-    # The public Binder controls are downloads, rather than in-browser PDF
-    # previews. Keep the two reviewed, server-managed release assets ahead of
-    # the broad Wedding static handler and set an explicit attachment name so
-    # browser PDF-viewer preferences cannot make a click appear inert.
-    @wedding_binder_fillable path /wedding/downloads/wedding-day-binder-fillable.pdf
-    handle @wedding_binder_fillable {
-        root * /srv/wedding
-        rewrite * /downloads/wedding-day-binder-fillable.pdf
-        file_server
-        header Content-Type "application/pdf"
-        header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
-        header Cache-Control "no-store"
-    }
-
-    @wedding_binder_print path /wedding/downloads/wedding-day-binder-print.pdf
-    handle @wedding_binder_print {
-        root * /srv/wedding
-        rewrite * /downloads/wedding-day-binder-print.pdf
-        file_server
-        header Content-Type "application/pdf"
-        header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
-        header Cache-Control "no-store"
-    }
-
     handle /wedding/e {
         import omnyid_proxy
     }
@@ -507,6 +483,16 @@
     handle /wedding/* {
         uri strip_prefix /wedding
         root * /srv/wedding
+        # The Binder PDFs are served by this proven static handler. Match their
+        # original request paths here, rather than in a separate handle block, so
+        # every successful file response gets an explicit attachment name and
+        # cannot be mistaken for an in-browser preview.
+        @wedding_binder_fillable_asset path /wedding/downloads/wedding-day-binder-fillable.pdf
+        header @wedding_binder_fillable_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
+        header @wedding_binder_fillable_asset Cache-Control "no-store"
+        @wedding_binder_print_asset path /wedding/downloads/wedding-day-binder-print.pdf
+        header @wedding_binder_print_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
+        header @wedding_binder_print_asset Cache-Control "no-store"
         @weddingdirindex {
             path /
         }
