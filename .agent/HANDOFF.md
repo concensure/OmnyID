@@ -15280,3 +15280,14 @@ restart Caddy or homeserver. Final public checks: Wedding, workspace and docs
 The local Cloudflare token could not purge the two URLs because its IP allowlist
 rejected this host, but the dynamic Wedding page now references a fresh script
 query key and the public cache-busted script was verified.
+
+## WED-445 Linux verification attempt (2026-12-11)
+
+An isolated WSL invocation of `cargo test whatsapp_provenance --lib` was used
+to avoid the known Windows MSVC access violation. It compiled dependencies and
+reached the full homeserver test-binary link, but did not finish during this
+session. The process was stopped rather than left running; this is not a test
+pass or release signal. The target directory remains at
+`/tmp/omnyid-wed445-cargo` in WSL for a later continuation. WhatsApp stays
+fully disabled: no route, binding writer, migration, secret, feature flag,
+provider call or Oracle change was made.
