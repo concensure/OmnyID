@@ -573,12 +573,14 @@ if (!/data-binder-download="fillable"[^>]*\bdownload=/.test(weddingHome) || !/da
 if (!weddingHome.includes('wedding-day-binder-fillable.pdf?download=1') || !weddingHome.includes('wedding-day-binder-print.pdf?download=1') || !binderJs.includes("wedding-day-binder-fillable.pdf?download=1") || !binderJs.includes("wedding-day-binder-print.pdf?download=1")) {
   failures.push('Binder: visible controls and disabled-email fallbacks must use cache-busting direct download URLs');
 }
-for (const [path, filename] of [
-  ['/wedding/downloads/wedding-day-binder-fillable.pdf', 'omnyid-wedding-day-binder-fillable.pdf'],
-  ['/wedding/downloads/wedding-day-binder-print.pdf', 'omnyid-wedding-day-binder-print.pdf']
+for (const [matcher, kind, filename] of [
+  ['wedding_binder_fillable', 'fillable', 'omnyid-wedding-day-binder-fillable.pdf'],
+  ['wedding_binder_print', 'print', 'omnyid-wedding-day-binder-print.pdf']
 ]) {
-  const routePattern = new RegExp(`handle ${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[\\s\\S]*?uri strip_prefix /wedding[\\s\\S]*?header Content-Type "application/pdf"[\\s\\S]*?header Content-Disposition "attachment; filename=${filename}"`);
-  if (!routePattern.test(caddyfile)) failures.push(`Caddyfile: ${path} must force its reviewed PDF to download with the expected filename`);
+  const routePath = `/wedding/downloads/wedding-day-binder-${kind}.pdf`;
+  const rewritePath = `/downloads/wedding-day-binder-${kind}.pdf`;
+  const routePattern = new RegExp(`@${matcher} path ${routePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?handle @${matcher} \\{[\\s\\S]*?rewrite \\* ${rewritePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?header Content-Type "application/pdf"[\\s\\S]*?header Content-Disposition "attachment; filename=${filename}"`);
+  if (!routePattern.test(caddyfile)) failures.push(`Caddyfile: ${routePath} must force its reviewed PDF to download with the expected filename`);
 }
 if (weddingHome.includes('never sell or transfer') || weddingHome.includes('land in your calendar automatically') || weddingHome.includes('no forgotten deposit or legal date')) {
   failures.push('index.html: absolute privacy or automatic-deadline overclaims have returned');

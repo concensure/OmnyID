@@ -15247,3 +15247,9 @@ Branch: `agent/codex/WED-429`
   `?download=1`, while the exact Caddy routes return `no-store`. This bypasses
   any older cached inline-PDF response immediately; the smoke helper recognises
   only these two query-bearing URLs as server-managed release assets.
+- Oracle direct-origin checks found the initial literal `handle /path` form
+  still fell through to the broad static handler despite successful syntax
+  validation. The unpromoted correction uses explicit named `path` matchers
+  and exact internal rewrites; promote only that corrected candidate, then
+  prove `Content-Disposition` and `Cache-Control` at the Oracle origin and
+  through Cloudflare.

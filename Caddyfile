@@ -289,18 +289,20 @@
     # previews. Keep the two reviewed, server-managed release assets ahead of
     # the broad Wedding static handler and set an explicit attachment name so
     # browser PDF-viewer preferences cannot make a click appear inert.
-    handle /wedding/downloads/wedding-day-binder-fillable.pdf {
-        uri strip_prefix /wedding
+    @wedding_binder_fillable path /wedding/downloads/wedding-day-binder-fillable.pdf
+    handle @wedding_binder_fillable {
         root * /srv/wedding
+        rewrite * /downloads/wedding-day-binder-fillable.pdf
         file_server
         header Content-Type "application/pdf"
         header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
         header Cache-Control "no-store"
     }
 
-    handle /wedding/downloads/wedding-day-binder-print.pdf {
-        uri strip_prefix /wedding
+    @wedding_binder_print path /wedding/downloads/wedding-day-binder-print.pdf
+    handle @wedding_binder_print {
         root * /srv/wedding
+        rewrite * /downloads/wedding-day-binder-print.pdf
         file_server
         header Content-Type "application/pdf"
         header Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
