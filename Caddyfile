@@ -285,6 +285,17 @@
         import omnyid_proxy
     }
 
+    # The Binder PDFs are served by the broad Wedding static handler below.
+    # Set their response headers at site scope, before that mutually-exclusive
+    # handler runs, so a successful file response is always a named download
+    # rather than an in-browser preview.
+    @wedding_binder_fillable_asset path /wedding/downloads/wedding-day-binder-fillable.pdf
+    header @wedding_binder_fillable_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
+    header @wedding_binder_fillable_asset Cache-Control "no-store"
+    @wedding_binder_print_asset path /wedding/downloads/wedding-day-binder-print.pdf
+    header @wedding_binder_print_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
+    header @wedding_binder_print_asset Cache-Control "no-store"
+
     handle /wedding/e {
         import omnyid_proxy
     }
@@ -483,16 +494,6 @@
     handle /wedding/* {
         uri strip_prefix /wedding
         root * /srv/wedding
-        # The Binder PDFs are served by this proven static handler. Match their
-        # original request paths here, rather than in a separate handle block, so
-        # every successful file response gets an explicit attachment name and
-        # cannot be mistaken for an in-browser preview.
-        @wedding_binder_fillable_asset path /wedding/downloads/wedding-day-binder-fillable.pdf
-        header @wedding_binder_fillable_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-fillable.pdf"
-        header @wedding_binder_fillable_asset Cache-Control "no-store"
-        @wedding_binder_print_asset path /wedding/downloads/wedding-day-binder-print.pdf
-        header @wedding_binder_print_asset Content-Disposition "attachment; filename=omnyid-wedding-day-binder-print.pdf"
-        header @wedding_binder_print_asset Cache-Control "no-store"
         @weddingdirindex {
             path /
         }

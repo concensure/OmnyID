@@ -583,10 +583,10 @@ for (const [matcher, kind, filename] of [
   ['wedding_binder_print_asset', 'print', 'omnyid-wedding-day-binder-print.pdf']
 ]) {
   const assetPath = `/wedding/downloads/wedding-day-binder-${kind}.pdf`;
-  const matcherIndex = caddyfile.indexOf(`@${matcher} path ${assetPath}`, weddingPrefixStrip);
+  const matcherIndex = caddyfile.indexOf(`@${matcher} path ${assetPath}`);
   const attachmentIndex = caddyfile.indexOf(`header @${matcher} Content-Disposition "attachment; filename=${filename}"`, matcherIndex);
   const cacheIndex = caddyfile.indexOf(`header @${matcher} Cache-Control "no-store"`, matcherIndex);
-  if (matcherIndex < weddingPrefixStrip || attachmentIndex < matcherIndex || cacheIndex < matcherIndex) {
+  if (matcherIndex < 0 || matcherIndex > weddingStaticHandler || attachmentIndex < matcherIndex || cacheIndex < matcherIndex) {
     failures.push(`Caddyfile: ${assetPath} must force its reviewed PDF to download with the expected filename and no-store cache policy`);
   }
 }
