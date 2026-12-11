@@ -15291,3 +15291,29 @@ pass or release signal. The target directory remains at
 `/tmp/omnyid-wed445-cargo` in WSL for a later continuation. WhatsApp stays
 fully disabled: no route, binding writer, migration, secret, feature flag,
 provider call or Oracle change was made.
+
+## WED-450 mobile Wedding reading gutters — live on Oracle (2026-12-11)
+
+Source commit `6b24fd249aa9daff584e973ff9d7047800e51120` was built from clean
+detached worktree `C:/temp/wt/omnyid-wed450-release-6b24fd24`. The shared
+mobile Wedding shell now provides a safe-area-aware 16px minimum inline gutter,
+so Budget and the Memories “Our story, so far” timeline retain readable space
+even when their decorative card chrome drops away on phones. Full-bleed is now
+an explicit data-attribute opt-in, not the default for all content.
+
+The exact UI archive SHA-256 is
+`ec4ddeea1443b294bbd22bbd86d2fbb8b5ae5f78550a397f7a5d864c26866cb6`;
+the prior static bundle is backed up at
+`/home/ubuntu/omnyid-candidates/wed450-6b24fd24-r2/rollback/workspace-assets-before.tgz`
+(SHA-256 `233e90caa00a736c9b74fb3ca1145f27199bd838e2a7ee188fe2c04b10cc599c`).
+Candidate and release detail are in
+`Documents/verification/WED-450-mobile-reading-gutters-release.md`.
+
+Clean typecheck, four focused responsive browser checks and Vite build passed.
+Oracle direct/public checks returned Workspace, Wedding and Docs 200 and
+protected health 401; the candidate `main-B1LyzsI3.js` is publicly available.
+Caddy validates, its source was unchanged, and Caddy/homeserver restart counts
+remain zero. This was static-only: no backend image, database migration, Caddy
+route, sharing configuration or WhatsApp setting changed. The root-owned volume
+blocked the first rollback attempt before promotion; the untouched partial
+candidate is retained and the successful `-r2` candidate holds the rollback.
