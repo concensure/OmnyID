@@ -181,7 +181,7 @@ const listiclePages = [
   'wedding-planning-without-decision-overload/index.html',
 ];
 const runtimeShellPages = new Set(['invite/index.html']);
-const standalonePages = new Set(['newsletter-unsubscribe.html', 'invite/index.html', ...listiclePages]);
+const standalonePages = new Set(['newsletter-unsubscribe.html', 'invite/index.html', 'userdemo/index.html', ...listiclePages]);
 const failures = [];
 if (!privacyPreferences.includes('omnyid.public.privacy.v1') || !privacyPreferences.includes('data-omnyid-consent="analytics"')) {
   failures.push('privacy-preferences.js: versioned optional analytics control is missing');

@@ -6717,3 +6717,21 @@ tasks:
       - restored a safe-area-aware 16px minimum inline gutter at the shared shell, so phone-only border removal does not make ordinary copy touch the viewport edge; full-bleed treatment is an explicit data-attribute opt-in
       - TypeScript, the updated shared-shell static contract, focused Budget/Memories Playwright regression at 320 and 390 pixels, and a local production Vite build pass; inherited line-budget and unrelated stale source-shape failures remain outside this change
       - clean detached source SHA 6b24fd249aa9daff584e973ff9d7047800e51120 repeated typecheck, all four focused responsive browser checks, production build and diff validation; checksum-verified static assets are live on Oracle with rollback retained
+
+  - id: WED-451
+    title: Publish a read-only public Wedding template demo
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 17bbe101b853b8cd731ad7410e60bf2dcbe24278
+    depends_on: [WED-450]
+    files: [wedding/userdemo/index.html, wedding/userdemo/demo.css, wedding/userdemo/demo.js, wedding/tests/wedding-website-smoke.mjs, wedding/tests/userdemo-smoke.mjs, solid-ui/tests/e2e/wedding-userdemo.spec.ts, .agent/**, Documents/verification/WED-451-*.md]
+    acceptance:
+      - /wedding/userdemo/ is a public, responsive, Wedding-only preview with no sign-in, account, workspace, API or customer-data dependency
+      - the preview is explicitly fictional and read-only; its controls explore illustrative Wedding sections locally and never save or mutate data
+      - desktop and phone layouts retain keyboard-accessible section navigation, readable safe gutters and no horizontal overflow
+      - static security, content-boundary and browser regressions prove that the route makes no remote requests and cannot expose or operate the existing Photo Wall demo account
+      - a clean exact-SHA static Oracle promotion has a rollback snapshot, validates Caddy and proves the public demo, Wedding home, workspace and protected health endpoints
+    progress:
+      - created 2026-12-11 after source and public-route inspection found only the authenticated, reserved Photo Wall demo fixture; no other provisioned demo route or account configuration exists in this lineage
