@@ -6739,3 +6739,21 @@ tasks:
       - static boundary smoke, full Wedding static/metadata/CSP suite, TypeScript and clean-SHA Chromium checks at 1280px and 390px passed; the browser checks exercise the section controls, keyboard-native buttons, no-overflow contract, serious/critical accessibility violations and no HTTP request assertion
       - clean detached source SHA 792d1521cb36a74c7f12649eeefce73c69a2ea19 was promoted only as the new Wedding static directory; Oracle candidate /home/ubuntu/omnyid-candidates/wed451-792d1521 retains the prior Caddyfile and absence-of-target record, Caddy remained byte-identical and both relevant containers stayed at zero restarts
       - origin and public edge return the same demo HTML SHA-256 c6f02560605f3555bbd434d0d1d5fd15262cd7deb554a12d19d6059792c5499b; the canonical route and assets return 200, /wedding/userdemo redirects 308, Wedding/workspace/docs remain 200 and protected health remains 401
+
+  - id: WED-452
+    title: Clarify Wedding RSVP-site creation and refresh public template demo
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: a4180e7d844f096a5c2a94211fc378518a7a5a84
+    depends_on: [WED-443, WED-451]
+    files: [wedding/userdemo/index.html, wedding/userdemo/demo.css, wedding/tests/userdemo-smoke.mjs, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingRsvpPublishingPanel.tsx, solid-ui/tests/wedding-rsvp-*.test.ts, .agent/**, Documents/verification/WED-452-*.md]
+    acceptance:
+      - public userdemo reuses the exact Wedding brand logo and its Today section includes an explicitly fictional NOIM legal-decision example
+      - RSVP, rather than Guests, is the visible couple entrance for choosing one of three invitation starters, creating/publishing the invitation website and copying its public site URL
+      - protected per-guest RSVP links remain scoped/capability-bearing and are clearly distinguished from the public invitation URL; Guest view stays the manual-status surface
+      - existing RSVP-site authority, encrypted answers and publish/link contracts stay intact, with focused UI/state regressions
+      - changes are clean-SHA tested and released to Oracle without enabling WhatsApp provider traffic
+    progress:
+      - created 2026-12-11 after runtime inspection confirmed the existing RSVP invitation-site flag is enabled and WED-450's deployed workspace asset already contains the WED-443 three-template frontend; scope is clarity and verified release parity, not a second RSVP store

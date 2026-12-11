@@ -18,6 +18,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const readOnlyNotice = viewport.width > 760 ? page.locator(".read-only") : page.locator(".mobile-read-only");
     await expect(readOnlyNotice).toBeVisible();
     if (viewport.width > 760) await expect(page.getByText("Sample dates, figures and names are fictional.")).toBeVisible();
+    await expect(page.locator(".brand-logo")).toHaveAttribute("src", "../assets/logo/omnyid-logo.png");
+    await expect(page.getByText("Lodge your Notice of Intended Marriage (NOIM)")).toBeVisible();
+    await expect(page.getByText("Legal requirement · fictional example")).toBeVisible();
     await expect(page.getByRole("link", { name: /Plan your wedding/ })).toHaveAttribute("href", "/wedding/");
     await expect(page.getByText("Sign in", { exact: true })).toHaveCount(0);
     expect(networkRequests).toEqual([]);

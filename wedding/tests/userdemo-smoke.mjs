@@ -10,6 +10,8 @@ const failures = [];
 
 for (const file of files) if (!existsSync(file)) failures.push(`missing public demo asset: ${file}`);
 if (!html.includes('Read-only template preview') || !html.includes('Sample dates, figures and names are fictional.')) failures.push('demo must be visibly fictional and read-only');
+if (!html.includes('src="../assets/logo/omnyid-logo.png"') || html.includes('brand-mark')) failures.push('demo must reuse the Wedding logo instead of a demo-only mark');
+if (!html.includes('Notice of Intended Marriage (NOIM)') || !html.includes('Legal requirement · fictional example')) failures.push('Today must include a fictional NOIM legal-decision example');
 if (!html.includes('<meta name="robots" content="noindex, nofollow">')) failures.push('demo must remain out of search indexes');
 if (!html.includes('<link rel="canonical" href="https://omnyid.com/wedding/userdemo/">')) failures.push('demo canonical is missing');
 if (!html.includes('href="/wedding/"')) failures.push('demo must offer a bounded Wedding-home exit');
