@@ -6696,3 +6696,23 @@ tasks:
       - final source `624d655e314a7c2457efcc85a95445db0533bc36` keeps direct same-origin PDF anchors and adds a same-origin fetch/blob save enhancement with an ordinary-anchor fallback; its Wedding page references the cache-busted `binder.js?rev=77e894d6` asset so CDN-cached prior JavaScript cannot mask the repair
       - clean release worktrees at `C:/temp/wt/omnyid-wed449-release-77e894d6` and `C:/temp/wt/omnyid-wed449-release-624d655e` passed JS parse, Wedding smoke and diff checks; Oracle candidate/rollback records are retained under `/home/ubuntu/omnyid-candidates/wed449-77e894d6` and `wed449-624d655e`
       - final Oracle checks: public Wedding, workspace and docs returned 200; protected health returned 401; both PDF URLs returned 200; Caddy validated and Caddy/homeserver restart counts stayed zero
+
+  - id: WED-450
+    title: Restore comfortable mobile Wedding reading gutters
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: 17bb1084c5931dc2af8432587596ee2967997583
+    depends_on: [WED-424, WED-449]
+    files: [solid-ui/src/components/WeddingMobilePage.tsx, solid-ui/src/index.css, solid-ui/tests/e2e/wedding-task-budget-hub.tsx, solid-ui/tests/e2e/wedding-task-budget-hub.spec.ts, solid-ui/tests/wedding-family-boundary-mobile-render.test.ts, .agent/**]
+    acceptance:
+      - ordinary mobile Wedding content has a readable minimum horizontal inset, including safe-area handling, at 320 and 390 CSS pixels
+      - Budget copy and the Memories "Our story, so far" timeline inherit that inset without changing desktop spacing or the mobile tab-bar contract
+      - full-bleed/spatial surfaces remain an explicit exception rather than a side effect of removing all content padding
+      - responsive browser coverage measures the visible Budget and Memories copy edges and retains no-horizontal-overflow proof
+      - typecheck, focused browser regression, production build, clean-SHA release and Oracle static promotion complete
+    progress:
+      - registered from the current WED-449 release-record lineage; scope is the shared portalled phone-content shell, not a separate Budget or Memories layout
+      - restored a safe-area-aware 16px minimum inline gutter at the shared shell, so phone-only border removal does not make ordinary copy touch the viewport edge; full-bleed treatment is an explicit data-attribute opt-in
+      - TypeScript, the updated shared-shell static contract, focused Budget/Memories Playwright regression at 320 and 390 pixels, and a local production Vite build pass; inherited line-budget and unrelated stale source-shape failures remain outside this change

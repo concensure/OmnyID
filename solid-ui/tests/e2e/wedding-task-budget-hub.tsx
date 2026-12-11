@@ -4,6 +4,7 @@ import { render } from "solid-js/web";
 import "../../src/index.css";
 import { ActiveTasksDecisionView } from "../../src/components/ActiveTasksDecisionView";
 import { WeddingBudgetEvidenceHub } from "../../src/components/WeddingBudgetEvidenceHub";
+import { WeddingMemoriesDecisionTimeline } from "../../src/components/WeddingMemoriesDecisionTimeline";
 import { WeddingMobilePage } from "../../src/components/WeddingMobilePage";
 import type { DashboardBootstrap } from "../../src/lib/api";
 import type { WeddingResponseWorkspaceViewState } from "../../src/lib/weddingResponseWorkspaceViewState";
@@ -85,6 +86,9 @@ const weddingState = {
     projectedCount: 0,
     quotedCount: 1,
   },
+  contextCards: [],
+  decisionRecordCards: [],
+  guestTracking: { approvedFinalCount: 0 },
 } as unknown as WeddingResponseWorkspaceViewState;
 
 function Fixture() {
@@ -95,6 +99,7 @@ function Fixture() {
       <div class="mx-auto max-w-5xl space-y-5 pb-10 sm:px-4">
         <ActiveTasksDecisionView bootstrap={bootstrap} onAddTask={() => undefined} onOpenThread={() => undefined} onNavigate={() => undefined} />
         <WeddingBudgetEvidenceHub state={weddingState} onOpenArtifact={setOpenedDocument} />
+        <WeddingMemoriesDecisionTimeline state={weddingState} />
         <p role="status">Opened document: {openedDocument()}</p>
       </div>
     </WeddingMobilePage>

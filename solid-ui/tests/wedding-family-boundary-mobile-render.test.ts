@@ -7,6 +7,7 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8"
 const intake = read("src/components/WeddingSiteIntakeWizard.tsx");
 const boundary = read("src/components/WeddingBoundaryManagementCard.tsx");
 const mobilePage = read("src/components/WeddingMobilePage.tsx");
+const styles = read("src/index.css");
 const app = read("src/App.tsx");
 const contextPanels = read("src/components/WeddingWorkspaceContextPanels.tsx");
 const governanceApi = read("src/lib/weddingBoundaryGovernanceApi.ts");
@@ -20,8 +21,11 @@ test("atmosphere photographs toggle exact selections without technical image cop
   assert.match(intake, /group flex min-w-0 flex-col/);
   assert.match(intake, /aspect-\[3\/2\] w-full max-w-none/);
 });
-test("Wedding mobile content removes the desktop outer frame while retaining inner cards", () => {
-  assert.match(mobilePage, /wedding-mobile-content[\s\S]*px-0/);
+test("Wedding mobile content removes the desktop outer frame while retaining a safe reading gutter", () => {
+  assert.match(mobilePage, /wedding-mobile-content wedding-mobile-tab-content/);
+  assert.match(styles, /\.wedding-mobile-content\s*\{[\s\S]*padding-inline-start: max\(1rem, env\(safe-area-inset-left\)\)/);
+  assert.match(styles, /padding-inline-end: max\(1rem, env\(safe-area-inset-right\)\)/);
+  assert.match(styles, /\[data-wedding-mobile-full-bleed\]/);
   assert.match(app, /weddingReturnContextActive\(\) && activeView\(\) === "response_queue" \? "p-0 sm:p-6"/);
   assert.match(app, /phone:rounded-none phone:border-0 phone:bg-transparent phone:shadow-none/);
 });

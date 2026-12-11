@@ -689,6 +689,23 @@ body.omnyid-usecase-wedding-planning :where(p, span, a, button, label, dd, dt, l
     overscroll-behavior-x: none;
   }
 
+  /* The mobile planner is portalled outside the desktop shell. Keep ordinary
+     reading surfaces inside a deliberate 16px (or device-safe-area) gutter;
+     individual cards may still drop their decorative border on a phone without
+     making their copy run flush to the glass edge. */
+  .wedding-mobile-content {
+    padding-inline-start: max(1rem, env(safe-area-inset-left));
+    padding-inline-end: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Spatial or media treatments can opt in to the viewport width explicitly.
+     It is intentionally not a blanket rule: prose, forms and ordinary cards
+     retain the readable gutter above. */
+  .wedding-mobile-content [data-wedding-mobile-full-bleed] {
+    margin-inline-start: calc(-1 * max(1rem, env(safe-area-inset-left)));
+    margin-inline-end: calc(-1 * max(1rem, env(safe-area-inset-right)));
+  }
+
   /* Ordinary wedding controls meet the 44px touch-target floor. The seating
      canvas is a deliberately bounded spatial editor and retains its calibrated
      chair/table geometry. */

@@ -29,3 +29,23 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 1280, height: 800 
     if (viewport.width < 640) await expect(page.getByRole("navigation", { name: "Wedding planner" }).getByRole("tab")).toHaveCount(5);
   });
 }
+
+for (const width of [320, 390]) {
+  test(`Budget and Memories preserve mobile reading gutters at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/workspace/e2e/wedding-task-budget-hub.html", { waitUntil: "networkidle" });
+
+    const budgetTitle = page.getByRole("heading", { name: "Budget at a glance" });
+    const memoriesKicker = page.getByText("Our story, so far", { exact: true });
+    await expect(budgetTitle).toBeVisible();
+    await expect(memoriesKicker).toBeVisible();
+
+    for (const locator of [budgetTitle, memoriesKicker]) {
+      const box = await locator.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(16);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width - 16);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
