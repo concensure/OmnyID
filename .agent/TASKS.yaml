@@ -6720,7 +6720,7 @@ tasks:
 
   - id: WED-451
     title: Publish a read-only public Wedding template demo
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6735,3 +6735,7 @@ tasks:
       - a clean exact-SHA static Oracle promotion has a rollback snapshot, validates Caddy and proves the public demo, Wedding home, workspace and protected health endpoints
     progress:
       - created 2026-12-11 after source and public-route inspection found only the authenticated, reserved Photo Wall demo fixture; no other provisioned demo route or account configuration exists in this lineage
+      - implemented a deliberately separate static preview at /wedding/userdemo/ rather than publishing an account: it has fictional-only Today, Plan, Budget, Guests, Seating, RSVP and Memories samples, no account/session/API implementation identifiers, no data-entry form and no browser persistence or remote request
+      - static boundary smoke, full Wedding static/metadata/CSP suite, TypeScript and clean-SHA Chromium checks at 1280px and 390px passed; the browser checks exercise the section controls, keyboard-native buttons, no-overflow contract, serious/critical accessibility violations and no HTTP request assertion
+      - clean detached source SHA 792d1521cb36a74c7f12649eeefce73c69a2ea19 was promoted only as the new Wedding static directory; Oracle candidate /home/ubuntu/omnyid-candidates/wed451-792d1521 retains the prior Caddyfile and absence-of-target record, Caddy remained byte-identical and both relevant containers stayed at zero restarts
+      - origin and public edge return the same demo HTML SHA-256 c6f02560605f3555bbd434d0d1d5fd15262cd7deb554a12d19d6059792c5499b; the canonical route and assets return 200, /wedding/userdemo redirects 308, Wedding/workspace/docs remain 200 and protected health remains 401

@@ -5581,3 +5581,19 @@ page references a cache-busted version of that small script so a CDN-cached
 prior script cannot mask the repair. The large PDFs remain server-managed
 assets outside Git; any static release must preserve and checksum-verify them
 before promotion.
+
+## 2026-12-11 — Public Wedding demo is a static preview, not an account (WED-451)
+
+`/wedding/userdemo/` is deliberately a self-contained static Wedding template
+preview, not a new user, shared plan or anonymous workspace. This fulfils the
+no-login demonstration use case without introducing a public capability, a
+customer-data projection, a session, storage, an API request or a separate
+authority. Its illustrative names, dates, counts and figures are fictional;
+the only interactive controls switch local, read-only sections. It is
+`noindex, nofollow`, uses only same-origin assets, and its only onward link is
+the public Wedding home where a visitor can begin their own plan.
+
+The authenticated Photo Wall fixture remains a separate reserved test account.
+It is neither referenced nor reachable through this route. This boundary means
+the public preview can be deployed as a narrow static-directory addition with
+no homeserver, migration, authentication, Caddy-route or sharing change.

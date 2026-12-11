@@ -15317,3 +15317,37 @@ remain zero. This was static-only: no backend image, database migration, Caddy
 route, sharing configuration or WhatsApp setting changed. The root-owned volume
 blocked the first rollback attempt before promotion; the untouched partial
 candidate is retained and the successful `-r2` candidate holds the rollback.
+
+## WED-451 public Wedding template preview — live on Oracle (2026-12-11)
+
+The only provisioned demo fixture found in source, release scripts and task
+state is the authenticated reserved Photo Wall account. There was no second
+managed demo route/account. WED-451 therefore adds a safer no-login public
+preview at `/wedding/userdemo/`: it is static, Wedding-only and explicitly
+fictional/read-only, with local Today, Plan, Budget, Guests, Seating, RSVP and
+Memories samples. It has no account, sign-in, workspace, API, storage,
+customer-data, Photo Wall fixture or write capability. Desktop and phone use
+the same native keyboard-accessible section buttons; the phone layout has
+safe-area gutters and no horizontal page overflow.
+
+Production source is
+`792d1521cb36a74c7f12649eeefce73c69a2ea19`, verified from clean detached
+worktree `C:/temp/wt/omnyid-wed451-release-792d1521`. The released archive is
+`C:/temp/wed451-792d1521-wedding-userdemo.tgz` (SHA-256
+`8746f09cc9276050d5db7b8a939b2c81d8be61ca6b5b26ee9a2c5efb3c98cb3c`).
+It contained only `wedding/userdemo/{index.html,demo.css,demo.js}` and was
+promoted to the existing static Wedding mount. Candidate
+`/home/ubuntu/omnyid-candidates/wed451-792d1521` retains the prior Caddyfile,
+source/archive SHA records and proof that the target directory was absent
+before promotion; rollback is limited to removing that newly-created static
+directory after confirming the candidate record.
+
+Clean typecheck, public-demo boundary smoke, full Wedding static/metadata/CSP
+suite and Chromium checks at 1280px and 390px passed. The browser checks prove
+section switching, accessible controls, no serious/critical Axe findings, no
+horizontal overflow and no HTTP requests. Caddy validates and is byte-identical
+to its snapshot; Caddy/homeserver restart counts remain zero. Oracle origin and
+the public edge returned identical demo HTML SHA-256
+`c6f02560605f3555bbd434d0d1d5fd15262cd7deb554a12d19d6059792c5499b`.
+`/wedding/userdemo/` and its CSS/JS returned 200, the no-slash URL returned
+308, Wedding/workspace/docs returned 200 and protected health remained 401.
