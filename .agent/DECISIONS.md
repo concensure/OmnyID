@@ -5597,3 +5597,25 @@ The authenticated Photo Wall fixture remains a separate reserved test account.
 It is neither referenced nor reachable through this route. This boundary means
 the public preview can be deployed as a narrow static-directory addition with
 no homeserver, migration, authentication, Caddy-route or sharing change.
+
+## 2026-12-11 — Invitation-site URL and RSVP-response URL are deliberately separate (WED-452)
+
+The RSVP workspace is the couple-owned creation surface: it offers three
+invitation-site starters and publishes the public event website. That public
+URL never conveys a guest capability. A guest updates their RSVP only through
+the separate, revocable household-specific protected link created in the RSVP
+publishing panel; its secret remains in the URL fragment. Guest view remains a
+manual status-management surface, not a site builder.
+
+The public `/wedding/userdemo/` remains static and fictional, but now uses the
+same Wedding logo asset as the public home and demonstrates a clearly labelled
+fictional Notice of Intended Marriage decision. It creates no public plan,
+guest access or legal advice.
+
+## 2026-12-11 — Isolated Oracle build contexts include compile-time installer sources (WED-452)
+
+`dashboard_routes.rs` embeds the private-install scripts with `include_str!`.
+The Oracle runtime staging contract therefore includes both installer files as
+required build inputs, alongside the previously added Dockerfile test fixtures.
+This prevents a candidate build from silently relying on the live source tree;
+it has no runtime behaviour or credential effect.

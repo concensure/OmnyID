@@ -6742,7 +6742,7 @@ tasks:
 
   - id: WED-452
     title: Clarify Wedding RSVP-site creation and refresh public template demo
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6757,3 +6757,8 @@ tasks:
       - changes are clean-SHA tested and released to Oracle without enabling WhatsApp provider traffic
     progress:
       - created 2026-12-11 after runtime inspection confirmed the existing RSVP invitation-site flag is enabled and WED-450's deployed workspace asset already contains the WED-443 three-template frontend; scope is clarity and verified release parity, not a second RSVP store
+      - source commit 77d8e46ec66ecad5ba1efd9bc1f266106ab44dc4 adds the real Wedding mark and an explicitly fictional NOIM decision to the public demo, makes the RSVP invitation-site editor distinguish its public event URL from revocable household RSVP links, and makes the RSVP entry CTA truthful about whether initial setup is still required
+      - clean detached 77d8e46ec66ecad5ba1efd9bc1f266106ab44dc4 passed typecheck, the full public Wedding static suite, 19 focused RSVP contracts/state/UI tests, Vite production build, and two Chromium user-demo scenarios (1280px and 390px); the public/demo and Workspace static artifacts were promoted from that source
+      - Oracle backend was rebuilt in isolated candidate /home/ubuntu/omnyid-candidates/wed452-77d8e46e from exact WED-443 source dacb26b25681d15f966fc22ce2579f8fa00683ce (image sha256:276571eb55f69fe7d4c82684a4f15da60a896ef9ba4a66e37085d429779dfb80) so the released editor and server share the invitation-site projection contract; only homeserver was recreated with --no-build, no migration applied and WhatsApp traffic remains disabled
+      - corrected the shared future runtime-stage contract in cfa065dcb0b3967f012298231826e400cbd3437d so its isolated Docker context includes dashboard installer files required at Rust compile time; clean-stage verification included both installers and test fixtures
+      - Oracle pre/post Caddy validation passed; Caddy remained at zero restarts, homeserver is running omnyid-homeserver:wed443-dacb26b2 at zero restart count, origin and public Wedding/userdemo/Workspace/docs return 200 and anonymous health is the expected 401

@@ -1,3 +1,40 @@
+## WED-452 RSVP-site clarity and public-demo refresh — live on Oracle (2026-12-11)
+
+Branch/worktree: `agent/codex/WED-429`,
+`C:/temp/wt/omnyid-wed429`. The application source is
+`77d8e46ec66ecad5ba1efd9bc1f266106ab44dc4`; the follow-up staging-contract
+repair is `cfa065dcb0b3967f012298231826e400cbd3437d`.
+
+The public `/wedding/userdemo/` now reuses the public Wedding logo and shows a
+fictional, clearly labelled NOIM decision card. In the authenticated RSVP
+surface, copy and entry actions now make the intended flow explicit: RSVP is
+where a couple chooses one of the three starters and creates/publishes their
+event site; its public URL is not a response capability. The existing RSVP
+publishing panel creates the household-specific protected RSVP link; Guest view
+is still only the manual status surface.
+
+Release provenance: static UI/demo artifact came from exact clean SHA
+`77d8e46ec66ecad5ba1efd9bc1f266106ab44dc4`. The homeserver was built in
+`/home/ubuntu/omnyid-candidates/wed452-77d8e46e` from exact clean WED-443
+source `dacb26b25681d15f966fc22ce2579f8fa00683ce` (required for the matching
+invitation-site server projection), producing
+`omnyid-homeserver:wed443-dacb26b2`, image
+`sha256:276571eb55f69fe7d4c82684a4f15da60a896ef9ba4a66e37085d429779dfb80`.
+The previous image is `omnyid-homeserver:wed442-5f8f57fa`; Caddy and static
+rollback snapshots are retained in that candidate. A first isolated build found
+two missing compile-time inputs in the old WED-443 staging script; the candidate
+was supplemented only with their files from that same exact clean SHA, and the
+current shared staging contract is repaired in `cfa065dc` to avoid recurrence.
+
+Validation: typecheck, complete Wedding static suite, 19 focused RSVP tests,
+Vite build, and two Chromium demo layouts passed from the clean release tree.
+On Oracle, Caddy validated before and after; `/wedding/`, `/workspace/`,
+`/docs/`, and `/wedding/userdemo/` return 200; anonymous `/healthz` remains
+the expected 401. Caddy has zero restarts; the intentionally recreated
+homeserver is running its new image at restart count zero. No database migration
+was applied; `0184_wedding_rsvp_whatsapp_transport_controls.sql` is absent from
+the live tree and WhatsApp traffic remains disabled.
+
 ## WED-445 WhatsApp RSVP foundation — implementation in progress (2026-12-08)
 
 Created `Documents/design/wedding planner/RSVP/rsvp-whatsapp-integration-spec.md`
