@@ -12,6 +12,10 @@ function Get-OracleRequiredRuntimeScriptPaths {
         "scripts/omnyid-restore.sh",
         "scripts/omnyid-upgrade.sh",
         "scripts/oracle-renew-wt-cert.sh",
+        # dashboard_routes.rs embeds these installers at compile time. Keep
+        # them in every isolated Oracle build context, not just the live tree.
+        "scripts/install-omnyid-private.ps1",
+        "scripts/install-omnyid-private.sh",
         "scripts/runtime-env-entrypoint.sh",
         "scripts/startup-policy-check.ps1",
         "scripts/startup-policy-check.sh",
