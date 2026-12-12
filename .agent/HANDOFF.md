@@ -15421,3 +15421,30 @@ rebuild/test it, back up and validate Oracle's Caddy/runtime state, enable only
 the requested delegate flags, restore/checksum-verify the two existing binder
 PDFs, swap the homeserver image without a server build, then smoke-test public
 Wedding, Workspace/Docs redirect and protected health.
+
+## WED-453 released on Oracle (2026-12-12)
+
+Commit `6ccf46ead598cbbcfc76771adb03a4e03bb140e6` was built from clean detached
+worktree `C:/temp/wt/omnyid-wed453-release-6ccf46ea`. Clean typecheck and 36
+focused Solid tests passed, as did the public Wedding smoke and countdown
+tests; Vite production build completed in that clean source. Windows Rust test
+linking remains unavailable because of `STATUS_ILLEGAL_INSTRUCTION`, but the
+isolated Oracle Docker build completed successfully with image
+`omnyid-homeserver:wed453-6ccf46ea` (manifest
+`sha256:8070d0a08aacc0dd29ac91fb63180eb065ee278126a807ce897b04fa2c0d73f8`).
+
+Promotion used `--no-build --no-deps` for homeserver. The prior image
+`omnyid-homeserver:wed443-dacb26b2`, live Caddyfile, `.env.oracle` and the
+workspace-assets volume archive are retained in
+`/home/ubuntu/omnyid-candidates/wed453-6ccf46ea/rollback`. The Caddyfile hash
+remains `51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0`.
+The release also restored the two server-managed Binder PDFs with verified
+reviewed hashes, and enabled the explicit all-owner family/planner delegate
+flags requested by the owner.
+
+Post-release origin checks returned 200 for `/wedding/`, `/workspace/`,
+`/docs/`, and both Binder PDF paths; `/healthz` remains the expected protected
+401. The new homeserver is running with restart count zero and Caddy validation
+passed before and after promotion. Vendor, quote and document collaboration is
+still not advertised as shared: it needs a dedicated exact-plan contract before
+any future release enables it.

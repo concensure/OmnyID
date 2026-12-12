@@ -17,7 +17,7 @@ lifecycle:
 tasks:
   - id: WED-453
     title: Repair Wedding public checklist and private workspace interaction regressions
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -35,7 +35,9 @@ tasks:
       - seating table and area drags retain their gesture after reactive layout updates; automatic drafts strongly preserve saved households where capacity and hard constraints allow
       - exact clean release is tested and deployed to Oracle with rollback evidence
     progress:
-      - created 2026-12-12 from the user-reported public and authenticated Wedding regressions; implementation and delivery investigation pending source and runtime tracing
+      - source commit 6ccf46ead598cbbcfc76771adb03a4e03bb140e6 completes the scoped UI, seating, stale-task, invitation and general-account data-boundary fixes
+      - clean detached release C:/temp/wt/omnyid-wed453-release-6ccf46ea reproduced focused state tests, typecheck and the Vite production build; isolated Oracle image build succeeded as omnyid-homeserver:wed453-6ccf46ea
+      - Oracle promotion preserved the previous homeserver image, Caddyfile, env file and workspace asset volume under /home/ubuntu/omnyid-candidates/wed453-6ccf46ea/rollback; Caddy stayed byte-identical, both Binder PDFs match reviewed SHA-256 values, and Wedding/Workspace/Docs/PDF origin checks returned 200 while protected health returned 401
 
   - id: WED-424
     title: Harden Wedding mobile navigation dialogs touch targets and viewport containment
