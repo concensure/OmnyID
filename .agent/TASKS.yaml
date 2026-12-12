@@ -15,6 +15,28 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-453
+    title: Repair Wedding public checklist and private workspace interaction regressions
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: c412d172a499ef626cf912e51b045dc50979e948
+    depends_on: [WED-452]
+    files: [wedding/wedding-planning-checklist-australia.html, wedding/user-guide.html, wedding/disclosures.html, wedding/index.html, wedding/blog*.html, wedding/assets/js/**, wedding/tests/**, solid-ui/src/components/Wedding*.tsx, solid-ui/src/lib/wedding*.ts, solid-ui/tests/wedding-*.test.ts, src/server/**, cloudflare/vendor-email-ingress-worker/**, .agent/**, Documents/verification/WED-453-*.md]
+    acceptance:
+      - diagnoses the observed wedding@omnyid.com delivery failure without exposing secrets or enabling a disabled mail route inadvertently
+      - public checklist defaults an unset date to one year ahead, reflects typed dates as complete, gives each useful action a relevant first-party aid, and exposes no public Ask Sprout control
+      - public guide, disclosures and Binder controls meet the reported accessibility and interaction corrections
+      - onboarding only offers Wedding-result JSON import when a valid local quiz handoff exists; guest mode rail is capability-truthful
+      - generated stale vendor-cost tasks do not appear on new accounts and the named affected account is corrected through an account-scoped, auditable path
+      - guest filtering/sorting, family/planner editing and Seating navigation behave as labelled
+      - co-owner Wedding projections never appear in a general dashboard or account export; partner invite links survive sign-in/verification, surface invalid or expired failures, and remain copyable regardless of email delivery
+      - seating table and area drags retain their gesture after reactive layout updates; automatic drafts strongly preserve saved households where capacity and hard constraints allow
+      - exact clean release is tested and deployed to Oracle with rollback evidence
+    progress:
+      - created 2026-12-12 from the user-reported public and authenticated Wedding regressions; implementation and delivery investigation pending source and runtime tracing
+
   - id: WED-424
     title: Harden Wedding mobile navigation dialogs touch targets and viewport containment
     status: done

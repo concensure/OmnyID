@@ -481,9 +481,7 @@ export function WeddingSeatingCanvas(props: {
     const startX = event.clientX;
     const startY = event.clientY;
     const start = { x: table.x, y: table.y };
-    const target = event.currentTarget as HTMLElement;
     setDraggingTableId(tableId);
-    target.setPointerCapture(event.pointerId);
     let frame = 0;
     let latestSnap: WeddingSeatingSnapResult | null = null;
     let changed = false;
@@ -511,17 +509,20 @@ export function WeddingSeatingCanvas(props: {
       })));
     };
     const onUp = () => {
+      cancelAnimationFrame(frame);
       setDraggingTableId(null);
       setActiveAlignment(null);
       const alignments = [latestSnap?.alignedXWith, latestSnap?.alignedYWith].filter(Boolean);
       if (changed && alignments.length > 0) setCanvasNotice(`${table.label} aligned with ${[...new Set(alignments)].join(" and ")}. Confirm real dimensions with the venue.`);
-      target.removeEventListener("pointermove", onMove);
-      target.removeEventListener("pointerup", onUp);
-      target.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
-    target.addEventListener("pointermove", onMove);
-    target.addEventListener("pointerup", onUp);
-    target.addEventListener("pointercancel", onUp);
+    // A drag update replaces the table value. Keep the gesture on a stable
+    // target so reconciliation cannot discard pointer capture after one move.
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp, { once: true });
+    window.addEventListener("pointercancel", onUp, { once: true });
   }
 
   function moveFloor(event: PointerEvent, floorId: string): void {
@@ -532,8 +533,6 @@ export function WeddingSeatingCanvas(props: {
     if (!floor) return;
     const startX = event.clientX;
     const startY = event.clientY;
-    const target = event.currentTarget as HTMLElement;
-    target.setPointerCapture(event.pointerId);
     let changed = false;
     const onMove = (move: PointerEvent) => {
       const dx = (move.clientX - startX) / Math.max(zoom(), 0.1) / 960 * 100;
@@ -549,13 +548,13 @@ export function WeddingSeatingCanvas(props: {
       } : item));
     };
     const onUp = () => {
-      target.removeEventListener("pointermove", onMove);
-      target.removeEventListener("pointerup", onUp);
-      target.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
-    target.addEventListener("pointermove", onMove);
-    target.addEventListener("pointerup", onUp);
-    target.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp, { once: true });
+    window.addEventListener("pointercancel", onUp, { once: true });
   }
 
   function startGuestDrag(event: DragEvent, person: WeddingSeatingPersonNode, selected: boolean): void {

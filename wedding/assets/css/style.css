@@ -704,6 +704,7 @@ main:focus{ outline:none; }
 .guide-steps{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px; }
 .guide-steps div, .guide-card{ border:1px solid var(--line); border-radius:var(--r-sm); background:var(--cream); padding:18px; }
 .guide-steps strong{ display:block; margin-bottom:8px; color:var(--ink); }
+.guide-step-number{ color:var(--teal); }
 .guide-card-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px; }
 .guide-card-grid.two{ grid-template-columns:repeat(2,1fr); }
 .guide-list{ margin:18px 0 0; padding-left:20px; color:var(--ink-soft); }

@@ -58,18 +58,24 @@ async fn access_capabilities(
 }
 
 fn access_enabled(owner_user_id: &str) -> bool {
-    if std::env::var("OMNYID_WEDDING_BOUNDARY_DELEGATES_ENABLED")
-        .ok()
-        .as_deref()
-        != Some("true")
-    {
-        return false;
-    }
-    std::env::var("OMNYID_WEDDING_BOUNDARY_DELEGATE_OWNER_ALLOWLIST")
-        .unwrap_or_default()
+    access_enabled_for(
+        std::env::var("OMNYID_WEDDING_BOUNDARY_DELEGATES_ENABLED").ok().as_deref(),
+        &std::env::var("OMNYID_WEDDING_BOUNDARY_DELEGATE_OWNER_ALLOWLIST").unwrap_or_default(),
+        owner_user_id,
+    )
+}
+
+fn access_enabled_for(enabled: Option<&str>, allowlist: &str, owner_user_id: &str) -> bool {
+    if enabled != Some("true") { return false; }
+    let entries = allowlist
         .split(',')
         .map(str::trim)
-        .any(|entry| !entry.is_empty() && entry == owner_user_id)
+        .filter(|entry| !entry.is_empty())
+        .collect::<Vec<_>>();
+    // An allowlist is optional: once the explicit feature flag is enabled, an
+    // empty list means all authenticated Wedding owners. A populated list is
+    // still a narrow rollout, and `*` makes the all-owner intent explicit.
+    entries.is_empty() || entries.iter().any(|entry| *entry == "*" || *entry == owner_user_id)
 }
 
 #[derive(Debug, Deserialize)]
@@ -701,11 +707,11 @@ mod tests {
     }
 
     #[test]
-    fn rollout_requires_flag_and_owner_allowlist() {
-        unsafe {
-            std::env::remove_var("OMNYID_WEDDING_BOUNDARY_DELEGATES_ENABLED");
-            std::env::remove_var("OMNYID_WEDDING_BOUNDARY_DELEGATE_OWNER_ALLOWLIST");
-        }
-        assert!(!access_enabled("owner-a"));
+    fn rollout_flag_can_enable_all_owners_or_a_narrow_allowlist() {
+        assert!(!access_enabled_for(None, "", "owner-a"));
+        assert!(access_enabled_for(Some("true"), "", "owner-a"));
+        assert!(access_enabled_for(Some("true"), "*", "owner-a"));
+        assert!(access_enabled_for(Some("true"), "owner-a,owner-b", "owner-a"));
+        assert!(!access_enabled_for(Some("true"), "owner-b", "owner-a"));
     }
 }

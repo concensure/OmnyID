@@ -57,6 +57,7 @@ export function WeddingCollaborationAccessCard(props: {
   const [sharedContactFields, setSharedContactFields] = createSignal<WeddingSharedContactFieldSelection>({ ...DEFAULT_WEDDING_SHARED_CONTACT_FIELDS });
   const [reviewingContacts, setReviewingContacts] = createSignal(false);
   const [sharingNotice, setSharingNotice] = createSignal<string | null>(null);
+  const [latestInviteUrl, setLatestInviteUrl] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false);
   const generalMembers = createMemo(() => members().filter((member) => member.role === "owner" || member.role === "co_owner"));
   const partnerInvites = createMemo(() => invites().filter((invite) => invite.role === "co_owner"));
@@ -118,9 +119,10 @@ export function WeddingCollaborationAccessCard(props: {
         responseWorkspaceId: props.metadata.responseWorkspaceId,
         email,
       });
+      setLatestInviteUrl(result.invite_url);
       setSharingNotice(result.delivered
         ? "Invitation sent. The partner must sign in with that exact email before the Wedding plan is shared."
-        : `Invitation created but email delivery needs retry. Copy this private link: ${result.invite_url}`);
+        : "Invitation created, but email delivery needs retry. Send the private link yourself instead.");
       await refreshMembers();
     } catch (error) {
       setSharingNotice(error instanceof Error ? error.message : "The invitation could not be sent.");
@@ -140,6 +142,17 @@ export function WeddingCollaborationAccessCard(props: {
     setPersonName("");
     setPersonEmail("");
     setBusy(false);
+  }
+
+  async function copyLatestInviteLink() {
+    const link = latestInviteUrl();
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setSharingNotice("Private invitation link copied. It expires after seven days and only works for the invited email address.");
+    } catch {
+      setSharingNotice("Your browser could not copy the private link. Select and copy it below.");
+    }
   }
 
   function toggleContact(contactId: string) {
@@ -383,6 +396,13 @@ export function WeddingCollaborationAccessCard(props: {
         <Show when={sharingNotice()}>
           <p class="mt-2 break-words rounded-2xl border border-sky-100 bg-white px-3 py-2 text-xs leading-5 text-sky-950" role="status">{sharingNotice()}</p>
         </Show>
+        <Show when={latestInviteUrl()}>{(inviteUrl) => (
+          <div class="mt-2 rounded-2xl border border-sky-100 bg-white px-3 py-2">
+            <p class="text-xs font-semibold text-sky-950">Private invitation link</p>
+            <p class="mt-1 break-all text-[11px] leading-5 text-sky-950/75">{inviteUrl()}</p>
+            <button type="button" class="mt-2 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950" onClick={() => void copyLatestInviteLink()}>Copy link</button>
+          </div>
+        )}</Show>
         <Show when={draftAssignments().length > 0}>
           <div class="mt-3 space-y-2">
             <For each={draftAssignments()}>

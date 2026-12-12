@@ -19,6 +19,7 @@ import {
 } from "@/lib/weddingGuestQuickActionsIntentState";
 
 type GuestRsvpStatus = "Attending" | "Not attending" | "Pending";
+type GuestSort = "name_asc" | "name_desc" | "household_asc" | "household_desc";
 
 const rsvpOptions: GuestRsvpStatus[] = ["Attending", "Not attending", "Pending"];
 
@@ -108,6 +109,7 @@ export function WeddingGuestOperationsCard(props: {
   const [editingGuestId, setEditingGuestId] = createSignal<string | null>(null);
   const [expandedGuestAlertId, setExpandedGuestAlertId] = createSignal<string | null>(null);
   const [guestFilter, setGuestFilter] = createSignal<GuestRsvpStatus | "Replied" | "Needs" | null>(null);
+  const [guestSort, setGuestSort] = createSignal<GuestSort>("name_asc");
   const displayCounts = createMemo(() => weddingGuestOperationsDisplayCounts(props.state, draftGuests()));
   const hasGuests = createMemo(() => displayCounts().guestRowCount > 0);
   const responseRowsByGuestId = createMemo(() => new Map(
@@ -119,11 +121,25 @@ export function WeddingGuestOperationsCard(props: {
     locallyChanged: Boolean(rsvpOverrides()[row.id]),
     responseDetail: responseRowsByGuestId().get(row.id) ?? null,
   })));
+  const guestNeedsInfo = (guest: ReturnType<typeof guestRows>[number]) => (
+    !guest.contactLabel
+    || (guest.rsvpStatus === "Attending" && guest.mealRequired && !guest.mealPreference)
+    || (guest.responseDetail?.missingDetailLabels.length ?? 0) > 0
+  );
+  const needsInfoCount = createMemo(() => guestRows().filter(guestNeedsInfo).length);
   const filteredGuestRows = createMemo(() => guestRows().filter((guest) => {
     if (guestFilter() === null) return true;
     if (guestFilter() === "Replied") return guest.rsvpStatus !== "Pending";
-    if (guestFilter() === "Needs") return !guest.contactLabel || (guest.responseDetail?.missingDetailLabels.length ?? 0) > 0;
+    if (guestFilter() === "Needs") return guestNeedsInfo(guest);
     return guest.rsvpStatus === guestFilter();
+  }));
+  const sortedGuestRows = createMemo(() => [...filteredGuestRows()].sort((left, right) => {
+    const byName = left.displayName.localeCompare(right.displayName, "en-AU", { sensitivity: "base" });
+    const byHousehold = left.householdLabel.localeCompare(right.householdLabel, "en-AU", { sensitivity: "base" }) || byName;
+    if (guestSort() === "name_desc") return -byName;
+    if (guestSort() === "household_asc") return byHousehold;
+    if (guestSort() === "household_desc") return -byHousehold;
+    return byName;
   }));
   const toggleGuestFilter = (filter: GuestRsvpStatus | "Replied" | "Needs") => setGuestFilter((current) => current === filter ? null : filter);
   const openGuestPanel = () => {
@@ -322,7 +338,7 @@ export function WeddingGuestOperationsCard(props: {
           <span class="mt-1 whitespace-nowrap text-[11px] font-semibold text-wedding-ink/65 sm:text-xs">Pending</span>
         </button>
         <button data-rsvp-stat="needs" type="button" disabled={!hasGuests()} aria-pressed={guestFilter() === "Needs"} onClick={() => toggleGuestFilter("Needs")} class={`flex min-h-20 min-w-0 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary disabled:cursor-default ${guestFilter() === "Needs" ? "border-rose-700 bg-rose-50" : "border-wedding-border bg-wedding-card"}`}>
-          <span class="text-2xl font-semibold tabular-nums text-wedding-ink">{props.state.rsvpResponseSummary.incompleteCount}</span>
+          <span class="text-2xl font-semibold tabular-nums text-wedding-ink">{needsInfoCount()}</span>
           <span class="mt-1 whitespace-nowrap text-[11px] font-semibold text-wedding-ink/65 sm:text-xs">Needs info</span>
         </button>
       </div>
@@ -586,6 +602,20 @@ export function WeddingGuestOperationsCard(props: {
               </button>
             </Show>
           </div>
+          <label class="mt-2 flex min-h-11 items-center gap-2 text-xs font-semibold text-sky-950/75">
+            <span>Sort guests</span>
+            <select
+              aria-label="Sort guests"
+              class="min-h-10 rounded-lg border border-sky-200 bg-white px-2 text-xs font-semibold text-sky-950"
+              value={guestSort()}
+              onChange={(event) => setGuestSort(event.currentTarget.value as GuestSort)}
+            >
+              <option value="name_asc">Surname / name A–Z</option>
+              <option value="name_desc">Surname / name Z–A</option>
+              <option value="household_asc">Household A–Z</option>
+              <option value="household_desc">Household Z–A</option>
+            </select>
+          </label>
           <Show when={guestRows().length === 0}>
             <div class="mt-2 rounded-xl border border-wedding-border bg-wedding-slate px-3 py-3 text-wedding-ink">
               <p class="text-xs leading-5 text-wedding-ink/70">Add your first guest to start tracking replies, meal details and seating.</p>
@@ -593,7 +623,7 @@ export function WeddingGuestOperationsCard(props: {
             </div>
           </Show>
           <div class="mt-2 space-y-2">
-            <For each={filteredGuestRows()}>
+            <For each={sortedGuestRows()}>
               {(guest) => (
                 <article class="rounded-xl border border-sky-100 bg-sky-50/60 px-2.5 py-2 phone:rounded-none phone:border-0 phone:border-t phone:border-slate-200 phone:bg-transparent phone:px-0 phone:py-3">
                   <div class="flex flex-wrap items-start justify-between gap-2">

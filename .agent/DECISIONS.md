@@ -5619,3 +5619,19 @@ The Oracle runtime staging contract therefore includes both installer files as
 required build inputs, alongside the previously added Dockerfile test fixtures.
 This prevents a candidate build from silently relying on the live source tree;
 it has no runtime behaviour or credential effect.
+
+## 2026-12-12 — Wedding co-ownership is never general-account sharing (WED-453)
+
+An active Wedding co-owner may access only a Wedding-specific projection. The
+generic dashboard-message loader and all generic account exports deliberately
+exclude partner Wedding messages: sharing a Wedding plan must not make another
+person's records appear in the normal dashboard, a generic search context, or
+an account-data export. Dedicated, exact-plan routes remain the only acceptable
+future place to expose shared vendor, quote, or document records.
+
+Partner invitation capabilities are retained only in the recipient browser
+session while it completes sign-in or email verification. The capability is
+cleared after acceptance or a reported rejection, and invalid, expired, or
+wrong-recipient links surface their server-safe error. The raw private URL is
+shown to the inviter after every creation with an explicit copy control; it is
+never recoverable from invitation history after that browser session.

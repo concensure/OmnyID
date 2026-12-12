@@ -377,6 +377,24 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.deepEqual(restored?.floorFeatures, result.floorFeatures);
 });
 
+test("buildWeddingSeatingOptimizationResult keeps a saved household together ahead of a soft table preference", () => {
+  const result = buildWeddingSeatingOptimizationResult({
+    tables: [
+      { id: "table-a", label: "Table A", capacity: 10, distanceToExitMeters: 24 },
+      { id: "table-b", label: "Table B", capacity: 10, distanceToExitMeters: 6 },
+    ],
+    people: [
+      { id: "alex", label: "Alex Lee", householdId: "lee" },
+      { id: "bella", label: "Bella Lee", householdId: "lee", preferredTableFeatures: ["near_exit"] },
+    ],
+  });
+  const alex = result.assignments.find((assignment) => assignment.personId === "alex");
+  const bella = result.assignments.find((assignment) => assignment.personId === "bella");
+
+  assert.equal(bella?.tableId, alex?.tableId);
+  assert.ok(bella?.reasonLabels.some((label) => /household/i.test(label)));
+});
+
 test("a saved blank room is a canonical seating revision with every guest unseated", () => {
   const message = weddingSeatingOptimizationResultToAfpMessage({
     result: {

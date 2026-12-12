@@ -272,7 +272,10 @@ function evaluateCandidate(
       signals.push(scoreSignal(person, table, 120, `${person.label} must sit with ${other.label}.`));
     }
     if (person.householdId && other.householdId === person.householdId) {
-      signals.push(scoreSignal(person, table, 18, `${person.label} stays with their household.`));
+      // A saved household is an explicit planning fact, not a weak social
+      // coincidence. Keep it together whenever capacity and hard rules allow;
+      // a couple can still add a specific separation rule when needed.
+      signals.push(scoreSignal(person, table, 72, `${person.label} stays with their household.`));
     }
     if (person.familyId && other.familyId === person.familyId) {
       signals.push(scoreSignal(person, table, 12, `${person.label} has family at this table.`));

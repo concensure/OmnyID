@@ -54,16 +54,12 @@ function decisionIsVendorSelection(record: WeddingPersistedDecisionRecord): bool
 
 function selectedVendorSubjectLabel(
   records: readonly WeddingPersistedDecisionRecord[] | null | undefined,
-  artifacts: readonly WeddingArtifactInput[],
+  _artifacts: readonly WeddingArtifactInput[],
 ): string | null {
+  // A vendor label found in a starter artifact is not a couple's decision.
+  // Treating it as one leaked fixture/vendor names into otherwise empty plans.
   const selected = (records ?? []).find(decisionIsVendorSelection)?.selectedOptionLabel.trim();
-  if (selected) return selected;
-  const quoteVendor = artifacts.find((artifact) => {
-    const descriptor = `${artifact.kind} ${artifact.title} ${artifact.bodyText ?? ""}`.toLowerCase();
-    return (artifact.vendorLabels?.length ?? 0) > 0
-      && /quote|proposal|contract|invoice|pricing|package|minimum spend/.test(descriptor);
-  })?.vendorLabels?.find((label) => label.trim().length > 0)?.trim();
-  return quoteVendor || null;
+  return selected || null;
 }
 
 function decisionContextLabels(records: readonly WeddingPersistedDecisionRecord[] | null | undefined): string[] {
@@ -445,7 +441,10 @@ export function buildWeddingSecondOrderLoopCards(input: {
       budgetTasks.length > 0 ? `${budgetTasks.length} budget task${budgetTasks.length === 1 ? "" : "s"}` : "no budget verification task",
       ...selectedEvidenceLabels,
     ];
-    const suggestedTask = budgetTasks.length === 0 && selectedVendorLabel
+    // Generic budget guidance is useful, but it must never manufacture a
+    // vendor-specific cost task. Require both a deliberate vendor decision
+    // and an actual unknown-cost cue in that couple's saved evidence.
+    const suggestedTask = budgetTasks.length === 0 && selectedVendorLabel && hasBudgetDriftEvidence
       ? {
         id: `second-order:budget-drift:${taskSafeLabel(selectedVendorLabel)}`,
         title: `Verify unknown costs in ${selectedVendorLabel}'s pricing`,

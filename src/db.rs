@@ -5336,8 +5336,10 @@ impl Db {
             .collect::<Result<Vec<_>, _>>()?)
     }
 
-    /// Fetch recent messages visible to a user by combining shared agent traffic
-    /// with tenant-private messages, then sorting and deduplicating by message id.
+    /// Fetch general-account messages for a user. Wedding-plan projections are
+    /// intentionally excluded: a Wedding co-owner is not an account-level
+    /// collaborator, and a normal dashboard or account export must never expose
+    /// the other person's Wedding records.
     pub async fn recent_messages_for_user(
         &self,
         user_id: &str,
@@ -5348,14 +5350,12 @@ impl Db {
             return Ok(vec![]);
         }
 
-        let (shared_msgs, private_msgs, shared_wedding_msgs) = tokio::join!(
+        let (shared_msgs, private_msgs) = tokio::join!(
             self.recent_messages_for_agents(agent_ids, limit),
             self.recent_private_messages_for_user(user_id, limit),
-            self.recent_shared_wedding_messages_for_user(user_id, limit),
         );
         let mut merged = shared_msgs?;
         merged.extend(private_msgs?);
-        merged.extend(shared_wedding_msgs?);
         merged.sort_by(|left, right| right.timestamp.cmp(&left.timestamp));
 
         let mut seen_ids = HashSet::new();
@@ -16288,7 +16288,7 @@ mod tests {
     }
 
     #[test]
-    fn recent_messages_for_user_source_merges_shared_and_private_messages() {
+    fn recent_messages_for_user_keeps_wedding_coworking_out_of_general_account_data() {
         let source = std::fs::read_to_string(file!()).expect("db source");
         let start = source
             .find("pub async fn recent_messages_for_user(")
@@ -16301,6 +16301,7 @@ mod tests {
 
         assert!(function_source.contains("self.recent_messages_for_agents(agent_ids, limit)"));
         assert!(function_source.contains("self.recent_private_messages_for_user(user_id, limit)"));
+        assert!(!function_source.contains("recent_shared_wedding_messages_for_user"));
         assert!(function_source
             .contains("merged.sort_by(|left, right| right.timestamp.cmp(&left.timestamp))"));
         assert!(function_source.contains("seen_ids.insert(message.id.clone())"));

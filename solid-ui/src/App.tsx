@@ -1211,16 +1211,35 @@ function App() {
     preserveWeddingProposalHandoff: new URLSearchParams(window.location.search).get("source") === "proposal_yes",
   });
   const [session, setSession] = createSignal(initialSession);
+  const partnerInviteStorageKey = "omnyid:wedding:pending-partner-invite";
   let partnerInviteClaimStarted = false;
+  let partnerInvitePromptedForSignIn = false;
   let reviewInviteClaimStarted = false;
   createEffect(() => {
-    if (partnerInviteClaimStarted || !session()?.token) return;
+    if (partnerInviteClaimStarted) return;
     const match = window.location.hash.match(/(?:^#|&)wedding-partner-invite=([^&]+)/);
-    if (!match?.[1]) return;
+    const token = match?.[1]
+      ? decodeURIComponent(match[1])
+      : window.sessionStorage.getItem(partnerInviteStorageKey);
+    if (!token) return;
+    if (!session()?.token) {
+      // Email confirmation and sign-in can replace the URL fragment. Preserve
+      // the capability in this browser tab until the invited account returns.
+      window.sessionStorage.setItem(partnerInviteStorageKey, token);
+      if (!partnerInvitePromptedForSignIn) {
+        partnerInvitePromptedForSignIn = true;
+        setShowAuthModal(true);
+        setAuthNotice({
+          tone: "success",
+          text: "Sign in or confirm the invited email address to accept this Wedding invitation. Your private account data will stay private.",
+        });
+      }
+      return;
+    }
     partnerInviteClaimStarted = true;
-    const token = decodeURIComponent(match[1]);
     void acceptWeddingPartnerInvite(token)
       .then((accepted) => {
+        window.sessionStorage.removeItem(partnerInviteStorageKey);
         if (accepted.role === "seating_editor" || accepted.role === "seating_viewer") {
           const claim: WeddingSeatingCollaboratorClaim = {
             weddingPlanId: accepted.wedding_plan_id,
@@ -1249,7 +1268,16 @@ function App() {
         window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
         window.location.reload();
       })
-      .catch(() => {
+      .catch((error) => {
+        window.sessionStorage.removeItem(partnerInviteStorageKey);
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+        setShowAuthModal(true);
+        setAuthNotice({
+          tone: "error",
+          text: error instanceof Error && error.message
+            ? error.message
+            : "This partner invitation could not be accepted. Ask the plan owner to send a new link.",
+        });
         partnerInviteClaimStarted = false;
       });
   });

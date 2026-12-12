@@ -646,6 +646,23 @@ test("budget drift never names a date as a vendor", () => {
   assert.doesNotMatch(JSON.stringify(state), /Verify unknown costs for 2027-11-24/i);
 });
 
+test("budget drift never turns a generic starter artifact into a vendor-specific task", () => {
+  const state = buildWeddingResponseWorkspaceViewState({
+    metadata,
+    artifacts: [artifact({
+      title: "12-Micron (Waterman's Room) quote example",
+      kind: "budget_sheet",
+      createdAt: 1,
+      bodyText: "Minimum spend and service fees are unknown in this example.",
+    })],
+    decisionRecords: [],
+    projectionStorage: memoryStorage(),
+  });
+  const budgetLoop = state.secondOrderLoopCards.find((card) => card.id === "second_order:budget_drift");
+  assert.equal(budgetLoop?.suggestedTask, null);
+  assert.doesNotMatch(JSON.stringify(state), /Verify unknown costs in 12-Micron/i);
+});
+
 test("buildWeddingResponseWorkspaceViewState suppresses budget drift suggestions when task exists", () => {
   const state = buildWeddingResponseWorkspaceViewState({
     metadata,

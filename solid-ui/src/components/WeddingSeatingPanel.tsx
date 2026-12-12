@@ -515,6 +515,10 @@ export function WeddingSeatingPanel(props: {
             data-magic-id="wedding:seating:draft"
             onClick={() => {
               if (props.state.seatingPlan.guestRowsConsidered > 0) {
+                // This button lives in more than one surface. Navigate the
+                // visible workspace directly before publishing the semantic
+                // handoff, so it cannot fall back to a generic task view.
+                props.onSelectMenu?.("seating");
                 props.onSidebarAction(buildWeddingSeatingDraftSidebarAction(props.state.seatingPlan));
                 return;
               }

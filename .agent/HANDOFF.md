@@ -15388,3 +15388,36 @@ the public edge returned identical demo HTML SHA-256
 `c6f02560605f3555bbd434d0d1d5fd15262cd7deb554a12d19d6059792c5499b`.
 `/wedding/userdemo/` and its CSS/JS returned 200, the no-slash URL returned
 308, Wedding/workspace/docs returned 200 and protected health remained 401.
+
+## WED-453 active implementation (2026-12-12)
+
+Working tree: `C:/temp/wt/omnyid-wed429` on `agent/codex/WED-429`, based on
+`c412d172a499ef626cf912e51b045dc50979e948`. Uncommitted work repairs the
+public checklist, removes public Ask Sprout output, corrects disclosures and
+guide presentation, removes the misleading empty JSON chooser, fixes guest
+filtering/sorting and Seating navigation, suppresses vendor-specific stale
+budget tasks without a saved vendor decision, and makes the seating canvas
+drag lifecycle independent of reactive table/area DOM replacement.
+
+It also closes an audited co-owner data boundary: generic dashboard and export
+loaders no longer merge Wedding partner messages. Invite links persist only in
+the recipient tab through sign-in/verification, show rejection feedback, and
+are copyable after every creation. Saved households are a stronger seating
+signal than ordinary preferences, while capacity and explicit hard rules still
+win. Family/planner capability code now supports the explicit all-owner rollout
+flag or a bounded allowlist; production configuration still needs the explicit
+flag change during release.
+
+Focused Solid typecheck and 36 state/regression tests pass; public Wedding
+smoke and countdown tests pass. Rust unit execution on this Windows host is
+blocked while linking the homeserver test binary with `STATUS_ILLEGAL_INSTRUCTION`
+(`0xc000001d`), not by a reported source diagnostic. `cargo fmt --check` also
+reports broad pre-existing formatting drift outside this task. A Vite build was
+started but did not yield a completion record in the local command wrapper, so
+the clean release candidate must run the build anew before Oracle promotion.
+
+Next: commit the implementation, create a clean detached release worktree,
+rebuild/test it, back up and validate Oracle's Caddy/runtime state, enable only
+the requested delegate flags, restore/checksum-verify the two existing binder
+PDFs, swap the homeserver image without a server build, then smoke-test public
+Wedding, Workspace/Docs redirect and protected health.
