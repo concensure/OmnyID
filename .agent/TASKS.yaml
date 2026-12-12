@@ -15,6 +15,27 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-456
+    title: Make Wedding partner sharing discoverable and scope shared contacts and activity
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: e7f50944a8c19c1a6cf9af005b9c0239bd2b11e3
+    depends_on: [WED-453]
+    files: [solid-ui/src/components/WeddingCollaborationAccessCard.tsx, solid-ui/src/components/WeddingSharedActivityCard.tsx, solid-ui/src/components/WeddingTaskOwnerPicker.tsx, solid-ui/src/lib/weddingSharedContactState.ts, solid-ui/src/lib/api.ts, src/db.rs, src/server/wedding_partner_sharing_routes.rs, postgres/migrations/**, wedding/**, docs/**, Documents/marketing/**, .agent/**]
+    acceptance:
+      - Wedding workspace exposes a clear partner-share entry and Wedding-scoped shared activity without reintroducing partner records into generic dashboard or exports
+      - private contacts remain account-private until an explicit selected-field copy creates a distinct Wedding contact; task assignment uses the Wedding contact reference and does not send to the contact
+      - public Wedding pages expose no Ask Sprout control
+      - the requested petal-popper and celebrant posts are integrated without merging WED-454 or WED-455
+      - exact clean release is tested and deployed to Oracle with rollback evidence
+
+    progress:
+      - applied the celebrant editorial handover with its required apply.py installer only; no WED-455 branch content was merged
+      - added the named WED-454 petal-popper content without a branch merge, with existing cover photography and supplied SVG illustrations
+      - static catalogue, metadata, site-link and CSP smoke checks pass for 100 articles; Solid typecheck and cargo check complete without source diagnostics
+
   - id: WED-453
     title: Repair Wedding public checklist and private workspace interaction regressions
     status: done

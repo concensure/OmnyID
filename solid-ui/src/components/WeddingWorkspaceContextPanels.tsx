@@ -457,6 +457,17 @@ export function WeddingWorkspaceContextPanels(props: {
             onSaveWeddingDate={props.onSaveWeddingDate}
           />
         </div>
+        <Show when={props.onToggleSharePlan}>
+          <section class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-sky-200 bg-sky-50/80 p-4 shadow-card sm:rounded-[28px]" aria-label="Partner sharing">
+            <div>
+              <p class="text-sm font-semibold text-sky-950">Planning with your partner?</p>
+              <p class="mt-1 text-xs leading-5 text-sky-950/70">Invite them to this Wedding plan. Your general workspace stays private.</p>
+            </div>
+            <button type="button" class="min-h-11 rounded-full bg-sky-900 px-4 text-sm font-semibold text-white" onClick={() => props.onToggleSharePlan?.()}>
+              {props.sharePlanOpen ? "Close partner sharing" : "Share with partner"}
+            </button>
+          </section>
+        </Show>
       </Show>
 
       <Show when={props.sharePlanOpen}>

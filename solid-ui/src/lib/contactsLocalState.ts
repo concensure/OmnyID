@@ -10,6 +10,10 @@ export type Contact = {
   name: string;
   email?: string;
   phone?: string;
+  mobile?: string;
+  workPhone?: string;
+  homePhone?: string;
+  address?: string;
   notes?: string;
   agentId?: string;
   relationshipKind: ResponseQueueRelationship;
@@ -69,6 +73,10 @@ function normalizeContact(value: unknown): Contact | null {
   if (!id || !name || !relationshipKind) return null;
   const email = normalizeText(value.email) ?? undefined;
   const phone = normalizeText(value.phone) ?? undefined;
+  const mobile = normalizeText(value.mobile) ?? undefined;
+  const workPhone = normalizeText(value.workPhone) ?? undefined;
+  const homePhone = normalizeText(value.homePhone) ?? undefined;
+  const address = normalizeText(value.address) ?? undefined;
   const notes = normalizeText(value.notes) ?? undefined;
   const agentId = normalizeText(value.agentId) ?? undefined;
   const roles = normalizeRoles(value.roles);
@@ -100,6 +108,10 @@ function normalizeContact(value: unknown): Contact | null {
     relationshipKind,
     ...(email ? { email } : {}),
     ...(phone ? { phone } : {}),
+    ...(mobile ? { mobile } : {}),
+    ...(workPhone ? { workPhone } : {}),
+    ...(homePhone ? { homePhone } : {}),
+    ...(address ? { address } : {}),
     ...(notes ? { notes } : {}),
     ...(agentId ? { agentId } : {}),
     ...(roles ? { roles } : {}),

@@ -179,7 +179,7 @@ export function WeddingCollaborationAccessCard(props: {
           weddingPlanId: props.metadata.weddingPlanId,
           responseWorkspaceId: props.metadata.responseWorkspaceId,
           recipientUserId: recipient,
-          contactRef: draft.contactRef,
+          weddingContactId: draft.weddingContactId,
           contact: draft.contact,
         });
       }
@@ -454,9 +454,14 @@ export function WeddingCollaborationAccessCard(props: {
             <legend class="px-1 text-xs font-semibold text-sky-950">Fields to include</legend>
             <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-sky-950">
               <span class="font-semibold">Name (required)</span>
+              <button type="button" class="underline" onClick={() => setSharedContactFields({ mobile: true, workPhone: true, homePhone: true, email: true, address: true, notes: true, relationship: true, roles: true })}>Select all</button>
               <For each={([
+                ["mobile", "Mobile"],
+                ["workPhone", "Work phone"],
+                ["homePhone", "Home phone"],
                 ["email", "Email"],
-                ["phone", "Phone"],
+                ["address", "Home address"],
+                ["notes", "Notes"],
                 ["relationship", "Relationship"],
                 ["roles", "Wedding roles"],
               ] as const)}>
@@ -472,7 +477,7 @@ export function WeddingCollaborationAccessCard(props: {
                 )}
               </For>
             </div>
-            <p class="mt-2 text-[11px] leading-5 text-sky-950/65">Private notes, agent IDs and unselected fields never cross this sharing boundary.</p>
+            <p class="mt-2 text-[11px] leading-5 text-sky-950/65">Home address and notes are deliberately unselected. Only checked fields are copied into a separate Wedding contact; private records do not sync.</p>
           </fieldset>
           <div class="mt-3 grid gap-2 sm:grid-cols-2">
             <For each={visibleContacts()}>
@@ -499,7 +504,11 @@ export function WeddingCollaborationAccessCard(props: {
                     <article class="rounded-2xl border border-sky-100 bg-sky-50/60 p-3 text-xs text-sky-950">
                       <p class="font-semibold">{draft.contact.name}</p>
                       <Show when={draft.contact.email}><p class="mt-1 break-all">{draft.contact.email}</p></Show>
-                      <Show when={draft.contact.phone}><p class="mt-1">{draft.contact.phone}</p></Show>
+                      <Show when={draft.contact.mobile}><p class="mt-1">Mobile: {draft.contact.mobile}</p></Show>
+                      <Show when={draft.contact.workPhone}><p class="mt-1">Work: {draft.contact.workPhone}</p></Show>
+                      <Show when={draft.contact.homePhone}><p class="mt-1">Home: {draft.contact.homePhone}</p></Show>
+                      <Show when={draft.contact.address}><p class="mt-1">Address: {draft.contact.address}</p></Show>
+                      <Show when={draft.contact.notes}><p class="mt-1">Notes: {draft.contact.notes}</p></Show>
                       <Show when={draft.contact.relationshipKind}><p class="mt-1">Relationship: {draft.contact.relationshipKind}</p></Show>
                       <Show when={(draft.contact.roles?.length ?? 0) > 0}><p class="mt-1">Roles: {draft.contact.roles?.join(", ")}</p></Show>
                       <p class="mt-2 text-[11px] text-sky-950/65">Included: {draft.includedFieldLabels.join(", ")}</p>
@@ -528,7 +537,7 @@ export function WeddingCollaborationAccessCard(props: {
                 <article class="rounded-2xl border border-sky-100 bg-sky-50/60 p-3 text-xs text-sky-950">
                   <p class="font-semibold">{grant.contact.name}</p>
                   <p class="mt-1 text-sky-950/65">Shared by {grant.shared_by_display_name} with {grant.recipient_display_name}</p>
-                  <p class="mt-1 text-sky-950/65">Fields: {[grant.contact.email ? "email" : null, grant.contact.phone ? "phone" : null, grant.contact.relationship_kind ? "relationship" : null, grant.contact.roles.length > 0 ? "roles" : null].filter(Boolean).join(", ") || "name only"}</p>
+                  <p class="mt-1 text-sky-950/65">Fields: {[grant.contact.mobile ? "mobile" : null, grant.contact.work_phone ? "work phone" : null, grant.contact.home_phone ? "home phone" : null, grant.contact.email ? "email" : null, grant.contact.address ? "address" : null, grant.contact.notes ? "notes" : null, grant.contact.relationship_kind ? "relationship" : null, grant.contact.roles.length > 0 ? "roles" : null].filter(Boolean).join(", ") || "name only"}</p>
                   <button type="button" class="mt-2 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 disabled:opacity-50" disabled={busy()} onClick={() => void revokeSharedContact(grant)}>Stop sharing</button>
                 </article>
               )}
@@ -556,8 +565,8 @@ export function WeddingCollaborationAccessCard(props: {
                   <Show when={grant.contact.email}>
                     <a class="mt-2 block break-all font-semibold text-sky-900 underline" href={`mailto:${grant.contact.email}`}>{grant.contact.email}</a>
                   </Show>
-                  <Show when={grant.contact.phone}>
-                    <a class="mt-1 block font-semibold text-sky-900 underline" href={`tel:${grant.contact.phone?.replace(/[^+\d]/g, "")}`}>{grant.contact.phone}</a>
+                  <Show when={grant.contact.mobile}>
+                    <a class="mt-1 block font-semibold text-sky-900 underline" href={`tel:${grant.contact.mobile?.replace(/[^+\d]/g, "")}`}>{grant.contact.mobile}</a>
                   </Show>
                 </article>
               )}

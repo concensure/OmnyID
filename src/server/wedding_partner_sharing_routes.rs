@@ -33,6 +33,7 @@ const INVITE_LIFETIME_DAYS: i64 = 7;
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new()
         .route("/wedding/partners", get(list_members_http))
+        .route("/wedding/partners/activity", get(list_shared_activity_http))
         .route("/wedding/partners/invites", post(create_invite_http))
         .route("/wedding/partners/invites/accept", post(accept_invite_http))
         .route("/wedding/partners/leave", delete(leave_plan_http))
@@ -68,6 +69,36 @@ fn partner_invite_email_body(
     format!(
         "{display_name} invited you to help with the same wedding in OmnyID Wedding as {role_label}. Sign in with this email address, then accept the invitation:\n\n{invite_url}\n\nThis private link expires exactly seven days after it was created: {expiry}. Your personal workspace and contacts are not shared. Seating-only roles cannot open the couple's other Wedding or account data."
     )
+}
+
+/// A deliberately content-free, exact-plan activity projection.  This is the
+/// only place partner events may cross accounts; dashboard and export remain
+/// personal-account views.
+async fn list_shared_activity_http(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<ScopeQuery>,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    let user = authenticated_user(&state.db, &headers).await?;
+    let scope = resolve_wedding_scope(&state.db, &user.id, &query.wedding_plan_id, &query.response_workspace_id).await?;
+    let messages = state.db.recent_shared_wedding_messages_for_user(&user.id, 30).await.map_err(db_error)?;
+    let activities = messages.into_iter().filter_map(|message| {
+        let metadata: Value = serde_json::from_str(&message.metadata).ok()?;
+        let meta = metadata.as_object()?;
+        let plan = meta.get("weddingPlanId").or_else(|| meta.get("wedding_plan_id"))?.as_str()?;
+        let workspace = meta.get("responseWorkspaceId").or_else(|| meta.get("response_workspace_id"))?.as_str()?;
+        if plan != scope.wedding_plan_id || workspace != scope.response_workspace_id { return None; }
+        let actor = meta.get("actorUserId").or_else(|| meta.get("actor_user_id")).and_then(Value::as_str)?;
+        let owner = meta.get("ownerUserId").or_else(|| meta.get("owner_user_id")).and_then(Value::as_str)?;
+        Some(json!({
+            "id": message.id,
+            "timestamp": message.timestamp,
+            "kind": message.kind,
+            "subtype": message.subtype,
+            "metadata": {"actorUserId": actor, "ownerUserId": owner, "weddingPlanId": plan, "responseWorkspaceId": workspace}
+        }))
+    }).collect::<Vec<_>>();
+    Ok(Json(json!({"activities": activities})))
 }
 
 fn partner_invite_email_subject(display_name: &str) -> String {
@@ -460,9 +491,17 @@ async fn leave_plan_http(
 struct SharedContactPayload {
     name: String,
     #[serde(default)]
+    mobile: Option<String>,
+    #[serde(default)]
+    work_phone: Option<String>,
+    #[serde(default)]
+    home_phone: Option<String>,
+    #[serde(default)]
     email: Option<String>,
     #[serde(default)]
-    phone: Option<String>,
+    address: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
     #[serde(default)]
     relationship_kind: Option<String>,
     #[serde(default)]
@@ -475,7 +514,7 @@ struct ShareContactRequest {
     wedding_plan_id: String,
     response_workspace_id: String,
     recipient_user_id: String,
-    contact_ref: String,
+    wedding_contact_id: String,
     contact: SharedContactPayload,
 }
 
@@ -493,7 +532,7 @@ async fn share_contact_http(
     )
     .await?;
     let recipient = clean(&request.recipient_user_id, 200);
-    let contact_ref = clean(&request.contact_ref, 200);
+    let wedding_contact_id = clean(&request.wedding_contact_id, 200);
     let active = sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS(SELECT 1 FROM wedding_plan_memberships
           WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2
@@ -510,7 +549,7 @@ async fn share_contact_http(
     if !active || recipient == scope.member_user_id {
         return Err((StatusCode::BAD_REQUEST, "Choose an active partner.".into()));
     }
-    if contact_ref.is_empty() {
+    if wedding_contact_id.is_empty() || !wedding_contact_id.starts_with("wedding_contact_") {
         return Err((StatusCode::BAD_REQUEST, "Choose a contact to share.".into()));
     }
     let name = clean(&request.contact.name, 160);
@@ -519,16 +558,16 @@ async fn share_contact_http(
     }
     let payload = SharedContactPayload {
         name,
+        mobile: request.contact.mobile.map(|v| clean(&v, 60)).filter(|v| !v.is_empty()),
+        work_phone: request.contact.work_phone.map(|v| clean(&v, 60)).filter(|v| !v.is_empty()),
+        home_phone: request.contact.home_phone.map(|v| clean(&v, 60)).filter(|v| !v.is_empty()),
         email: request
             .contact
             .email
             .map(|v| clean(&v, 254))
             .filter(|v| !v.is_empty()),
-        phone: request
-            .contact
-            .phone
-            .map(|v| clean(&v, 60))
-            .filter(|v| !v.is_empty()),
+        address: request.contact.address.map(|v| clean(&v, 400)).filter(|v| !v.is_empty()),
+        notes: request.contact.notes.map(|v| clean(&v, 2000)).filter(|v| !v.is_empty()),
         relationship_kind: request
             .contact
             .relationship_kind
@@ -564,7 +603,7 @@ async fn share_contact_http(
         .bind(&scope.response_workspace_id)
         .bind(&scope.member_user_id)
         .bind(&recipient)
-        .bind(&contact_ref)
+        .bind(&wedding_contact_id)
         .bind(&roles)
         .bind(ciphertext)
         .fetch_one(&state.db.pool)

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="t-seal d-seal">
+  <title id="t-seal">Step 3: Seal one end with a kraft disc</title>
+  <desc id="d-seal">A cardboard tube standing on a kraft paper disc folded up its sides and held with two bands of gummed paper tape, next to a diagram of the disc being wider than the tube.</desc>
+  <rect width="960" height="600" fill="#fbf6ef"/>
+  <rect x="28" y="24" width="904" height="552" rx="22" fill="#fffdfa" stroke="#e7dacb"/>
+  <rect x="58" y="52" width="84" height="32" rx="16" fill="#0f5f5a"/>
+  <text x="100" y="74" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff">Step 3</text>
+  <text x="160" y="76" font-family="Fraunces, Georgia, serif" font-size="28" font-weight="600" fill="#2c241d">Seal one end with a kraft disc</text>
+
+
+  <rect x="190" y="190" width="120" height="230" fill="#c9a27a" stroke="#a9824f" stroke-width="2"/>
+  <rect x="196" y="194" width="10" height="222" fill="#ffffff2e"/>
+  <ellipse cx="250" cy="190" rx="60" ry="19.2" fill="#dfc19d" stroke="#a9824f" stroke-width="2"/>
+  <ellipse cx="250" cy="420" rx="60" ry="19.2" fill="#c9a27a" stroke="#a9824f" stroke-width="2"/>
+  <ellipse cx="250" cy="420" rx="86" ry="22" fill="#dfc19d" stroke="#a9824f" stroke-width="2"/>
+  <path d="M164 420q10 -50 22 -46M336 420q-10 -50 -22 -46" fill="none" stroke="#a9824f" stroke-width="2"/>
+  <rect x="180" y="372" width="140" height="22" fill="#e9dcc6" stroke="#a9824f" stroke-width="2" transform="rotate(-3 250 383)"/>
+  <rect x="180" y="396" width="140" height="22" fill="#e9dcc6" stroke="#a9824f" stroke-width="2" transform="rotate(2 250 407)"/>
+  <text x="250" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#2c241d">Closed end sits flat on the table</text>
+
+  <circle cx="620" cy="260" r="76" fill="#dfc19d" stroke="#a9824f" stroke-width="2"/>
+  <circle cx="620" cy="260" r="46" fill="none" stroke="#a9824f" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="620" y="266" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#2c241d">Tube end</text>
+  <text x="620" y="370" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#2c241d">Disc is about 2 cm wider than the tube</text>
+  <text x="620" y="392" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#6e6156">so the edge folds up the sides.</text>
+  <text x="250" y="164" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f5f5a">Two bands of gummed tape</text>
+  <text x="620" y="164" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f5f5a">The disc, seen from below</text>
+  <text x="700" y="450" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f5f5a">Test it: tip it upside down.</text>
+  <text x="700" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f5f5a">The end should hold.</text>
+
+  <rect x="58" y="508" width="844" height="44" rx="12" fill="#2c241d"/>
+  <text x="78" y="536" text-anchor="start" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#fffdfa">Press the disc over the end, fold the edge up the sides and wrap it with gummed paper tape.</text>
+</svg>
+
+

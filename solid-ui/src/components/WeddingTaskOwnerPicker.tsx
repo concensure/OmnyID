@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 
-import { readSession, type SendAfpMessageInput } from "@/lib/api";
+import { listWeddingSharedContacts, readSession, type SendAfpMessageInput, type WeddingSharedContact } from "@/lib/api";
 import { loadContacts, saveContacts, subscribeContactsChangedEvent } from "@/lib/contactsLocalState";
 import {
   loadWeddingHelperLocalState,
@@ -32,18 +32,21 @@ export function WeddingTaskOwnerPicker(props: {
   const [busy, setBusy] = createSignal(false);
   const [notice, setNotice] = createSignal<string | null>(null);
   const [selection, setSelection] = createSignal(props.value);
+  const [weddingContacts, setWeddingContacts] = createSignal<WeddingSharedContact[]>([]);
   createEffect(() => setSelection(props.value));
   const people = createMemo(() => {
     revision();
     const local = loadWeddingHelperLocalState(props.responseWorkspaceId);
-    const contacts = loadContacts(userId()).map((contact) => contact.name);
-    return [...new Set(["You", props.value, ...(props.people ?? []), ...local.customHelpers, ...contacts]
+    return [...new Set(["You", props.value, ...(props.people ?? []), ...local.customHelpers]
       .map((value) => value.trim()).filter(Boolean))];
   });
 
   onMount(() => {
     const unsubscribe = subscribeContactsChangedEvent(() => setRevision((value) => value + 1));
     onCleanup(unsubscribe);
+    void listWeddingSharedContacts(props.weddingPlanId, props.responseWorkspaceId)
+      .then((result) => setWeddingContacts([...result.contacts, ...(result.shared_by_me ?? [])]))
+      .catch(() => setWeddingContacts([]));
   });
 
   async function addContact(): Promise<void> {
@@ -100,9 +103,16 @@ export function WeddingTaskOwnerPicker(props: {
           }
         }}
       >
-        <For each={people()}>{(person) => <option value={person}>{person}</option>}</For>
+        <optgroup label="Wedding contacts">
+          <For each={weddingContacts()}>{(contact) => <option value={`wedding-contact:${contact.share_id}`}>{contact.contact.name}</option>}</For>
+          <Show when={weddingContacts().length === 0}><option disabled>No shared Wedding contacts yet</option></Show>
+        </optgroup>
+        <optgroup label="Plan people">
+          <For each={people()}>{(person) => <option value={person}>{person}</option>}</For>
+        </optgroup>
         <option value={ADD_CONTACT_VALUE}>+ Add contact</option>
       </select>
+      <p class="mt-1 text-xs leading-5 text-wedding-ink/65">Private contacts are visible only to you. To use one here, open <strong>Share with partner</strong> from Today and choose the fields to copy into a Wedding contact. Assigning this task does not message anyone.</p>
       <Show when={adding()}>
         <div class="mt-2 grid gap-2 rounded-lg border border-wedding-border bg-wedding-page p-3 sm:grid-cols-2" aria-label="Add wedding contact">
           <label class="text-xs font-semibold text-wedding-ink">Name<input class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3 font-normal" value={name()} onInput={(event) => setName(event.currentTarget.value)} /></label>

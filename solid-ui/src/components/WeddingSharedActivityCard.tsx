@@ -1,6 +1,6 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 
-import type { AfpMessage } from "@/lib/api";
+import { listWeddingPartnerActivity, type AfpMessage } from "@/lib/api";
 import { weddingAccountScopedStorageKey } from "@/lib/weddingLocalAccountScope";
 import { buildWeddingSharedActivity, weddingSharedActivitySince } from "@/lib/weddingSharedActivityState";
 import type { WeddingWorkspaceMenuId } from "@/lib/weddingWorkspaceMenuState";
@@ -23,8 +23,16 @@ export function WeddingSharedActivityCard(props: {
   onSelectMenu?: (menu: WeddingWorkspaceMenuId) => void;
 }) {
   const [cursor, setCursor] = createSignal(loadCursor(props.responseWorkspaceId));
+  const [partnerMessages, setPartnerMessages] = createSignal<AfpMessage[]>([]);
+  onMount(() => {
+    void listWeddingPartnerActivity(props.weddingPlanId, props.responseWorkspaceId)
+      .then((result) => setPartnerMessages(result.activities))
+      // An unavailable activity projection must never make us fall back to a
+      // general dashboard feed.
+      .catch(() => setPartnerMessages([]));
+  });
   const activity = createMemo(() => buildWeddingSharedActivity({
-    messages: props.messages,
+    messages: [...props.messages, ...partnerMessages()],
     weddingPlanId: props.weddingPlanId,
     responseWorkspaceId: props.responseWorkspaceId,
     currentUserId: props.currentUserId,

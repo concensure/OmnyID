@@ -4796,7 +4796,12 @@ export type WeddingSharedContact = {
   updated_at: string;
   contact: {
     name: string;
+    mobile?: string | null;
+    work_phone?: string | null;
+    home_phone?: string | null;
     email?: string | null;
+    address?: string | null;
+    notes?: string | null;
     phone?: string | null;
     relationship_kind?: string | null;
     roles: string[];
@@ -4808,6 +4813,10 @@ const weddingPartnerScopeQuery = (weddingPlanId: string, responseWorkspaceId: st
 
 export const listWeddingPartnerMembers = (weddingPlanId: string, responseWorkspaceId: string) =>
   apiFetch<{ scope: WeddingPartnerScope; members: WeddingPartnerMember[]; invites: WeddingPartnerInviteSummary[] }>(`/wedding/partners?${weddingPartnerScopeQuery(weddingPlanId, responseWorkspaceId)}`);
+
+/** Content-free activity rows for this exact shared Wedding plan only. */
+export const listWeddingPartnerActivity = (weddingPlanId: string, responseWorkspaceId: string) =>
+  apiFetch<{ activities: AfpMessage[] }>(`/wedding/partners/activity?${weddingPartnerScopeQuery(weddingPlanId, responseWorkspaceId)}`);
 
 export const inviteWeddingPartner = (input: { weddingPlanId: string; responseWorkspaceId: string; email: string; role?: Exclude<WeddingPartnerMembershipRole, "owner"> }) =>
   apiFetch<{ invite_id: string; invite_url: string; delivered: boolean; expires_in_days: number; expires_at: string; role: Exclude<WeddingPartnerMembershipRole, "owner"> }>("/wedding/partners/invites", {
@@ -4848,19 +4857,23 @@ export const shareWeddingContact = (input: {
   weddingPlanId: string;
   responseWorkspaceId: string;
   recipientUserId: string;
-  contactRef: string;
-  contact: { name: string; email?: string; phone?: string; relationshipKind?: string; roles?: string[] };
+  weddingContactId: string;
+  contact: { name: string; mobile?: string; workPhone?: string; homePhone?: string; email?: string; address?: string; notes?: string; relationshipKind?: string; roles?: string[] };
 }) => apiFetch<{ shared: boolean; share_id: string }>("/wedding/partners/contacts", {
   method: "POST",
   bodyJson: {
     wedding_plan_id: input.weddingPlanId,
     response_workspace_id: input.responseWorkspaceId,
     recipient_user_id: input.recipientUserId,
-    contact_ref: input.contactRef,
+    wedding_contact_id: input.weddingContactId,
     contact: {
       name: input.contact.name,
+      mobile: input.contact.mobile,
+      work_phone: input.contact.workPhone,
+      home_phone: input.contact.homePhone,
       email: input.contact.email,
-      phone: input.contact.phone,
+      address: input.contact.address,
+      notes: input.contact.notes,
       relationship_kind: input.contact.relationshipKind,
       roles: input.contact.roles ?? [],
     },

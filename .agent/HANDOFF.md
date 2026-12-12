@@ -15448,3 +15448,12 @@ Post-release origin checks returned 200 for `/wedding/`, `/workspace/`,
 passed before and after promotion. Vendor, quote and document collaboration is
 still not advertised as shared: it needs a dedicated exact-plan contract before
 any future release enables it.
+
+## WED-456 in progress (2026-12-12)
+
+Working tree `C:/temp/wt/omnyid-wed429`, branch `agent/codex/WED-429`, begins
+at `e7f50944a8c19c1a6cf9af005b9c0239bd2b11e3`. WED-455 was applied only through
+its mandated `apply.py`; neither WED-455 nor WED-454 was merged. The partner
+surface now has a Today share entry, content-free exact-plan activity endpoint,
+and Wedding-contact-only task assignment group; generic dashboard/export remain
+personal-account views. Full clean-release and Oracle evidence remain to do.

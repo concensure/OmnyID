@@ -1,4 +1,5 @@
 {
+  "diy-biodegradable-dried-flower-petal-popper": {"stakeholders": ["couples", "guests", "wedding party"], "stage": "Final prep", "locations": ["Australia", "NSW"], "emotions": ["joy", "confidence"]},
   "bridal-shower-vs-kitchen-tea-vs-hens-party": {"stakeholders": ["couples", "wedding party", "families"], "stage": "Details & invites", "locations": ["Australia"], "emotions": ["curiosity", "clarity"]},
   "how-to-plan-a-bridal-shower-australia": {"stakeholders": ["wedding party", "families", "couples"], "stage": "Details & invites", "locations": ["Australia"], "emotions": ["etiquette anxiety", "confidence"]},
   "bridal-shower-games-and-activities": {"stakeholders": ["wedding party", "families", "guests"], "stage": "Final prep", "locations": ["Australia"], "emotions": ["joy", "confidence"]},
@@ -86,5 +87,16 @@
   "western-sydney-vs-eastern-suburbs-wedding-venue-costs": {"stakeholders": ["couples", "venues", "caterers"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["cost anxiety", "clarity"]},
   "wedding-planning-ryde-first-90-days": {"stakeholders": ["couples", "councils", "celebrants"], "stage": "Plan & budget", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]},
   "blue-mountains-or-southern-highlands-wedding-guide": {"stakeholders": ["couples", "venues", "councils"], "stage": "Venue & date", "locations": ["NSW", "Blue Mountains", "Southern Highlands"], "emotions": ["uncertainty", "confidence"]},
-  "how-early-to-book-a-sydney-wedding-venue": {"stakeholders": ["couples", "venues", "planners"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]}
+  "how-early-to-book-a-sydney-wedding-venue": {"stakeholders": ["couples", "venues", "planners"], "stage": "Venue & date", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]},
+  "bilingual-wedding-celebrant-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["belonging", "clarity"]},
+  "eloping-in-sydney-celebrant-witnesses-locations": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "confidence"]},
+  "legals-only-wedding-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["urgency", "clarity"]},
+  "lgbtq-wedding-celebrant-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["belonging", "confidence"]},
+  "micro-wedding-celebrant-ceremony-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["belonging", "confidence"]},
+  "quick-marriage-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["urgency", "confidence"]},
+  "registry-office-vs-celebrant-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "clarity"]},
+  "vow-renewal-celebrant-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["belonging", "clarity"]},
+  "wedding-celebrant-cancels-backup-plan": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["urgency", "peace of mind"]},
+  "wedding-celebrant-cost-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["cost anxiety", "clarity"]},
+  "wedding-celebrant-paperwork-who-does-what": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "confidence"]}
 }
