@@ -36,3 +36,9 @@ test("room checks flag physical overlap and objects outside walls", () => {
   assert.ok(warnings.some(w => /clearance 0.0 m/.test(w)));
   assert.ok(seatingMetricWarnings([{ ...table, x: 82, y: 76 }], { width: 5, length: 5 }).some(w => /beyond the room/.test(w)));
 });
+
+test("uploaded image calibration controls metres without distorting the image", () => {
+  const plan = { imageAspectRatio: 2, calibration: { confirmed: true, startX: 0, endX: 50, startY: 0, endY: 0, knownDistanceMeters: 10 } } as any;
+  assert.equal(seatingPixelsPerMeter(null, plan), 48);
+  assert.equal(seatingTablePixels(table, seatingPixelsPerMeter(null, plan)).width, 115.19999999999999);
+});

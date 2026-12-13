@@ -76,6 +76,7 @@ export type WeddingSeatingVenuePlan = {
   mimeType: string;
   sha256: string;
   previewUrl: string;
+  imageAspectRatio?: number;
   calibration: {
     startX: number;
     startY: number;

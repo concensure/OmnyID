@@ -105,7 +105,7 @@ export function WeddingSeatingCanvas(props: {
   const [showAreaPalette, setShowAreaPalette] = createSignal(false);
   const lockedTableIds = () => tables().filter(t => t.layoutLocked).map(t => t.id);
   const roomSize = () => venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters ?? null;
-  const metricScale = () => seatingPixelsPerMeter(roomSize());
+  const metricScale = () => seatingPixelsPerMeter(roomSize(), venuePlan());
   const [drawingCustomArea, setDrawingCustomArea] = createSignal(false);
   const [activeAlignment, setActiveAlignment] = createSignal<WeddingSeatingSnapResult | null>(null);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
@@ -640,7 +640,7 @@ export function WeddingSeatingCanvas(props: {
     }}
   >
     <WeddingSeatingRecoveryControls workspaceId={props.workspaceId} baseRevision={props.result?.fingerprint ?? "unsaved"} dirty={hasUnsavedEdits()} snapshot={canvasSnapshot} onRestore={snapshot => { recordCanvasEdit(); restoreCanvasSnapshot(snapshot); }} />
-    <WeddingSeatingLayoutTools tables={tables()} room={roomSize()} onChange={next => { recordCanvasEdit(); setTables(next); }} />
+    <WeddingSeatingLayoutTools tables={tables()} room={venuePlan()?.imageAspectRatio ? null : roomSize()} onChange={next => { recordCanvasEdit(); setTables(next); }} />
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h3 id="seating-canvas-title" class="text-sm font-semibold text-wedding-ink">Visual seating plan</h3>
@@ -769,7 +769,7 @@ export function WeddingSeatingCanvas(props: {
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
             <Show when={props.allowVenuePlanEditing !== false && venuePlan() && venuePreview()}>{(url) => <img aria-hidden="true" src={url()} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
-            <Show when={venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters}>{(dimensions) => {
+            <Show when={!venuePlan()?.imageAspectRatio && (venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters)}>{(dimensions) => {
               const pixelsPerMeter = Math.min(806 / dimensions().width, 520 / dimensions().length);
               const width = dimensions().width * pixelsPerMeter / 960 * 100;
               const height = dimensions().length * pixelsPerMeter / 620 * 100;

@@ -1,3 +1,4 @@
+import { seatingPixelsPerMeter } from "./weddingSeatingMetricGeometry";
 // @locs-version: 1.0
 import type { WeddingSeatingTableLayout, WeddingSeatingVenuePlan } from "@/lib/weddingSeatingOptimizationState";
 
@@ -44,6 +45,7 @@ export function weddingSeatingVenuePlanFromValue(value: unknown): WeddingSeating
     fileName: text(record.fileName ?? record.file_name).slice(0, 180) || "Venue plan",
     mimeType: text(record.mimeType ?? record.mime_type).slice(0, 120),
     sha256,
+    ...(typeof record.imageAspectRatio === "number" ? { imageAspectRatio: bounded(record.imageAspectRatio, 0.05, 20, 960 / 620) } : {}),
     previewUrl: text(record.previewUrl ?? record.preview_url).slice(0, 4000),
     calibration: {
       startX: bounded(calibration.startX ?? calibration.start_x, 0, 100, 10),
@@ -70,6 +72,7 @@ export function weddingSeatingVenuePlanLedgerValue(plan: WeddingSeatingVenuePlan
 export function validWeddingSeatingVenuePlan(plan: WeddingSeatingVenuePlan | null | undefined): boolean {
   if (!plan?.attachmentId || !plan.uploadMessageId || !/^[a-f0-9]{64}$/i.test(plan.sha256)) return false;
   const calibration = plan.calibration;
+  if (!calibration) return false;
   const lineLength = Math.hypot(calibration.endX - calibration.startX, calibration.endY - calibration.startY);
   return [calibration.startX, calibration.startY, calibration.endX, calibration.endY].every((value) => finite(value) && value >= 0 && value <= 100)
     && calibration.confirmed === true
@@ -107,7 +110,7 @@ export function buildWeddingSeatingCalibratedPlanningChecks(input: {
       const first = tables[firstIndex]!;
       const second = tables[secondIndex]!;
       const percentDistance = Math.hypot(first.x - second.x, first.y - second.y);
-      const measured = weddingSeatingMetersForPlanDistance(plan, percentDistance);
+      const measured = plan.imageAspectRatio ? Math.hypot((first.x - second.x) * 9.6, (first.y - second.y) * 6.2) / seatingPixelsPerMeter(null, plan) : weddingSeatingMetersForPlanDistance(plan, percentDistance);
       if (measured === null || measured > plan.planningThresholdMeters * 2.5) continue;
       const measuredMeters = Math.round(measured * 100) / 100;
       const confirmed = Boolean(plan.venueConfirmedAt);

@@ -4,7 +4,7 @@ const escaped = (text: string) => text.replace(/[&<>"']/g, c => ({ "&": "&amp;",
 /** Portable vector output contains room objects and table labels, never guest rules or notes. */
 export function weddingSeatingFloorSvg(result: WeddingSeatingOptimizationResult): string {
   const room = result.venuePlan?.roomDimensionsMeters ?? result.venueContext?.roomDimensionsMeters;
-  const scale = seatingPixelsPerMeter(room);
+  const scale = seatingPixelsPerMeter(room, result.venuePlan);
   const width = room ? room.width * scale : 958, height = room ? room.length * scale : 618;
   const tables = (result.tableLayout ?? []).map(table => {
     const body = seatingTablePixels(table, scale);

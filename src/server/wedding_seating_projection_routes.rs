@@ -131,6 +131,7 @@ fn valid_venue_plan(value: Option<&Value>) -> bool {
         && attachment_id.len() <= 160
         && !upload_message_id.is_empty()
         && upload_message_id.len() <= 160
+        && plan.get("imageAspectRatio").map_or(true, |_| bounded_number(plan, "imageAspectRatio", 0.05, 20.0))
         && sha256.len() == 64
         && sha256.chars().all(|value| value.is_ascii_hexdigit())
         && (preview_url.is_empty() || preview_url.starts_with("/attachments/"))

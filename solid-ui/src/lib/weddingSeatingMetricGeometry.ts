@@ -1,8 +1,13 @@
 import type { WeddingSeatingCanvasTable } from "./weddingSeatingCanvasLayoutState";
-import type { WeddingSeatingTableLayout } from "./weddingSeatingTypes";
+import type { WeddingSeatingTableLayout, WeddingSeatingVenuePlan } from "./weddingSeatingTypes";
 
 export type SeatingRoomSize = { width: number; length: number };
-export function seatingPixelsPerMeter(room?: SeatingRoomSize | null): number {
+export function seatingPixelsPerMeter(room?: SeatingRoomSize | null, plan?: WeddingSeatingVenuePlan | null): number {
+  if (plan?.calibration.confirmed && plan.imageAspectRatio && plan.calibration.knownDistanceMeters > 0) {
+    const width = Math.min(960, 620 * plan.imageAspectRatio), height = width / plan.imageAspectRatio;
+    const line = Math.hypot((plan.calibration.endX - plan.calibration.startX) * width / 100, (plan.calibration.endY - plan.calibration.startY) * height / 100);
+    if (line > 0) return line / plan.calibration.knownDistanceMeters;
+  }
   return room && room.width > 0 && room.length > 0 ? Math.min(806 / room.width, 520 / room.length) : 60;
 }
 export function seatingTableMeters(table: Pick<WeddingSeatingTableLayout, "shape" | "widthMeters" | "depthMeters">) {

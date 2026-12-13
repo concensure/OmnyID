@@ -35,6 +35,7 @@ export function WeddingSeatingVenuePlanControls(props: {
 }) {
   const [busy, setBusy] = createSignal(false);
   const [notice, setNotice] = createSignal("");
+  const [imageAspectRatio, setImageAspectRatio] = createSignal<number | undefined>(props.value?.imageAspectRatio);
   const [previewUrl, setPreviewUrl] = createSignal("");
   const [firstPoint, setFirstPoint] = createSignal<Point | null>(null);
   const [secondPoint, setSecondPoint] = createSignal<Point | null>(null);
@@ -146,7 +147,7 @@ export function WeddingSeatingVenuePlanControls(props: {
       setNotice("Choose two distinct points and enter a known distance between 0.1 and 500 metres.");
       return;
     }
-    const next = { ...plan, calibration: { startX: start.x, startY: start.y, endX: end.x, endY: end.y, knownDistanceMeters: meters, recordedAt: new Date().toISOString(), confirmed: true }, venueConfirmedAt: null };
+    const next = { ...plan, imageAspectRatio: imageAspectRatio(), calibration: { startX: start.x, startY: start.y, endX: end.x, endY: end.y, knownDistanceMeters: meters, recordedAt: new Date().toISOString(), confirmed: true }, venueConfirmedAt: null };
     props.onChange(next);
     setNotice("Scale recorded for planning estimates. Save the visual seating plan to create the next canonical revision.");
   }
@@ -169,8 +170,8 @@ export function WeddingSeatingVenuePlanControls(props: {
       <label class="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-sky-300 bg-white px-3 text-xs font-semibold text-sky-950">{busy() ? "Uploading…" : props.value ? "Replace plan" : "Upload plan"}<input class="sr-only" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" disabled={busy()} onChange={(event) => { void upload(event.currentTarget.files?.[0] ?? null); event.currentTarget.value = ""; }} /></label>
     </div>
     <Show when={props.value && previewUrl() ? props.value : null}>{(plan) => <>
-      <button type="button" class="relative mt-3 block max-h-80 w-full overflow-hidden rounded-lg border border-sky-200 bg-white" onClick={selectPoint} aria-label="Choose two calibration points on the venue plan">
-        <img src={previewUrl()} alt={`Private venue plan ${plan().fileName}`} class="max-h-80 w-full object-contain" />
+      <button type="button" class="relative mt-3 block max-h-80 max-w-full overflow-hidden rounded-lg border border-sky-200 bg-white" onClick={selectPoint} aria-label="Choose two calibration points on the venue plan">
+        <img src={previewUrl()} alt={`Private venue plan ${plan().fileName}`} class="max-h-80 max-w-full object-contain" onLoad={e => setImageAspectRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
         <Show when={firstPoint()}>{(point) => <span aria-hidden="true" class="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-rose-600 shadow" style={{ left: `${point().x}%`, top: `${point().y}%` }} />}</Show>
         <Show when={secondPoint()}>{(point) => <span aria-hidden="true" class="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-rose-600 shadow" style={{ left: `${point().x}%`, top: `${point().y}%` }} />}</Show>
       </button>
