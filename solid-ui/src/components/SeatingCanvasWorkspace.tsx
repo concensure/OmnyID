@@ -451,6 +451,7 @@ export function WeddingSeatingCanvas(props: {
     />;
   }
   function rotateTable(table: WeddingSeatingCanvasTable, direction: -1 | 1): void {
+    if (table.layoutLocked) { setCanvasNotice("Unlock this table before rotating it."); return; }
     recordCanvasEdit();
     const rotated = rotateWeddingSeatingCanvasTable(table, direction);
     updateTable(table.id, () => rotated);
@@ -472,6 +473,7 @@ export function WeddingSeatingCanvas(props: {
     setCanvasNotice(`${table.label} now has ${resized.capacity} seats.`);
   }
   function removeTable(table: WeddingSeatingCanvasTable): void {
+    if (table.layoutLocked) { setCanvasNotice("Unlock this table before removing it."); return; }
     recordCanvasEdit();
     const displaced = peopleAt(table.id).length;
     setTables((current) => current.filter((item) => item.id !== table.id));

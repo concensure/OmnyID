@@ -1,3 +1,4 @@
+import { weddingSeatingFloorSvg } from "@/lib/weddingSeatingFloorExport";
 import { WeddingSeatingPublication } from "@/components/WeddingSeatingPublication";
 import { weddingSeatingPrintPack } from "@/lib/weddingSeatingPrintPack";
 // @locs-version: 2.1
@@ -882,6 +883,10 @@ export function WeddingSeatingPanel(props: {
               These files are generated from the current saved plan and do not send anything. {output().unresolvedChairCount > 0 ? `${output().unresolvedChairCount} guest chair assignment still needs review.` : "Every included guest has a stable chair."}
             </p>
             <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" class="min-h-11 rounded-lg border border-sky-300 px-3 text-xs font-semibold" onClick={() => {
+                const url = URL.createObjectURL(new Blob([weddingSeatingFloorSvg(props.state.seatingPlan.acceptedOptimization!)], { type: "image/svg+xml" }));
+                const anchor = document.createElement("a"); anchor.href = url; anchor.download = "wedding-floor-plan.svg"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+              }}>Floor plan image (SVG)</button>
               <For each={["couple", "venue", "caterer"] as const}>{(audience) => <button type="button" class="min-h-11 rounded-lg border border-sky-300 px-3 text-xs font-semibold" onClick={() => {
                 const content = weddingSeatingPrintPack(output(), props.state.seatingPlan.acceptedOptimization!, audience);
                 const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));

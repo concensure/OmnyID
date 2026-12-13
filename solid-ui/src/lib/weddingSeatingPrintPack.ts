@@ -1,3 +1,4 @@
+import { weddingSeatingFloorSvg } from "./weddingSeatingFloorExport";
 import type { WeddingSeatingRevisionOutput } from "./weddingSeatingOutputState";
 import type { WeddingSeatingOptimizationResult } from "./weddingSeatingOptimizationState";
 
@@ -17,10 +18,7 @@ export function weddingSeatingPrintPack(
   const table = (headers: string[], body: string) => `<table><thead>${row(headers)}</thead><tbody>${body}</tbody></table>`;
   const context = result.venueContext;
   const dimensions = result.venuePlan?.roomDimensionsMeters ?? context?.roomDimensionsMeters;
-  const floor = `<svg viewBox="0 0 960 620" role="img" aria-label="Reception layout">
-    <rect x="1" y="1" width="958" height="618" fill="#fafaf9" stroke="#444"/>
-    ${(result.floorFeatures ?? []).map((area) => `<g transform="translate(${area.x * 9.6} ${area.y * 6.2}) rotate(${area.rotation})"><rect width="${area.width * 4.5}" height="${area.height * 3.4}" fill="#e2e8f0" stroke="#475569"/><text x="4" y="18" font-size="12">${html(area.label)}</text></g>`).join("")}
-    ${tables.filter((item) => item.x !== null && item.y !== null).map((item) => `<g transform="translate(${item.x! * 9.6 + 160} ${item.y! * 6.2 + 112}) rotate(${item.rotation ?? 0})"><rect x="-70" y="-38" width="140" height="76" rx="${item.shape === "round" ? 38 : 4}" fill="white" stroke="#166534"/><text text-anchor="middle" font-size="13">${html(item.tableLabel)}</text><text text-anchor="middle" y="20" font-size="12">${item.guestCount} / ${item.capacity ?? "?"} seats</text></g>`).join("")}</svg>`;
+  const floor = weddingSeatingFloorSvg(result);
   const counts = new Map<string, number>();
   for (const guest of rows) {
     const key = JSON.stringify([guest.tableLabel, guest.mealLabel]);
