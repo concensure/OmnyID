@@ -48,3 +48,24 @@ test("print packs escape names and exclude private relationship reasons", () => 
     if (audience === "venue") assert.ok(!pack.includes("unsafe"));
   }
 });
+
+
+test("reviewed Maybe and infant fields survive canonical guest projection", async () => {
+  const { buildWeddingGuestBoundaryDraftObjects } = await import("../src/lib/weddingGuestBoundaryDraftState");
+  const { buildWeddingGuestTrackingState } = await import("../src/lib/weddingGuestTrackingState");
+  const objects = buildWeddingGuestBoundaryDraftObjects({ displayName: "Baby Jones", householdLabel: "Jones", rsvpStatus: "Maybe", ageBand: "infant", personId: "existing-person", invitationId: "existing-invitation", eventId: "reception" });
+  const state = buildWeddingGuestTrackingState({ boundaryObjects: objects });
+  assert.equal(state.guestRows?.[0]?.rsvpStatus, "Maybe");
+  assert.equal(state.guestRows?.[0]?.ageBand, "infant");
+  assert.equal(state.guestRows?.[0]?.personId, "existing-person");
+  assert.equal(state.guestRows?.[0]?.eventResponses[0]?.invitationId, "existing-invitation");
+});
+
+test("poster cards escape initials and caterer counts retain age tiers", () => {
+  const result = optimize({ people: [{ id: "a", label: "Baby Jones" }], tables: [{ id: "1", label: "Garden", capacity: 4 }] });
+  const output = buildWeddingSeatingRevisionOutput({ assignments: result.assignments });
+  output.rows[0]!.ageLabel = "Infant";
+  const pack = weddingSeatingPrintPack(output, result, "couple", { paper: "poster", theme: "rose", initials: "<A&B>", showMeals: true });
+  assert.match(pack, /size:30in 40in/); assert.match(pack, /&lt;A&amp;B&gt;/); assert.ok(!pack.includes("<A&B>"));
+  assert.match(weddingSeatingPrintPack(output, result, "caterer"), /Infant/);
+});

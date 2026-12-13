@@ -26,7 +26,7 @@ export function suggestGuestImportMapping(headers: readonly string[]): GuestImpo
   const aliases: Record<GuestImportField, RegExp> = {
     age: /^(age|age tier|age band)$/,
     name: /^(guest name|full name|name|guest)$/, firstName: /^(first name|given name|first)$/, lastName: /^(last name|surname|family name|last)$/,
-    household: /^(household|household name|party|party name|group|family)$/, rsvp: /^(rsvp|rsvp status|status|attendance|attending)$/,
+    household: /^(household|household name|party|party name|family)$/, rsvp: /^(rsvp|rsvp status|status|attendance|attending)$/,
     meal: /^(meal|meal choice|meal preference|entree|menu choice)$/, dietary: /^(dietary|dietary requirements|dietary notes|allergies)$/,
     accessibility: /^(accessibility|accessibility needs|access needs|accessibility notes)$/, plusOne: /^(plus one|plus one name|partner|partner name)$/,
   };

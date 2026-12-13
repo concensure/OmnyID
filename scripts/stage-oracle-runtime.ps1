@@ -62,6 +62,7 @@ $solidUiFiles = @(
     "solid-ui/quotation-response.html",
     "solid-ui/rsvp.html",
     "solid-ui/runsheet-share.html",
+    "solid-ui/seating-lookup.html",
     "solid-ui/vendor.html",
     "solid-ui/package-lock.json",
     "solid-ui/package.json",
