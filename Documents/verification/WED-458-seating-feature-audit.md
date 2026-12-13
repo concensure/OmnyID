@@ -1,26 +1,25 @@
 # WED-458 seating feature audit
 
-Source candidate: `6f552bd04786c74f31c18e3c60612602d88c4423`.
-Reference: `Documents/design/wedding planner/seating plan/lovelyseating research.md`.
-This is an implementation audit, not a claim of complete competitor parity.
+Frozen implementation candidate: `1593539d688759018d4dd9e60a13358e51a6bac3`.
+Clean release checkout: `C:/temp/wt/wed458-release-1593539d`.
+Reference: full supplied `Documents/design/wedding planner/seating plan/lovelyseating research.md`.
+Deployment and runtime verification are pending; this document does not establish release health.
 
-| Capability | Candidate behaviour / remaining gap |
+| Reference capability | Implementation |
 |---|---|
-| Table and stage dragging | Stable object ids, viewport pointer capture, cancellation cleanup and one-step undo; mouse and touch browser regressions. Stage controls reveal on selection outside its body. |
-| Households | Whole-household capacity reservation before singleton assignment; hard rules and preserved placements take precedence; exceptions are explained. |
-| Keep-apart | Both members show a numbered pair label and matching red shade, even when seated separately. RSVP remains a separate coloured dot. |
-| RSVP and meals | All available statuses remain visible and filterable, including seated guests; meals show in the tray and chair tooltip. Declined/awaiting guests are excluded from automatic placement unless awaiting inclusion is explicitly chosen. |
-| Seat locks | Uses the existing persisted preservePlacement field; fill-open-only is the default. Locks govern automatic rearrangement; manual movement remains a deliberate edit. |
-| Room evidence | Explicitly booked, labelled venue/room evidence supplies editable defaults. Saved room context wins. Uploaded PDF/image calibration remains available; PDF preview now reaches the canvas. Unstructured email interpretation is not added. |
-| Real scale | Room aspect ratio corrected; existing calibrated measurement checks retained. Table bodies still use schematic sizes: true configurable furniture dimensions and room-wide metric geometry remain incomplete. |
-| Objects / arrangements | Existing five table shapes and eleven supported floor-area kinds retained. Oval tables, ceremony-row objects and one-click arrangement patterns remain incomplete. |
-| Mobile | Tested at 320, 375, 390 and 1280px; tap-select guest placement and mouse/touch room-object drags. Guest long-press dragging and a dedicated day-of bottom sheet remain incomplete. |
-| Printed outputs | Saved-revision HTML packs: A–Z finder, table signs, place cards, floor diagram, venue counts and caterer meal directory; browser print / PDF. Relationship reasons are omitted. Dedicated image export, poster templates and themed design editing remain incomplete. |
-| Collaboration | Existing private viewer/editor invitations and saved-revision history retained. No email or vendor message is sent by generating a print pack. |
-| Find Your Seat | Hosted guest lookup, QR publishing, fuzzy name search and server-enforced expiry remain incomplete. No public guest index was introduced. |
-| Guest import | Existing guest/artifact intake retained. Guided Joy/Zola column mapping and AI household imports from Excel/Word/PDF remain incomplete. |
-| Suggested enhancements | Existing reviewable moves and 3D reveal retained. AI free-text seating diffs, guest-eye 3D walkthrough and live drag scoring remain incomplete. |
+| Sustained table/stage drag | Stable IDs, persistent viewport pointer capture, cancellation cleanup and one gesture undo; mouse/touch browser regressions. |
+| Household and relationship priorities | Whole-household capacity reservation before singleton placement. Keep-apart, access, capacity and preserved seats take precedence. Unavoidable splits explained; required/preferred relationships retained. |
+| Keep-apart appearance | Matching numbered red shades identify each pair. Separate RSVP indicators preserve attendance meaning. |
+| RSVP and guest detail | Attending, Maybe, Pending and Not attending remain visible/filterable; Maybe persists in the guest ledger. Meals in list and chair hover; age tiers include infant, child, teen, adult and unknown. |
+| Guided import | CSV/TSV/paste, Joy/Zola-style column mapping, Excel/Word/selectable-text PDF extraction, duplicate review, explicit household/plus-one edits and selected-row household changes. Optional funded AI prepares rows for review; never saves guests itself. Generic social-group columns are not assumed to be households. |
+| Room evidence | Explicitly booked venue/room records supply editable defaults. A quotation is not automatically treated as a booking. Uploaded image/PDF calibration provides scale. Saved room context wins. Free-form email text without confirmed room labels still requires review/entry. |
+| Real scale and shapes | Furniture dimensions in metres/feet and common presets; room or image-calibrated scale; round, oval, square, banquet, head, sweetheart and ceremony rows. Floor-area dimensions, arrangement patterns, persistent table locks and conservative chair/walkway warnings. |
+| Manual placement | Individual preserved placements, fill-open-only default, specific chairs, swaps and undo. Required constraints remain visible on manual edits. |
+| Mobile | 320/375/390px layouts, tap placement, long-press chair placement, expandable bottom guest tray and contextual object controls. |
+| Printables | Saved-revision couple, venue and caterer packs; A-Z finder, table signs, place/escort cards, venue geometry/counts and meal/age summaries. Twelve colour themes, initials, optional meal lines, cut guides, A4/A3/A2/30x40in browser PDF, PNG board/floor and SVG floor. Regenerate downloaded snapshots after changes. |
+| Hosted lookup | Explicit owner/co-owner publication with stable custom-slug link, downloadable QR, full-name accent/typo matching and reviewed nickname/partner aliases. Highlighted table map; optional chair, meals, tablemates' first names and event text. Latest saved seating follows automatically; expiry and revocation enforced by server. No public guest index. |
+| Recovery and collaboration | Local autosaved draft, explicit recovery, private JSON backup/restore, existing saved revision history and viewer/editor collaboration. No vendor email sent by exporting. |
+| Additional research suggestions | Existing 3D reveal and reviewable suggested moves retained. Guest-eye walkthrough, model-generated seating diffs and live drag score animation are proposed enhancements, not competitor-core features implemented by this release. |
 
-The named drag, household, RSVP presentation, booked-room-default, contextual-control
-and useful-print-output improvements are covered by this candidate. The broader
-request for every reference feature remains open and must not be marked complete.
+Validation details and Oracle staging/production evidence belong in the release record.
+The optional AI extraction path additionally depends on the existing Wedding AI execution policy and funded provider configuration; tests of mocked browser review do not establish a live provider call.

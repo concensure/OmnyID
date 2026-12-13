@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api";
 import { createSignal, For, Show } from "solid-js";
 import { GUEST_IMPORT_FIELDS, parseGuestImport, reviewGuestImport, suggestGuestImportMapping, type GuestImportMapping, type GuestImportRow } from "@/lib/weddingGuestImportReviewState";
-export type WeddingImportedGuestDraft = { ageBand?: GuestImportRow["ageBand"]; displayName: string; householdLabel: string; rsvpStatus: string; plusOneAllowed: boolean; plusOneMode: "none" | "named"; plusOneName: string; childrenInvited: boolean; contactLabel: string; mealPreference: string; dietaryNote: string; accessibilityNote: string };
+export type WeddingImportedGuestDraft = { personId?: string; invitationId?: string; ageBand?: GuestImportRow["ageBand"]; displayName: string; householdLabel: string; rsvpStatus: string; plusOneAllowed: boolean; plusOneMode: "none" | "named"; plusOneName: string; childrenInvited: boolean; contactLabel: string; mealPreference: string; dietaryNote: string; accessibilityNote: string };
 
 export function WeddingGuestImportReview(props: { weddingPlanId?: string; workspaceId?: string; existingNames: string[]; onSave: (input: WeddingImportedGuestDraft) => Promise<string> }) {
   const [text, setText] = createSignal("");
@@ -11,6 +11,7 @@ export function WeddingGuestImportReview(props: { weddingPlanId?: string; worksp
   const [review, setReview] = createSignal<GuestImportRow[]>([]);
   const [notice, setNotice] = createSignal("");
   const [busy, setBusy] = createSignal(false);
+  let reviewBatch = crypto.randomUUID();
   const [bulkHousehold, setBulkHousehold] = createSignal("");
   const update = (id: number, patch: Partial<GuestImportRow>) => setReview(rows => rows.map(row => row.id === id ? { ...row, ...patch } : row));
   const analyse = () => {
@@ -20,7 +21,7 @@ export function WeddingGuestImportReview(props: { weddingPlanId?: string; worksp
     setBusy(true); let count = 0;
     try {
       for (const row of review().filter(r => r.selected && r.displayName.trim())) {
-        await props.onSave({ ...row, plusOneAllowed: Boolean(row.plusOneName), plusOneMode: row.plusOneName ? "named" : "none", childrenInvited: false, contactLabel: "" });
+        await props.onSave({ ...row, personId: `wedding_guest:import:${reviewBatch}:${row.id}`, invitationId: `wedding_invitation:import:${reviewBatch}:${row.id}`, plusOneAllowed: Boolean(row.plusOneName), plusOneMode: row.plusOneName ? "named" : "none", childrenInvited: false, contactLabel: "" });
         update(row.id, { selected: false, warning: "Saved" }); count++;
       }
       setNotice(`${count} guests saved. No invitations were sent.`);
@@ -48,7 +49,7 @@ export function WeddingGuestImportReview(props: { weddingPlanId?: string; worksp
     <Show when={raw().length}>
       <label class="flex min-h-11 items-center gap-2"><input type="checkbox" checked={hasHeaders()} onChange={e => setHasHeaders(e.currentTarget.checked)} />First row contains column names</label>
       <div class="grid gap-2 sm:grid-cols-3"><For each={GUEST_IMPORT_FIELDS}>{field => <label class="text-xs">{field.replace(/([A-Z])/g, " $1")}<select class="block min-h-11 w-full rounded border p-2" value={mapping()[field]} onChange={e => setMapping(value => ({ ...value, [field]: Number(e.currentTarget.value) }))}><option value={-1}>Not supplied</option><For each={raw()[0]}>{(label, i) => <option value={i()}>{hasHeaders() ? label : `Column ${i() + 1}: ${label}`}</option>}</For></select></label>}</For></div>
-      <button class="my-2 min-h-11 rounded border px-3" onClick={() => setReview(reviewGuestImport(raw().slice(hasHeaders() ? 1 : 0), mapping(), props.existingNames))}>Review guests</button>
+      <button class="my-2 min-h-11 rounded border px-3" onClick={() => { reviewBatch = crypto.randomUUID(); setReview(reviewGuestImport(raw().slice(hasHeaders() ? 1 : 0), mapping(), props.existingNames)); }}>Review guests</button>
     </Show>
     <Show when={review().length}>
       <p class="text-xs">Existing or repeated names start unselected. Check distinct people and document extraction carefully. Edit uncertain rows; no household is inferred from a surname.</p>

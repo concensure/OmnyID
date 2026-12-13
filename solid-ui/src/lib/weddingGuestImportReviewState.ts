@@ -34,7 +34,7 @@ export function suggestGuestImportMapping(headers: readonly string[]): GuestImpo
 }
 export function reviewGuestImport(rows: readonly string[][], mapping: GuestImportMapping, existingNames: readonly string[]): GuestImportRow[] {
   const seen = new Set(existingNames.map(normalized));
-  return rows.map((row, id) => {
+  const reviewed = rows.map((row, id) => {
     const get = (field: GuestImportField) => (row[mapping[field]] ?? "").trim().slice(0, 250);
     const displayName = get("name") || [get("firstName"), get("lastName")].filter(Boolean).join(" ");
     const status = normalized(get("rsvp"));
@@ -44,5 +44,14 @@ export function reviewGuestImport(rows: readonly string[][], mapping: GuestImpor
     const age = normalized(get("age"));
     const ageBand: GuestImportRow["ageBand"] = age === "adult" ? "adult" : /^(child|child under 12)$/.test(age) ? "child_under_12" : age === "teen" ? "teen" : /^(infant|baby)$/.test(age) ? "infant" : "unknown";
     return { ageBand, id, displayName, householdLabel: get("household"), rsvpStatus, mealPreference: get("meal"), dietaryNote: get("dietary"), accessibilityNote: get("accessibility"), plusOneName: get("plusOne"), selected: Boolean(displayName) && !duplicate, warning };
+  });
+  const listedNames = new Set([...existingNames, ...reviewed.map(row => row.displayName)].map(normalized));
+  const companionNames = new Set<string>();
+  return reviewed.map(row => {
+    const name = normalized(row.plusOneName);
+    if (!name) return row;
+    const duplicate = listedNames.has(name) || companionNames.has(name);
+    companionNames.add(name);
+    return duplicate ? { ...row, plusOneName: "", warning: [row.warning, `Plus-one ${row.plusOneName} is already listed; review their separate guest row and household.`].filter(Boolean).join(" ") } : row;
   });
 }

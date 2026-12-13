@@ -69,3 +69,11 @@ test("poster cards escape initials and caterer counts retain age tiers", () => {
   assert.match(pack, /size:30in 40in/); assert.match(pack, /&lt;A&amp;B&gt;/); assert.ok(!pack.includes("<A&B>"));
   assert.match(weddingSeatingPrintPack(output, result, "caterer"), /Infant/);
 });
+
+
+test("import does not duplicate a partner already listed as a guest", async () => {
+  const { reviewGuestImport, suggestGuestImportMapping } = await import("../src/lib/weddingGuestImportReviewState");
+  const rows = reviewGuestImport([["Alex", "Morgan"], ["Morgan", ""]], suggestGuestImportMapping(["Name", "Plus one"]), []);
+  assert.equal(rows[0]!.plusOneName, ""); assert.match(rows[0]!.warning, /already listed/);
+  assert.equal(rows[1]!.selected, true);
+});
