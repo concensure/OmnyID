@@ -879,7 +879,7 @@ async fn membership_is_two_person_revisioned_and_revocable() {
             "wedding_plan_id":plan_id,
             "response_workspace_id":workspace_id,
             "recipient_user_id":partner_id,
-            "contact_ref":"contact-celebrant",
+            "wedding_contact_id":"wedding_contact_celebrant",
             "contact":{
                 "name":"Casey Celebrant",
                 "email":"casey@example.test",
@@ -909,7 +909,7 @@ async fn membership_is_two_person_revisioned_and_revocable() {
         owner_contacts["shared_by_me"][0]["recipient_display_name"],
         "Partner tester"
     );
-    assert!(owner_contacts["shared_by_me"][0]["contact"]["phone"].is_null());
+    assert!(owner_contacts["shared_by_me"][0]["contact"]["mobile"].is_null());
 
     let (partner_contacts_status, partner_contacts) = request_json(
         &app,
@@ -965,8 +965,8 @@ async fn membership_is_two_person_revisioned_and_revocable() {
             "wedding_plan_id":plan_id,
             "response_workspace_id":workspace_id,
             "recipient_user_id":owner_id,
-            "contact_ref":"contact-photographer",
-            "contact":{"name":"Morgan Photo","phone":"0400 000 002","roles":["Photographer"]}
+            "wedding_contact_id":"wedding_contact_photographer",
+            "contact":{"name":"Morgan Photo","mobile":"0400 000 002","roles":["Photographer"]}
         })),
     )
     .await;

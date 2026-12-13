@@ -446,6 +446,12 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
     )
     .await;
     assert_eq!(saved, StatusCode::OK, "{body}");
+
+    // Private records cannot consume the collaborator page or reveal their count.
+    sqlx::query(&format!("INSERT INTO {table}(id,thread_id,from_agent,to_agents,timestamp,type,kind,subtype,content,signature,store_in_relational,metadata,supertags) SELECT $1||n::text,'private','test','[]',NOW(),'ledger','wedding_seating_constraint','wedding_seating_constraint',$2,'test',TRUE,$3,ARRAY['wedding_seating'] FROM generate_series(1,251) n"))
+        .bind(format!("private-{suffix}-"))
+        .bind(json!({"ledger_kind":"wedding_seating_constraint","constraint_id":"private-rule","constraint_kind":"keep_apart","instruction":"PRIVATE RELATIONSHIP","private_note":"PRIVATE RELATIONSHIP"}))
+        .bind(json!({"weddingPlanId":plan,"responseWorkspaceId":workspace})).execute(&db.pool).await.unwrap();
     let (status, view) = request_json(
         &app,
         Method::GET,
@@ -457,6 +463,8 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
     assert_eq!(status, StatusCode::OK, "{view}");
     assert!(view.to_string().contains("Guest"));
     assert_eq!(view["messages"][0]["metadata"]["seatingRevision"], 1);
+    assert_eq!(view["has_more"], false);
+    assert_eq!(view["count"], 1);
     assert!(!view.to_string().contains("PRIVATE RELATIONSHIP"));
     let wrong = format!(
         "/wedding/seating/projections?wedding_plan_id={plan}&response_workspace_id=other-workspace"

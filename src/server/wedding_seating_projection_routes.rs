@@ -396,12 +396,23 @@ async fn canonical_messages(
     workspace: &str,
     limit: i64,
 ) -> Result<Vec<AFPMessage>, (StatusCode, String)> {
+    canonical_messages_filtered(state, owner_user_id, plan, workspace, limit, None).await
+}
+
+async fn canonical_messages_filtered(
+    state: &AppState,
+    owner_user_id: &str,
+    plan: &str,
+    workspace: &str,
+    limit: i64,
+    kind_filter: Option<&str>,
+) -> Result<Vec<AFPMessage>, (StatusCode, String)> {
     state
         .db
         .list_private_messages_by_supertags(
             owner_user_id,
             &[SEATING_TAG.to_string()],
-            None,
+            kind_filter,
             true,
             limit,
             0,
@@ -435,16 +446,18 @@ async fn list_http(
         .ensure_user_private_schema(&scope.owner_user_id)
         .await
         .map_err(storage_error)?;
-    let messages = canonical_messages(
+    let messages = canonical_messages_filtered(
         &state,
         &scope.owner_user_id,
         &scope.wedding_plan_id,
         &scope.response_workspace_id,
         251,
+        matches!(scope.role.as_str(), "seating_viewer" | "seating_editor").then_some("wedding_seating_optimization"),
     )
     .await?;
-    let has_more = messages.len() > 250;
-    let messages = messages.into_iter().filter_map(|message| collaborator_projection::project(message, &scope.role)).take(250).collect::<Vec<_>>();
+    let visible = messages.into_iter().filter_map(|message| collaborator_projection::project(message, &scope.role)).collect::<Vec<_>>();
+    let has_more = visible.len() > 250;
+    let messages = visible.into_iter().take(250).collect::<Vec<_>>();
     let count = messages.len();
     Ok(Json(json!({
         "messages": messages,
