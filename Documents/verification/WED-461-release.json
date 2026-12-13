@@ -1,0 +1,126 @@
+{
+  "task": "WED-461",
+  "source_sha": "63b0287cc4e9095fd74f081b1f0f451bfae7b98e",
+  "recorded_at": "2026-12-13T23:05:20.781187+00:00",
+  "task_worktree": "C:/temp/wt/omnyid-wed461",
+  "release_worktree": "C:\\temp\\wt\\wed461-release-63b0287c",
+  "branch": "agent/codex/WED-461",
+  "checks": {
+    "postgres_and_scope": {
+      "passed": 9,
+      "exit_code": 0,
+      "log_sha256": "27273d74d41ef1ea2b3501e4b9c2948bfede85f2b2028a1159c9308e58b8e869"
+    },
+    "whatsapp_units": {
+      "passed": 11,
+      "exit_code": 0,
+      "log_sha256": "8cf6e94f8c32a9cff4c498cb1cdf2050ed2d103a5b3932dd806d0a84f0202fa3"
+    },
+    "collaborator_redaction_unit": {
+      "passed": 1,
+      "exit_code": 0,
+      "log_sha256": "2169ccdea85b87e372fc496d546c5b1e1b5937828cf9433892f79f3443995bef"
+    },
+    "frontend_state_tests": {
+      "passed": 18
+    },
+    "browser_scenarios": {
+      "passed": 6,
+      "widths": [
+        390,
+        1280
+      ]
+    },
+    "typescript": {
+      "observed_process_exit": 0
+    },
+    "vite": {
+      "observed_process_exit": 0,
+      "flags": "solid-ui/Dockerfile ARG defaults",
+      "living_seating": true
+    }
+  },
+  "staging": {
+    "source_sha": "63b0287cc4e9095fd74f081b1f0f451bfae7b98e",
+    "checks": [
+      "viewer/editor/outsider cannot publish",
+      "restricted seating roles see plan without private notes; couple endpoints and viewer writes denied",
+      "additive confirmation migration present; WhatsApp inbound/outbound disabled and unsigned webhook denied",
+      "publication optimistic revision conflict",
+      "anonymous metadata excludes guest names and disables caching",
+      "accent typo alias lookup; no prefix directory or private notes",
+      "lookup follows latest saved canonical seating revision",
+      "optional meals and first names require publication opt-in",
+      "revocation and server-side expiry both close existing links",
+      "authenticated staging health and import scope protection",
+      "revoked seating member denied on subsequent read"
+    ],
+    "completed_at": "2026-12-13T22:55:23.760462+00:00"
+  },
+  "live_browser": {
+    "source_sha": "63b0287cc4e9095fd74f081b1f0f451bfae7b98e",
+    "observed_at": "2026-12-13T23:05:07.935Z",
+    "routes": {
+      "/wedding/": 200,
+      "/workspace/": 200,
+      "/docs/": 200,
+      "/workspace/seating-lookup.html": 200,
+      "/healthz": 401
+    },
+    "index.html_sha256": "dfc2d20408123433af8650049e152d134e2e001cab96eb9a6e1a467be4aa8c08",
+    "seating-lookup.html_sha256": "2922c28a861a57cc20d48df12908d94845a5d492730a7c07da61dd3be5e03082",
+    "mobile_signin_form": true,
+    "unpublished_lookup_unavailable": true,
+    "mobile_lookup_no_horizontal_overflow": true,
+    "public_asset_hashes": {
+      "user-guide.html": "750eaee557f621408bba23420caf8491ae6701090599e2967b620d31e461dd16",
+      "invite/index.html": "a9c3df1ff83b30da48d91f9310e7c5876d3f408b619fc33a5c28164fd4c645fa",
+      "assets/js/invitation-page.js": "730de68ea98d55bfe4f514c2361e2b391504d93deeeec9da6e9fd70b1b3ff4d4",
+      "assets/js/invitation-render-core.js": "d4e773d275e371ebfef4198cf83d0c98976381d4968b14d3ce2d375ce99c4702",
+      "assets/css/invitation.css": "e5609afda92f3dc30e875eda9e3591da99104a19d6fc576c8e84ce9c3f4c0b89"
+    },
+    "guide_cloudflare_email_obfuscation_normalized": true,
+    "coworking_guide_visible": true,
+    "guide_mobile_no_horizontal_overflow": true,
+    "unavailable_public_invitation_rendered": true,
+    "public_templates_with_browser_local_fixture": [
+      "eucalyptus",
+      "editorial",
+      "intimate"
+    ],
+    "public_page_errors": []
+  },
+  "runtime": {
+    "source_sha": "63b0287cc4e9095fd74f081b1f0f451bfae7b98e",
+    "image_tag": "omnyid-homeserver:wed461-63b0287c",
+    "image_id": "sha256:917c849819dc647b1924412f5756e333fdaf01b09d0784fd5f9a53336c1936e8",
+    "running": true,
+    "restart_count": 0,
+    "whatsapp_inbound_enabled": false,
+    "whatsapp_outbound_enabled": false,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-13T23:05:11.363787+00:00",
+    "guide_origin_sha256": "1022ccefe6c82e7ef2f0a47a90810b78c9635bcd29c039450e9646a76335b28d"
+  },
+  "artifact_sha256": {
+    "backend_archive": "9b4d7c8e3d1235483a576da605f3bad3f232b0468f1a5349d968af5c769ec8af",
+    "frontend_archive": "10fc44d06d83588d1b52fa5a1d1600c0f77bb644e229e8bdb9908d5962540f30",
+    "guide": "1022ccefe6c82e7ef2f0a47a90810b78c9635bcd29c039450e9646a76335b28d"
+  },
+  "candidate": "/home/ubuntu/omnyid-candidates/wed461-63b0287c",
+  "rollback": "/home/ubuntu/omnyid-candidates/wed461-63b0287c/rollback",
+  "previous_backend": "omnyid-homeserver:wed458-71a41069",
+  "previous_frontend_sha": "67c752e5e0b6b91381e1717ab86f406fde0036d6",
+  "provider_traffic": "none; production flags disabled",
+  "limitations": [
+    "Live Cloud API sending, scheduled retention sweeper, entitlement/spend policy and provider receipts remain activation gates.",
+    "Fully encrypted RSVP responses require their protected web form for updates.",
+    "GitHub CI/PR not run: inherited Oracle-only release workflow."
+  ],
+  "build_notes": [
+    "Release uses --no-cache and a fresh task/commit cache namespace. No unrelated worktree source merged.",
+    "Windows native Rust test compilation failed STATUS_ACCESS_VIOLATION; focused tests completed in Docker Linux.",
+    "Earlier candidate fixtures were repaired; no superseded candidate was promoted.",
+    "First promotion was rolled back at 23:00 UTC after HTML byte comparison detected Cloudflare email obfuscation; origin content was correct. The browser check now normalizes only that known email transformation, while origin hashes remain exact; the same source was re-promoted after verification."
+  ]
+}

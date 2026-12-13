@@ -1,5 +1,11 @@
 # Current Project State
 
+Latest bounded release: WED-461, source `63b0287cc4e9095fd74f081b1f0f451bfae7b98e`.
+Machine-observed release/runtime/browser evidence: `Documents/verification/WED-461-release.json`.
+Task branch: `agent/codex/WED-461`; release worktree: `C:/temp/wt/wed461-release-63b0287c`.
+WhatsApp provider activation and sending remain disabled and externally gated.
+The older implementation/release notes below are historical context.
+
 Implementation branch: `agent/codex/WED-382`
 Frozen Oracle release source: `ae1ac01a2c285ac10b09404cffe3db67fbaaa034`
 Release authority: `Documents/verification/WED-382-release-evidence.json`

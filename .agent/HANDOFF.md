@@ -1,17 +1,64 @@
-## WED-461 implementation candidate — verification in progress
+## WED-461 release record — 14 December 2026
 
-Task worktree `C:/temp/wt/omnyid-wed461`, branch `agent/codex/WED-461`, base
-`557df6f254f3829ef6bfe818009b3e0b3d2c8e2e`. Extends only the latest released lineage.
-Adds disabled signed WhatsApp binding/confirmation/receipt handling through canonical
-AFP, restricted seating projection and review-role checks, experimental UI labels,
-coworking guide and reconciled specification/task documents. No provider traffic.
+Task worktree `C:/temp/wt/omnyid-wed461`, branch `agent/codex/WED-461`.
+Frozen source `63b0287cc4e9095fd74f081b1f0f451bfae7b98e`; clean release worktree
+`C:/temp/wt/wed461-release-63b0287c`. This follow-up commit records evidence only.
+Authority: `Documents/verification/WED-461-release.json`, including observed
+runtime image, flags, route responses, browser results and artifact hashes.
 
-First candidate `8ca4e4a2fbe0e9d150ef4a5b65b798d6ad949266` has local Rust check,
-TypeScript, 18 focused state tests and six browser checks in C:/temp/wed461-*.log.
-This is not release evidence for later commits. Fresh PostgreSQL and release checks
-are pending; no production mutation has occurred. Provider sending, scheduled TTL,
-spend policy and encrypted chat-update support remain explicitly gated in the docs.
-GitHub CI/PR is not used in the inherited Oracle-only release workflow.
+Changes: signed WhatsApp webhook, scoped encrypted-recipient bindings, explicit
+confirmation, dedupe and revision protection reuse the canonical AFP RSVP writer.
+Transport/outbox records never become a parallel RSVP store. Restricted seating
+roles receive allowlisted geometry/assignments; hidden records are filtered before
+pagination. Couple/review endpoints require explicit owner/co-owner roles, and
+oversized scopes fail closed. Added contextual disconnected WhatsApp UI and
+experimental labels for RSVP websites/registry; updated coworking guide and
+reconciled coworking/WhatsApp spec/tasks. All four documents were copied and hash
+compared in the user's requested primary-checkout folders. No unrelated merge.
+
+Relevant files: `src/server/wedding_rsvp_whatsapp*`, canonical RSVP response routes,
+`wedding_scope.rs`, seating projection/routes, review routes, server registration,
+additive migration 0187, focused integration tests, Wedding UI components,
+`wedding/user-guide.html`, coworking/RSVP documents and coordination files.
+
+Final-source verification: 9 PostgreSQL/scope integration tests, 11 WhatsApp unit
+tests, 1 collaborator projection unit, 18 frontend state tests, 6 browser scenarios,
+TypeScript and Vite; Oracle fresh no-cache image build; 11 staging checks.
+Live browser checks cover mobile sign-in, guide visibility/overflow, public lookup,
+all three invitation templates with browser-local fixtures, and asset identity.
+Runtime observation confirms image `omnyid-homeserver:wed461-63b0287c`, zero
+restarts, both WhatsApp flags false, unchanged Caddy hash, public routes 200 and
+protected anonymous health 401. Authenticated health was checked in staging.
+Windows native Rust tests failed with compiler STATUS_ACCESS_VIOLATION; Docker
+Linux checks completed. Earlier candidate fixtures were corrected; superseded
+candidates were never released. GitHub CI/PR was not run under the inherited
+Oracle-only workflow.
+
+The first promotion was precautionarily rolled back at approximately 23:00 UTC
+13 December after strict public-guide byte comparison detected Cloudflare email
+obfuscation. The origin artifact was correct; no outage was observed. The check
+now normalizes only that specific transformation and independently verifies the
+origin SHA256. The same frozen source was re-promoted; final browser/runtime
+observations at approximately 23:05 UTC passed. No application rebuild was needed.
+
+Rollback retained at `/home/ubuntu/omnyid-candidates/wed461-63b0287c/rollback`:
+`production-image.yml`, `production-image.txt`, `Caddyfile`, `database-before.dump`,
+`workspace-assets-before.tgz`, `user-guide.html`, `SHA256SUMS`.
+Previous backend: `omnyid-homeserver:wed458-71a41069`;
+previous frontend source: `67c752e5e0b6b91381e1717ab86f406fde0036d6`.
+To roll back, restore the UI archive to the workspace-assets volume, restore guide,
+and use the candidate production compose with rollback/production-image.yml and
+`up -d --no-deps --no-build homeserver`. Caddy was unchanged; retain additive
+migration 0187 rather than dropping transport columns. Never build the live tree.
+
+Remaining gates: actual Meta account/number/app credentials and templates,
+consent/retention/spend approvals, live Cloud API sender, delivery receipts,
+scheduled TTL cleanup, entitlement/spend enforcement and operational activation UI.
+No provider traffic occurred. Fully encrypted RSVP responses and private/meal
+answers still use protected web RSVP. WED-461's bounded offline/privacy work is
+complete; the full WhatsApp roadmap and full cross-workspace coworking roadmap
+are not claimed complete. Next action is provider/activation work after those
+external prerequisites, with new tests and a separate frozen release.
 
 ## WED-452 RSVP-site clarity and public-demo refresh — live on Oracle (2026-12-11)
 

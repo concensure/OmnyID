@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-12-07
+updated: 2026-12-14
 
 lifecycle:
   allowed_statuses:
@@ -17,11 +17,14 @@ lifecycle:
 tasks:
   - id: WED-461
     title: Offline-ready WhatsApp RSVP adapter and coworking privacy verification
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-461
     worktree: C:/temp/wt/omnyid-wed461
     base_sha: 557df6f254f3829ef6bfe818009b3e0b3d2c8e2e
+    frozen_sha: 63b0287cc4e9095fd74f081b1f0f451bfae7b98e
+    release_worktree: C:/temp/wt/wed461-release-63b0287c
+    evidence: Documents/verification/WED-461-release.json
     depends_on: [WED-445, WED-460]
     files: [src/server/wedding_rsvp*, src/server/wedding_scope*, src/server/wedding_review*_routes.rs, src/server/wedding_partner_sharing_routes.rs, src/server/mod.rs, tests/wedding*, postgres/migrations/**, solid-ui/src/components/Wedding*, solid-ui/tests/wedding*, wedding/user-guide.html, Documents/design/wedding planner/couple coworkspace/**, Documents/design/wedding planner/RSVP/rsvp-whatsapp*, Documents/verification/WED-461*, .agent/**]
     acceptance:
@@ -33,6 +36,8 @@ tasks:
     progress:
       - resumes WED-445 from latest released lineage only; no unrelated branch merge
       - provider credentials absent; production WhatsApp flags remain false
+      - final-source checks and staged/live observations recorded in release evidence
+      - coworking spec/tasks copied to requested primary-checkout folder without unrelated implementation
 
   - id: WED-460
     title: Preview all three existing RSVP invitation designs
@@ -6758,7 +6763,7 @@ tasks:
       - the isolated Oracle candidate build found that the shared runtime staging contract omitted Dockerfile-required tests/fixtures; it is corrected in source before retrying so a candidate never needs an unrecorded server-side file copy
   - id: WED-445
     title: Specify the official WhatsApp Business RSVP channel adapter
-    status: in_progress
+    status: blocked
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
@@ -6770,7 +6775,9 @@ tasks:
       - the task plan is dependency ordered and explicitly preserves capability scope, response revision/lock/idempotency, sensitive-answer protection, account isolation and existing web/manual RSVP paths
       - official WhatsApp Business Cloud API delivery, consent, webhook authentication, deterministic confirmation, operational idempotency, metering, monitoring, false-default flags and rollback are specified
       - external Meta credentials, policy/template approval, consent/legal copy, entitlement and deployment-secret decisions are identified as gates; this documentation does not enable traffic
+    blocked_reason: Provider credentials, approved templates, consent and spend activation gates remain unavailable; bounded offline implementation continued in WED-461.
     progress:
+      - WED-461 adds signed binding/confirmation and canonical AFP sync; see its release evidence. Historical progress below predates that implementation.
       - created 2026-12-08 after auditing the released RSVP capability, invitation-site and response-route contracts at f28ec38c
       - documents define WhatsApp as a bounded channel adapter: confirmed attendance appends the existing wedding_rsvp_response AFP event, while bindings/webhook receipts/outbox are explicitly non-authoritative transport controls
       - WAI-01 implementation began with a source-only, false-default boundary: explicit feature/allowlist gates, deterministic exact-response parser and confirmation state, raw-body HMAC verifier and redacted provider-message fingerprint; no route, provider client, secret, database write or traffic is enabled by this slice
