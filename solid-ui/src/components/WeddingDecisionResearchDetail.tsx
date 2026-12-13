@@ -1,3 +1,4 @@
+import {WeddingSponsoredPlacement} from "./WeddingSponsoredPlacement";
 // @locs-version: 1.0
 import { createEffect, createSignal, For, Show } from "solid-js";
 
@@ -64,6 +65,7 @@ export function WeddingDecisionResearchDetail(props: {
           <Show when={mapVendorId() === vendor.choiceId && vendor.address}>{(address) => <WeddingVendorInlineMap address={address()} externalMapUrl={vendor.mapUrl} />}</Show>
         </section>}</For>
       </div>
+      <WeddingSponsoredPlacement category={props.vendors?.[0]?.category ?? undefined} />
     </Show>
     <Show when={notice()}>{(message) => <p role="status" class="mt-3 text-xs font-semibold text-pink-800">{message()}</p>}</Show>
     <Show when={artifactId()}>{(id) => <button type="button" class="mt-3 min-h-10 rounded-lg border border-pink-300 bg-white px-3 text-xs font-semibold text-pink-900" onClick={() => props.onOpenDocuments(id())}>Open in Documents</button>}</Show>

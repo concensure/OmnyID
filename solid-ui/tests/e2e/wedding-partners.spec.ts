@@ -38,3 +38,15 @@ test('admin creates a draft portal with selected functions',async({page})=>{
  await page.getByLabel('Heading',{exact:true}).fill('Harbour Celebrants');await page.getByLabel('Subheading',{exact:true}).fill('Your wedding, together');await page.getByLabel('Website link',{exact:true}).fill('https://example.com');await page.getByLabel('Portal URL slug').fill('harbour-celebrants');await page.getByRole('checkbox',{name:'Seating',exact:true}).check();
  await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status')).toContainText('Saved.');expect(saved.document.features).toContain('seating');expect(saved.document.features).not.toContain('experimental');expect(saved.active).toBe(false);
 });
+
+test('unavailable advertising leaves the planner usable',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/wedding/partner-content?*',r=>r.fulfill({status:503,body:'Temporarily unavailable'}));
+ await page.goto('/workspace/e2e/wedding-partners.html');await expect(page.getByRole('heading',{name:'Vendor comparison'})).toBeVisible();await expect(page.getByRole('complementary')).toHaveCount(0);await page.getByLabel('Couple names').fill('Alex & Sam');expect(errors).toEqual([]);
+});
+test('invalid branded link displays an unavailable state without crashing',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/wedding/partner-profile',r=>r.fulfill({json:null}));
+ await page.route('**/wedding/partner-portal/*',r=>r.fulfill({status:404,body:'Unavailable'}));
+ await page.goto('/workspace/e2e/wedding-partners.html?mode=portal&partner=missing');await expect(page.getByRole('status')).toContainText('This partner portal is unavailable');expect(errors).toEqual([]);
+});

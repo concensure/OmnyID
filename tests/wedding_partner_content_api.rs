@@ -25,22 +25,6 @@ fn test_db_url() -> Option<String> {
         })
 }
 
-fn tenant_schema_name(user_id: &str) -> String {
-    let suffix: String = user_id
-        .chars()
-        .flat_map(|character| character.to_lowercase())
-        .map(|character| {
-            if character.is_ascii_alphanumeric() {
-                character
-            } else {
-                '_'
-            }
-        })
-        .take(55)
-        .collect();
-    format!("user_{suffix}")
-}
-
 async fn seed_user(db: &Db, email: String) -> (String, String) {
     let user = UserRecord {
         id: Ulid::new().to_string(),

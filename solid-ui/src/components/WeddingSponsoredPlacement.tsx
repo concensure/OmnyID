@@ -3,7 +3,7 @@ import { apiFetch,apiUrlForPath,readSession } from "@/lib/api";
 import { loadPartnerContent } from "@/lib/weddingPartnerContent";
 export function WeddingSponsoredPlacement(props:{kind?:"sponsor"|"favour";category?:string;enabled?:boolean}){
  const [dismissed,setDismissed]=createSignal(false),[confirm,setConfirm]=createSignal(false),[busy,setBusy]=createSignal(false),[error,setError]=createSignal("");
- const [content]=createResource(()=>props.enabled!==false ? `${props.kind??"sponsor"}:${props.category??""}`:false,()=>loadPartnerContent(props.kind??"sponsor",props.category));
+ const [content]=createResource(()=>props.enabled!==false ? `${props.kind??"sponsor"}:${props.category??""}`:false,()=>loadPartnerContent(props.kind??"sponsor",props.category).catch(()=>({items:[]})));
  const item=()=>content()?.items[0];
  const dismissKey=()=>`wedding:sponsor-dismissed:${readSession()?.user?.id??"anonymous"}:${item()?.id}:${item()?.revision}`;
  createEffect(()=>{item();try{setDismissed(sessionStorage.getItem(dismissKey())==="1");}catch{setDismissed(false);}});
