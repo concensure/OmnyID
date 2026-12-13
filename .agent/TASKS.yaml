@@ -22,6 +22,8 @@ tasks:
     branch: agent/codex/WED-458
     worktree: C:/temp/wt/omnyid-wed458
     base_sha: d79a39a7b8329bdf426ed4e7ee2c3643b963353b
+    frozen_sha: 6f552bd04786c74f31c18e3c60612602d88c4423
+    release_worktree: C:/temp/wt/wed458-release-6f552bd0
     depends_on: [WED-453, WED-456, WED-457]
     files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, Documents/verification/WED-458*, .agent/**]
     acceptance:

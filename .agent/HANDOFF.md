@@ -15572,7 +15572,13 @@ including mouse/touch table/stage drags and 320–390px accessibility checks.
 Windows V8 JIT crashed during TypeScript without diagnostics; --jitless completed
 with exit 0. This evidence is superseded for release by subsequent source changes,
 which require fresh exact-SHA checks. Existing global line-budget failures include
-src/db.rs, weddingResponseWorkspaceViewState.ts and its unrelated test; do not
+src/server/mod.rs, weddingResponseWorkspaceViewState.ts and its unrelated test; do not
 silently enlarge their caps or rewrite other tasks' files. GitHub has no deployment
 records; latest available Actions run predates this task. Oracle read-only inventory
 reports homeserver wed457-5e201c92 and root filesystem 81% used.
+
+WED-458 frozen frontend candidate: 6f552bd04786c74f31c18e3c60612602d88c4423,
+clean detached worktree C:/temp/wt/wed458-release-6f552bd0. Production build flags
+must match the VITE_* defaults in solid-ui/Dockerfile, especially living seating;
+a default local Vite build is not the deployable artifact. Backend source/image
+remains WED-457 because this candidate changes no server code or schema.
