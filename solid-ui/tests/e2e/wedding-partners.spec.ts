@@ -1,12 +1,13 @@
 import {test,expect} from '@playwright/test';
-const item={id:'creative-one',kind:'sponsor',revision:1,image_url:'/fixture.png',website:'https://example.com/create',category:'venue'};
+test.beforeEach(async({page})=>{await page.route('**/wedding/partner-content/*/image',r=>r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNw6SgHAAJXAUSnHDNPAAAAAElFTkSuQmCC','base64')}));});
+const item={id:'creative-one',kind:'sponsor',revision:1,image_url:'/wedding/partner-content/01AAAAAAAAAAAAAAAAAAAAAAAA/image',website:'https://example.com/create',category:'venue'};
 for(const width of [390,1280])test(`sponsored placement, consent and dismissal ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});let clicks=0;
  await page.route('**/wedding/partner-content?*',r=>r.fulfill({json:{items:r.request().url().includes('kind=sponsor')?[item]:[]}}));
  await page.route('**/wedding/partner-content/*/click',r=>{clicks++;return r.fulfill({json:{website:'https://example.com/create'}});});
  await page.route('https://example.com/create',r=>r.fulfill({body:'Partner website'}));
  await page.goto('/workspace/e2e/wedding-partners.html');
- const ad=page.getByRole('complementary',{name:'Sponsored listing'});await expect(ad).toBeVisible();
+ const ad=page.getByRole('complementary',{name:'Sponsored listing'});await expect(ad).toBeVisible();await expect(ad.getByRole('img')).toHaveAttribute('src',/^blob:/);await expect.poll(()=>ad.getByRole('img').evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
  await ad.getByRole('button',{name:'Visit example.com'}).click();await expect(page.getByRole('dialog')).toBeVisible();expect(clicks).toBe(0);
  await page.getByRole('button',{name:'Cancel',exact:true}).click();expect(clicks).toBe(0);
  await ad.getByRole('button',{name:'Visit example.com'}).click();await page.getByRole('button',{name:'Continue to website'}).click();await expect(page).toHaveURL('https://example.com/create');expect(clicks).toBe(1);

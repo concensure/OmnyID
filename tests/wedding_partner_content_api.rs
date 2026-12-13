@@ -187,6 +187,19 @@ async fn partner_content_is_operator_owned_private_and_revisioned() {
             .0,
         StatusCode::NOT_FOUND
     );
+    let image_path = format!("/wedding/partner-content/{id}/image");
+    assert_eq!(
+        request_json(&app, Method::GET, &image_path, &admin, None)
+            .await
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        request_json(&app, Method::GET, &image_path, &couple, None)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
     let slug = format!("venue-{suffix}");
     let portal = json!({"kind":"portal","slug":slug,"expected_revision":0,"active":true,"document":{"heading":"Venue One","subheading":"Your private planner","website":"https://example.com","features":["people","plan"]},"image_base64":picture});
     let (status, p) = request_json(&app, Method::POST, endpoint, &admin, Some(&portal)).await;
