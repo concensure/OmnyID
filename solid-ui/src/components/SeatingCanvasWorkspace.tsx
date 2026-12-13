@@ -1,3 +1,6 @@
+import { WeddingSeatingRecoveryControls } from "@/components/WeddingSeatingRecoveryControls";
+import { WeddingSeatingLayoutTools } from "@/components/WeddingSeatingLayoutTools";
+import { seatingPixelsPerMeter, seatingTablePixels } from "@/lib/weddingSeatingMetricGeometry";
 import { WeddingSeatingFloorObjects } from "@/components/WeddingSeatingFloorObjects";
 import { seatingAssistantCommand } from "@/lib/weddingSeatingAssistantCommand";
 import { WeddingSeatingGuestTray } from "@/components/WeddingSeatingGuestTray";
@@ -60,11 +63,8 @@ import {
 import {
   WEDDING_ASSISTANT_WORKSPACE_COMMAND_EVENT,
 } from "@/lib/weddingAssistantWorkspaceCommandState";
-
 const WeddingSeating3DPreview = lazy(() => import("@/components/WeddingSeating3DPreview"));
-
 const GUEST_DRAG_TYPE = "application/x-omnyid-wedding-guests";
-
 export function WeddingSeatingCanvas(props: {
   workspaceId: string;
   people: readonly WeddingSeatingPersonNode[];
@@ -103,7 +103,9 @@ export function WeddingSeatingCanvas(props: {
   const [showWalkwayAids, setShowWalkwayAids] = createSignal(true);
   const [showTablePalette, setShowTablePalette] = createSignal(false);
   const [showAreaPalette, setShowAreaPalette] = createSignal(false);
-  const [lockedTableIds, setLockedTableIds] = createSignal<string[]>([]);
+  const lockedTableIds = () => tables().filter(t => t.layoutLocked).map(t => t.id);
+  const roomSize = () => venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters ?? null;
+  const metricScale = () => seatingPixelsPerMeter(roomSize());
   const [drawingCustomArea, setDrawingCustomArea] = createSignal(false);
   const [activeAlignment, setActiveAlignment] = createSignal<WeddingSeatingSnapResult | null>(null);
   const [canvasNotice, setCanvasNotice] = createSignal("Select a guest to begin.");
@@ -122,7 +124,6 @@ export function WeddingSeatingCanvas(props: {
   let draftFlightTimer: number | undefined;
   let draftFlightFrame: number | undefined;
   let panStart: { clientX: number; clientY: number; x: number; y: number } | null = null;
-
   createEffect(() => {
     const fingerprint = props.result?.fingerprint
       ?? `${props.people.map((person) => person.id).join("|")}:${props.tables.map((table) => table.id).join("|")}`;
@@ -147,7 +148,6 @@ export function WeddingSeatingCanvas(props: {
     setManualReview(null);
     setManualReviewLabels([]);
   });
-
   function canvasSnapshot(): SeatingCanvasSnapshot {
     return {
       tables: tables().map((table) => ({ ...table })),
@@ -157,7 +157,6 @@ export function WeddingSeatingCanvas(props: {
       venueContext: venueContext() ? structuredClone(venueContext()) : null,
     };
   }
-
   function restoreCanvasSnapshot(snapshot: SeatingCanvasSnapshot): void {
     const recoveredTables = normalizeWeddingSeatingCanvasTables(snapshot.tables);
     setTables(recoveredTables);
@@ -169,13 +168,11 @@ export function WeddingSeatingCanvas(props: {
     setVenueContext(snapshot.venueContext ? structuredClone(snapshot.venueContext) : null);
     setSelectedPersonIds([]);
   }
-
   function recordCanvasEdit(): void {
     const current = canvasSnapshot();
     setUndoStack((history) => [...history.slice(-49), current]);
     setRedoStack([]);
   }
-
   function undoCanvasEdit(): void {
     const history = undoStack();
     const previous = history.at(-1);
@@ -187,7 +184,6 @@ export function WeddingSeatingCanvas(props: {
     setManualReviewLabels([]);
     setCanvasNotice("Last unsaved seating edit undone.");
   }
-
   function redoCanvasEdit(): void {
     const future = redoStack();
     const next = future.at(-1);
@@ -199,7 +195,6 @@ export function WeddingSeatingCanvas(props: {
     setManualReviewLabels([]);
     setCanvasNotice("Unsaved seating edit redone.");
   }
-
   const assignedIds = createMemo(() => new Set(assignments().map((assignment) => assignment.personId)));
   const unassigned = createMemo(() => props.people.filter((person) => !assignedIds().has(person.id)));
   const hasUnsavedEdits = createMemo(() => undoStack().length > 0 || draftStatus() !== "idle");
@@ -241,17 +236,16 @@ export function WeddingSeatingCanvas(props: {
       tables: tables(),
       floorFeatures: result.floorFeatures,
       fingerprint: weddingSeatingOptimizationFingerprint(result),
+      pixelsPerMeter: metricScale(),
     });
   });
   const revealState = createMemo(() => buildWeddingSeating3DRevealState(previewProjection()));
-
   const fitCanvas = () => {
     if (!viewport) return;
     const next = Math.min((viewport.clientWidth - 20) / 960, (viewport.clientHeight - 20) / 620, 1.35);
     setZoom(Math.max(0.32, next));
     setPan({ x: 0, y: 0 });
   };
-
   onMount(() => {
     try {
       setShowGuide(localStorage.getItem(weddingAccountScopedStorageKey(`omnyid.wedding.seating.guide.${props.workspaceId}`)) !== "dismissed");
@@ -277,7 +271,6 @@ export function WeddingSeatingCanvas(props: {
     });
   });
   createEffect(() => { if (fullscreen()) requestAnimationFrame(fitCanvas); });
-
   function addTable(shape: WeddingSeatingTableLayout["shape"]): void {
     recordCanvasEdit();
     const index = tables().length + 1;
@@ -296,11 +289,9 @@ export function WeddingSeatingCanvas(props: {
     setShowTablePalette(false);
     setCanvasNotice(`${preset.label} added with ${preset.capacity} seats. Drag it into place.`);
   }
-
   function updateTable(tableId: string, update: (table: WeddingSeatingCanvasTable) => WeddingSeatingCanvasTable): void {
     setTables((current) => current.map((table) => table.id === tableId ? update(table) : table));
   }
-
   function randomUnit(): number {
     if (globalThis.crypto?.getRandomValues) {
       const value = new Uint32Array(1);
@@ -309,12 +300,10 @@ export function WeddingSeatingCanvas(props: {
     }
     return Math.random();
   }
-
   function canvasEntityId(prefix: string): string {
     const uuid = globalThis.crypto?.randomUUID?.();
     return uuid ? `${prefix}-${uuid}` : `${prefix}-${Date.now()}-${Math.floor(randomUnit() * 0x1_0000_0000).toString(36)}`;
   }
-
   function addFloorFeature(kind: WeddingSeatingFloorFeature["kind"], label: string, width = 18, height = 12): void {
     if (kind === "dance_floor" && floorFeatures().some((floor) => floor.kind === "dance_floor")) {
       setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
@@ -335,13 +324,11 @@ export function WeddingSeatingCanvas(props: {
     setShowAreaPalette(false);
     setCanvasNotice(`${label} added. Drag or resize it before saving.`);
   }
-
   function beginCustomArea(): void {
     setShowAreaPalette(false);
     setDrawingCustomArea(true);
     setCanvasNotice("Draw the custom area on the room canvas: drag from one corner to the other.");
   }
-
   function assignMany(personIds: readonly string[], tableId: string, seatId: string | null = null): void {
     const table = tables().find((item) => item.id === tableId);
     if (!table) return;
@@ -385,12 +372,10 @@ export function WeddingSeatingCanvas(props: {
       setCanvasNotice(`${table.label} is full. Increase its seats, move a guest, or choose another table.`);
     }
   }
-
   const applyStagedSeatingCommand = seatingAssistantCommand({ people: () => props.people, tables,
     notice: setCanvasNotice, select: setSelectedPersonIds, assign: assignMany,
     reveal: () => viewport?.scrollIntoView({ behavior: "smooth", block: "center" }),
   });
-
   function unseatSelected(): void {
     const ids = selectedPersonIds();
     if (ids.length === 0) return;
@@ -399,14 +384,12 @@ export function WeddingSeatingCanvas(props: {
     setCanvasNotice(`${ids.length} guest${ids.length === 1 ? "" : "s"} moved back to the unseated list.`);
     setSelectedPersonIds([]);
   }
-
   function dismissGuide(): void {
     setShowGuide(false);
     try {
       localStorage.setItem(weddingAccountScopedStorageKey(`omnyid.wedding.seating.guide.${props.workspaceId}`), "dismissed");
     } catch { /* storage is optional */ }
   }
-
   function renameTable(tableId: string, label: string): void {
     const cleanLabel = label.trim().slice(0, 80) || "Untitled table";
     const currentLabel = tables().find((table) => table.id === tableId)?.label;
@@ -417,7 +400,6 @@ export function WeddingSeatingCanvas(props: {
       ? { ...assignment, tableLabel: cleanLabel }
       : assignment));
   }
-
   let stopGesture: (() => void) | undefined;
   onCleanup(() => stopGesture?.());
   function moveTable(event: PointerEvent, tableId: string): void {
@@ -438,7 +420,6 @@ export function WeddingSeatingCanvas(props: {
       end: () => { setDraggingTableId(null); setActiveAlignment(null); },
     });
   }
-
   function moveFloor(event: PointerEvent, floorId: string): void {
     const floor = floorFeatures().find((item) => item.id === floorId);
     if (!viewport || !floor) return;
@@ -452,7 +433,6 @@ export function WeddingSeatingCanvas(props: {
       } : item)),
     });
   }
-
   function startGuestDrag(event: DragEvent, person: WeddingSeatingPersonNode, selected: boolean): void {
     event.stopPropagation();
     const ids = selected ? selectedPersonIds() : [person.id];
@@ -462,7 +442,6 @@ export function WeddingSeatingCanvas(props: {
     event.dataTransfer.setData(GUEST_DRAG_TYPE, JSON.stringify(ids));
     event.dataTransfer.setData("text/plain", ids.join(","));
   }
-
   function guestButton(person: WeddingSeatingPersonNode, compact = false, unresolved = false) {
     return <WeddingSeatingCanvasGuestButton
       person={person} people={props.people} compact={compact} unresolved={unresolved} selected={selectedPersonIds().includes(person.id)}
@@ -471,14 +450,12 @@ export function WeddingSeatingCanvas(props: {
       onToggle={(personId) => setSelectedPersonIds((current) => current.includes(personId) ? current.filter((id) => id !== personId) : [...current, personId])}
     />;
   }
-
   function rotateTable(table: WeddingSeatingCanvasTable, direction: -1 | 1): void {
     recordCanvasEdit();
     const rotated = rotateWeddingSeatingCanvasTable(table, direction);
     updateTable(table.id, () => rotated);
     setCanvasNotice(`${table.label} rotated to ${rotated.rotation} degrees.`);
   }
-
   function changeCapacity(table: WeddingSeatingCanvasTable, change: -1 | 1): void {
     const minimumCapacity = Math.max(
       1,
@@ -494,7 +471,6 @@ export function WeddingSeatingCanvas(props: {
     updateTable(table.id, () => resized);
     setCanvasNotice(`${table.label} now has ${resized.capacity} seats.`);
   }
-
   function removeTable(table: WeddingSeatingCanvasTable): void {
     recordCanvasEdit();
     const displaced = peopleAt(table.id).length;
@@ -503,7 +479,6 @@ export function WeddingSeatingCanvas(props: {
     setLockedTableIds((current) => current.filter((id) => id !== table.id));
     setCanvasNotice(`${table.label} removed${displaced ? `; ${displaced} guest${displaced === 1 ? " is" : "s are"} back in To seat` : ""}.`);
   }
-
   function duplicateTable(table: WeddingSeatingCanvasTable): void {
     recordCanvasEdit();
     const id = canvasEntityId("canvas-table");
@@ -511,12 +486,11 @@ export function WeddingSeatingCanvas(props: {
     setTables((current) => [...current, { ...table, id, tableId: id, label: `${table.label} copy`, ...position }]);
     setCanvasNotice(`${table.label} duplicated in open space. It has no guest assignments yet.`);
   }
-
   function toggleTableLock(table: WeddingSeatingCanvasTable): void {
-    setLockedTableIds((current) => current.includes(table.id) ? current.filter((id) => id !== table.id) : [...current, table.id]);
-    setCanvasNotice(`${table.label} ${lockedTableIds().includes(table.id) ? "unlocked" : "locked"} for this editing session.`);
+    recordCanvasEdit();
+    updateTable(table.id, item => ({ ...item, layoutLocked: !item.layoutLocked }));
+    setCanvasNotice(`${table.label} ${table.layoutLocked ? "unlocked" : "locked"}. Save to retain this layout lock.`);
   }
-
   function nudgeTable(table: WeddingSeatingCanvasTable, x: number, y: number): void {
     if (lockedTableIds().includes(table.id)) {
       setCanvasNotice(`${table.label} is locked. Unlock it before moving it.`);
@@ -526,7 +500,6 @@ export function WeddingSeatingCanvas(props: {
     updateTable(table.id, (item) => ({ ...item, x: Math.max(0, Math.min(82, item.x + x)), y: Math.max(0, Math.min(76, item.y + y)) }));
     setCanvasNotice(`${table.label} moved with the keyboard. Save when the room feels right.`);
   }
-
   function previewSeatDrop(personIds: readonly string[], tableId: string, seatId: string | null): void {
     const result = applyWeddingSeatingSeatDrop({
       assignments: assignments(), people: props.people, tables: tables(), personIds, targetTableId: tableId, targetSeatId: seatId, random: () => 0,
@@ -535,7 +508,6 @@ export function WeddingSeatingCanvas(props: {
     const label = valid ? "Drop will place guests here" : result.status === "full" ? "Table is full" : result.status === "occupied" ? "Chair is occupied — only a seated guest can swap" : "Choose one guest for this chair";
     setSeatDropTarget({ tableId, seatId, valid, label });
   }
-
   function previewDraft(): void {
     const candidate = props.draftResult;
     const preview = draftPreview();
@@ -593,7 +565,6 @@ export function WeddingSeatingCanvas(props: {
       settle();
     }, Math.min(900, 480 + Math.max(0, flights.length - 1) * 45));
   }
-
   function discardDraft(): void {
     const snapshot = draftSnapshot();
     if (snapshot) restoreCanvasSnapshot(snapshot);
@@ -610,7 +581,6 @@ export function WeddingSeatingCanvas(props: {
     setManualReviewLabels([]);
     setCanvasNotice("Draft preview discarded. Your saved layout has not changed.");
   }
-
   function autoSeatOpenChairs(): void {
     const result = buildWeddingSeatingOptimizationResult({
       people: props.people.map((person) => includePending() && person.rsvpStatus === "Pending" ? { ...person, rsvpStatus: "Maybe" as const } : person),
@@ -623,9 +593,8 @@ export function WeddingSeatingCanvas(props: {
     recordCanvasEdit(); setAssignments(preview.assignments);
     setCanvasNotice(`Auto-seat draft: ${preview.assignments.length} guests placed. ${result.proactiveIssueLabels.join(" ")} Review and save, or Undo.`);
   }
-
   function save(): void {
-    const base = props.result;
+    const base = props.onReviewAssignments?.(assignments(), tables()) ?? props.result;
     if (venuePlan() && !validWeddingSeatingVenuePlan(venuePlan())) {
       setCanvasNotice("Record a real known distance on the venue plan before saving this seating revision.");
       return;
@@ -653,7 +622,6 @@ export function WeddingSeatingCanvas(props: {
       semanticObject: base?.semanticObject,
     });
   }
-
   return <Show when={!show3D()} fallback={<Suspense fallback={<div class="rounded-xl border border-wedding-border bg-wedding-card p-6 text-sm" role="status">Loading the private 3D preview…</div>}>
     <WeddingSeating3DPreview projection={previewProjection()} onBack={() => {
       setShow3D(false);
@@ -670,6 +638,8 @@ export function WeddingSeatingCanvas(props: {
       else undoCanvasEdit();
     }}
   >
+    <WeddingSeatingRecoveryControls workspaceId={props.workspaceId} baseRevision={props.result?.fingerprint ?? "unsaved"} dirty={hasUnsavedEdits()} snapshot={canvasSnapshot} onRestore={snapshot => { recordCanvasEdit(); restoreCanvasSnapshot(snapshot); }} />
+    <WeddingSeatingLayoutTools tables={tables()} room={roomSize()} onChange={next => { recordCanvasEdit(); setTables(next); }} />
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h3 id="seating-canvas-title" class="text-sm font-semibold text-wedding-ink">Visual seating plan</h3>
@@ -682,6 +652,7 @@ export function WeddingSeatingCanvas(props: {
           { label: "Round · 10 seats", icon: "table_round", action: () => addTable("round") }, { label: "Square · 4 seats", icon: "table_square", action: () => addTable("square") }, { label: "Rectangular · 8 seats", icon: "table_banquet", action: () => addTable("rectangle") }, { label: "Head / wedding party · 10 seats", icon: "table_head", action: () => addTable("head") },
         ]} items={[
           { label: "Round · 10 seats", icon: "table_round", action: () => addTable("round") }, { label: "Square · 4 seats", icon: "table_square", action: () => addTable("square") }, { label: "Rectangular · 8 seats", icon: "table_banquet", action: () => addTable("rectangle") }, { label: "Head / wedding party · 10 seats", icon: "table_head", action: () => addTable("head") }, { label: "Sweetheart couple table · 2 seats", icon: "table_sweetheart", action: () => addTable("sweetheart") },
+          { label: "Oval · 8 seats", icon: "table_round", action: () => addTable("oval") }, { label: "Ceremony row · 6 seats", icon: "lounge_setting", action: () => addTable("ceremony_row") },
         ]} />
         <WeddingSeatingCanvasPalette id="seating-area-palette" label="Choose reception area" trigger="+ Add area" open={showAreaPalette()} onToggle={() => { setShowAreaPalette((value) => !value); setShowTablePalette(false); }} onOpen={() => { setShowAreaPalette(true); setShowTablePalette(false); }} onClose={() => setShowAreaPalette(false)} suggestedItems={[
           { label: "Dance floor", icon: "dance_floor", action: () => addFloorFeature("dance_floor", "Dance floor", 25, 20) }, { label: "Bar", icon: "bar", action: () => addFloorFeature("bar", "Bar", 16, 8) }, { label: "Buffet / food station", icon: "buffet", action: () => addFloorFeature("buffet", "Buffet / food station", 18, 8) }, { label: "Band stage", icon: "band_stage", action: () => addFloorFeature("band_stage", "Band stage", 20, 10) },
@@ -785,7 +756,6 @@ export function WeddingSeatingCanvas(props: {
                 } : item)),
                 end: () => { setDrawingCustomArea(false); setCanvasNotice("Custom area ready for review."); },
               });
-
               return;
             }
             if (event.target !== event.currentTarget) return;
@@ -861,7 +831,7 @@ export function WeddingSeatingCanvas(props: {
                 <div
                   data-table-body
                   class={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center justify-center border-2 bg-white/95 p-3 shadow-sm transition-[border-color,box-shadow] active:cursor-grabbing motion-reduce:transition-none ${weddingSeatingTableBodyClass(table().shape)} ${violationTableIds().has(table().id) || weddingSeatingTableOccupancy(assignments(), table().id) > table().capacity ? "border-rose-600 ring-4 ring-rose-200 animate-pulse motion-reduce:animate-none" : seatDropTarget()?.tableId === table().id ? seatDropTarget()!.valid ? "border-emerald-500 ring-4 ring-emerald-200" : "border-rose-500 ring-4 ring-rose-200" : showWalkwayAids() && walkwayTableIds().has(table().id) ? "border-amber-500 ring-2 ring-amber-200" : "border-wedding-primary/45"}`}
-                  style={{ transform: `translate(-50%, -50%) rotate(${table().rotation}deg)` }}
+                  style={{ transform: `translate(-50%, -50%) rotate(${table().rotation}deg)`, width: `${seatingTablePixels(table(), metricScale()).width}px`, height: `${seatingTablePixels(table(), metricScale()).height}px` }}
                   onPointerDown={(event) => moveTable(event, table().id)}
                 />
                 <div class="pointer-events-none absolute left-1/2 top-1/2 z-10 w-40 -translate-x-1/2 -translate-y-1/2 text-center">
@@ -893,7 +863,7 @@ export function WeddingSeatingCanvas(props: {
                     <button type="button" aria-label={`Rotate ${table().label} right 90 degrees`} class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-xs font-semibold shadow-sm" onClick={() => rotateTable(table(), 1)}>90° ↷</button>
                   </div>
                 </Show>
-                <For each={buildWeddingSeatingChairNodes(table())}>{(chair) => {
+                <For each={buildWeddingSeatingChairNodes(table(), metricScale())}>{(chair) => {
                   const assignment = () => seated().find((item) => (
                     item.seatId === chair.id
                     && weddingSeatingAssignmentHasResolvedSeat(item, assignments(), tables())

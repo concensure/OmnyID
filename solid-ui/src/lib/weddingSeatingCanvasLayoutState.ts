@@ -8,6 +8,8 @@ import type {
 export type WeddingSeatingCanvasTable = WeddingSeatingTableNode & WeddingSeatingTableLayout;
 
 export const WEDDING_SEATING_TABLE_PRESETS = {
+  oval: { label: "Oval table", capacity: 8 },
+  ceremony_row: { label: "Ceremony row", capacity: 6 },
   round: { label: "Round table", capacity: 10 },
   square: { label: "Square table", capacity: 4 },
   rectangle: { label: "Rectangular table", capacity: 8 },
@@ -15,7 +17,7 @@ export const WEDDING_SEATING_TABLE_PRESETS = {
   sweetheart: { label: "Sweetheart table", capacity: 2 },
 } as const satisfies Record<WeddingSeatingTableLayout["shape"], { label: string; capacity: number }>;
 
-const TABLE_SHAPES = new Set<WeddingSeatingTableLayout["shape"]>(["round", "square", "rectangle", "head", "sweetheart"]);
+const TABLE_SHAPES = new Set<WeddingSeatingTableLayout["shape"]>(["round", "square", "rectangle", "head", "sweetheart", "oval", "ceremony_row"]);
 const FLOOR_KINDS = new Set<WeddingSeatingFloorFeature["kind"]>(["venue_room", "dance_floor", "dj_booth", "band_stage", "bar", "buffet", "cake_table", "gift_table", "photo_booth", "lounge", "entrance", "custom"]);
 
 function bounded(value: unknown, minimum: number, maximum: number, fallback: number): number {
@@ -47,6 +49,7 @@ export function normalizeWeddingSeatingCanvasTables(tables: readonly WeddingSeat
     const fallback = WEDDING_SEATING_TABLE_PRESETS[shape];
     return [{
       ...table,
+      ...metricFields(table),
       id,
       tableId: id,
       label: cleanLabel(table.label, `${fallback.label} ${index + 1}`),
@@ -129,6 +132,7 @@ export function buildWeddingSeatingCanvasTables(
     const shape = TABLE_SHAPES.has(table.shape) ? table.shape : "round";
     const fallback = WEDDING_SEATING_TABLE_PRESETS[shape];
     savedById.set(tableId, {
+      ...metricFields(table),
       tableId,
       label: cleanLabel(table.label, tableId),
       shape,
@@ -150,6 +154,7 @@ export function buildWeddingSeatingCanvasTables(
     const shape = saved?.shape ?? inferredShape({ id, label, capacity: source?.capacity ?? 8 });
     return {
       ...source,
+      ...metricFields(saved ?? {}),
       id,
       tableId: id,
       label,
@@ -181,6 +186,7 @@ export function weddingSeatingTableLayout(
   tables: readonly WeddingSeatingCanvasTable[],
 ): WeddingSeatingTableLayout[] {
   return normalizeWeddingSeatingCanvasTables(tables).map((table) => ({
+    ...metricFields(table),
     tableId: table.id,
     label: table.label,
     shape: table.shape,
@@ -209,4 +215,8 @@ export function weddingSeatingSeatPosition(input: {
     x: unrotatedX * Math.cos(rotation) - unrotatedY * Math.sin(rotation),
     y: unrotatedX * Math.sin(rotation) + unrotatedY * Math.cos(rotation),
   };
+}
+
+function metricFields(value: Partial<WeddingSeatingTableLayout>) {
+  return { ...(value.widthMeters !== undefined ? { widthMeters: bounded(value.widthMeters, 0.3, 30, 1.8) } : {}), ...(value.depthMeters !== undefined ? { depthMeters: bounded(value.depthMeters, 0.3, 30, 0.9) } : {}), ...(value.layoutLocked !== undefined ? { layoutLocked: value.layoutLocked === true } : {}) };
 }

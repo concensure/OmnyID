@@ -399,10 +399,10 @@ export function buildWeddingSeatingOptimizationResult(input: {
 
 export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures" | "venuePlan" | "venueContext">>): string {
   const assignmentPart = input.assignments
-    .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}`)
+    .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}:${assignment.preservePlacement !== false}`)
     .join("|");
   const layoutPart = (input.tableLayout ?? [])
-    .map((table) => `${table.tableId}:${table.shape}:${table.capacity}:${table.x}:${table.y}:${table.rotation}`)
+    .map((table) => `${table.tableId}:${table.shape}:${table.capacity}:${table.x}:${table.y}:${table.rotation}:${table.widthMeters ?? ""}:${table.depthMeters ?? ""}:${table.layoutLocked ?? false}:${table.label}`)
     .join("|");
   const floorPart = (input.floorFeatures ?? [])
     .map((floor) => `${floor.id}:${floor.x}:${floor.y}:${floor.width}:${floor.height}:${floor.rotation}`)
@@ -562,7 +562,7 @@ function tableLayoutFromValue(value: unknown): WeddingSeatingTableLayout | null 
   const tableId = clean(record.tableId);
   if (!tableId) return null;
   const shape = clean(record.shape);
-  const normalizedShape: WeddingSeatingTableLayout["shape"] = shape === "head"
+  const normalizedShape: WeddingSeatingTableLayout["shape"] = shape === "oval" || shape === "ceremony_row" ? shape : shape === "head"
     ? "head"
     : shape === "sweetheart"
       ? "sweetheart"
@@ -574,6 +574,9 @@ function tableLayoutFromValue(value: unknown): WeddingSeatingTableLayout | null 
   const rawRotation = boundedNumber(record.rotation, -360, 360, 0);
   const rotation = normalizedShape === "round" ? 0 : ((Math.round(rawRotation / 90) * 90) % 360 + 360) % 360;
   return {
+    ...(record.widthMeters !== undefined ? { widthMeters: boundedNumber(record.widthMeters, 0.3, 30, 1.8) } : {}),
+    ...(record.depthMeters !== undefined ? { depthMeters: boundedNumber(record.depthMeters, 0.3, 30, 0.9) } : {}),
+    ...(record.layoutLocked !== undefined ? { layoutLocked: record.layoutLocked === true } : {}),
     tableId,
     label: clean(record.label).slice(0, 80) || tableId,
     shape: normalizedShape,

@@ -1,3 +1,4 @@
+import { seatingTablePixels } from "./weddingSeatingMetricGeometry";
 import {
   weddingSeatingSeatPosition,
   type WeddingSeatingCanvasTable,
@@ -75,7 +76,7 @@ export function weddingSeatingSeatOrdinal(seatId: unknown, tableId: string): num
   return Number.isSafeInteger(ordinal) && ordinal > 0 ? ordinal : null;
 }
 
-export function buildWeddingSeatingChairNodes(table: WeddingSeatingCanvasTable): WeddingSeatingChairNode[] {
+export function buildWeddingSeatingChairNodes(table: WeddingSeatingCanvasTable, pixelsPerMeter?: number): WeddingSeatingChairNode[] {
   const count = Math.max(1, Math.trunc(table.capacity));
   return Array.from({ length: count }, (_, index) => {
     const position = weddingSeatingSeatPosition({
@@ -84,6 +85,13 @@ export function buildWeddingSeatingChairNodes(table: WeddingSeatingCanvasTable):
       seatIndex: index,
       seatCount: count,
     });
+    if (pixelsPerMeter !== undefined) {
+      const size = seatingTablePixels(table, pixelsPerMeter), angle = Math.PI * 2 * index / count - Math.PI / 2;
+      let x = Math.cos(angle) * (size.width / 2 + 0.35 * pixelsPerMeter), y = Math.sin(angle) * (size.height / 2 + 0.35 * pixelsPerMeter);
+      if (table.shape === "ceremony_row") { x = (index - (count - 1) / 2) * size.width / count; y = 0; }
+      const rotation = table.rotation * Math.PI / 180;
+      position.x = x * Math.cos(rotation) - y * Math.sin(rotation); position.y = x * Math.sin(rotation) + y * Math.cos(rotation);
+    }
     return {
       id: weddingSeatingSeatId(table.id, index),
       tableId: table.id,

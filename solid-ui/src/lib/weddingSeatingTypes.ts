@@ -45,11 +45,14 @@ export type WeddingSeatingTableNode = {
 export type WeddingSeatingTableLayout = {
   tableId: string;
   label: string;
-  shape: "round" | "square" | "rectangle" | "head" | "sweetheart";
+  shape: "round" | "square" | "rectangle" | "head" | "sweetheart" | "oval" | "ceremony_row";
   capacity: number;
   x: number;
   y: number;
   rotation: number;
+  widthMeters?: number;
+  depthMeters?: number;
+  layoutLocked?: boolean;
 };
 
 export type WeddingSeatingFloorFeature = {
@@ -61,6 +64,9 @@ export type WeddingSeatingFloorFeature = {
   width: number;
   height: number;
   rotation: number;
+  widthMeters?: number;
+  depthMeters?: number;
+  layoutLocked?: boolean;
 };
 
 export type WeddingSeatingVenuePlan = {

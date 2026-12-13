@@ -153,9 +153,13 @@ export function createWeddingSeating3DRenderer(input: {
       const position = worldPosition(table.x, table.y);
       const group = selectable(new THREE.Group(), "table", table.id, table.label);
       group.position.set(position.x, 0, position.z);
-      const geometry = table.shape === "round" ? shared.roundTable : table.shape === "head" ? shared.headTable : shared.rectangleTable;
+      const geometry = (table.shape === "round" || table.shape === "oval") ? shared.roundTable : table.shape === "head" ? shared.headTable : shared.rectangleTable;
       const top = selectable(new THREE.Mesh(geometry, tableMaterials.top), "table", table.id, table.label);
-      top.position.y = 0.72;
+      top.position.y = table.shape === "ceremony_row" ? 0.1 : 0.72;
+      if (table.bodyPixels) {
+        const round = table.shape === "round" || table.shape === "oval";
+        top.scale.set(table.bodyPixels.width * 0.018 / (round ? 2.9 : table.shape === "head" ? 4.2 : 2.8), table.shape === "ceremony_row" ? 0.2 : 1, table.bodyPixels.height * 0.018 / (round ? 2.9 : table.shape === "head" ? 1.1 : 1.55));
+      }
       top.rotation.y = -table.rotation * Math.PI / 180;
       group.add(top);
       root.add(group);

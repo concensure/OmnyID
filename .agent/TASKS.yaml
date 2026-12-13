@@ -25,7 +25,7 @@ tasks:
     frozen_sha: 6f552bd04786c74f31c18e3c60612602d88c4423
     release_worktree: C:/temp/wt/wed458-release-6f552bd0
     depends_on: [WED-453, WED-456, WED-457]
-    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, Documents/verification/WED-458*, .agent/**]
+    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, postgres/migrations/**, src/db.rs, solid-ui/src/lib/api.ts, solid-ui/src/components/*Guest*, Documents/verification/WED-458*, .agent/**]
     acceptance:
       - sustained mouse and touch table/stage drags survive reactive updates
       - households stay together where hard rules and capacity allow, with explained exceptions
@@ -33,7 +33,14 @@ tasks:
       - known booked-room evidence supplies editable scale defaults
       - reference research features are audited and implemented with mobile contextual controls and useful private vendor outputs
       - exact committed candidate passes focused checks and deploys to Oracle with rollback evidence
+    remaining_sequence:
+      - metric geometry, supported ceremony objects, arrangement patterns and persistent layout locks
+      - autosaved local recovery, backups, mobile day-of controls and current-rule review
+      - guided guest import with mapping, duplicate review and document extraction
+      - explicit hosted seat lookup publication, restricted results, expiry and QR
+      - full seating verification and Oracle deployment before gift-registry work
     progress:
+      - resumed at 249e37dc; gift registry spec and implementation are queued strictly after seating completion
       - isolated from WED-429 untracked vendor enrichment; consumes committed WED-456 room evidence and WED-457 icons
       - source verification candidates are commits on this task branch; frozen release SHA and clean release worktree will be appended in HANDOFF.md after validation
       - frontend 6f552bd04786c74f31c18e3c60612602d88c4423 released to Oracle; 107 focused tests, 16 browser cases, typecheck and production build; rollback evidence retained

@@ -172,7 +172,10 @@ fn valid_seating_geometry(content: &Value) -> bool {
             let Some(id) = record.get("tableId").and_then(Value::as_str) else { return false };
             ids.insert(id) && !id.trim().is_empty() && id.len() <= 160
                 && bounded_text(record, "label", 80)
-                && matches!(record.get("shape").and_then(Value::as_str), Some("round" | "square" | "rectangle" | "head" | "sweetheart"))
+                && matches!(record.get("shape").and_then(Value::as_str), Some("round" | "square" | "rectangle" | "head" | "sweetheart" | "oval" | "ceremony_row"))
+                && record.get("widthMeters").map_or(true, |_| bounded_number(record, "widthMeters", 0.3, 30.0))
+                && record.get("depthMeters").map_or(true, |_| bounded_number(record, "depthMeters", 0.3, 30.0))
+                && record.get("layoutLocked").map_or(true, |v| v.is_boolean())
                 && bounded_number(record, "capacity", 1.0, 40.0)
                 && record.get("capacity").and_then(Value::as_i64).is_some()
                 && bounded_number(record, "x", 0.0, 82.0)

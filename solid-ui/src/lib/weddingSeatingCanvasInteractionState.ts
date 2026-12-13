@@ -15,6 +15,8 @@ export function draggedWeddingSeatingGuestIds(event: DragEvent, activeIds: reado
 }
 
 export function weddingSeatingTableBodyClass(shape: WeddingSeatingTableLayout["shape"]): string {
+  if (shape === "oval") return "h-28 w-52 rounded-full";
+  if (shape === "ceremony_row") return "h-8 w-72 rounded border-dashed";
   if (shape === "head") return "h-20 w-72 rounded-xl";
   if (shape === "rectangle") return "h-28 w-52 rounded-2xl";
   if (shape === "sweetheart") return "h-16 w-40 rounded-xl";

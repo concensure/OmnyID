@@ -1,3 +1,4 @@
+import { seatingTablePixels } from "./weddingSeatingMetricGeometry";
 import type { WeddingSeatingCanvasTable } from "@/lib/weddingSeatingCanvasLayoutState";
 import type {
   WeddingSeatingFloorFeature,
@@ -31,6 +32,7 @@ export type WeddingSeating3DTable = {
   y: number;
   rotation: number;
   seats: WeddingSeating3DSeat[];
+  bodyPixels?: { width: number; height: number };
 };
 
 export type WeddingSeating3DUnresolvedReason =
@@ -81,6 +83,7 @@ export function buildWeddingSeating3DProjection(input: {
   tables: readonly WeddingSeatingCanvasTable[];
   floorFeatures?: readonly WeddingSeatingFloorFeature[];
   fingerprint: string;
+  pixelsPerMeter?: number;
 }): WeddingSeating3DProjection {
   const peopleById = new Map(input.people.map((person) => [person.id, person]));
   const tablesById = new Map(input.tables.map((table) => [table.id, table]));
@@ -141,7 +144,8 @@ export function buildWeddingSeating3DProjection(input: {
     x: table.x,
     y: table.y,
     rotation: table.rotation,
-    seats: buildWeddingSeatingChairNodes(table).map((chair): WeddingSeating3DSeat => {
+    bodyPixels: input.pixelsPerMeter ? seatingTablePixels(table, input.pixelsPerMeter) : undefined,
+    seats: buildWeddingSeatingChairNodes(table, input.pixelsPerMeter).map((chair): WeddingSeating3DSeat => {
       const assignment = assignmentBySeat.get(`${table.id}:${chair.id}`);
       const person = assignment ? peopleById.get(assignment.personId) : null;
       return {

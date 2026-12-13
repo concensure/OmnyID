@@ -17,8 +17,8 @@ const ICON_CATEGORY: Record<WeddingSeatingCanvasIconId, string> = {
   entrance: "venue_access", custom_area: "structures",
 };
 
-export const WEDDING_SEATING_TABLE_ICON: Record<"round" | "square" | "rectangle" | "head" | "sweetheart", WeddingSeatingCanvasIconId> = {
-  round: "table_round", square: "table_square", rectangle: "table_banquet", head: "table_head", sweetheart: "table_sweetheart",
+export const WEDDING_SEATING_TABLE_ICON: Record<"round" | "square" | "rectangle" | "head" | "sweetheart" | "oval" | "ceremony_row", WeddingSeatingCanvasIconId> = {
+  oval: "table_round", ceremony_row: "lounge_setting", round: "table_round", square: "table_square", rectangle: "table_banquet", head: "table_head", sweetheart: "table_sweetheart",
 };
 
 export const WEDDING_SEATING_FLOOR_ICON: Record<string, WeddingSeatingCanvasIconId> = {
