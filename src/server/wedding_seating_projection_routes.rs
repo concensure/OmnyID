@@ -25,6 +25,8 @@ use std::{sync::Arc, time::Duration};
 mod public_lookup;
 #[path = "wedding_seating_import_routes.rs"]
 mod import_review;
+#[path = "wedding_seating_collaborator_projection.rs"]
+mod collaborator_projection;
 
 const SEATING_TAG: &str = "wedding_seating";
 const PLAN_ARTIFACT_ID: &str = "wedding-seating-current-plan";
@@ -442,7 +444,7 @@ async fn list_http(
     )
     .await?;
     let has_more = messages.len() > 250;
-    let messages = messages.into_iter().take(250).collect::<Vec<_>>();
+    let messages = messages.into_iter().filter_map(|message| collaborator_projection::project(message, &scope.role)).take(250).collect::<Vec<_>>();
     let count = messages.len();
     Ok(Json(json!({
         "messages": messages,
@@ -486,6 +488,9 @@ async fn store_http(
             StatusCode::FORBIDDEN,
             "This seating collaborator has view-only access.".into(),
         ));
+    }
+    if scope.role == "seating_editor" && request.message.kind.as_deref() != Some("wedding_seating_optimization") {
+        return Err((StatusCode::FORBIDDEN, "Only the couple can change private seating rules and sharing records.".into()));
     }
     if !is_seating_projection(
         &request.message,

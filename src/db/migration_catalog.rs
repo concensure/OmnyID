@@ -946,4 +946,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Opt-in expiring guest seating lookup publication settings",
         include_str!("../../postgres/migrations/0186_wedding_seating_public_lookup.sql"),
     ),
+    (
+        "0187_wedding_rsvp_whatsapp_confirmation",
+        "Bounded transient WhatsApp confirmation and signed-event ordering controls",
+        include_str!("../../postgres/migrations/0187_wedding_rsvp_whatsapp_confirmation.sql"),
+    ),
 ];

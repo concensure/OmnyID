@@ -36,7 +36,7 @@ impl WeddingScope {
 }
 
 fn clean_scope_id(value: &str) -> String {
-    value.trim().chars().take(200).collect()
+    value.trim().to_owned()
 }
 
 fn valid_scope_id(value: &str) -> bool {
@@ -92,7 +92,7 @@ pub(super) async fn resolve_wedding_scope(
     .map_err(store_error)?
     {
         let role: String = row.get("role");
-        if matches!(role.as_str(), "seating_editor" | "seating_viewer") {
+        if matches!(role.as_str(), "seating_editor" | "seating_viewer") || !matches!(role.as_str(), "owner" | "co_owner") {
             return Err(unavailable());
         }
         return Ok(WeddingScope {

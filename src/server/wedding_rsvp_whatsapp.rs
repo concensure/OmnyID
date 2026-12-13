@@ -1,6 +1,6 @@
 //! Fail-closed primitives for the official WhatsApp Business RSVP adapter.
 //!
-//! This module deliberately has no HTTP route or live provider client.  It is
+//! This primitive module has no live provider client. The signed route uses
 //! the narrow, deterministic boundary used by the later signed-webhook and
 //! outbox work: a configuration value cannot send a message by itself, and
 //! free-form WhatsApp content cannot become an RSVP answer.
@@ -72,6 +72,10 @@ pub(crate) fn features_from_env() -> WhatsappRsvpFeatures {
 }
 
 impl WhatsappRsvpFeatures {
+    pub(crate) fn inbound_allowed_for(&self, workspace: &str) -> bool {
+        self.inbound && self.allowlisted_workspaces.contains(workspace)
+    }
+
     /// Both explicit flags and the exact Wedding response workspace are needed
     /// before a later outbox implementation may make a provider request.
     pub(crate) fn outbound_allowed_for(&self, response_workspace_id: &str) -> bool {

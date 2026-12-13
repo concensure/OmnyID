@@ -15,6 +15,25 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-461
+    title: Offline-ready WhatsApp RSVP adapter and coworking privacy verification
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-461
+    worktree: C:/temp/wt/omnyid-wed461
+    base_sha: 557df6f254f3829ef6bfe818009b3e0b3d2c8e2e
+    depends_on: [WED-445, WED-460]
+    files: [src/server/wedding_rsvp*, src/server/wedding_scope*, src/server/wedding_partner_sharing_routes.rs, src/server/mod.rs, tests/wedding*, postgres/migrations/**, solid-ui/src/components/Wedding*, solid-ui/tests/wedding*, wedding/user-guide.html, Documents/design/wedding planner/couple coworkspace/**, Documents/design/wedding planner/RSVP/rsvp-whatsapp*, Documents/verification/WED-461*, .agent/**]
+    acceptance:
+      - finish provider-independent WhatsApp binding webhook confirmation and canonical AFP sync with no live Meta traffic
+      - prove cross-account and restricted-contributor access denial at server boundaries
+      - add experimental labels and honest disabled WhatsApp UX
+      - restore matching coworking spec/tasks beside original brief and document actual coworking in user guide
+      - clean exact-SHA verification and staged Oracle release preserve prior functionality
+    progress:
+      - resumes WED-445 from latest released lineage only; no unrelated branch merge
+      - provider credentials absent; production WhatsApp flags remain false
+
   - id: WED-460
     title: Preview all three existing RSVP invitation designs
     status: done

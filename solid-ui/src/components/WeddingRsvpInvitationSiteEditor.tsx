@@ -1,3 +1,4 @@
+import { WeddingExperimentalBadge } from "./WeddingExperimentalBadge";
 import { WeddingRsvpInvitationPreview } from "./WeddingRsvpInvitationPreview";
 import { WeddingRsvpInvitationTemplateGallery } from "./WeddingRsvpInvitationTemplateGallery";
 import { WeddingRsvpTextLinksEditor } from "./WeddingRsvpTextLinksEditor";
@@ -230,6 +231,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
   }
 
   return <section id="wedding-rsvp-invitation-site" class="mt-4 rounded-2xl border border-teal-200 bg-white p-3" aria-labelledby="rsvp-site-editor-title">
+    <WeddingExperimentalBadge />
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div><h4 id="rsvp-site-editor-title" class="text-sm font-semibold text-teal-950">Invitation website</h4><p class="mt-1 text-xs leading-5 text-teal-900/70">Build one guest-friendly public site from the same RSVP setup. Publishing never sends a message or grants RSVP access; create household-specific protected RSVP links in the section above when you are ready for guest updates.</p></div>
       <span class="rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900">{publicationStatus()}</span>

@@ -1,3 +1,4 @@
+import { WeddingExperimentalBadge } from "./WeddingExperimentalBadge";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { createWeddingRsvpInvitationSiteDraft, WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG, type WeddingRsvpInvitationSiteFacts, type WeddingRsvpInvitationTemplateId } from "@/lib/weddingRsvpInvitationSiteState";
 import { WeddingRsvpInvitationPreview } from "./WeddingRsvpInvitationPreview";
@@ -14,6 +15,7 @@ export function WeddingRsvpInvitationTemplateGallery(props: {
     ...props.facts, introduction: "Join us for a day of good food, happy tears and our favourite people.",
   }));
   return <div class="min-w-0">
+    <WeddingExperimentalBadge />
     <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Invitation website starters"><For each={WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG}>{item => <button type="button" aria-expanded={previewId() === item.id} class="min-h-28 rounded-2xl border border-teal-200 bg-white p-3 text-left shadow-sm hover:border-teal-600 aria-expanded:bg-teal-50" onClick={() => setPreviewId(item.id)}>
       <span class="block text-[11px] font-semibold uppercase tracking-wide text-teal-700">{item.character}</span><strong class="mt-1 block text-sm text-teal-950">{item.label}{props.selectedId === item.id ? " · Current" : ""}</strong><span class="mt-1 block text-xs leading-5">{item.detail}</span><span class="mt-2 block text-xs font-semibold text-teal-800">Preview design</span>
     </button>}</For></div>

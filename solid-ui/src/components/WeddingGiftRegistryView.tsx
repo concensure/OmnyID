@@ -1,3 +1,4 @@
+import { WeddingExperimentalBadge } from "./WeddingExperimentalBadge";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { loadWeddingRsvpInvitationSite, saveWeddingRsvpInvitationSite, type WeddingRsvpInvitationSiteReply } from "@/lib/weddingRsvpInvitationSiteApi";
 import { applyGiftDraft, readGiftDraft, giftWording, GIFT_MODES, GIFT_LABELS, type GiftDraft, type GiftMode } from "@/lib/weddingGiftRegistryState";
@@ -29,6 +30,7 @@ export function WeddingGiftRegistryView(props: { weddingPlanId: string; response
   }
   onMount(reload);
   return <section class="min-w-0 rounded-2xl border border-rose-100 bg-white p-4 sm:p-6" aria-labelledby="gift-registry-title">
+    <WeddingExperimentalBadge />
     <h3 id="gift-registry-title" class="text-xl font-semibold">Gift registry</h3>
     <p class="mt-2 text-sm text-slate-600">A thoughtful gift note on your invitation, with links to any provider you choose.</p>
     <Show when={notice()}><p role="status" class="my-3 rounded-xl bg-amber-50 p-3 text-sm">{notice()}</p></Show>

@@ -115,6 +115,7 @@ pub(crate) struct InvitationAuthority {
 struct WhatsappResponseProvenance {
     binding_id: String,
     provider_message_fingerprint: String,
+    transport: Option<super::wedding_rsvp_whatsapp_routes::ConfirmationProof>,
 }
 
 impl WhatsappResponseProvenance {
@@ -880,6 +881,22 @@ pub(crate) async fn record_guest_response_for_user(
     .await
 }
 
+pub(super) async fn whatsapp_current_revision(db: &Db, owner: &str, request: &RecordResponseRequest) -> Result<i64, (StatusCode,String)> {
+    validate_request(request)?;
+    db.ensure_user_private_schema(owner).await.map_err(store_error)?;
+    let table = format!("\"{}\".messages", tenant_schema_name(owner));
+    let mut tx = db.pool.begin().await.map_err(store_error)?;
+    let authority = invitation_authority(&mut tx,&table,request).await?.ok_or((StatusCode::FORBIDDEN,"Invitation unavailable.".into()))?;
+    validate_invitation_scope(request,&authority)?;
+    let latest = latest_response(&mut tx,&table,request).await?;
+    Ok(latest.as_ref().and_then(|v|v.get("revision")).and_then(Value::as_i64).unwrap_or(authority.response_revision))
+}
+
+pub(super) async fn record_whatsapp_response(db: &Db, owner: &str, request: RecordResponseRequest, proof: super::wedding_rsvp_whatsapp_routes::ConfirmationProof) -> Result<RecordResponseReply,(StatusCode,String)> {
+    let source = ResponseSource::Whatsapp(WhatsappResponseProvenance { binding_id:proof.binding_id.clone(),provider_message_fingerprint:proof.fingerprint.clone(),transport:Some(proof) });
+    record_response_for_user_with_source(db,owner,request,source,None,None).await
+}
+
 fn validate_whatsapp_response_request(
     request: &RecordResponseRequest,
     provenance: &WhatsappResponseProvenance,
@@ -929,6 +946,10 @@ async fn record_response_for_user_with_source(
     if let Some(proof) = capability.as_ref() {
         validate_capability_proof(&mut tx, owner_user_id, &request, proof).await?;
     }
+    let whatsapp_binding = if let Some(provenance) = source.whatsapp_provenance() {
+        let proof = provenance.transport.as_ref().ok_or((StatusCode::FORBIDDEN,"WhatsApp binding proof required.".into()))?;
+        Some(super::wedding_rsvp_whatsapp_routes::lock_confirmation(&mut tx,owner_user_id,&request,proof).await?)
+    } else { None };
     if let Some((response, impact_receipt)) = existing_replay(&mut tx, &table, &request).await? {
         tx.commit().await.map_err(store_error)?;
         return Ok(RecordResponseReply {
@@ -937,6 +958,9 @@ async fn record_response_for_user_with_source(
             replayed: true,
             explanation: "This RSVP was already saved; no duplicate changes were made.".into(),
         });
+    }
+    if let (Some(binding),Some(provenance)) = (whatsapp_binding.as_ref(),source.whatsapp_provenance()) {
+        super::wedding_rsvp_whatsapp_routes::validate_confirmation(binding,&request,provenance.transport.as_ref().expect("verified transport")).map_err(|e|e)?;
     }
     let authority = invitation_authority(&mut tx, &table, &request)
         .await?
@@ -952,9 +976,16 @@ async fn record_response_for_user_with_source(
         let setup = response_setup(&mut tx, &table, &request)
             .await?
             .ok_or_else(|| bad_request("This RSVP is not configured for responses."))?;
-        validate_controlled_answers(&request, &setup)?;
+        if source.whatsapp_provenance().is_some() {
+            if !setup["questions"].as_array().is_some_and(|items| items.iter().any(|q|q["id"]=="attendance" && q["enabled"]==true)) {
+                return Err(bad_request("This RSVP is missing its attendance question."));
+            }
+        } else { validate_controlled_answers(&request, &setup)?; }
     }
     let latest = latest_response(&mut tx, &table, &request).await?;
+    if source.whatsapp_provenance().is_some() && latest.as_ref().is_some_and(|v|v.get("encrypted_response_envelope").is_some_and(|v|!v.is_null())) {
+        return Err(conflict("Use the protected RSVP link to update an encrypted response."));
+    }
     let current_revision = latest
         .as_ref()
         .and_then(|value| value.get("revision"))
@@ -1011,6 +1042,11 @@ async fn record_response_for_user_with_source(
         let response_object = response
             .as_object_mut()
             .expect("RSVP response is always a JSON object");
+        if let Some(previous) = latest.as_ref() {
+            for key in ["answers", "private_answer_question_ids", "has_private_answers", "encrypted_private_payload"] {
+                if let Some(value) = previous.get(key) { response_object.insert(key.into(),value.clone()); }
+            }
+        }
         response_object.insert("whatsapp_binding_id".into(), json!(provenance.binding_id));
         response_object.insert(
             "whatsapp_provider_message_fingerprint".into(),
@@ -1100,6 +1136,9 @@ async fn record_response_for_user_with_source(
         &supertags,
     )
     .await?;
+    if let Some(provenance) = source.whatsapp_provenance() {
+        super::wedding_rsvp_whatsapp_routes::commit_confirmation(&mut tx,provenance.transport.as_ref().expect("verified transport"),revision).await?;
+    }
     tx.commit().await.map_err(store_error)?;
     Ok(RecordResponseReply {
         response,
@@ -1141,6 +1180,7 @@ mod whatsapp_provenance_tests {
         WhatsappResponseProvenance {
             binding_id: "whatsapp_binding:synthetic".into(),
             provider_message_fingerprint: "a".repeat(64),
+            transport: None,
         }
     }
 
@@ -1172,6 +1212,7 @@ mod whatsapp_provenance_tests {
         let invalid = WhatsappResponseProvenance {
             binding_id: "binding with spaces".into(),
             provider_message_fingerprint: "not-a-fingerprint".into(),
+            transport: None,
         };
         assert!(validate_whatsapp_response_request(&attendance_only_request(), &invalid).is_err());
     }
