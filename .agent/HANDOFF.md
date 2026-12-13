@@ -1,3 +1,18 @@
+## WED-461 implementation candidate — verification in progress
+
+Task worktree `C:/temp/wt/omnyid-wed461`, branch `agent/codex/WED-461`, base
+`557df6f254f3829ef6bfe818009b3e0b3d2c8e2e`. Extends only the latest released lineage.
+Adds disabled signed WhatsApp binding/confirmation/receipt handling through canonical
+AFP, restricted seating projection and review-role checks, experimental UI labels,
+coworking guide and reconciled specification/task documents. No provider traffic.
+
+First candidate `8ca4e4a2fbe0e9d150ef4a5b65b798d6ad949266` has local Rust check,
+TypeScript, 18 focused state tests and six browser checks in C:/temp/wed461-*.log.
+This is not release evidence for later commits. Fresh PostgreSQL and release checks
+are pending; no production mutation has occurred. Provider sending, scheduled TTL,
+spend policy and encrypted chat-update support remain explicitly gated in the docs.
+GitHub CI/PR is not used in the inherited Oracle-only release workflow.
+
 ## WED-452 RSVP-site clarity and public-demo refresh — live on Oracle (2026-12-11)
 
 Branch/worktree: `agent/codex/WED-429`,

@@ -340,6 +340,82 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
     );
     let sent:i64=sqlx::query_scalar("SELECT COUNT(*) FROM wedding_rsvp_whatsapp_outbox WHERE owner_user_id=$1 AND delivery_state NOT IN ('paused','revoked')").bind(&owner).fetch_one(&db.pool).await.unwrap();
     assert_eq!(sent, 0);
+
+    // An unrelated account cannot acquire couple permissions via a seating role.
+    sqlx::query("INSERT INTO wedding_plan_memberships(wedding_owner_user_id,wedding_plan_id,response_workspace_id,member_user_id,role,invited_by_user_id) VALUES($1,$2,$3,$4,'seating_viewer',$1)").bind(&owner).bind(&plan).bind(&workspace).bind(&outsider).execute(&db.pool).await.unwrap();
+    let query = format!("wedding_plan_id={plan}&response_workspace_id={workspace}");
+    for path in [
+        "/wedding/partners",
+        "/wedding/budget/projections",
+        "/wedding/rsvp/whatsapp/status",
+        "/wedding/rsvp/sites",
+    ] {
+        let (status, body) = request_json(
+            &app,
+            Method::GET,
+            &format!("{path}?{query}"),
+            &outsider_auth,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "restricted {path}: {body}");
+    }
+    let message = json!({"id":Ulid::new().to_string(),"thread_id":"seating-test","from":"test","to":[],"timestamp":Utc::now().to_rfc3339(),"type":"ledger","kind":"wedding_seating_optimization","subtype":"wedding_seating_optimization","content":{"ledger_kind":"wedding_seating_optimization","assignment_fingerprint":"guest-one:table-one","assignments":[{"personId":"guest-one","personLabel":"Guest","tableId":"table-one","reasonLabels":["PRIVATE RELATIONSHIP"]}],"private_note":"PRIVATE RELATIONSHIP"},"metadata":{"weddingPlanId":plan,"responseWorkspaceId":workspace,"private_note":"PRIVATE RELATIONSHIP"},"supertags":["wedding_seating"],"references":[{"type":"wedding_plan","target":plan},{"type":"response_workspace","target":workspace}],"store_in_relational":true,"signature":"test"});
+    let seating = json!({"wedding_plan_id":plan,"response_workspace_id":workspace,"expected_revision":0,"message":message});
+    assert_eq!(
+        request_json(
+            &app,
+            Method::POST,
+            "/wedding/seating/projections",
+            &outsider_auth,
+            Some(&seating)
+        )
+        .await
+        .0,
+        StatusCode::FORBIDDEN
+    );
+    let (saved, body) = request_json(
+        &app,
+        Method::POST,
+        "/wedding/seating/projections",
+        &auth,
+        Some(&seating),
+    )
+    .await;
+    assert_eq!(saved, StatusCode::OK, "{body}");
+    let (status, view) = request_json(
+        &app,
+        Method::GET,
+        &format!("/wedding/seating/projections?{query}"),
+        &outsider_auth,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{view}");
+    assert!(view.to_string().contains("Guest"));
+    assert!(!view.to_string().contains("PRIVATE RELATIONSHIP"));
+    let wrong = format!(
+        "/wedding/seating/projections?wedding_plan_id={plan}&response_workspace_id=other-workspace"
+    );
+    assert_eq!(
+        request_json(&app, Method::GET, &wrong, &outsider_auth, None)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    sqlx::query("UPDATE wedding_plan_memberships SET status='revoked',revoked_at=NOW(),membership_revision=membership_revision+1 WHERE member_user_id=$1").bind(&outsider).execute(&db.pool).await.unwrap();
+    assert_eq!(
+        request_json(
+            &app,
+            Method::GET,
+            &format!("/wedding/seating/projections?{query}"),
+            &outsider_auth,
+            None
+        )
+        .await
+        .0,
+        StatusCode::FORBIDDEN
+    );
     sqlx::query("DELETE FROM users WHERE id=$1 OR id=$2")
         .bind(owner)
         .bind(outsider)

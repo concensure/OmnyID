@@ -52,6 +52,7 @@ fn ready(workspace: &str) -> bool {
         && boundary::configuration_diagnostics_from_env().inbound_ready
         && secret("OMNYID_WEDDING_RSVP_WHATSAPP_IDENTITY_PEPPER").is_some_and(|s| s.len() >= 32)
         && encryption_key().is_some()
+        && boundary::transport_retention_from_env().is_some()
 }
 fn encryption_key() -> Option<[u8; 32]> {
     hex::decode(secret("OMNYID_WEDDING_RSVP_WHATSAPP_ENCRYPTION_KEY")?)
@@ -203,6 +204,11 @@ async fn prepare(
     let mut tx = state.db.pool.begin().await.map_err(storage)?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
         .bind(format!("{}:{}", scope.owner_user_id, input.invitation_id))
+        .execute(&mut *tx)
+        .await
+        .map_err(storage)?;
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+        .bind(format!("whatsapp-prepare:{}", scope.owner_user_id))
         .execute(&mut *tx)
         .await
         .map_err(storage)?;

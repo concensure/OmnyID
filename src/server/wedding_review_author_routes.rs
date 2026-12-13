@@ -220,7 +220,7 @@ async fn list_status_http(
                 OR EXISTS(SELECT 1 FROM wedding_plan_memberships member
                           WHERE member.member_user_id=$2 AND member.wedding_plan_id=review.wedding_plan_id
                             AND member.response_workspace_id=review.response_workspace_id
-                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active'))
+                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active' AND member.role IN ('owner','co_owner')))
          {STATUS_GROUP}
          ORDER BY review.updated_at DESC,review.review_id
          LIMIT $3"
@@ -265,7 +265,7 @@ async fn review_status_http(
                 OR EXISTS(SELECT 1 FROM wedding_plan_memberships member
                           WHERE member.member_user_id=$2 AND member.wedding_plan_id=review.wedding_plan_id
                             AND member.response_workspace_id=review.response_workspace_id
-                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active'))
+                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active' AND member.role IN ('owner','co_owner')))
          {STATUS_GROUP}"
     );
     let row = sqlx::query(&sql)
@@ -327,7 +327,7 @@ async fn review_draft_http(
                 OR EXISTS(SELECT 1 FROM wedding_plan_memberships member
                           WHERE member.member_user_id=$2 AND member.wedding_plan_id=review.wedding_plan_id
                             AND member.response_workspace_id=review.response_workspace_id
-                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active'))",
+                            AND member.wedding_owner_user_id=review.owner_user_id AND member.status='active' AND member.role IN ('owner','co_owner')))",
     )
     .bind(&review_id).bind(&user.id)
     .fetch_optional(&state.db.pool).await.map_err(store_error)?
@@ -456,7 +456,7 @@ async fn withdraw_review_http(
                 OR EXISTS(SELECT 1 FROM wedding_plan_memberships
                           WHERE member_user_id=$1 AND wedding_plan_id=$2
                             AND response_workspace_id=$3 AND wedding_owner_user_id=$4
-                            AND status='active')",
+                            AND status='active' AND role IN ('owner','co_owner'))",
     )
     .bind(&user.id)
     .bind(review.get::<String, _>("wedding_plan_id"))

@@ -23,7 +23,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed461
     base_sha: 557df6f254f3829ef6bfe818009b3e0b3d2c8e2e
     depends_on: [WED-445, WED-460]
-    files: [src/server/wedding_rsvp*, src/server/wedding_scope*, src/server/wedding_partner_sharing_routes.rs, src/server/mod.rs, tests/wedding*, postgres/migrations/**, solid-ui/src/components/Wedding*, solid-ui/tests/wedding*, wedding/user-guide.html, Documents/design/wedding planner/couple coworkspace/**, Documents/design/wedding planner/RSVP/rsvp-whatsapp*, Documents/verification/WED-461*, .agent/**]
+    files: [src/server/wedding_rsvp*, src/server/wedding_scope*, src/server/wedding_review*_routes.rs, src/server/wedding_partner_sharing_routes.rs, src/server/mod.rs, tests/wedding*, postgres/migrations/**, solid-ui/src/components/Wedding*, solid-ui/tests/wedding*, wedding/user-guide.html, Documents/design/wedding planner/couple coworkspace/**, Documents/design/wedding planner/RSVP/rsvp-whatsapp*, Documents/verification/WED-461*, .agent/**]
     acceptance:
       - finish provider-independent WhatsApp binding webhook confirmation and canonical AFP sync with no live Meta traffic
       - prove cross-account and restricted-contributor access denial at server boundaries

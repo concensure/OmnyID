@@ -406,7 +406,7 @@ async fn save_revision_http(
         return Ok(Json(reply));
     }
     let membership_owner_user_id = sqlx::query_scalar::<_, String>(
-        "SELECT wedding_owner_user_id FROM wedding_plan_memberships WHERE member_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND status='active' LIMIT 1",
+        "SELECT wedding_owner_user_id FROM wedding_plan_memberships WHERE member_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND status='active' AND role IN ('owner','co_owner') LIMIT 1",
     )
         .bind(&user.id)
         .bind(&validated.plan)

@@ -818,7 +818,7 @@ async fn decision_observation_http(
               WHERE state.user_id=$1 AND state.wedding_plan_id=$2
              UNION ALL
              SELECT 1 FROM wedding_plan_memberships member
-              WHERE member.member_user_id=$1 AND member.wedding_plan_id=$2 AND member.status='active'
+              WHERE member.member_user_id=$1 AND member.wedding_plan_id=$2 AND member.status='active' AND member.role IN ('owner','co_owner')
          )",
     ).bind(&user.id).bind(query.wedding_plan_id.trim()).fetch_one(&state.db.pool).await.map_err(store_error)?;
     if !authorised {

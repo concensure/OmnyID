@@ -1,3 +1,16 @@
+# 2026-12-14: Restricted seating projections and disabled WhatsApp transport
+
+Seating-only collaborators receive an explicit geometry/assignment allowlist, not
+whole AFP envelopes. Couple-only constraints and attachments are excluded; general
+Wedding/review endpoints require owner/co-owner membership. Existing account stores
+and exact Wedding scope remain authoritative.
+
+WhatsApp confirmations reuse the AFP response transaction, including revision and
+binding/receipt locks. Transport drafts and paused outbox intents never count as RSVP.
+Opaque encrypted web responses require the protected web form; chat cannot overwrite
+their encrypted attendance. Production flags remain off until provider, retention,
+consent and entitlement gates are completed.
+
 # 2026-12-08: WhatsApp RSVP is a confirmed channel adapter, never a second guest or RSVP authority
 
 An official WhatsApp Business integration may translate a consented, bound, exact

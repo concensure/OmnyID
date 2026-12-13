@@ -1,10 +1,48 @@
 # RSVP Connect — official WhatsApp Business integration specification
 
-Status: proposed implementation specification  
+Status: provider-independent implementation; external/provider gates remain  
 Work item: WED-445  
 Baseline inspected: `f28ec38ca583e4575d095dd0530634d3f0de5dfe` on `agent/codex/WED-429`  
 Source brief: `RSVP Whatsapp integration prompt.md`  
 Extends: `wedding-rsvp-spec.md`, `rsvp-invitation-website-builder-spec.md`, and the released RSVP capability/response implementation
+
+## WED-461 implementation reconciliation — 14 December 2026
+
+Continues WED-445 from the released WED-460 lineage. Production remains disabled;
+no Meta request, credential provisioning or guest message is part of this release.
+
+- Implemented: signed raw-body bounded webhook and verification handshake; exact
+  configured business/phone identities; scoped consented preparation/status/revoke;
+  encrypted recipient, HMAC sender identity and random expiring nonce; deterministic
+  choice then confirmation; atomic fingerprint receipts, counters and paused prompt/
+  acknowledgement intents; the existing AFP command owns every attendance change.
+- Replay and ordering: owner/invitation advisory lock plus binding row lock, expected
+  revision, expiring consent binding and exact sender/nonce. A choice is not attendance.
+  A stale confirmation cannot overwrite a newer manual/web response. No model is called.
+- Required private/meal questions remain incomplete until the protected form is used.
+  Existing fully encrypted response envelopes require that form for updates: the
+  adapter refuses to create a conflicting plaintext attendance over an opaque envelope.
+- Added experimental badges and contextual, explicitly not-connected WhatsApp guidance.
+- Readiness still requires external WABA/number/app/template credentials and approved
+  consent/retention/entitlement policy. Live Cloud API sends, price/spend resolution,
+  operational UI, scheduled TTL sweeper and provider delivery receipts remain pending.
+  Preparation currently caps 100 bindings per owner/day and expires them after one hour;
+  expired retained bindings are deleted on subsequent preparation. This is not a paid
+  entitlement resolver. Production enablement must finish these gates first.
+- Additional secrets: `OMNYID_WEDDING_RSVP_WHATSAPP_IDENTITY_PEPPER` (at least 32
+  characters), `OMNYID_WEDDING_RSVP_WHATSAPP_ENCRYPTION_KEY` (32-byte hex), using the
+  existing process-secret/file mechanism. Consent/template IDs are explicit server
+  settings; no production values have been provisioned.
+- Transport protocol test IDs are `<nonce> YES|NO|MAYBE` followed by
+  `<nonce> CONFIRM YES|NO|MAYBE`; interactive IDs may carry these values. No raw nonce,
+  phone, provider message ID or message text is appended to AFP. This is a synthetic
+  adapter protocol pending approved provider templates, not a currently usable chat bot.
+- Verification: `tests/wedding_whatsapp_api.rs` exercises a disposable PostgreSQL
+  router with signed synthetic provider payloads; no request leaves for Meta.
+  Release evidence is recorded under `Documents/verification/WED-461*`.
+
+Official signature reference: [Meta webhook setup](https://developers.facebook.com/docs/graph-api/webhooks/getting-started).
+
 
 ## Outcome and boundary
 

@@ -7,6 +7,31 @@ decision/task, RSVP and Budget enforcement slices through 23 November 2026.
 Checked items are repository claims only; hosted and full-account release
 gates remain separate.
 
+## WED-461 access-boundary follow-up — 14 December 2026
+
+The specification and task documents were recovered from the current released
+lineage and copied beside the original brief in the primary checkout. No unrelated
+worktree implementation was imported.
+
+This slice rejects oversized scope IDs instead of truncating them, requires explicit
+owner/co-owner roles for couple operations (including review endpoints), and projects
+only seating geometry/assignment fields to seating viewers/editors. Couple-only
+constraint records, private notes, source attachments, semantic objects and generated
+explanations are excluded. Seating viewers cannot write; seating editors can update
+plans but cannot edit couple-only constraints or sharing receipts. A co-owner is a
+full partner for supported Wedding domains, not a generic read-only contributor.
+
+The user guide now describes separate accounts, invitation acceptance, supported
+shared views, restricted seating roles, revocation and the limits of exported copies.
+General workspace/search/AI and remaining COW roadmap items stay unshared or deferred;
+this change does not assert that all coworking roadmap tasks are complete.
+
+Disposable PostgreSQL tests cover unrelated users, exact plan/workspace matching,
+restricted role reads/writes, private field redaction and revocation. See
+`tests/wedding_whatsapp_api.rs`, `tests/wedding_partner_sharing_api.rs`, the seating
+projection unit test and the release evidence under `Documents/verification/WED-461*`.
+
+
 ## Phase 1 — Shared-scope foundation
 
 ### COW-01 — Route and object inventory (P0)
