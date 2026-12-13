@@ -506,7 +506,8 @@ export function WeddingBudgetTrackerCard(props: {
                     step="100"
                     value={amount()}
                     aria-label={`${category.label} amount`}
-                    class="mt-2 h-7 w-full cursor-ew-resize touch-none accent-wedding-primary"
+                    aria-valuetext={moneyLabel(amount(), draft().currency)}
+                    class="mt-2 h-8 w-full cursor-ew-resize touch-pan-y accent-wedding-primary focus-visible:outline-2 focus-visible:outline-teal-800"
                     onInput={(event) => setCategoryAmount(category.id, Number(event.currentTarget.value))}
                     onChange={(event) => setCategoryAmount(category.id, Number(event.currentTarget.value))}
                   />

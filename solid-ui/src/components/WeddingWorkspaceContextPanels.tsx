@@ -1,3 +1,4 @@
+import {partnerFeatureAllowed} from "@/lib/weddingPartnerContent";
 import { WeddingRsvpInvitationTemplateGallery } from "./WeddingRsvpInvitationTemplateGallery";
 import { WeddingGiftRegistryView } from "./WeddingGiftRegistryView";
 import { WeddingGuestImportReview } from "@/components/WeddingGuestImportReview";
@@ -424,7 +425,7 @@ export function WeddingWorkspaceContextPanels(props: {
     }));
   }
   return (
-    <>
+    <Show when={partnerFeatureAllowed(activeMenu())}>
       <Show when={props.showTechnicalDetails}>
         <WeddingPanelSection
           label="Setup details"
@@ -680,7 +681,7 @@ export function WeddingWorkspaceContextPanels(props: {
         )}</Show>
       </Show>
 
-      <div hidden={activeMenu() !== "seating"}>
+      <Show when={partnerFeatureAllowed("seating")}><div hidden={activeMenu() !== "seating"}>
         <WeddingGuestImportReview weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
         <WeddingSeatingPanel
           state={props.state}
@@ -691,6 +692,7 @@ export function WeddingWorkspaceContextPanels(props: {
         />
       </div>
 
+      </Show>
       <div hidden={activeMenu() !== "timeline"}>
         <WeddingTimelinePanel
           state={props.state}
@@ -711,6 +713,6 @@ export function WeddingWorkspaceContextPanels(props: {
         />
       </div>
 
-    </>
+    </Show>
   );
 }

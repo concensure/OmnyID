@@ -1,3 +1,4 @@
+import {WeddingSponsoredPlacement} from "./WeddingSponsoredPlacement";
 // @locs-version: 1.0
 import { createEffect, createMemo, createResource, createSignal, ErrorBoundary, For, onCleanup, onMount, Show } from "solid-js";
 
@@ -735,6 +736,7 @@ export function WeddingVendorSearchHomeSection(props: {
                 </>
               )}
             </Show>
+            <WeddingSponsoredPlacement category={comparisonPreview().category ?? undefined} />
             <div class="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"

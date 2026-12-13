@@ -15,6 +15,25 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-462
+    title: Sponsored placements, favour campaigns, budget slider and branded partner portals
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-462
+    worktree: C:/temp/wt/omnyid-wed462
+    base_sha: f18ecaa2a94d106f6c47f296665469cdcd4090a0
+    depends_on: [WED-461]
+    files: [src/server/**, postgres/migrations/**, solid-ui/src/**, solid-ui/tests/**, tests/wedding*, wedding/**, Documents/verification/WED-462*, Documents/marketing/wedding planning/**, .agent/**]
+    acceptance:
+      - admin-managed category-specific image placements appear only when configured and can be dismissed
+      - favour banner requires couple names/date and an explicit item research decision; confirmed external clicks are timestamped and charted
+      - budget slider supports pointer and keyboard input with a cohesive accessible palette
+      - venue and celebrant portals preserve existing registration and private planner data while enforcing configured features
+      - both named administrator accounts can manage campaigns and portals through existing server-authorized admin navigation
+      - clean frozen-source tests and staged Oracle release with rollback evidence
+    progress:
+      - starts from latest deployed lineage; primary checkout and unrelated active work preserved
+
   - id: WED-461
     title: Offline-ready WhatsApp RSVP adapter and coworking privacy verification
     status: done

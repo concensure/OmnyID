@@ -1,3 +1,4 @@
+import {WeddingSponsoredPlacement} from "./WeddingSponsoredPlacement";
 // @locs-version: 2.0
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 
@@ -360,6 +361,7 @@ function ArtifactPreviewCard(props: {
             </For>
           </div>
         </Show>
+        <WeddingSponsoredPlacement category={props.artifact.vendorComparisonCards[0]?.category ?? undefined} />
         <WeddingCelebrantConsultationShortlistPanel
           cards={props.artifact.vendorComparisonCards.slice(0, 3).map(cardWithCurrentPhoto)}
           requestedVendorSlug={requestedCelebrantSlug()}

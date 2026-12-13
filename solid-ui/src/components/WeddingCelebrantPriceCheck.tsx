@@ -136,7 +136,7 @@ export function WeddingCelebrantPriceCheck(props: {
                 value={price()}
                 aria-label="Ideal celebrant budget"
                 aria-valuetext={`${aud(price())}, ${verdict()!.label}`}
-                class="mt-3 h-3 w-full cursor-ew-resize touch-none appearance-none rounded-full [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-wedding-ink [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-wedding-ink [&::-webkit-slider-thumb]:bg-white"
+                class="mt-3 h-6 w-full cursor-ew-resize touch-pan-y focus-visible:outline-2 focus-visible:outline-teal-800 appearance-none rounded-full [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-wedding-ink [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-wedding-ink [&::-webkit-slider-thumb]:bg-white"
                 style={{ background: verdict()!.color }}
                 onInput={(event) => choosePrice(Number(event.currentTarget.value))}
               />

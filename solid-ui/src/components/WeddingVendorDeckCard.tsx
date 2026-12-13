@@ -1,3 +1,4 @@
+import {WeddingSponsoredPlacement} from "./WeddingSponsoredPlacement";
 // @locs-version: 1.0
 import { createSignal, For, Show } from "solid-js";
 import { WeddingVendorChoiceCard } from "@/components/WeddingVendorChoiceCard";
@@ -67,6 +68,7 @@ export function WeddingVendorDeckCard(props: {
             </div>
             <button type="button" class="min-h-12 min-w-12 rounded-full border border-wedding-muted bg-white text-lg font-bold text-wedding-accent" aria-label="Next vendor" onClick={() => move(1)}>→</button>
           </div>
+          <WeddingSponsoredPlacement category={selected()?.category ?? undefined} />
         </div>
       </Show>
     </section>

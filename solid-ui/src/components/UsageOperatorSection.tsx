@@ -1,3 +1,4 @@
+import UsageAdminWeddingPartners from "./UsageAdminWeddingPartners";
 // @locs-version: 1.0
 import { Show } from "solid-js";
 import UsageOperatorOverviewSection from "@/components/UsageOperatorOverviewSection";
@@ -78,6 +79,7 @@ export type UsageOperatorSectionProps = {
 export default function UsageOperatorSection(props: UsageOperatorSectionProps) {
   return (
     <div class="mt-4 rounded-2xl border border-slate-300/45 bg-slate-50/70 p-4" onKeyDown={props.onKeyDown}>
+      <UsageAdminWeddingPartners />
       <UsageOperatorOverviewSection
         shortcutsHint={props.overviewSection.shortcutsHint}
         intro={props.overviewSection.intro}

@@ -1,3 +1,4 @@
+import {requestFavourCreative} from "@/lib/weddingPartnerContent";
 // @locs-version: 1.0
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { DecisionCard } from "@/components/DecisionCard";
@@ -516,6 +517,7 @@ export function WeddingDecisionFocusCard(props: {
     }
   }
   function toggleResearch(itemId: string) {
+    requestFavourCreative(props.state.personalOsProjection.decisionLoadRelief.focusItems.find(item=>item.id===itemId)?.title??"");
     if (!researchFor(itemId)) return;
     setExpandedResearchItemId((current) => current === itemId ? null : itemId);
   }
@@ -537,6 +539,7 @@ export function WeddingDecisionFocusCard(props: {
     if (launch) dispatchWeddingVendorSearchLaunch(launch);
   }
   function launchVendorResearch(item: (typeof props.state.personalOsProjection.decisionLoadRelief.focusItems)[number]) {
+    requestFavourCreative(item.title);
     const query = weddingVendorResearchQueryForDecision(item);
     if (!query) return false;
     const launch = saveWeddingVendorSearchLaunch(query, { source: "wedding_home" });

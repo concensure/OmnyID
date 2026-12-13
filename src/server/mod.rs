@@ -184,7 +184,7 @@ mod wedding_llm_ladder;
 mod wedding_boundary_routes;
 mod wedding_budget_projection_routes;
 mod wedding_seating_projection_routes;
-mod wedding_preference_routes; mod wedding_quote_decoder_routes; mod wedding_quote_study_routes; mod wedding_rsvp_capability_routes; mod wedding_rsvp_invitation_site_routes; mod wedding_rsvp_reminder_routes; mod wedding_rsvp_response_routes; mod wedding_rsvp_whatsapp; mod wedding_rsvp_whatsapp_routes; mod wedding_runsheet_projection_routes; mod wedding_runsheet_share_routes;
+mod wedding_preference_routes; mod wedding_quote_decoder_routes; mod wedding_quote_study_routes; mod wedding_rsvp_capability_routes; mod wedding_rsvp_invitation_site_routes; mod wedding_rsvp_reminder_routes; mod wedding_rsvp_response_routes; mod wedding_rsvp_whatsapp; mod wedding_rsvp_whatsapp_routes; mod wedding_partner_content_routes; mod wedding_runsheet_projection_routes; mod wedding_runsheet_share_routes;
 mod wedding_review_routes;
 mod wedding_partner_sharing_routes;
 mod wedding_photo_wall_features;
@@ -1494,6 +1494,7 @@ pub async fn run() {
         .merge(wedding_rsvp_reminder_routes::routes())
         .merge(wedding_rsvp_response_routes::routes())
         .merge(wedding_rsvp_whatsapp_routes::routes())
+        .merge(wedding_partner_content_routes::routes())
         .merge(wedding_boundary_routes::routes())
         .merge(wedding_budget_projection_routes::routes())
         .merge(wedding_seating_projection_routes::routes())
@@ -1511,6 +1512,7 @@ pub async fn run() {
         .merge(public_contact_routes::routes())
         .merge(wedding_quote_decoder_routes::routes()).merge(wedding_quote_study_routes::routes()).merge(vendor_email_worker_ingress::routes()).merge(wedding_vendor_claim_routes::routes()).merge(wedding_vendor_directory_page::routes()).merge(wedding_vendor_listing_proposal_routes::routes()).merge(wedding_vendor_ownership_routes::routes()).merge(wedding_vendor_sender_identity_routes::routes())
         .merge(wedding_vendor_photo_routes::routes())
+        .layer(axum::middleware::from_fn_with_state(app_state.clone(), wedding_partner_content_routes::feature_gate))
         .layer(cors_layer())
         .layer(axum::middleware::from_fn(request_id_middleware))
         .with_state(app_state.clone());
@@ -1661,6 +1663,7 @@ pub async fn build_test_router(database_url: &str) -> Router {
         .merge(wedding_rsvp_reminder_routes::routes())
         .merge(wedding_rsvp_response_routes::routes())
         .merge(wedding_rsvp_whatsapp_routes::routes())
+        .merge(wedding_partner_content_routes::routes())
         .merge(wedding_boundary_routes::routes())
         .merge(wedding_budget_projection_routes::routes())
         .merge(wedding_seating_projection_routes::routes())
@@ -1687,6 +1690,7 @@ pub async fn build_test_router(database_url: &str) -> Router {
         .merge(wedding_review_vendor_moderation_routes::routes())
         .merge(wedding_review_operations_routes::routes())
         .merge(planning_constraint_routes::routes()).merge(planning_constraint_capture_routes::routes()).merge(planning_constraint_evaluation_routes::routes()).merge(planning_constraint_intervention_routes::routes()).merge(planning_cost_tradeoff_routes::routes()).merge(planning_directory_evaluation_routes::routes()).merge(planning_milestone_routes::routes()).merge(planning_vendor_change_routes::routes())
+        .layer(axum::middleware::from_fn_with_state(app_state.clone(), wedding_partner_content_routes::feature_gate))
         .layer(cors_layer())
         .layer(axum::middleware::from_fn(request_id_middleware))
         .with_state(app_state);

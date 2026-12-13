@@ -107,11 +107,11 @@ export function weddingBudgetMarketRange(categoryId: WeddingBudgetCategoryId, se
 }
 
 export function weddingBudgetMarketVerdict(range: NonNullable<ReturnType<typeof weddingBudgetMarketRange>>, price: number): WeddingBudgetMarketVerdict {
-  if (price < range.low * 0.7) return { label: "Unusually low — check inclusions", color: "hsl(0 78% 42%)" };
-  if (price < range.low) return { label: "Less common: lower than the usual range", color: "hsl(34 85% 40%)" };
-  if (price <= range.high) return { label: "Common planning range", color: "hsl(125 55% 34%)" };
-  if (price <= range.high * 1.25) return { label: "Less common: higher than the usual range", color: "hsl(34 85% 40%)" };
-  return { label: "Unusually high — check scope and extras", color: "hsl(0 78% 42%)" };
+  if (price < range.low * 0.7) return { label: "Unusually low — check inclusions", color: "#A65365" };
+  if (price < range.low) return { label: "Less common: lower than the usual range", color: "#AD823E" };
+  if (price <= range.high) return { label: "Common planning range", color: "#347C76" };
+  if (price <= range.high * 1.25) return { label: "Less common: higher than the usual range", color: "#AD823E" };
+  return { label: "Unusually high — check scope and extras", color: "#A65365" };
 }
 
 function choiceKey(planId: string, categoryId: WeddingBudgetCategoryId): string {

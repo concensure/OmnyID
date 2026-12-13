@@ -1,3 +1,4 @@
+import {requestFavourCreative} from "@/lib/weddingPartnerContent";
 // @locs-version: 1.1
 import { createEffect, createMemo, createSignal, onCleanup, onMount, Show, type JSX } from "solid-js";
 
@@ -488,6 +489,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function approveDecisionImmediately(item: FocusDeckItem, method: InputMethod) {
+    requestFavourCreative(item.title);
     const decision = decisionItemFor(item.id);
     if (!decision) return;
     const comparison = item.vendorComparison;
@@ -566,6 +568,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function openVendorResearch(item: FocusDeckItem) {
+    requestFavourCreative(item.title);
     const decision = decisionItemFor(item.id);
     const query = decision ? weddingVendorResearchQueryForDecision(decision) : null;
     if (!query) return false;
@@ -579,6 +582,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function openDecisionSurface(item: FocusDeckItem) {
+    requestFavourCreative(item.title);
     if (openVendorResearch(item)) return;
     const research = researchForDecision(item.id);
     const title = taskForDecision(item.id)?.title ?? item.title;

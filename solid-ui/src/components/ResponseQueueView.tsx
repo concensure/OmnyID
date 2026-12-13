@@ -1,3 +1,5 @@
+import { partnerFeatureAllowed, partnerProfile, favourCreativeEligible, FAVOUR_RESEARCH_EVENT } from "@/lib/weddingPartnerContent";
+import { WeddingSponsoredPlacement } from "./WeddingSponsoredPlacement";
 // @locs-version: 1.0
 // @module-id: ui.response-queue-view
 // @primary-capability: response-queue-wedding-workspace
@@ -312,7 +314,8 @@ export function ResponseQueueView(props: {
   const [density, setDensity] = createSignal<QueueDensity>(loadResponseQueueDensity());
   const [weddingWorkspaceMenu, setWeddingWorkspaceMenuSignal] = createSignal<WeddingWorkspaceMenuId>(initialWeddingWorkspaceMenu());
   function setWeddingWorkspaceMenu(id: WeddingWorkspaceMenuId) {
-    const menuId = canonicalWeddingWorkspaceMenuId(id);
+    const requested = canonicalWeddingWorkspaceMenuId(id);
+    const menuId = partnerFeatureAllowed(requested) ? requested : "home";
     const menuChanged = weddingWorkspaceMenu() !== menuId;
     setWeddingWorkspaceMenuSignal(menuId);
     saveWeddingWorkspaceMenu(menuId);
@@ -526,8 +529,12 @@ export function ResponseQueueView(props: {
   const weddingStorageUserId = createMemo(() => weddingAccountUser()?.id ?? null);
   const weddingStorageUserEmail = createMemo(() => weddingAccountUser()?.email ?? "");
   const skipWeddingFirstRunIntake = createMemo(() => shouldSkipOnboardingForEmail(weddingStorageUserEmail()));
-  const weddingDesktopMenuItems = createMemo(() => weddingWorkspaceMenuItemsForEmail(weddingStorageUserEmail()));
-  const weddingMoreMenuItems = createMemo(() => weddingWorkspaceMoreItemsForEmail(weddingStorageUserEmail()));
+  const weddingDesktopMenuItems = createMemo(() => weddingWorkspaceMenuItemsForEmail(weddingStorageUserEmail()).filter(item=>partnerFeatureAllowed(item.id)));
+  const weddingMoreMenuItems = createMemo(() => weddingWorkspaceMoreItemsForEmail(weddingStorageUserEmail()).filter(item=>partnerFeatureAllowed(item.id)));
+  const [favourRequested,setFavourRequested]=createSignal(false);
+  createEffect(()=>{weddingStorageUserId();setFavourRequested(false);});
+  createEffect(()=>{partnerProfile();if(!partnerFeatureAllowed(weddingWorkspaceMenu()))setWeddingWorkspaceMenu("home");});
+  onMount(()=>{const listen=()=>setFavourRequested(true);window.addEventListener(FAVOUR_RESEARCH_EVENT,listen);onCleanup(()=>window.removeEventListener(FAVOUR_RESEARCH_EVENT,listen));});
   const weddingSignedIn = createMemo(() => props.signedIn ?? Boolean(
     weddingAccountUser() && weddingAccountUser()?.auth_provider !== "guest",
   ));
@@ -2074,6 +2081,7 @@ export function ResponseQueueView(props: {
 
   return (
     <div class={RESPONSE_QUEUE_VIEW_CLASS}>
+      <WeddingSponsoredPlacement kind="favour" enabled={favourRequested() && favourCreativeEligible(weddingFollowUpCoupleNames(), weddingFollowUpDate())} />
       <Show when={visibleWeddingWorkspace()}>
         <div class="relative z-[200] -mx-1 flex flex-wrap items-start gap-2 overflow-visible px-1 pb-1 phone:hidden sm:pb-0">
           <div role="tablist" aria-label="Wedding planner sections" class="flex shrink-0 gap-2">

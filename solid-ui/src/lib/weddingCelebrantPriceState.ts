@@ -284,7 +284,7 @@ export function buildWeddingCelebrantPriceVerdict(
       : band === "rare" ? `Rare: unusually ${side}`
         : `Very rare: far ${side === "low" ? "below" : "above"} the usual price`;
   const hue = weddingCelebrantPriceHue(tail);
-  return { shareAtOrBelow, tail, band, label, hue, color: `hsl(${hue} 78% 42%)` };
+  return { shareAtOrBelow, tail, band, label, hue, color: band === "common" ? "#347C76" : band === "less-common" ? "#AD823E" : band === "rare" ? "#B06F58" : "#A65365" };
 }
 
 // `include` widens the scale so a price the couple already chose never moves under them.

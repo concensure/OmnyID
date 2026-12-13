@@ -951,4 +951,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Bounded transient WhatsApp confirmation and signed-event ordering controls",
         include_str!("../../postgres/migrations/0187_wedding_rsvp_whatsapp_confirmation.sql"),
     ),
+    (
+        "0188_wedding_partner_campaigns",
+        "Operator creative, aggregate click receipts and branded portal settings",
+        include_str!("../../postgres/migrations/0188_wedding_partner_campaigns.sql"),
+    ),
 ];

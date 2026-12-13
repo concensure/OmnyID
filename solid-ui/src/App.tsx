@@ -1,3 +1,4 @@
+import { WeddingPartnerPortal } from "@/components/WeddingPartnerPortal";
 import { createEffect, createMemo, createSignal, ErrorBoundary, For, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { isWorkspaceModuleLoadFailure, workspaceFailureReference } from "@/lib/workspaceModuleRecoveryState";
 import { GlassPanel } from "@/components/GlassPanel";
@@ -3548,6 +3549,7 @@ function App() {
 
   return (
     <main id="main-content" tabindex="-1" class={`min-h-screen text-on-surface ${weddingReturnContextActive() && activeView() === "response_queue" ? "p-0 sm:p-6" : "p-4 phone:p-0 md:p-6"}`}>
+      <WeddingPartnerPortal userId={session()?.user?.id} onSignIn={() => setShowAuthModal(true)} />
       <a href="#workspace-shell" class="skip-link">Skip to workspace content</a><h1 class="sr-only">OmnyID workspace</h1>
       <Show when={showAuthModal()}>
         <AuthModal
