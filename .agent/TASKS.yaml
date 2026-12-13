@@ -43,6 +43,26 @@ tasks:
       - added named room layouts/dimensions through directory ranking, comparison cards, seating venue context and run-sheet projection; 38 focused Solid regressions, generator tests and cargo check pass
       - Oracle media audit found 158 venue records with 398 provenance-labelled listing photos, and no approved owner or room object-store photos; remaining photos require licensed first-party/owner assets rather than Google-image copying
 
+  - id: WED-457
+    title: Add reviewed price checks and bounded seating-canvas icon integration
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-429
+    worktree: C:/temp/wt/omnyid-wed429
+    base_sha: e2d4fae6b620d2bbd052429b18e4c29d436cc0b6
+    depends_on: [WED-456]
+    files: [solid-ui/src/components/WeddingBudgetTrackerCard.tsx, solid-ui/src/components/WeddingCelebrantPriceCheck.tsx, solid-ui/src/components/WeddingBudgetMarketPriceCheck.tsx, solid-ui/src/components/WeddingSeatingCanvasIcon.tsx, solid-ui/src/components/WeddingSeatingCanvasPalette.tsx, solid-ui/src/components/SeatingCanvasWorkspace.tsx, solid-ui/src/lib/weddingCelebrantPriceState.ts, solid-ui/src/lib/weddingBudgetMarketPriceState.ts, solid-ui/src/lib/weddingSeating3DRenderer.ts, solid-ui/public/wedding/seating-canvas-icons/**, postgres/data/2026-12-13_celebrant_price_offers.sql, scripts/celebrant_pricing/**, Documents/design/wedding planner/celebrant-pricing-2026-12-13/**, solid-ui/tests/wedding-*-price-state.test.ts, .agent/**]
+    acceptance:
+      - only the reviewed celebrant-slider patch and its documented data are integrated from WED-457; no WED-457 worktree history or unrelated files are merged
+      - every non-remainder budget category offers a bounded, source-linked, service-level Australian planning benchmark with transparent low/high/common feedback and plan-scoped local choice memory
+      - seating add controls reveal suggested library-mapped items before the complete supported list, retain 44px touch targets, and render the existing saved kinds with recognisable 2D and 3D forms on desktop and phone
+      - no catalogue-only item can be added until its persisted AFP/server contract exists
+      - focused tests, typecheck, production build and a clean exact-SHA Oracle release succeed with rollback evidence
+    progress:
+      - patch check succeeded against e2d4fae6; integration is being applied as file-level changes only, without a branch merge
+      - imported the reviewed 2D/3D library assets and mapped only the already-server-supported tables and floor-feature kinds; the 93 new catalogue ids remain intentionally unavailable for persistence
+      - added researched public Australian category benchmarks and focused state coverage; deployment verification is pending
+
   - id: WED-453
     title: Repair Wedding public checklist and private workspace interaction regressions
     status: done

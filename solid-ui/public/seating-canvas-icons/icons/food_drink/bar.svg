@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bar">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<path d="M5 26h38M8 26v17h32V26" fill="currentColor" fill-opacity=".16"/><path d="M11 6h10l-5 8zM16 14v7M12 21h8"/><path d="M30 5h6v6q3 2 3 6v5H27v-5q0-4 3-6z"/><g class="detail" stroke-width="2"><path d="M16 30v9M32 30v9"/></g>
+</svg>

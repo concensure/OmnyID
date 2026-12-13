@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fan">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<circle cx="24" cy="17" r="14"/><circle cx="24" cy="17" r="3" fill="currentColor" stroke="none"/><path d="M24 14q-6-11 4-9q4 5-4 9M27 19q11 0 5 8q-6 1-5-8M21 19q-6 9-9 0q3-6 9 0" fill="currentColor" fill-opacity=".16"/><path d="M24 31v11M15 43h18"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Compote arrangement">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<path d="M9 26h30q-3 10-15 10T9 26z" fill="currentColor" fill-opacity=".16"/><path d="M24 36v5M16 43h16"/><circle cx="15" cy="19" r="5" fill="currentColor" fill-opacity=".16"/><g class="detail" stroke-width="2"><circle cx="15" cy="19" r="1.4" fill="currentColor" stroke="none"/></g><circle cx="27" cy="17" r="6" fill="currentColor" fill-opacity=".16"/><g class="detail" stroke-width="2"><circle cx="27" cy="17" r="1.4" fill="currentColor" stroke="none"/></g><path d="M30 22q8-2 12-12M19 23q-8-4-13-1"/><g class="detail" stroke-width="2"><path d="M38 14l5 2M10 21l-2-6"/></g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Neon sign">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<rect x="4" y="10" width="40" height="28" rx="4"/><path d="M10 30q3-18 8-9t6 0q4-10 8 2t7-4"/><g class="detail" stroke-width="2"><path d="M13 4l2 4M35 4l-2 4M24 2v5"/></g>
+</svg>

@@ -2,6 +2,8 @@
 import { createEffect, createMemo, createSignal, For, onMount, Show } from "solid-js";
 
 import type { SendAfpMessageInput } from "@/lib/api";
+import { WeddingBudgetMarketPriceCheck } from "@/components/WeddingBudgetMarketPriceCheck";
+import { WeddingCelebrantPriceCheck } from "@/components/WeddingCelebrantPriceCheck";
 import { WeddingDashboardIcon } from "@/components/WeddingDashboardIcons";
 import { WeddingInfoTip } from "@/components/WeddingInfoTip";
 import { weddingDecisionProjectionToAfpSendInput } from "@/lib/weddingDecisionAfpProjectionState";
@@ -180,6 +182,23 @@ export function WeddingBudgetTrackerCard(props: {
     const clamped = Math.max(0, Math.round(value) || 0);
     const next = { ...draft(), categoryAmounts: { ...draft().categoryAmounts, [categoryId]: clamped } };
     updateDraft(categoryId === "other_misc" ? next : withWeddingBudgetAutoBalance(next));
+  }
+
+  function setCelebrantLine(amount: number): void {
+    const id = weddingBudgetCustomCategoryId("Celebrant");
+    const exists = draft().customCategories.some((category) => category.id === id);
+    if (!exists && draft().customCategories.length >= 12) {
+      setCustomCategoryNotice("You can add up to 12 custom categories.");
+      return;
+    }
+    updateDraft(withWeddingBudgetAutoBalance({
+      ...draft(),
+      customCategories: exists
+        ? draft().customCategories
+        : [...draft().customCategories, { id, label: "Celebrant" }],
+      categoryAmounts: { ...draft().categoryAmounts, [id]: amount },
+    }));
+    setSaveNotice("Celebrant line set. If Venue & Ceremony already covers it, lower that amount, then save.");
   }
 
   function focusTotalBudget(): void {
@@ -502,6 +521,19 @@ export function WeddingBudgetTrackerCard(props: {
                     class="mt-2 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3 py-1.5 text-sm font-normal text-wedding-ink outline-none focus:border-wedding-primary"
                     onInput={(event) => setCategoryAmount(category.id, Number(event.currentTarget.value))}
                   />
+                  <Show when={category.id === "venue_ceremony"}>
+                    <WeddingCelebrantPriceCheck
+                      weddingPlanId={props.weddingPlanId}
+                      onUseAmount={setCelebrantLine}
+                    />
+                  </Show>
+                  <Show when={category.id !== "other_misc"}>
+                    <WeddingBudgetMarketPriceCheck
+                      categoryId={category.id}
+                      weddingPlanId={props.weddingPlanId}
+                      onUseAmount={(amount) => setCategoryAmount(category.id, amount)}
+                    />
+                  </Show>
                 </div>
               );
             }}

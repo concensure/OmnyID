@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kids table">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<rect x="8" y="22" width="32" height="8" rx="2" fill="currentColor" fill-opacity=".16"/><path d="M12 30v10M36 30v10"/><circle cx="16" cy="14" r="4"/><rect x="28" y="10" width="8" height="8" rx="1"/><g class="detail" stroke-width="2"><path d="M16 18v3"/></g>
+</svg>

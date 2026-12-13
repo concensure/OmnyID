@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Candles">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<rect x="8" y="24" width="9" height="18" rx="2" fill="currentColor" fill-opacity=".16"/><rect x="20" y="17" width="9" height="25" rx="2" fill="currentColor" fill-opacity=".16"/><rect x="32" y="31" width="9" height="11" rx="2" fill="currentColor" fill-opacity=".16"/><path d="M5 43h38"/><path d="M12.5 16q3.5 4 0 6q-3.500-2 0-6z" fill="currentColor" stroke="none"/><path d="M24.5 9q3.5 4 0 6q-3.500-2 0-6z" fill="currentColor" stroke="none"/><path d="M36.5 23q3.5 4 0 6q-3.500-2 0-6z" fill="currentColor" stroke="none"/>
+</svg>

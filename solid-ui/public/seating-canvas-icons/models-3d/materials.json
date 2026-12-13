@@ -1,0 +1,22 @@
+{
+  "linen": {"color":"#FAF7F2"},
+  "bloom": {"color":"#FFFFFF"},
+  "wax": {"color":"#F6EEDC"},
+  "blush": {"color":"#E9A7B4"},
+  "peach": {"color":"#F2BE93"},
+  "lilac": {"color":"#B9A4D9"},
+  "red": {"color":"#A8323C"},
+  "leaf": {"color":"#5E7F59"},
+  "wood": {"color":"#A77F56"},
+  "brass": {"color":"#B9975B","metalness":0.5,"roughness":0.4},
+  "steel": {"color":"#B8BEC2","metalness":0.4,"roughness":0.45},
+  "black": {"color":"#2E2C2B"},
+  "teal": {"color":"#0F5F5A"},
+  "cheese": {"color":"#E8C267"},
+  "glass": {"color":"#BFD9DF","opacity":0.55},
+  "glow": {"color":"#FFC65C","emissive":"#FFB43A"},
+  "neon": {"color":"#FF6FA5","emissive":"#FF4F90"},
+  "beam": {"color":"#B9A4D9","opacity":0.22},
+  "accessBlue": {"color":"#274B77"},
+  "exitGreen": {"color":"#1F7A4D"}
+}

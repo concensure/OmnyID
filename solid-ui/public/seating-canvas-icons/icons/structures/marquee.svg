@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Marquee / tent">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<path d="M4 20L24 5l20 15z" fill="currentColor" fill-opacity=".16"/><path d="M8 20v23M40 20v23M24 5V2M4 43h40"/><path d="M8 24q8 6 8 19M40 24q-8 6-8 19"/><g class="detail" stroke-width="2"><path d="M4 20q5 5 10 0t10 0t10 0t10 0"/></g>
+</svg>

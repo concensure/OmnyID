@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Coffee cart">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<path d="M7 14h34M10 14v14M38 14v14"/><rect x="6" y="28" width="36" height="9" rx="1" fill="currentColor" fill-opacity=".16"/><circle cx="14" cy="40" r="4"/><circle cx="34" cy="40" r="4"/><path d="M18 18h10v5a5 5 0 0 1-10 0zM28 19q5 0 0 5"/><g class="detail" stroke-width="2"><path d="M21 8q-2 3 0 4M26 7q-2 3 0 5"/></g>
+</svg>

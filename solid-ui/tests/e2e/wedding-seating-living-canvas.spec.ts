@@ -14,7 +14,7 @@ for (const viewport of [
     await expect(page.getByRole("heading", { name: "Visual seating plan" })).toBeVisible();
     await expect(page.getByText("2 to seat")).toBeVisible();
     await expect(page.getByText("Blank room ready — add a table or area to start your layout.")).toBeVisible();
-    await page.getByRole("button", { name: "+ Add table" }).hover();
+    await page.getByRole("button", { name: "+ Add table" }).click();
     await page.getByRole("button", { name: /Round.*10 seats/ }).click();
     await expect(page.getByRole("group", { name: /Round table 1, 0 of 10 seats filled/ })).toBeVisible();
     await page.getByRole("button", { name: "+ Add area" }).click();

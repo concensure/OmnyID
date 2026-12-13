@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seating canvas icon library</title>
+<style>
+  :root { color: #1f1a17; background: #faf7f2; font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 0; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h2 { margin: 24px 0 8px; font-size: 16px; color: #0f5f5a; }
+  header p { margin: 0 0 12px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  input, select { min-height: 40px; padding: 0 10px; border: 1px solid #e8e2d9;
+    border-radius: 8px; background: #fff; font: inherit; }
+  .grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  article { background: #fff; border: 1px solid #e8e2d9; border-radius: 10px; padding: 10px; }
+  .art { display: flex; align-items: center; justify-content: space-between; min-height: 112px; }
+  .art svg { width: var(--icon, 48px); height: var(--icon, 48px); color: #0f5f5a; margin: 0 12px; }
+  .art img { width: 130px; height: 112px; }
+  h3 { margin: 6px 0 2px; font-size: 14px; }
+  article p { margin: 0; color: #5b534d; font-size: 12px; }
+  code { font-size: 11px; color: #274b77; }
+  .new { float: right; font-size: 11px; color: #274b77; border: 1px solid #274b77;
+    border-radius: 4px; padding: 0 4px; }
+  body.small .detail { display: none; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .art { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Seating canvas icon library</h1>
+  <p id="status">2D icons and 3D models for each item.</p>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search items" aria-label="Search items">
+    <select id="size" aria-label="Icon size">
+      <option value="48">Desktop · 48px</option>
+      <option value="32">Toolbar · 32px</option>
+      <option value="24">Mobile · 24px, fine detail hidden</option>
+    </select>
+  </div>
+</header>
+<main id="catalogue"></main>
+<script src="preview-data.js"></script>
+<script src="model-loader.js"></script>
+<script>
+  const library = window.SEAT_LIBRARY;
+  const root = document.getElementById('catalogue');
+  const element = (tag, parent, text) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    parent.append(node);
+    return node;
+  };
+  for (const [category, label] of library.categories) {
+    const section = element('section', root);
+    element('h2', section, label);
+    const grid = element('div', section);
+    grid.className = 'grid';
+    for (const item of library.items.filter((entry) => entry.category === category)) {
+      const card = element('article', grid);
+      card.dataset.id = item.id;
+      card.dataset.search = [item.label, item.id, item.description, ...item.aliases]
+        .join(' ').toLowerCase();
+      if (item.canvas.status === 'new') element('span', card, 'new').className = 'new';
+      const art = element('div', card);
+      art.className = 'art';
+      art.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" ' +
+        'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        item.svg + '</svg>';
+      element('img', art).alt = `3D model of ${item.label}`;
+      element('h3', card, item.label);
+      element('p', card, item.description);
+      element('code', card, item.id);
+    }
+  }
+  document.getElementById('search').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    for (const card of root.querySelectorAll('article')) {
+      card.hidden = !card.dataset.search.includes(query);
+    }
+    for (const section of root.children) {
+      section.hidden = !section.querySelector('article:not([hidden])');
+    }
+  });
+  document.getElementById('size').addEventListener('change', (event) => {
+    document.body.style.setProperty('--icon', `${event.target.value}px`);
+    document.body.classList.toggle('small', Number(event.target.value) < 32);
+  });
+</script>
+<script type="module">
+  const status = document.getElementById('status');
+  try {
+    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js');
+    const library = window.SEAT_LIBRARY;
+    const builder = window.createSeatModelBuilder(THREE, library.materials);
+    // one renderer snapshots every model, so the page never exhausts WebGL contexts
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(390, 336);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f2eee6');
+    scene.add(new THREE.HemisphereLight('#fffbeb', '#5a6b64', 2.2));
+    const sun = new THREE.DirectionalLight('#ffe9c7', 1.6);
+    sun.position.set(4, 8, 6);
+    scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(30, 390 / 336, 0.05, 100);
+    for (const item of library.items) {
+      const model = builder.build(item.parts);
+      scene.add(model);
+      const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
+      const distance = (sphere.radius * 0.95) / Math.sin((camera.fov * Math.PI) / 360);
+      camera.position.copy(sphere.center)
+        .addScaledVector(new THREE.Vector3(0.55, 0.55, 1).normalize(), distance);
+      camera.lookAt(sphere.center);
+      renderer.render(scene, camera);
+      document.querySelector(`[data-id="${item.id}"] img`).src = renderer.domElement.toDataURL();
+      scene.remove(model);
+    }
+    builder.dispose();
+    renderer.dispose();
+    document.body.dataset.ready = 'true';
+  } catch (error) {
+    status.textContent = '3D previews need WebGL and an internet connection (three.js loads ' +
+      `from a CDN). 2D icons still work. ${error.message}`;
+    console.error('3D preview failed', error);
+  }
+</script>
+</body>
+</html>

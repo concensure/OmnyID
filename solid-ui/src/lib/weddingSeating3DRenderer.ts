@@ -58,6 +58,17 @@ export function createWeddingSeating3DRenderer(input: {
   const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x2f766f, roughness: 0.78 });
   const headMaterial = new THREE.MeshStandardMaterial({ color: 0xc99574, roughness: 0.9 });
   const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xc9b4e8, roughness: 0.8, transparent: true, opacity: 0.78 });
+  // Existing saved floor kinds get small, recognisable three-dimensional forms.
+  // New icon-library IDs intentionally do not enter this path until the AFP
+  // seating schema can persist them safely.
+  const featureMaterials = {
+    dance_floor: new THREE.MeshStandardMaterial({ color: 0x8e73c4, roughness: 0.68, transparent: true, opacity: 0.82 }),
+    entertainment: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.62 }),
+    food: new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.76 }),
+    welcome: new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.76 }),
+    lounge: new THREE.MeshStandardMaterial({ color: 0x9f5f80, roughness: 0.78 }),
+    custom: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8, transparent: true, opacity: 0.74 }),
+  };
   const constellationMaterial = new THREE.LineBasicMaterial({ color: 0x6d5aa6, transparent: true, opacity: 0 });
   const rippleMaterial = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0, side: THREE.DoubleSide });
   const selectionMaterial = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
@@ -69,6 +80,8 @@ export function createWeddingSeating3DRenderer(input: {
     body: new THREE.CylinderGeometry(0.22, 0.32, 0.72, 12),
     head: new THREE.SphereGeometry(0.21, 14, 10),
     danceFloor: new THREE.BoxGeometry(1, 0.08, 1),
+    raisedFeature: new THREE.BoxGeometry(1, 0.42, 1),
+    roundFeature: new THREE.CylinderGeometry(0.5, 0.5, 0.3, 24),
     ripple: new THREE.RingGeometry(0.7, 0.82, 48),
     selectionHalo: new THREE.RingGeometry(0.78, 0.94, 48),
   };
@@ -180,8 +193,17 @@ export function createWeddingSeating3DRenderer(input: {
       const position = worldPosition(floor.x, floor.y);
       const floorGroup = selectable(new THREE.Group(), "dance_floor", floor.id, floor.label);
       floorGroup.position.set(position.x, 0, position.z);
-      const mesh = selectable(new THREE.Mesh(shared.danceFloor, floorMaterial), "dance_floor", floor.id, floor.label);
-      mesh.position.set(0, 0.06, 0);
+      const kind = floor.kind;
+      const elevated = kind === "dj_booth" || kind === "band_stage" || kind === "bar" || kind === "buffet" || kind === "photo_booth";
+      const rounded = kind === "cake_table" || kind === "gift_table" || kind === "lounge";
+      const material = kind === "dance_floor" ? featureMaterials.dance_floor
+        : kind === "dj_booth" || kind === "band_stage" ? featureMaterials.entertainment
+          : kind === "bar" || kind === "buffet" || kind === "cake_table" ? featureMaterials.food
+            : kind === "entrance" || kind === "photo_booth" || kind === "gift_table" ? featureMaterials.welcome
+              : kind === "lounge" ? featureMaterials.lounge : kind === "custom" ? featureMaterials.custom : floorMaterial;
+      const geometry = rounded ? shared.roundFeature : elevated ? shared.raisedFeature : shared.danceFloor;
+      const mesh = selectable(new THREE.Mesh(geometry, material), "dance_floor", floor.id, floor.label);
+      mesh.position.set(0, elevated || rounded ? 0.21 : 0.06, 0);
       mesh.scale.set(floor.width * 0.09, 1, floor.height * 0.075);
       mesh.rotation.y = -floor.rotation * Math.PI / 180;
       floorGroup.add(mesh);
@@ -191,11 +213,13 @@ export function createWeddingSeating3DRenderer(input: {
         position: new THREE.Vector3(position.x, 0.16, position.z),
         radius: Math.max(0.9, Math.max(floor.width * 0.09, floor.height * 0.075) + 0.22),
       });
-      const ripple = new THREE.Mesh(shared.ripple, rippleMaterial);
-      ripple.rotation.x = -Math.PI / 2;
-      ripple.position.set(position.x, 0.13, position.z);
-      root.add(ripple);
-      rippleMeshes.push(ripple);
+      if (kind === "dance_floor") {
+        const ripple = new THREE.Mesh(shared.ripple, rippleMaterial);
+        ripple.rotation.x = -Math.PI / 2;
+        ripple.position.set(position.x, 0.13, position.z);
+        root.add(ripple);
+        rippleMeshes.push(ripple);
+      }
     }
     for (const edge of projection.constellationEdges) {
       const from = guestPositions.get(edge.fromGuestId);
@@ -325,7 +349,7 @@ export function createWeddingSeating3DRenderer(input: {
       renderer.domElement.removeEventListener("webglcontextlost", contextLost);
       Object.values(shared).forEach((geometry: any) => geometry.dispose());
       Object.values(tableMaterials).forEach((material: any) => material.dispose());
-      [chairMaterial, bodyMaterial, headMaterial, floorMaterial, constellationMaterial, rippleMaterial, selectionMaterial].forEach((material) => material.dispose());
+      [chairMaterial, bodyMaterial, headMaterial, floorMaterial, constellationMaterial, rippleMaterial, selectionMaterial, ...Object.values(featureMaterials)].forEach((material: any) => material.dispose());
       ground.geometry.dispose();
       ground.material.dispose();
       renderer.dispose();

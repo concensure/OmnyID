@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Draped garland">
+<style>@media (max-width:31px){.detail{display:none}}</style>
+<path d="M5 10v34M43 10v34"/><path d="M5 12q19 26 38 0"/><circle cx="5" cy="10" r="3" fill="currentColor" stroke="none"/><circle cx="43" cy="10" r="3" fill="currentColor" stroke="none"/><ellipse cx="12" cy="19" rx="4" ry="3" fill="currentColor" fill-opacity=".16"/><ellipse cx="18" cy="24" rx="4" ry="3" fill="currentColor" fill-opacity=".16"/><ellipse cx="24" cy="26" rx="4" ry="3" fill="currentColor" fill-opacity=".16"/><ellipse cx="30" cy="24" rx="4" ry="3" fill="currentColor" fill-opacity=".16"/><ellipse cx="36" cy="19" rx="4" ry="3" fill="currentColor" fill-opacity=".16"/>
+</svg>
