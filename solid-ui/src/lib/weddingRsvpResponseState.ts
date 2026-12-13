@@ -1,7 +1,7 @@
 // @locs-version: 2.0
 import { apiFetch, type AfpMessage } from "@/lib/api";
 import type { WeddingBoundaryEventInvitation } from "@/lib/weddingBoundaryLedgerState";
-export type WeddingRsvpAttendance = "Attending" | "Not attending" | "Pending";
+export type WeddingRsvpAttendance = "Attending" | "Not attending" | "Maybe" | "Pending";
 
 export type WeddingRsvpOperationalState =
   | "not_sent"

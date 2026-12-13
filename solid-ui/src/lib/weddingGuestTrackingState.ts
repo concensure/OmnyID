@@ -41,7 +41,7 @@ export type WeddingGuestTrackingRow = {
   ageBand?: "adult" | "child_under_12" | "teen" | "unknown" | null;
   householdId?: string | null;
   householdLabel: string;
-  rsvpStatus: "Attending" | "Not attending" | "Pending";
+  rsvpStatus: "Attending" | "Not attending" | "Maybe" | "Pending";
   contactLabel: string | null;
   rsvpReminderPermission?: boolean;
   mealPreference: string | null;
@@ -154,8 +154,9 @@ function guestSourceLabel(artifact: WeddingArtifactInput): string {
   return clean(artifact.title) || "Guest list";
 }
 
-function rsvpStatus(value: string): "attending" | "declined" | "pending" {
+function rsvpStatus(value: string): "attending" | "declined" | "maybe" | "pending" {
   const normalized = clean(value).toLowerCase().replace(/[._-]+/g, " ").replace(/\s+/g, " ");
+  if (["maybe", "tentative", "rsvp maybe"].includes(normalized)) return "maybe";
   if (["yes", "y", "attending", "accepted", "confirmed", "coming", "rsvp yes"].includes(normalized)) return "attending";
   if (["no", "n", "declined", "not attending", "unable", "rsvp no"].includes(normalized)) return "declined";
   return "pending";
@@ -163,6 +164,7 @@ function rsvpStatus(value: string): "attending" | "declined" | "pending" {
 
 function rsvpStatusLabel(value: string): WeddingGuestTrackingRow["rsvpStatus"] {
   const status = rsvpStatus(value);
+  if (status === "maybe") return "Maybe";
   if (status === "attending") return "Attending";
   if (status === "declined") return "Not attending";
   return "Pending";
@@ -171,6 +173,7 @@ function rsvpStatusLabel(value: string): WeddingGuestTrackingRow["rsvpStatus"] {
 function invitationAttendance(
   value: Extract<WeddingBoundaryLedgerObject, { kind: "wedding_boundary_event_invitation" }>["invitationStatus"],
 ): WeddingGuestTrackingRow["rsvpStatus"] {
+  if (value === "rsvp_maybe") return "Maybe";
   if (value === "rsvp_yes") return "Attending";
   if (value === "rsvp_no" || value === "declined_by_couple") return "Not attending";
   return "Pending";
@@ -497,7 +500,7 @@ export function buildWeddingGuestTrackingState(input: {
       ? "Attending"
       : invitations.length > 0 && invitations.every((invitation) => ["rsvp_no", "declined_by_couple"].includes(invitation.invitationStatus))
         ? "Not attending"
-        : "Pending";
+        : invitations.some(invitation => invitation.invitationStatus === "rsvp_maybe") ? "Maybe" : "Pending";
     if (attendance === "Attending") attendingCount += 1;
     else if (attendance === "Not attending") declinedCount += 1;
     else pendingCount += 1;

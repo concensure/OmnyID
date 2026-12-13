@@ -127,7 +127,7 @@ export type WeddingBoundaryEventInvitation = WeddingBoundaryLedgerObjectBase & {
   invitationId: string;
   eventId: string;
   personId: string;
-  invitationStatus: "not_invited" | "invited" | "rsvp_yes" | "rsvp_no" | "waitlist" | "declined_by_couple";
+  invitationStatus: "not_invited" | "invited" | "rsvp_yes" | "rsvp_no" | "rsvp_maybe" | "waitlist" | "declined_by_couple";
   responseSource?: "guest" | "couple_manual" | "import" | "system_correction" | null;
   viewedAt?: string | null;
   respondedAt?: string | null;

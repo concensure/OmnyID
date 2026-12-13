@@ -1,6 +1,5 @@
-import { weddingSeatingFloorSvg } from "@/lib/weddingSeatingFloorExport";
 import { WeddingSeatingPublication } from "@/components/WeddingSeatingPublication";
-import { weddingSeatingPrintPack } from "@/lib/weddingSeatingPrintPack";
+import { WeddingSeatingPrintControls } from "@/components/WeddingSeatingPrintControls";
 // @locs-version: 2.1
 import { createMemo, createSignal, For, Show } from "solid-js";
 
@@ -883,18 +882,7 @@ export function WeddingSeatingPanel(props: {
               These files are generated from the current saved plan and do not send anything. {output().unresolvedChairCount > 0 ? `${output().unresolvedChairCount} guest chair assignment still needs review.` : "Every included guest has a stable chair."}
             </p>
             <div class="mt-2 flex flex-wrap gap-2">
-              <button type="button" class="min-h-11 rounded-lg border border-sky-300 px-3 text-xs font-semibold" onClick={() => {
-                const url = URL.createObjectURL(new Blob([weddingSeatingFloorSvg(props.state.seatingPlan.acceptedOptimization!)], { type: "image/svg+xml" }));
-                const anchor = document.createElement("a"); anchor.href = url; anchor.download = "wedding-floor-plan.svg"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-              }}>Floor plan image (SVG)</button>
-              <For each={["couple", "venue", "caterer"] as const}>{(audience) => <button type="button" class="min-h-11 rounded-lg border border-sky-300 px-3 text-xs font-semibold" onClick={() => {
-                const content = weddingSeatingPrintPack(output(), props.state.seatingPlan.acceptedOptimization!, audience);
-                const url = URL.createObjectURL(new Blob([content], { type: "text/html;charset=utf-8" }));
-                const anchor = document.createElement("a"); anchor.href = url; anchor.download = `wedding-seating-${audience}.html`; anchor.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                setSaveNotice(`Downloaded ${audience} print pack. Open it to print or save as PDF; regenerate after edits.`);
-              }}>Print pack: {audience}</button>}</For>
-
+              <WeddingSeatingPrintControls output={output()} result={props.state.seatingPlan.acceptedOptimization!} onNotice={setSaveNotice} />
               <button type="button" class="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-50" onClick={() => {
                 downloadSeatingCsv("wedding-seating-alphabetical-finder.csv", weddingSeatingAlphabeticalFinderCsv(output()));
                 setSaveNotice("Downloaded an alphabetical finder from the current seating revision.");
@@ -972,7 +960,7 @@ export function WeddingSeatingPanel(props: {
           Tables: {props.state.seatingPlan.tableLabels.slice(0, 6).join(", ")}
         </p>
       </Show>
-      <WeddingSeatingPublication weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} ready={Boolean(props.state.seatingPlan.acceptedOptimization?.assignments.length)} />
+      <WeddingSeatingPublication people={props.state.seatingPlan.optimizationPeople} weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} ready={Boolean(props.state.seatingPlan.acceptedOptimization?.assignments.length)} />
         <WeddingSeatingCollaboratorsCard
         weddingPlanId={props.state.workspace.metadata.weddingPlanId}
         responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId}

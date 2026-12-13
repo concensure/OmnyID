@@ -18,10 +18,10 @@ import {
   WEDDING_GUEST_RSVP_QUICK_ACTIONS_EVENT,
 } from "@/lib/weddingGuestQuickActionsIntentState";
 
-type GuestRsvpStatus = "Attending" | "Not attending" | "Pending";
+type GuestRsvpStatus = "Attending" | "Not attending" | "Maybe" | "Pending";
 type GuestSort = "name_asc" | "name_desc" | "household_asc" | "household_desc";
 
-const rsvpOptions: GuestRsvpStatus[] = ["Attending", "Not attending", "Pending"];
+const rsvpOptions: GuestRsvpStatus[] = ["Attending", "Maybe", "Not attending", "Pending"];
 
 function rsvpToneClass(status: string): string {
   if (status === "Attending") return "border-emerald-100 bg-emerald-50 text-emerald-900";

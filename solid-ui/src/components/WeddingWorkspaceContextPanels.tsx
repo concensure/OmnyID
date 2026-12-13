@@ -249,7 +249,7 @@ export function WeddingWorkspaceContextPanels(props: {
     responseRevision?: number;
   }): Promise<string> {
     if (!props.saveProjection) throw new Error("Saving is not connected yet.");
-    if (input.personId && input.invitationId && input.eventId && input.previousRsvpStatus) {
+    if (input.rsvpStatus !== "Maybe" && input.previousRsvpStatus !== "Maybe" && input.personId && input.invitationId && input.eventId && input.previousRsvpStatus) {
       const attendance = input.rsvpStatus === "Attending"
         ? "attending"
         : input.rsvpStatus === "Not attending"
@@ -270,10 +270,11 @@ export function WeddingWorkspaceContextPanels(props: {
       return result.explanation;
     }
     const objects = buildWeddingGuestBoundaryDraftObjects({
+      personId: input.personId, invitationId: input.invitationId, eventId: input.eventId,
       displayName: input.displayName,
       householdLabel: input.householdLabel,
-      rsvpStatus: input.rsvpStatus === "Attending" || input.rsvpStatus === "Not attending" ? input.rsvpStatus : "Pending",
-      previousRsvpStatus: input.previousRsvpStatus === "Attending" || input.previousRsvpStatus === "Not attending" ? input.previousRsvpStatus : input.previousRsvpStatus === "Pending" ? "Pending" : null,
+      rsvpStatus: input.rsvpStatus === "Maybe" || input.rsvpStatus === "Attending" || input.rsvpStatus === "Not attending" ? input.rsvpStatus : "Pending",
+      previousRsvpStatus: input.previousRsvpStatus === "Maybe" || input.previousRsvpStatus === "Attending" || input.previousRsvpStatus === "Not attending" ? input.previousRsvpStatus : input.previousRsvpStatus === "Pending" ? "Pending" : null,
       plusOneAllowed: input.plusOneAllowed,
       plusOneMode: input.plusOneMode,
       plusOneName: input.plusOneName,
@@ -596,7 +597,7 @@ export function WeddingWorkspaceContextPanels(props: {
       </div>
 
       <div hidden={activeMenu() !== "guests" && activeMenu() !== "people"} class={activeMenu() === "people" ? "mt-3" : ""}>
-        <WeddingGuestImportReview existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
+        <WeddingGuestImportReview weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
         <WeddingGuestOperationsCard
           state={props.state.guestTracking}
           metadata={props.state.workspace.metadata}
@@ -682,7 +683,7 @@ export function WeddingWorkspaceContextPanels(props: {
       </Show>
 
       <div hidden={activeMenu() !== "seating"}>
-        <WeddingGuestImportReview existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
+        <WeddingGuestImportReview weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
         <WeddingSeatingPanel
           state={props.state}
           saveProjection={props.saveProjection}

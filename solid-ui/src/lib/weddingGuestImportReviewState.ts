@@ -37,7 +37,7 @@ export function reviewGuestImport(rows: readonly string[][], mapping: GuestImpor
     const get = (field: GuestImportField) => (row[mapping[field]] ?? "").trim().slice(0, 250);
     const displayName = get("name") || [get("firstName"), get("lastName")].filter(Boolean).join(" ");
     const status = normalized(get("rsvp"));
-    const rsvpStatus = /^(yes|attending|accepted|confirmed|will attend)$/.test(status) ? "Attending" : /^(no|declined|not attending|cannot attend)$/.test(status) ? "Not attending" : "Pending";
+    const rsvpStatus = /^(maybe|tentative)$/.test(status) ? "Maybe" : /^(yes|attending|accepted|confirmed|will attend)$/.test(status) ? "Attending" : /^(no|declined|not attending|cannot attend)$/.test(status) ? "Not attending" : "Pending";
     const duplicate = seen.has(normalized(displayName)); if (displayName) seen.add(normalized(displayName));
     const warning = !displayName ? "Missing name" : duplicate ? "Name already present: review before adding a distinct person" : status && rsvpStatus === "Pending" && !/^(pending|awaiting|unanswered|no response|invited)$/.test(status) ? `Unrecognised RSVP “${get("rsvp")}”: confirm status` : "";
     return { id, displayName, householdLabel: get("household"), rsvpStatus, mealPreference: get("meal"), dietaryNote: get("dietary"), accessibilityNote: get("accessibility"), plusOneName: get("plusOne"), selected: Boolean(displayName) && !duplicate, warning };

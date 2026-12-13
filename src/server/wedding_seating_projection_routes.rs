@@ -23,6 +23,8 @@ use std::{sync::Arc, time::Duration};
 
 #[path = "wedding_seating_public_routes.rs"]
 mod public_lookup;
+#[path = "wedding_seating_import_routes.rs"]
+mod import_review;
 
 const SEATING_TAG: &str = "wedding_seating";
 const PLAN_ARTIFACT_ID: &str = "wedding-seating-current-plan";
@@ -32,7 +34,7 @@ const REVIEW_ARTIFACT_PREFIX: &str = "wedding-seating-change-review:";
 const OUTPUT_RECEIPT_ARTIFACT_PREFIX: &str = "wedding-seating-output-receipt:";
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
-    Router::new().merge(public_lookup::routes()).route(
+    Router::new().merge(public_lookup::routes()).merge(import_review::routes()).route(
         "/wedding/seating/projections",
         get(list_http).post(store_http),
     )

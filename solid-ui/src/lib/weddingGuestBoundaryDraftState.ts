@@ -20,9 +20,12 @@ import type {
   WeddingBoundaryRuleScopeKind,
 } from "@/lib/weddingBoundaryGovernanceTypes";
 
-export type WeddingGuestDraftRsvpStatus = "Pending" | "Attending" | "Not attending";
+export type WeddingGuestDraftRsvpStatus = "Pending" | "Attending" | "Maybe" | "Not attending";
 
 export type WeddingGuestBoundaryDraftInput = {
+  personId?: string;
+  invitationId?: string;
+  eventId?: string;
   displayName: string;
   householdLabel?: string | null;
   rsvpStatus?: WeddingGuestDraftRsvpStatus | null;
@@ -74,6 +77,7 @@ function clean(value: unknown): string {
 }
 
 function invitationStatus(status: WeddingGuestDraftRsvpStatus | null | undefined): WeddingBoundaryEventInvitation["invitationStatus"] {
+  if (status === "Maybe") return "rsvp_maybe";
   if (status === "Attending") return "rsvp_yes";
   if (status === "Not attending") return "rsvp_no";
   return "invited";
@@ -92,13 +96,13 @@ export function buildWeddingGuestBoundaryDraftObjects(
   const displayName = clean(input.displayName);
   if (!displayName) return [];
   const householdLabel = clean(input.householdLabel) || "Ungrouped guests";
-  const personId = `wedding_guest:${safeWeddingLabel(metadata.responseWorkspaceId)}:${guestSlug(displayName)}`;
+  const personId = clean(input.personId) || `wedding_guest:${safeWeddingLabel(metadata.responseWorkspaceId)}:${guestSlug(displayName)}`;
   const householdId = `wedding_household:${safeWeddingLabel(metadata.responseWorkspaceId)}:${guestSlug(householdLabel)}`;
-  const eventId = `wedding_event:${safeWeddingLabel(metadata.responseWorkspaceId)}:main_wedding`;
-  const invitationId = `wedding_invitation:${safeWeddingLabel(metadata.responseWorkspaceId)}:${guestSlug(displayName)}:main_wedding`;
+  const eventId = clean(input.eventId) || `wedding_event:${safeWeddingLabel(metadata.responseWorkspaceId)}:main_wedding`;
+  const invitationId = clean(input.invitationId) || `wedding_invitation:${safeWeddingLabel(metadata.responseWorkspaceId)}:${guestSlug(displayName)}:main_wedding`;
   const nextInvitationStatus = invitationStatus(input.rsvpStatus);
   const previousInvitation = input.previousRsvpStatus ? invitationStatus(input.previousRsvpStatus) : null;
-  const responseRecorded = nextInvitationStatus === "rsvp_yes" || nextInvitationStatus === "rsvp_no";
+  const responseRecorded = ["rsvp_yes", "rsvp_no", "rsvp_maybe"].includes(nextInvitationStatus);
   const plusOneMode = input.plusOneAllowed === true ? input.plusOneMode ?? "none" : "none";
   const plusOneName = clean(input.plusOneName);
   const childName = clean(input.childName);

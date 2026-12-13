@@ -25,7 +25,13 @@ struct Publish {
     wedding_plan_id: String, response_workspace_id: String, expected_revision: i64,
     enabled: bool, expires_at: String, title: String, event_information: String,
     show_chair: bool, show_tablemates: bool,
+    #[serde(default)] show_meal: bool,
+    #[serde(default)] link_name: String,
+    #[serde(default)] guest_details: std::collections::HashMap<String, GuestDetail>,
 }
+#[derive(Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct GuestDetail { #[serde(default)] aliases: Vec<String>, #[serde(default)] meal: String }
 async fn owner(state: &AppState, headers: &HeaderMap, plan: &str, workspace: &str) -> Result<String, Error> {
     let actor = authenticated_user(&state.db, headers).await?;
     let scope = resolve_wedding_seating_scope(&state.db, &actor.id, plan, workspace).await?;
@@ -46,14 +52,15 @@ async fn publish(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(in
     let expiry = DateTime::parse_from_rfc3339(&input.expires_at).map_err(|_| bad("Choose a valid expiry date."))?.with_timezone(&Utc);
     if input.enabled && (expiry <= Utc::now() || expiry > Utc::now() + chrono::Duration::days(730)) { return Err(bad("Expiry must be in the future, within two years.")); }
     if input.title.trim().is_empty() || input.title.len() > 160 || input.event_information.len() > 2000 || input.expected_revision < 0 { return Err(bad("Check the title and event information.")); }
+    if input.link_name.len() > 40 || !input.link_name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') || input.guest_details.len() > 1000 || input.guest_details.iter().any(|(id, detail)| id.len() > 160 || detail.meal.len() > 250 || detail.aliases.len() > 5 || detail.aliases.iter().any(|alias| alias.len() > 160 || normalized(alias).chars().count() < 3)) { return Err(bad("Check guest aliases, meals and the custom link name.")); }
     let mut tx = state.db.pool.begin().await.map_err(storage_error)?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))").bind(format!("seat-publication:{owner}:{}:{}", input.wedding_plan_id, input.response_workspace_id)).execute(&mut *tx).await.map_err(storage_error)?;
     let previous = sqlx::query("SELECT revision,public_id FROM wedding_seating_public_lookup WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 FOR UPDATE")
         .bind(&owner).bind(&input.wedding_plan_id).bind(&input.response_workspace_id).fetch_optional(&mut *tx).await.map_err(storage_error)?;
     let revision = previous.as_ref().map(|r| r.get::<i64,_>("revision")).unwrap_or(0);
     if revision != input.expected_revision { return Err((StatusCode::CONFLICT, "Publication changed elsewhere. Reload before saving.".into())); }
-    let id = previous.as_ref().map(|r| r.get::<String,_>("public_id")).unwrap_or_else(|| ulid::Ulid::new().to_string());
-    let settings = json!({"title":input.title.trim(),"event_information":input.event_information.trim(),"show_chair":input.show_chair,"show_tablemates":input.show_tablemates});
+    let id = previous.as_ref().map(|r| r.get::<String,_>("public_id")).unwrap_or_else(|| { let suffix = ulid::Ulid::new(); if input.link_name.is_empty() { suffix.to_string() } else { format!("{}-{suffix}", input.link_name) } });
+    let settings = json!({"title":input.title.trim(),"event_information":input.event_information.trim(),"show_chair":input.show_chair,"show_tablemates":input.show_tablemates,"show_meal":input.show_meal,"guest_details":input.guest_details});
     let row = sqlx::query("INSERT INTO wedding_seating_public_lookup(owner_user_id,wedding_plan_id,response_workspace_id,public_id,revision,enabled,expires_at,settings) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(owner_user_id,wedding_plan_id,response_workspace_id) DO UPDATE SET revision=EXCLUDED.revision,enabled=EXCLUDED.enabled,expires_at=EXCLUDED.expires_at,settings=EXCLUDED.settings,updated_at=NOW() RETURNING *")
         .bind(owner).bind(input.wedding_plan_id).bind(input.response_workspace_id).bind(id).bind(revision + 1).bind(input.enabled).bind(expiry).bind(settings)
         .fetch_one(&mut *tx).await.map_err(storage_error)?;
@@ -85,7 +92,7 @@ fn name_matches(query: &str, name: &str) -> bool {
 struct Search { name: String }
 async fn lookup(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, Json(search): Json<Search>) -> Result<([(axum::http::HeaderName, &'static str); 2], Json<Value>), Error> {
     enforce_rate_limit(&state, public_rate_limit_key("wedding_seat_lookup", &headers), RateLimitPolicy { max_requests: 60, window: Duration::from_secs(3600) }).await?;
-    if id.len() != 26 || !id.chars().all(|c| c.is_ascii_alphanumeric()) { return Err(unavailable()); }
+    if !(26..=67).contains(&id.len()) || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { return Err(unavailable()); }
     if search.name.len() > 160 || (!search.name.is_empty() && normalized(&search.name).chars().count() < 3) { return Err(bad("Enter your full name.")); }
     let row = sqlx::query("SELECT owner_user_id,wedding_plan_id,response_workspace_id,settings FROM wedding_seating_public_lookup WHERE public_id=$1 AND enabled=true AND expires_at>NOW()")
         .bind(id).fetch_optional(&state.db.pool).await.map_err(storage_error)?.ok_or_else(unavailable)?;
@@ -95,13 +102,19 @@ async fn lookup(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id)
     let empty = Vec::new();
     let assignments = current.and_then(|m| m.content.get("assignments")).and_then(Value::as_array).unwrap_or(&empty);
     let layout = current.and_then(|m| m.content.get("table_layout")).and_then(Value::as_array).unwrap_or(&empty);
-    let matches: Vec<Value> = assignments.iter().filter(|a| !search.name.is_empty() && name_matches(&search.name, a.get("personLabel").and_then(Value::as_str).unwrap_or(""))).take(3).map(|a| {
+    let matches: Vec<Value> = assignments.iter().filter(|a| {
+        if search.name.is_empty() { return false; }
+        if name_matches(&search.name, a["personLabel"].as_str().unwrap_or("")) { return true; }
+        settings["guest_details"][a["personId"].as_str().unwrap_or("")]["aliases"].as_array()
+            .is_some_and(|aliases| aliases.iter().any(|alias| alias.as_str().is_some_and(|alias| name_matches(&search.name, alias))))
+    }).take(3).map(|a| {
         let table = a.get("tableId").and_then(Value::as_str).unwrap_or("");
         let position = layout.iter().find(|t| t.get("tableId").and_then(Value::as_str) == Some(table));
         let tablemates: Vec<String> = if settings["show_tablemates"] == true { assignments.iter().filter(|other| other["tableId"] == a["tableId"] && other["personId"] != a["personId"]).filter_map(|other| other["personLabel"].as_str()?.split_whitespace().next().map(str::to_string)).take(40).collect() } else { Vec::new() };
-        json!({"name":a["personLabel"],"table":a["tableLabel"],"chair":if settings["show_chair"] == true { a.get("seatId").and_then(Value::as_str).and_then(|s| s.rsplit(":seat:").next()).filter(|s| s.chars().all(|c| c.is_ascii_digit())) } else { None },"tablemates":tablemates,"position":position.map(|p| json!({"x":p["x"],"y":p["y"]}))})
+        json!({"name":a["personLabel"],"table":a["tableLabel"],"chair":if settings["show_chair"] == true { a.get("seatId").and_then(Value::as_str).and_then(|s| s.rsplit(":seat:").next()).filter(|s| s.chars().all(|c| c.is_ascii_digit())) } else { None },"meal": if settings["show_meal"] == true { settings["guest_details"][a["personId"].as_str().unwrap_or("")]["meal"].as_str() } else { None }, "tablemates":tablemates,"position":position.map(|p| json!({"x":p["x"],"y":p["y"]}))})
     }).collect();
-    Ok(([(CACHE_CONTROL, "no-store"), (axum::http::HeaderName::from_static("x-robots-tag"), "noindex, nofollow")], Json(json!({"title":settings["title"],"event_information":settings["event_information"],"matches":matches}))))
+    let map: Vec<Value> = layout.iter().map(|t| json!({"label":t["label"],"x":t["x"],"y":t["y"]})).collect();
+    Ok(([(CACHE_CONTROL, "no-store"), (axum::http::HeaderName::from_static("x-robots-tag"), "noindex, nofollow")], Json(json!({"title":settings["title"],"event_information":settings["event_information"],"matches":matches,"map":map}))))
 }
 #[cfg(test)]
 mod tests {

@@ -18,6 +18,7 @@ test("publication is explicit, revisioned and revocable", async ({ page }) => {
   const commands: any[] = [];
   await page.route("**/wedding/seating/publication**", route => {
     if (route.request().method() === "GET") return route.fulfill({ json: { revision: 0, enabled: false } });
+    expect(route.request().headers()["content-type"]).toContain("application/json");
     const command = route.request().postDataJSON(); commands.push(command);
     return route.fulfill({ json: { revision: commands.length, enabled: command.enabled, public_id: "01AAAAAAAAAAAAAAAAAAAAAAAA", expires_at: command.expires_at } });
   });

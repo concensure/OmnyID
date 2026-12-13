@@ -60,7 +60,7 @@ fn openai_api_key() -> Option<String> {
 }
 
 fn model_for(request: &FundedInferenceRequest<'_>) -> &'static str {
-    if request.feature == "wedding_sprout_assistant" {
+    if matches!(request.feature, "wedding_sprout_assistant" | "wedding_guest_import") {
         OPENAI_SPROUT_MODEL
     } else {
         OPENROUTER_MODEL
@@ -128,7 +128,7 @@ pub(super) async fn infer(
     if !enabled() {
         return Err("Funded inference is not enabled.".to_string());
     }
-    let direct_openai = request.feature == "wedding_sprout_assistant";
+    let direct_openai = matches!(request.feature, "wedding_sprout_assistant" | "wedding_guest_import");
     let key = if direct_openai {
         openai_api_key()
     } else {
@@ -140,7 +140,7 @@ pub(super) async fn infer(
     let abuse_hash = hex::encode(Sha256::digest(request.abuse_id.as_bytes()));
     let mut body = serde_json::json!({
         "model": model,
-        "max_completion_tokens": request.max_tokens.min(900),
+        "max_completion_tokens": request.max_tokens.min(if request.feature == "wedding_guest_import" { 4000 } else { 900 }),
         "reasoning_effort": "minimal",
         "user": abuse_hash,
         "messages": [
