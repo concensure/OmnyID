@@ -1,3 +1,4 @@
+import { weddingSeatingBookedRoom } from "@/lib/weddingSeatingBookedRoomState";
 // @locs-version: 2.0
 import type { WeddingArtifactInput } from "@/lib/weddingArtifactState";
 import type { WeddingBoundaryLedgerObject } from "@/lib/weddingBoundaryLedgerState";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/weddingSeatingConstraintActionState";
 
 export type WeddingSeatingPlanState = {
+  defaultVenueContext?: import("@/lib/weddingSeatingOptimizationState").WeddingSeatingVenueContext | null;
   guestRowsConsidered: number;
   assignedSeatCount: number;
   unassignedAttendingCount: number;
@@ -550,6 +552,7 @@ export function buildWeddingSeatingPlanState(input: {
       : "Needs seating follow-up";
 
   return {
+    defaultVenueContext: weddingSeatingBookedRoom(input.artifacts ?? []),
     guestRowsConsidered,
     assignedSeatCount,
     unassignedAttendingCount,

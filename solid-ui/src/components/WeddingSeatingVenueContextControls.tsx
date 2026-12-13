@@ -1,3 +1,4 @@
+import { createEffect, createSignal } from "solid-js";
 import type { WeddingSeatingVenueContext } from "@/lib/weddingSeatingOptimizationState";
 
 const ARRANGEMENTS = [
@@ -23,9 +24,12 @@ export function WeddingSeatingVenueContextControls(props: {
 }) {
   const update = (patch: Partial<WeddingSeatingVenueContext>) => props.onChange({ ...base(props.value), ...patch });
   const dimensions = () => base(props.value).roomDimensionsMeters;
+  const [draftDimensions, setDraftDimensions] = createSignal({ width: 0, length: 0 });
+  createEffect(() => { if (dimensions()) setDraftDimensions(dimensions()!); });
   const setDimension = (key: "width" | "length", raw: string) => {
-    const current = dimensions() ?? { width: 0, length: 0 };
+    const current = draftDimensions();
     const next = { ...current, [key]: Number(raw) };
+    setDraftDimensions(next);
     update({ roomDimensionsMeters: Number.isFinite(next.width) && Number.isFinite(next.length) && next.width >= 0.5 && next.length >= 0.5 && next.width <= 500 && next.length <= 500 ? next : null });
   };
   return <section class="mb-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" aria-label="Seating event and venue">
@@ -39,8 +43,8 @@ export function WeddingSeatingVenueContextControls(props: {
     <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <label class="text-xs font-semibold text-violet-950">Preferred arrangement<select value={base(props.value).arrangementName ?? ""} onChange={(event) => update({ arrangementName: clean(event.currentTarget.value) })} class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm"><option value="">Not specified</option>{ARRANGEMENTS.map((arrangement) => <option value={arrangement}>{arrangement}</option>)}</select></label>
       <label class="text-xs font-semibold text-violet-950">Capacity <span class="font-normal">(optional)</span><input type="number" min="1" max="100000" value={base(props.value).arrangementCapacity ?? ""} onInput={(event) => { const capacity = Number(event.currentTarget.value); update({ arrangementCapacity: Number.isInteger(capacity) && capacity > 0 && capacity <= 100000 ? capacity : null }); }} placeholder="e.g. 90" class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm" /></label>
-      <label class="text-xs font-semibold text-violet-950">Room width m <span class="font-normal">(optional)</span><input type="number" min="0.5" max="500" step="0.1" value={dimensions()?.width ?? ""} onInput={(event) => setDimension("width", event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm" /></label>
-      <label class="text-xs font-semibold text-violet-950">Room length m <span class="font-normal">(optional)</span><input type="number" min="0.5" max="500" step="0.1" value={dimensions()?.length ?? ""} onInput={(event) => setDimension("length", event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm" /></label>
+      <label class="text-xs font-semibold text-violet-950">Room width m <span class="font-normal">(optional)</span><input type="number" min="0.5" max="500" step="0.1" value={draftDimensions().width || ""} onInput={(event) => setDimension("width", event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm" /></label>
+      <label class="text-xs font-semibold text-violet-950">Room length m <span class="font-normal">(optional)</span><input type="number" min="0.5" max="500" step="0.1" value={draftDimensions().length || ""} onInput={(event) => setDimension("length", event.currentTarget.value)} class="mt-1 min-h-10 w-full rounded-lg border border-violet-200 bg-white px-3 text-sm" /></label>
     </div>
   </section>;
 }

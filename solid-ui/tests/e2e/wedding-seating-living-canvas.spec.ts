@@ -124,3 +124,31 @@ test("the local 2D room can deliberately reveal its current private miniature", 
   await page.getByRole("button", { name: "Back to seating plan" }).click();
   await expect(reveal).toBeFocused();
 });
+
+for (const kind of ["table", "stage"]) {
+  test(`continuous ${kind} drag keeps its DOM node and records one undo`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.goto("/workspace/e2e/wedding-seating-living-canvas.html");
+    await page.getByRole("button", { name: kind === "table" ? "+ Add table" : "+ Add area" }).click();
+    await page.getByRole("button", { name: kind === "table" ? /Round.*10 seats/ : "Band stage" }).click();
+    const group = page.getByRole("group", { name: kind === "table" ? /Round table 1, 0/ : /Band stage,/ });
+    const handle = kind === "table" ? group.locator("[data-table-body]") : group;
+    await handle.scrollIntoViewIfNeeded();
+    const before = await group.boundingBox();
+    const box = (await handle.boundingBox())!;
+    await group.evaluate((node) => { (window as any).__dragNode = node; });
+    const x = box.x + box.width / 2;
+    const y = box.y + 12;
+    await page.mouse.move(x, y); await page.mouse.down();
+    for (let step = 1; step <= 8; step++) {
+      await page.mouse.move(x + step * 12, y + step * 4);
+      await page.waitForTimeout(30);
+    }
+    await page.mouse.up();
+    const after = (await group.boundingBox())!;
+    expect(after.x - before!.x).toBeGreaterThan(65);
+    expect(await group.evaluate((node) => node === (window as any).__dragNode)).toBe(true);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    expect(Math.abs((await group.boundingBox())!.x - before!.x)).toBeLessThan(2);
+  });
+}
