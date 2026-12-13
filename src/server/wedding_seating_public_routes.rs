@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use sqlx::Row;
 use std::{sync::Arc, time::Duration};
 use unicode_normalization::UnicodeNormalization;
+use sha2::{Digest, Sha256};
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/seating/publication", get(status).post(publish))
@@ -91,9 +92,13 @@ fn name_matches(query: &str, name: &str) -> bool {
 #[serde(deny_unknown_fields)]
 struct Search { name: String }
 async fn lookup(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, Json(search): Json<Search>) -> Result<([(axum::http::HeaderName, &'static str); 2], Json<Value>), Error> {
-    enforce_rate_limit(&state, public_rate_limit_key("wedding_seat_lookup", &headers), RateLimitPolicy { max_requests: 60, window: Duration::from_secs(3600) }).await?;
+    enforce_rate_limit(&state, public_rate_limit_key("wedding_seat_lookup", &headers), RateLimitPolicy { max_requests: 1200, window: Duration::from_secs(3600) }).await?;
     if !(26..=67).contains(&id.len()) || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { return Err(unavailable()); }
     if search.name.len() > 160 || (!search.name.is_empty() && normalized(&search.name).chars().count() < 3) { return Err(bad("Enter your full name.")); }
+    if !search.name.is_empty() {
+        let key = format!("{}:{}", public_rate_limit_key("wedding_seat_name", &headers), hex::encode(Sha256::digest(normalized(&search.name).as_bytes())));
+        enforce_rate_limit(&state, key, RateLimitPolicy { max_requests: 20, window: Duration::from_secs(3600) }).await?;
+    }
     let row = sqlx::query("SELECT owner_user_id,wedding_plan_id,response_workspace_id,settings FROM wedding_seating_public_lookup WHERE public_id=$1 AND enabled=true AND expires_at>NOW()")
         .bind(id).fetch_optional(&state.db.pool).await.map_err(storage_error)?.ok_or_else(unavailable)?;
     let settings: Value = row.get("settings");

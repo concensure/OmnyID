@@ -70,6 +70,7 @@ export function normalizeWeddingSeatingFloorFeatures(features: readonly WeddingS
     ids.add(id);
     return [{
       ...feature,
+      ...metricFields(feature),
       id,
       label: cleanLabel(feature.label, "Area"),
       x: bounded(feature.x, 0, 88, 45),

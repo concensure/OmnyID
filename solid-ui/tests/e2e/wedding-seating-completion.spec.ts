@@ -92,3 +92,36 @@ test("long-press moves a guest to a chair and remains undoable", async ({ page, 
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(chair).toBeVisible();
 });
+
+
+test("AI extraction stays in review until the couple saves selected guests", async ({ page }) => {
+  await page.route("**/wedding/seating/import-review", route => route.fulfill({ json: { rows: [{ name: "Taylor Jones", household: "Jones", rsvp: "Maybe", meal: "Vegan", plusOne: "Morgan Jones" }], warnings: [], review_required: true } }));
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?imports=1");
+  await page.getByText("Import or paste guests", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Guest rows" }).fill("Taylor and Morgan Jones might come; Taylor wants vegan.");
+  await page.getByRole("button", { name: "Extract guest rows with AI" }).click();
+  await expect(page.getByRole("status")).toContainText("AI prepared suggested rows");
+  expect(await page.evaluate(() => (window as any).__importedGuests)).toBeUndefined();
+  await page.getByRole("button", { name: "Review guests" }).click();
+  await page.getByRole("button", { name: "Save 1 reviewed guests" }).click();
+  await expect(page.getByRole("status")).toContainText("1 guests saved");
+  const guests = await page.evaluate(() => (window as any).__importedGuests);
+  expect(guests[0].rsvpStatus).toBe("Maybe"); expect(guests[0].plusOneName).toBe("Morgan Jones");
+});
+
+test("print packs and image exports download usable artifacts on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?prints=1");
+  await page.getByText("Print packs, signs and images", { exact: true }).click();
+  await page.getByLabel("Paper size").selectOption("poster");
+  for (const [label, extension] of [["Print pack: couple", ".html"], ["Floor plan PNG", ".png"], ["Welcome board PNG", ".png"]]) {
+    const downloaded = page.waitForEvent("download");
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const artifact = await downloaded; expect(artifact.suggestedFilename()).toContain(extension);
+    const stream = await artifact.createReadStream(); const chunks: Buffer[] = []; for await (const chunk of stream!) chunks.push(chunk);
+    const content = Buffer.concat(chunks);
+    if (extension === ".png") expect(content.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    else { expect(content.toString()).toContain("30in 40in"); expect(content.toString()).toContain("Alex"); }
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

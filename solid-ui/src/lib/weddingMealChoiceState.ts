@@ -29,7 +29,7 @@ export type WeddingMealChoiceGuestSnapshot = {
   id: string;
   displayName: string;
   attendance?: "Attending" | "Not attending" | "Pending";
-  rsvpStatus?: "Attending" | "Not attending" | "Pending";
+  rsvpStatus?: "Attending" | "Maybe" | "Not attending" | "Pending";
   mealPreference: string | null;
 };
 

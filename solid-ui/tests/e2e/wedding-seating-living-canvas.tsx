@@ -1,3 +1,5 @@
+import { WeddingSeatingPrintControls } from "../../src/components/WeddingSeatingPrintControls";
+import { buildWeddingSeatingRevisionOutput } from "../../src/lib/weddingSeatingOutputState";
 import { WeddingGuestImportReview } from "../../src/components/WeddingGuestImportReview";
 import { WeddingSeatingPublication } from "../../src/components/WeddingSeatingPublication";
 import { createSignal, Show } from "solid-js";
@@ -40,7 +42,8 @@ function Fixture() {
   const conflictMode = params.get("conflict") === "1";
   const coPilotMode = params.get("copilot") === "1";
   const result = conflictMode ? conflictRoom : previewMode || coPilotMode ? savedRoom : null;
-  if (params.has("imports")) return <WeddingGuestImportReview existingNames={["Alex Smith"]} onSave={async guest => { (window as any).__importedGuests = [...((window as any).__importedGuests ?? []), guest]; return "Saved"; }} />;
+  if (params.has("imports")) return <WeddingGuestImportReview weddingPlanId="fixture-plan" workspaceId="fixture-workspace" existingNames={["Alex Smith"]} onSave={async guest => { (window as any).__importedGuests = [...((window as any).__importedGuests ?? []), guest]; return "Saved"; }} />;
+  if (params.has("prints")) return <WeddingSeatingPrintControls output={buildWeddingSeatingRevisionOutput({ assignments: draft.assignments })} result={draft} onNotice={() => {}} />;
   if (params.has("publication")) return <WeddingSeatingPublication weddingPlanId="fixture-plan" workspaceId="fixture-workspace" ready={true} />;
   return <>
     <WeddingSeatingCanvas
