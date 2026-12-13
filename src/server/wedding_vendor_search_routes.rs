@@ -2578,6 +2578,8 @@ mod tests {
                 created_at: "2026-09-29T00:00:00Z".to_string(),
             }],
             rooms: vec![crate::db::WeddingVendorRoomRecord {
+                length_m: None, width_m: None, height_m: None, area_sqm: None,
+                room_shape: None, measurement_status: None, layouts: vec![],
                 room_id: "room-1".to_string(),
                 vendor_id: "vendor-1".to_string(),
                 room_name: "Harvest Haven".to_string(),

@@ -75,6 +75,7 @@ fn name_matches(query: &str, name: &str) -> bool {
     while i < a.len() && j < b.len() {
         if a[i] == b[j] { i += 1; j += 1; continue; }
         edits += 1; if edits > 1 { return false; }
+        if i + 1 < a.len() && j + 1 < b.len() && a[i] == b[j + 1] && a[i + 1] == b[j] { i += 2; j += 2; continue; }
         if a.len() >= b.len() { i += 1; } if b.len() >= a.len() { j += 1; }
     }
     edits + (a.len() - i) + (b.len() - j) <= 1
@@ -107,7 +108,7 @@ mod tests {
     use super::*;
     #[test] fn lookup_matches_accents_and_one_typo_without_prefix_browsing() {
         assert!(name_matches("Jose Garcia", "José García"));
-        assert!(name_matches("Jsoe Garcia", "Jsoe Garcia"));
+        assert!(name_matches("Jsoe Garcia", "José García"));
         assert!(name_matches("Jose Garci", "José García"));
         assert!(!name_matches("Jose", "José García"));
         assert!(!name_matches("Jo", "José García"));

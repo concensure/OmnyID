@@ -1,3 +1,4 @@
+import { weddingSeatingVenuePlanFromValue } from "@/lib/weddingSeatingVenuePlanState";
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { weddingAccountScopedStorageKey } from "@/lib/weddingLocalAccountScope";
 import type { SeatingCanvasSnapshot } from "@/lib/weddingSeatingCanvasInteractionState";
@@ -9,7 +10,7 @@ function parseBackup(text: string, workspaceId: string): Backup {
   if (value.version !== 1 || value.workspaceId !== workspaceId || !value.snapshot || !Array.isArray(value.snapshot.tables) || value.snapshot.tables.length > 80 || !Array.isArray(value.snapshot.assignments) || value.snapshot.assignments.length > 1000 || !Array.isArray(value.snapshot.floorFeatures) || value.snapshot.floorFeatures.length > 8) throw new Error("Choose a seating backup from this wedding workspace.");
   if (value.snapshot.tables.some(t => !t || typeof t.id !== "string") || value.snapshot.assignments.some(a => !a || typeof a.personId !== "string") || value.snapshot.floorFeatures.some(f => !f || typeof f.id !== "string")) throw new Error("This backup contains invalid objects.");
   // Object URLs belong to the creating browser session, never a durable backup.
-  if (value.snapshot.venuePlan) value.snapshot.venuePlan.previewUrl = "";
+  if (value.snapshot.venuePlan) { const plan = weddingSeatingVenuePlanFromValue(value.snapshot.venuePlan); if (!plan) throw new Error("This backup has an invalid venue calibration."); value.snapshot.venuePlan = { ...plan, previewUrl: "" }; }
   return value;
 }
 export function WeddingSeatingRecoveryControls(props: { workspaceId: string; baseRevision: string; dirty: boolean; snapshot: () => SeatingCanvasSnapshot; onRestore: (snapshot: SeatingCanvasSnapshot) => void }) {

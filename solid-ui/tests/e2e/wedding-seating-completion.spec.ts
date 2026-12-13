@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test";
 
+test("guest import requires review and skips an existing name by default", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?imports=1");
+  await page.getByText("Import or paste guests", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Guest rows" }).fill("Name,Household,RSVP,Meal\nAlex Smith,Smith,Yes,Vegan\nSam Jones,Jones,No,Vegetarian");
+  await page.getByRole("button", { name: "Match columns" }).click();
+  await page.getByRole("button", { name: "Review guests" }).click();
+  await expect(page.getByText(/Name already present/)).toBeVisible();
+  await page.getByRole("button", { name: "Save 1 reviewed guests" }).click();
+  await expect(page.getByRole("status")).toContainText("1 guests saved");
+  const guests = await page.evaluate(() => (window as any).__importedGuests);
+  expect(guests).toHaveLength(1); expect(guests[0].displayName).toBe("Sam Jones"); expect(guests[0].rsvpStatus).toBe("Not attending");
+});
+
+test("publication is explicit, revisioned and revocable", async ({ page }) => {
+  const commands: any[] = [];
+  await page.route("**/wedding/seating/publication**", route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { revision: 0, enabled: false } });
+    const command = route.request().postDataJSON(); commands.push(command);
+    return route.fulfill({ json: { revision: commands.length, enabled: command.enabled, public_id: "01AAAAAAAAAAAAAAAAAAAAAAAA", expires_at: command.expires_at } });
+  });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?publication=1");
+  await page.getByText("Guest QR — Find your seat", { exact: true }).click();
+  await page.getByLabel("Close after this date (UTC)").fill("2027-12-20");
+  expect(commands).toHaveLength(0);
+  await page.getByRole("button", { name: "Publish guest lookup", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Open guest page" })).toBeVisible();
+  expect(commands[0].expected_revision).toBe(0); expect(commands[0].show_tablemates).toBe(false);
+  await page.getByRole("button", { name: "Revoke guest lookup" }).click();
+  await expect(page.getByRole("status")).toContainText("revoked");
+  expect(commands[1].expected_revision).toBe(1); expect(commands[1].enabled).toBe(false);
+});
+
 test("metric furniture and layout locks survive browser recovery", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?draft=1");
