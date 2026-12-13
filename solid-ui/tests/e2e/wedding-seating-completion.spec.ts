@@ -72,3 +72,23 @@ test("guest lookup only sends the searched name and handles expired publication"
   await expect(page.getByRole("status")).toContainText("expired");
   await expect(page.getByRole("heading", { name: "José García" })).toHaveCount(0);
 });
+
+test("long-press moves a guest to a chair and remains undoable", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?draft=1");
+  const guest = page.getByRole("button", { name: /Alex.*Drag to a table/ });
+  const chair = page.getByRole("button", { name: "Round table empty chair 1. Drop or select a guest here." });
+  await chair.scrollIntoViewIfNeeded();
+  const from = await guest.boundingBox(), to = await chair.boundingBox();
+  expect(from).not.toBeNull(); expect(to).not.toBeNull();
+  const cdp = await context.newCDPSession(page);
+  const start = { x: from!.x + from!.width / 2, y: from!.y + from!.height / 2 };
+  const finish = { x: to!.x + to!.width / 2, y: to!.y + to!.height / 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...start, id: 1 }] });
+  await page.waitForTimeout(550);
+  for (let i = 1; i <= 5; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x + (finish.x - start.x) * i / 5, y: start.y + (finish.y - start.y) * i / 5, id: 1 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(page.getByRole("button", { name: /Alex, Round table chair 1/ })).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(chair).toBeVisible();
+});

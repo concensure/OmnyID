@@ -226,6 +226,7 @@ export function WeddingWorkspaceContextPanels(props: {
     return result.explanation;
   }
   async function saveGuestDraft(input: {
+    ageBand?: "adult" | "child_under_12" | "teen" | "infant" | "unknown";
     displayName: string;
     householdLabel: string;
     rsvpStatus: string;
@@ -235,7 +236,7 @@ export function WeddingWorkspaceContextPanels(props: {
     plusOneName?: string;
     childrenInvited: boolean;
     childName?: string;
-    childAgeBand?: "adult" | "child_under_12" | "teen" | "unknown";
+    childAgeBand?: "adult" | "child_under_12" | "teen" | "infant" | "unknown";
     childSeatRequirement?: "standard" | "high_chair" | "booster" | "none" | "unknown";
     childMealRequirement?: "adult" | "child" | "none" | "unknown";
     contactLabel: string;
@@ -270,6 +271,7 @@ export function WeddingWorkspaceContextPanels(props: {
       return result.explanation;
     }
     const objects = buildWeddingGuestBoundaryDraftObjects({
+      ageBand: input.ageBand,
       personId: input.personId, invitationId: input.invitationId, eventId: input.eventId,
       displayName: input.displayName,
       householdLabel: input.householdLabel,

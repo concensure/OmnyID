@@ -5,6 +5,7 @@ import type {
 } from "@/lib/weddingSeatingOptimizationState";
 
 export type WeddingSeatingOutputRow = {
+  ageLabel?: string;
   guestId: string;
   guestLabel: string;
   tableId: string;
@@ -63,6 +64,7 @@ export function buildWeddingSeatingRevisionOutput(input: {
   const rows = (input.assignments ?? []).map((assignment): WeddingSeatingOutputRow => {
     const guest = guestsById.get(assignment.personId);
     return {
+      ...(guest?.ageBand ? { ageLabel: guest.ageBand === "child_under_12" ? "Child" : guest.ageBand === "infant" ? "Infant" : guest.ageBand === "adult" ? "Adult" : guest.ageBand === "teen" ? "Teen" : "Not recorded" } : {}),
       guestId: assignment.personId,
       guestLabel: guest?.displayName || assignment.personLabel,
       tableId: assignment.tableId,

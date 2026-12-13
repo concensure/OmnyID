@@ -23,6 +23,7 @@ import type {
 export type WeddingGuestDraftRsvpStatus = "Pending" | "Attending" | "Maybe" | "Not attending";
 
 export type WeddingGuestBoundaryDraftInput = {
+  ageBand?: WeddingBoundaryGuestProfile["ageBand"];
   personId?: string;
   invitationId?: string;
   eventId?: string;
@@ -121,7 +122,7 @@ export function buildWeddingGuestBoundaryDraftObjects(
     personId,
     displayName,
     householdId,
-    ageBand: "unknown",
+    ageBand: input.ageBand ?? "unknown",
     familySide: "other",
     contactLabel: clean(input.contactLabel) || null,
     rsvpReminderPermission: input.rsvpReminderPermission === true,

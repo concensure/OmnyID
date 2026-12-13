@@ -1,3 +1,4 @@
+import { startSeatingGuestTouchDrag } from "@/lib/weddingSeatingGuestTouchDrag";
 import { WeddingSeatingRecoveryControls } from "@/components/WeddingSeatingRecoveryControls";
 import { WeddingSeatingLayoutTools } from "@/components/WeddingSeatingLayoutTools";
 import { seatingPixelsPerMeter, seatingTablePixels } from "@/lib/weddingSeatingMetricGeometry";
@@ -442,9 +443,22 @@ export function WeddingSeatingCanvas(props: {
     event.dataTransfer.setData(GUEST_DRAG_TYPE, JSON.stringify(ids));
     event.dataTransfer.setData("text/plain", ids.join(","));
   }
+  let stopGuestTouch: (() => void) | undefined; let suppressTouchClick = false;
+  onCleanup(() => stopGuestTouch?.());
+  function touchDragGuest(event: TouchEvent, person: WeddingSeatingPersonNode, activate: () => void): () => void {
+    stopGuestTouch?.();
+    const target = (x: number, y: number) => { const node = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-seating-table-id]"); return node ? { tableId: node.dataset.seatingTableId!, seatId: node.dataset.seatingSeatId ?? null } : null; };
+    stopGuestTouch = startSeatingGuestTouchDrag(event, { label: person.label, activate: () => { activate(); setDraggedPersonIds([person.id]); },
+      move: (x, y) => { const dest = target(x, y); if (dest) previewSeatDrop([person.id], dest.tableId, dest.seatId); else setSeatDropTarget(null); },
+      drop: (x, y) => { const dest = target(x, y); if (dest) assignMany([person.id], dest.tableId, dest.seatId); },
+      end: () => { setDraggedPersonIds([]); setSeatDropTarget(null); },
+    });
+    return stopGuestTouch;
+  }
   function guestButton(person: WeddingSeatingPersonNode, compact = false, unresolved = false) {
     return <WeddingSeatingCanvasGuestButton
       person={person} people={props.people} compact={compact} unresolved={unresolved} selected={selectedPersonIds().includes(person.id)}
+      onTouchDrag={touchDragGuest}
       onStartDrag={(event, guest) => startGuestDrag(event, guest, selectedPersonIds().includes(guest.id))}
       onEndDrag={() => { setDraggedPersonIds([]); setSeatDropTarget(null); }} onHover={setHoveredPersonId}
       onToggle={(personId) => setSelectedPersonIds((current) => current.includes(personId) ? current.filter((id) => id !== personId) : [...current, personId])}
@@ -807,6 +821,7 @@ export function WeddingSeatingCanvas(props: {
               const seated = () => peopleAt(table().id);
               return <div
                 role="group"
+                data-seating-table-id={table().id}
                 tabIndex={0}
                 aria-label={`${table().label}, ${seated().length} of ${table().capacity} seats filled${table().shape === "round" ? "" : `, rotated ${table().rotation} degrees`}`}
                 class="absolute h-56 w-80"
@@ -874,6 +889,9 @@ export function WeddingSeatingCanvas(props: {
                   return <button
                     type="button"
                     draggable={Boolean(person())}
+                    data-seating-table-id={table().id} data-seating-seat-id={chair.id}
+                    onTouchEnd={() => { setTimeout(() => { suppressTouchClick = false; }, 500); }}
+                    onTouchStart={event => { const guest = person(); if (guest) { event.stopPropagation(); touchDragGuest(event, guest, () => { suppressTouchClick = true; }); } }}
                     aria-label={person()
                       ? `${person()!.label}, ${table().label} chair ${chair.ordinal}. Drag to move, or select.`
                       : `${table().label} empty chair ${chair.ordinal}. Drop or select a guest here.`}
@@ -890,6 +908,7 @@ export function WeddingSeatingCanvas(props: {
                     onFocus={() => setHoveredPersonId(person()?.id ?? null)}
                     onBlur={() => setHoveredPersonId(null)}
                     onClick={(event) => {
+                      if (suppressTouchClick) { suppressTouchClick = false; return; }
                       event.stopPropagation();
                       if (selectedPersonIds().length > 0) assignMany(selectedPersonIds(), table().id, chair.id);
                       else if (person()) setSelectedPersonIds([person()!.id]);

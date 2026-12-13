@@ -15,7 +15,7 @@ export type WeddingSeatingPersonNode = {
   familyId?: string | null;
   relationshipLabel?: string | null;
   relationshipStrength?: number | null;
-  ageBand?: "adult" | "child" | "teen" | "unknown" | null;
+  ageBand?: "adult" | "child" | "teen" | "infant" | "unknown" | null;
   languages?: readonly string[] | null;
   accessibilityNeeds?: readonly WeddingSeatingOptimizationNeed[] | null;
   dietaryRequirements?: readonly string[] | null;

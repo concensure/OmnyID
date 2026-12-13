@@ -434,9 +434,8 @@ export function buildWeddingSeatingPlanState(input: {
   }
   for (const profile of boundaryProfiles.values()) {
     const invitation = boundaryInvitations.get(profile.personId);
-    if (invitation?.invitationStatus !== "rsvp_yes") continue;
-    guestRowsConsidered += 1;
-    unassignedAttendingCount += 1;
+    const attending = invitation?.invitationStatus === "rsvp_yes";
+    if (attending) { guestRowsConsidered += 1; unassignedAttendingCount += 1; }
     const householdLabel = clean(profile.householdId);
     const roleLabel = clean(profile.relationshipLabel);
     const dietaryLabel = [profile.mealPreference, profile.dietaryNote].map(clean).filter(Boolean).join(" ");
@@ -444,16 +443,18 @@ export function buildWeddingSeatingPlanState(input: {
     optimizerPeople.push({
       id: profile.personId,
       label: profile.displayName,
+      rsvpStatus: attending ? "Attending" : invitation?.invitationStatus === "rsvp_maybe" ? "Maybe" : invitation?.invitationStatus === "rsvp_no" ? "Not attending" : "Pending",
       householdId: profile.householdId ?? null,
       familyId: profile.householdId ?? null,
       relationshipLabel: roleLabel || null,
-      ageBand: profile.ageBand === "child_under_12" ? "child" : profile.ageBand === "teen" ? "teen" : "adult",
+      ageBand: profile.ageBand === "child_under_12" ? "child" : profile.ageBand === "teen" ? "teen" : profile.ageBand === "infant" ? "infant" : profile.ageBand === "adult" ? "adult" : "unknown",
       accessibilityNeeds: accessibilityNeeds(accessibilityLabel),
       dietaryRequirements: splitList(dietaryLabel),
       weddingPartyRole: roleLabel || null,
       socialGroups: profile.familySide ? [profile.familySide] : [],
       preferences: [],
     });
+    if (!attending) continue;
     const isVip = /\b(vip|bride|groom|parent|family|bridal|wedding party|maid|best man|groomsman|bridesmaid)\b/i.test(roleLabel);
     if (hasUsefulValue(householdLabel)) householdLabels.add(householdLabel.toLowerCase());
     if (isVip) vipOrWeddingPartyCount += 1;

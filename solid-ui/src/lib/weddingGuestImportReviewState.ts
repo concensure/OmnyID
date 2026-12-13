@@ -1,7 +1,7 @@
-export const GUEST_IMPORT_FIELDS = ["name", "firstName", "lastName", "household", "rsvp", "meal", "dietary", "accessibility", "plusOne"] as const;
+export const GUEST_IMPORT_FIELDS = ["name", "firstName", "lastName", "household", "rsvp", "meal", "dietary", "accessibility", "plusOne", "age"] as const;
 export type GuestImportField = typeof GUEST_IMPORT_FIELDS[number];
 export type GuestImportMapping = Record<GuestImportField, number>;
-export type GuestImportRow = { id: number; displayName: string; householdLabel: string; rsvpStatus: string; mealPreference: string; dietaryNote: string; accessibilityNote: string; plusOneName: string; selected: boolean; warning: string };
+export type GuestImportRow = { ageBand: "adult" | "child_under_12" | "teen" | "infant" | "unknown"; id: number; displayName: string; householdLabel: string; rsvpStatus: string; mealPreference: string; dietaryNote: string; accessibilityNote: string; plusOneName: string; selected: boolean; warning: string };
 const normalized = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** RFC-style quoted CSV, TSV and one-name-per-line lists. Never evaluates formulas. */
@@ -24,6 +24,7 @@ export function parseGuestImport(text: string): string[][] {
 }
 export function suggestGuestImportMapping(headers: readonly string[]): GuestImportMapping {
   const aliases: Record<GuestImportField, RegExp> = {
+    age: /^(age|age tier|age band)$/,
     name: /^(guest name|full name|name|guest)$/, firstName: /^(first name|given name|first)$/, lastName: /^(last name|surname|family name|last)$/,
     household: /^(household|household name|party|party name|group|family)$/, rsvp: /^(rsvp|rsvp status|status|attendance|attending)$/,
     meal: /^(meal|meal choice|meal preference|entree|menu choice)$/, dietary: /^(dietary|dietary requirements|dietary notes|allergies)$/,
@@ -40,6 +41,8 @@ export function reviewGuestImport(rows: readonly string[][], mapping: GuestImpor
     const rsvpStatus = /^(maybe|tentative)$/.test(status) ? "Maybe" : /^(yes|attending|accepted|confirmed|will attend)$/.test(status) ? "Attending" : /^(no|declined|not attending|cannot attend)$/.test(status) ? "Not attending" : "Pending";
     const duplicate = seen.has(normalized(displayName)); if (displayName) seen.add(normalized(displayName));
     const warning = !displayName ? "Missing name" : duplicate ? "Name already present: review before adding a distinct person" : status && rsvpStatus === "Pending" && !/^(pending|awaiting|unanswered|no response|invited)$/.test(status) ? `Unrecognised RSVP “${get("rsvp")}”: confirm status` : "";
-    return { id, displayName, householdLabel: get("household"), rsvpStatus, mealPreference: get("meal"), dietaryNote: get("dietary"), accessibilityNote: get("accessibility"), plusOneName: get("plusOne"), selected: Boolean(displayName) && !duplicate, warning };
+    const age = normalized(get("age"));
+    const ageBand: GuestImportRow["ageBand"] = age === "adult" ? "adult" : /^(child|child under 12)$/.test(age) ? "child_under_12" : age === "teen" ? "teen" : /^(infant|baby)$/.test(age) ? "infant" : "unknown";
+    return { ageBand, id, displayName, householdLabel: get("household"), rsvpStatus, mealPreference: get("meal"), dietaryNote: get("dietary"), accessibilityNote: get("accessibility"), plusOneName: get("plusOne"), selected: Boolean(displayName) && !duplicate, warning };
   });
 }

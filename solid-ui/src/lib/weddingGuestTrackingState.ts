@@ -38,7 +38,7 @@ export type WeddingGuestTrackingRow = {
   id: string;
   personId: string | null;
   displayName: string;
-  ageBand?: "adult" | "child_under_12" | "teen" | "unknown" | null;
+  ageBand?: "adult" | "child_under_12" | "teen" | "infant" | "unknown" | null;
   householdId?: string | null;
   householdLabel: string;
   rsvpStatus: "Attending" | "Not attending" | "Maybe" | "Pending";

@@ -111,7 +111,7 @@ export type WeddingBoundaryGuestProfile = WeddingBoundaryLedgerObjectBase & {
   personId: string;
   displayName: string;
   householdId?: string | null;
-  ageBand?: "adult" | "child_under_12" | "teen" | "unknown" | null;
+  ageBand?: "adult" | "child_under_12" | "teen" | "infant" | "unknown" | null;
   relationshipLabel?: string | null;
   contactLabel?: string | null;
   rsvpReminderPermission?: boolean | null;

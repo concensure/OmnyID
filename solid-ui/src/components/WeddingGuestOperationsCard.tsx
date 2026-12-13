@@ -34,6 +34,7 @@ export function WeddingGuestOperationsCard(props: {
   metadata?: unknown;
   availableMealChoices?: readonly string[];
   onSaveGuestDraft?: (input: {
+    ageBand?: "adult" | "child_under_12" | "teen" | "infant" | "unknown";
     displayName: string;
     householdLabel: string;
     rsvpStatus: string;
@@ -62,6 +63,7 @@ export function WeddingGuestOperationsCard(props: {
   let quickActionsElement: HTMLDivElement | undefined;
   let guestPanelElement: HTMLDivElement | undefined;
   const [activePanel, setActivePanel] = createSignal<"guest" | "rules" | null>(null);
+  const [guestAge, setGuestAge] = createSignal<NonNullable<WeddingGuestTrackingRow["ageBand"]>>("unknown");
   const [guestName, setGuestName] = createSignal("");
   const [guestGroup, setGuestGroup] = createSignal("");
   const [guestRsvp, setGuestRsvp] = createSignal("Pending");
@@ -150,7 +152,7 @@ export function WeddingGuestOperationsCard(props: {
     });
   };
   const editSavedGuest = (guest: WeddingGuestTrackingRow & { responseDetail: WeddingRsvpResponseRow | null }) => {
-    setGuestName(guest.displayName); setGuestGroup(guest.householdLabel); setGuestRsvp(guest.rsvpStatus);
+    setGuestAge(guest.ageBand ?? "unknown"); setGuestName(guest.displayName); setGuestGroup(guest.householdLabel); setGuestRsvp(guest.rsvpStatus);
     setGuestContact(guest.contactLabel ?? ""); setGuestReminderPermission(guest.rsvpReminderPermission === true);
     setGuestMeal(guest.mealPreference ?? ""); setGuestDietary(guest.dietaryNote ?? ""); setGuestAccessibility(guest.accessibilityNote ?? "");
     setEditingGuestId(guest.id); setEditingDraftIndex(null); setActivePanel("guest"); setManualMealChoice(false);
@@ -177,6 +179,7 @@ export function WeddingGuestOperationsCard(props: {
     try {
       if (!props.onSaveGuestDraft) throw new Error("Saving is not connected yet.");
       await props.onSaveGuestDraft({
+        ageBand: guest.ageBand ?? "unknown",
         displayName: guest.displayName,
         householdLabel: guest.householdLabel,
         rsvpStatus: status,
@@ -236,6 +239,7 @@ export function WeddingGuestOperationsCard(props: {
     try {
       const notice = props.onSaveGuestDraft
         ? await props.onSaveGuestDraft({
+          ageBand: guestAge(),
           displayName: name,
           householdLabel: group,
           rsvpStatus: guestRsvp(),
@@ -268,6 +272,7 @@ export function WeddingGuestOperationsCard(props: {
       setEditingDraftIndex(null);
       setEditingGuestId(null);
       setShowAddedGuests(true);
+      setGuestAge("unknown");
       setGuestName("");
       setGuestGroup("");
       setGuestRsvp("Pending");
@@ -378,6 +383,7 @@ export function WeddingGuestOperationsCard(props: {
       <Show when={activePanel() === "guest"}>
         <div ref={guestPanelElement} id="wedding-add-guest-panel" tabindex="-1" class="mt-3 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-primary">
           <p class="text-sm font-semibold text-sky-950">Add or group a guest</p>
+          <label class="mt-2 block text-xs font-semibold">Age tier<select class="ml-2 min-h-11 rounded border bg-white px-3" value={guestAge()} onChange={e => setGuestAge(e.currentTarget.value as NonNullable<WeddingGuestTrackingRow["ageBand"]>)}><option value="unknown">Not recorded</option><option value="adult">Adult</option><option value="child_under_12">Child</option><option value="teen">Teen</option><option value="infant">Infant</option></select></label>
           <p class="mt-1 text-xs leading-5 text-sky-950/65">Use a saved guest's exact name and choose their household to move them into a family or group.</p>
           <div class="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
             <label class="min-w-0">
