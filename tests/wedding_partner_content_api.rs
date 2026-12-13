@@ -244,7 +244,8 @@ async fn partner_content_is_operator_owned_private_and_revisioned() {
     .await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert!(blocked.to_string().contains("not included"));
-    let (_, admin_view) = request_json(&app, Method::GET, endpoint, &admin, None).await;
+    let (status, admin_view) = request_json(&app, Method::GET, endpoint, &admin, None).await;
+    assert_eq!(status, StatusCode::OK, "{admin_view}");
     assert!(
         admin_view["recent"]
             .as_array()

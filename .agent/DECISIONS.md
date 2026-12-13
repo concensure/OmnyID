@@ -5712,3 +5712,18 @@ WED-460 extends The Letter, The Issue and The Ticket instead of introducing new 
 The public DOM renderer is extracted to wedding/assets/js/invitation-render-core.js and shared with a Shadow DOM preview. The same stylesheet is scoped to the preview host; width units follow its container. No iframe policy relaxation, HTML interpolation, publish request or guest response occurs while previewing. Starter replacement now always confirms that custom sections, including gift notes, will be replaced.
 
 Live inspection found /wedding/invite/renderer.js returned text/html because the existing invitation route rewrites every path to its shell. Scripts/styles now load from the established /wedding/assets/ paths; Caddy remains unchanged. Public rendering was tested under the existing CSP and real deployed assets, with fictional responses intercepted only inside the verification browser.
+
+
+## 2026-12-14: Partner content is configuration, never couple-data access
+
+WED-462 keeps sponsored creative, UTC click receipts and branded entry profiles in
+small additive operational tables. Comparisons keep their existing rankings. Public
+projections omit admin notes; explicit external-visit confirmation does not transmit
+couple names, dates or research text. Click receipts have no account identifiers.
+Portal links carry public branding only. Authenticated explicit binding persists
+per account and never creates vendor membership in a couple's plan. Existing
+owner/co-owner/contributor checks remain authoritative; dedicated feature endpoints
+also respect the portal's enabled sections. Experimental sections require both
+section inclusion and the experimental switch. All initial content is absent until
+an operator creates and activates it. Both named admins already pass the existing
+production allowlist; no new email-based client authority is introduced.

@@ -141,10 +141,10 @@ fn projection(row: &sqlx::postgres::PgRow) -> Value {
 async fn admin_list(State(s): State<Arc<AppState>>, h: HeaderMap) -> Result<Json<Value>, Error> {
     operator(&s, &h).await?;
     let rows=sqlx::query("SELECT id,kind,slug,revision,active,document FROM wedding_partner_content ORDER BY updated_at DESC LIMIT 200").fetch_all(&s.db.pool).await.map_err(db)?;
-    let days=sqlx::query("SELECT content_id,to_char(clicked_at AT TIME ZONE 'UTC','YYYY-MM-DD') day,COUNT(*)::bigint clicks FROM wedding_partner_clicks WHERE clicked_at>NOW()-INTERVAL '90 days' GROUP BY content_id,day ORDER BY day").fetch_all(&s.db.pool).await.map_err(db)?;
+    let days=sqlx::query("SELECT content_id,to_char(clicked_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS click_day,COUNT(*)::bigint clicks FROM wedding_partner_clicks WHERE clicked_at>NOW()-INTERVAL '90 days' GROUP BY content_id,click_day ORDER BY click_day").fetch_all(&s.db.pool).await.map_err(db)?;
     let recent=sqlx::query("SELECT content_id,clicked_at FROM wedding_partner_clicks ORDER BY clicked_at DESC LIMIT 100").fetch_all(&s.db.pool).await.map_err(db)?;
     Ok(Json(
-        json!({"items":rows.iter().map(|r|json!({"id":r.get::<String,_>("id"),"kind":r.get::<String,_>("kind"),"slug":r.get::<Option<String>,_>("slug"),"revision":r.get::<i64,_>("revision"),"active":r.get::<bool,_>("active"),"document":r.get::<Value,_>("document")})).collect::<Vec<_>>(),"daily":days.iter().map(|r|json!({"id":r.get::<String,_>("content_id"),"day":r.get::<String,_>("day"),"clicks":r.get::<i64,_>("clicks")})).collect::<Vec<_>>(),"recent":recent.iter().map(|r|json!({"id":r.get::<String,_>("content_id"),"at":r.get::<chrono::DateTime<chrono::Utc>,_>("clicked_at")})).collect::<Vec<_>>()}),
+        json!({"items":rows.iter().map(|r|json!({"id":r.get::<String,_>("id"),"kind":r.get::<String,_>("kind"),"slug":r.get::<Option<String>,_>("slug"),"revision":r.get::<i64,_>("revision"),"active":r.get::<bool,_>("active"),"document":r.get::<Value,_>("document")})).collect::<Vec<_>>(),"daily":days.iter().map(|r|json!({"id":r.get::<String,_>("content_id"),"day":r.get::<String,_>("click_day"),"clicks":r.get::<i64,_>("clicks")})).collect::<Vec<_>>(),"recent":recent.iter().map(|r|json!({"id":r.get::<String,_>("content_id"),"at":r.get::<chrono::DateTime<chrono::Utc>,_>("clicked_at")})).collect::<Vec<_>>()}),
     ))
 }
 async fn save(

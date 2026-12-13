@@ -1,4 +1,4 @@
-import {requestFavourCreative} from "@/lib/weddingPartnerContent";
+import {requestFavourCreative,partnerFeatureAllowed} from "@/lib/weddingPartnerContent";
 // @locs-version: 1.0
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { DecisionCard } from "@/components/DecisionCard";
@@ -915,7 +915,7 @@ export function WeddingDecisionFocusCard(props: {
                       </section>
                     )}
                   </Show>
-                  <Show when={expandedSetupItemId() === item.id && item.actionMetadata?.wedding_setup_decision === "budget"}>
+                  <Show when={partnerFeatureAllowed("budget") && expandedSetupItemId() === item.id && item.actionMetadata?.wedding_setup_decision === "budget"}>
                     <section class="rounded-xl border border-pink-200 bg-white p-3 text-pink-950" aria-label="Set your wedding budget">
                       <p class="text-sm font-semibold">Not sure where to start?</p>
                       <p class="mt-1 text-sm leading-6 text-pink-950/75">
@@ -935,7 +935,7 @@ export function WeddingDecisionFocusCard(props: {
                     </section>
                   </Show>
                   <Show when={expandedSetupItemId() === item.id && item.actionMetadata?.wedding_setup_decision === "date"}><section class="min-w-0 max-w-full overflow-hidden rounded-xl border border-pink-200 bg-white p-3 text-pink-950" aria-label="Set your wedding date"><p class="text-sm font-semibold">Choose the date here</p><p class="mt-1 text-xs leading-5 text-pink-950/75">This updates the date used by your countdown, supplier timing and RSVP deadlines. Nothing is sent to a vendor.</p><div class="mt-3 min-w-0 max-w-full"><WeddingDateEntryControl startOpen hideTrigger compact onSave={saveWeddingDateInPlace} /></div></section></Show>
-                  <Show when={expandedSeatingItemId() === item.id}>
+                  <Show when={partnerFeatureAllowed("seating") && expandedSeatingItemId() === item.id}>
                     <section class="overflow-hidden rounded-xl border border-pink-200 bg-white p-2 sm:p-3" aria-label="Seating assignment canvas">
                       <div class="mb-2 flex items-center justify-between gap-2">
                         <div><p class="text-xs font-semibold uppercase tracking-wide text-pink-900/70">Assign guests in place</p><p class="mt-1 text-xs text-pink-950/70">The task assignment controls stay open above while you place attending guests.</p></div>
