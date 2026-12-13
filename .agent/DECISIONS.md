@@ -5635,3 +5635,14 @@ cleared after acceptance or a reported rejection, and invalid, expired, or
 wrong-recipient links surface their server-safe error. The raw private URL is
 shown to the inviter after every creation with an explicit copy control; it is
 never recoverable from invitation history after that browser session.
+
+## 2026-12-13 — Seating icon catalog remains visual-only until schema expansion (WED-457)
+
+The seating-canvas icon library is packaged as public visual assets, but the
+persisted palette is limited to table and floor-feature identifiers that the
+existing AFP and server validation already accept. Contextual controls reveal
+suggested supported items first and allow users to browse the rest of that
+supported set. Catalog-only icons are not persisted or surfaced as addable
+items until their data contract, validation, 2D renderer and 3D renderer are
+introduced together. This avoids creating plans which a current server cannot
+save or reload.

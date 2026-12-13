@@ -15522,3 +15522,36 @@ The repair is committed as `49cc5f1d839cf554dc163a3d12d1d03c13a133cf`.
 `C:/temp/wt/wed456-release-49cc5f1d` produced a manifest whose source marker
 matches that full SHA. Continue from that exact worktree; rebuild both images
 from its isolated runtime bundle before considering promotion.
+
+## WED-457 released on Oracle (2026-12-13)
+
+The released source is commit `5e201c92f25d4e93f7914fddfc4750725909766e`,
+built from clean detached release worktree
+`C:/temp/wt/wed457-release-5e201c92`. It adds the reviewed celebrant price
+check, source-linked Australian planning benchmarks and service choices for
+each non-remainder budget category, and a contextual, touch-safe seating
+canvas icon palette. The library's current persisted set is deliberately
+limited to server-supported table and floor-feature identifiers; added items
+render recognisable 2D and 3D forms.
+
+The supplied vendor-price SQL was not applied: its own handoff requires a
+separate backed-up, owner-approved database operation. The source documents,
+import script and SQL from that patch remain untracked in the development
+worktree and were deliberately excluded from both the commit and release.
+
+Validation passed: typecheck, 23 focused state tests, five focused responsive
+Playwright seating-canvas tests, and clean production Vite build. Candidate
+`wed457-5e201c92` was staged and checksum-verified before build. Oracle now
+runs `omnyid-homeserver:wed457-5e201c92`
+(`sha256:295793ca9f5a70e78e2137db8e82178cc5c94bccbcc179ddd1acc90ed40c114f`)
+and `omnyid-ui:wed457-5e201c92`
+(`sha256:9032555b488d775373db8d0709915aad480d2cf8ae1563dceb4b02b6cbd8f816`).
+Rollback evidence retains prior homeserver `wed453-6ccf46ea`, Caddy hash
+`51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0`, and
+workspace-assets backup SHA-256
+`905afddf5549f4802c2f6cb8d3f173ce7efcf942c65ae5948eec9bc0ecd4c1f6`.
+
+Post-deploy: `/wedding/`, `/workspace/` and `/docs/` returned 200;
+`/healthz` remained protected (401); the new public table icon returned 200;
+Caddy was unchanged and the homeserver restart count was zero. The existing
+knowledge-card slow-query warnings remain unrelated to this release.

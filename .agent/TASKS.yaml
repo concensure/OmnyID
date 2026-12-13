@@ -45,13 +45,13 @@ tasks:
 
   - id: WED-457
     title: Add reviewed price checks and bounded seating-canvas icon integration
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: e2d4fae6b620d2bbd052429b18e4c29d436cc0b6
     depends_on: [WED-456]
-    files: [solid-ui/src/components/WeddingBudgetTrackerCard.tsx, solid-ui/src/components/WeddingCelebrantPriceCheck.tsx, solid-ui/src/components/WeddingBudgetMarketPriceCheck.tsx, solid-ui/src/components/WeddingSeatingCanvasIcon.tsx, solid-ui/src/components/WeddingSeatingCanvasPalette.tsx, solid-ui/src/components/SeatingCanvasWorkspace.tsx, solid-ui/src/lib/weddingCelebrantPriceState.ts, solid-ui/src/lib/weddingBudgetMarketPriceState.ts, solid-ui/src/lib/weddingSeating3DRenderer.ts, solid-ui/public/wedding/seating-canvas-icons/**, postgres/data/2026-12-13_celebrant_price_offers.sql, scripts/celebrant_pricing/**, Documents/design/wedding planner/celebrant-pricing-2026-12-13/**, solid-ui/tests/wedding-*-price-state.test.ts, .agent/**]
+    files: [solid-ui/src/components/WeddingBudgetTrackerCard.tsx, solid-ui/src/components/WeddingCelebrantPriceCheck.tsx, solid-ui/src/components/WeddingBudgetMarketPriceCheck.tsx, solid-ui/src/components/WeddingSeatingCanvasIcon.tsx, solid-ui/src/components/WeddingSeatingCanvasPalette.tsx, solid-ui/src/components/SeatingCanvasWorkspace.tsx, solid-ui/src/lib/weddingCelebrantPriceState.ts, solid-ui/src/lib/weddingBudgetMarketPriceState.ts, solid-ui/src/lib/weddingSeating3DRenderer.ts, solid-ui/public/seating-canvas-icons/**, solid-ui/tests/wedding-*-price-state.test.ts, .agent/**]
     acceptance:
       - only the reviewed celebrant-slider patch and its documented data are integrated from WED-457; no WED-457 worktree history or unrelated files are merged
       - every non-remainder budget category offers a bounded, source-linked, service-level Australian planning benchmark with transparent low/high/common feedback and plan-scoped local choice memory
@@ -61,7 +61,10 @@ tasks:
     progress:
       - patch check succeeded against e2d4fae6; integration is being applied as file-level changes only, without a branch merge
       - imported the reviewed 2D/3D library assets and mapped only the already-server-supported tables and floor-feature kinds; the 93 new catalogue ids remain intentionally unavailable for persistence
-      - added researched public Australian category benchmarks and focused state coverage; deployment verification is pending
+      - added researched public Australian category benchmarks and focused state coverage; the separate celebrant-vendor enrichment SQL was intentionally not applied because the supplied handoff reserves it for an owner-approved, backed-up database operation
+      - source commit 5e201c92f25d4e93f7914fddfc4750725909766e was built from clean detached worktree C:/temp/wt/wed457-release-5e201c92, then promoted from candidate wed457-5e201c92 to Oracle
+      - release images are omnyid-homeserver:wed457-5e201c92 (sha256:295793ca9f5a70e78e2137db8e82178cc5c94bccbcc179ddd1acc90ed40c114f) and omnyid-ui:wed457-5e201c92 (sha256:9032555b488d775373db8d0709915aad480d2cf8ae1563dceb4b02b6cbd8f816); rollback retains prior homeserver wed453-6ccf46ea, Caddy hash 51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0 and workspace-assets SHA-256 905afddf5549f4802c2f6cb8d3f173ce7efcf942c65ae5948eec9bc0ecd4c1f6
+      - production smoke checks passed: /wedding/, /workspace/ and /docs/ returned 200; /healthz remained protected with 401; the deployed table_round.svg returned 200; Caddy was unchanged and homeserver restart count was zero
 
   - id: WED-453
     title: Repair Wedding public checklist and private workspace interaction regressions
