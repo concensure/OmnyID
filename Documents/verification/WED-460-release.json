@@ -1,0 +1,59 @@
+{
+  "source_sha": "67c752e5e0b6b91381e1717ab86f406fde0036d6",
+  "observed_at": "2026-12-13T21:40:45.853Z",
+  "routes": {
+    "/wedding/": 200,
+    "/workspace/": 200,
+    "/docs/": 200,
+    "/workspace/seating-lookup.html": 200,
+    "/healthz": 401
+  },
+  "index.html_sha256": "eea179730e9459effd79abad5547a4e6d6529699827c48151899c9463c004711",
+  "seating-lookup.html_sha256": "2922c28a861a57cc20d48df12908d94845a5d492730a7c07da61dd3be5e03082",
+  "mobile_signin_form": true,
+  "unpublished_lookup_unavailable": true,
+  "mobile_lookup_no_horizontal_overflow": true,
+  "public_asset_hashes": {
+    "invite/index.html": "a9c3df1ff83b30da48d91f9310e7c5876d3f408b619fc33a5c28164fd4c645fa",
+    "assets/js/invitation-page.js": "730de68ea98d55bfe4f514c2361e2b391504d93deeeec9da6e9fd70b1b3ff4d4",
+    "assets/js/invitation-render-core.js": "d4e773d275e371ebfef4198cf83d0c98976381d4968b14d3ce2d375ce99c4702",
+    "assets/css/invitation.css": "e5609afda92f3dc30e875eda9e3591da99104a19d6fc576c8e84ce9c3f4c0b89"
+  },
+  "unavailable_public_invitation_rendered": true,
+  "public_templates_with_browser_local_fixture": [
+    "eucalyptus",
+    "editorial",
+    "intimate"
+  ],
+  "public_page_errors": [],
+  "artifacts": {
+    "archive_sha256": "ae85e07bb907a237aca18db97da13904170670a46d5a7b9a290c7c4f5eb290ca",
+    "source_sha": "67c752e5e0b6b91381e1717ab86f406fde0036d6",
+    "public_archive_sha256": "485f241808c10043d7a21786993a2a677b8aec811e1a0361b3225840c0c0a681",
+    "main_asset": "main-CCtGt_Ks.js",
+    "html_sha256": "eea179730e9459effd79abad5547a4e6d6529699827c48151899c9463c004711"
+  },
+  "verification": {
+    "focused_tests": 24,
+    "browser_scenarios": 6,
+    "typecheck_exit_code": 0,
+    "production_build_exit_code": 0,
+    "wedding_static_smoke_exit_code": 0,
+    "security_csp_smoke_exit_code": 0,
+    "logs": "C:/temp/wed460-*.log",
+    "screenshots": [
+      "C:/temp/wed460-preview-phone.png",
+      "C:/temp/wed460-preview-desktop.png"
+    ],
+    "ci": "Not run; inherited Oracle-only workflow",
+    "login": "Wedding sign-in CTA exposes email form; direct /docs/?auth=signin&source=wedding also verified. No auth routes changed."
+  },
+  "rollback": {
+    "directory": "/home/ubuntu/omnyid-candidates/wed460-67c752e5/rollback",
+    "workspace_assets_sha256": "fd705813a47bc7d7232497d818811d7eb925b0c1dbaf25418b0d1ebfe5363078",
+    "invitation_sha256": "4500fa8ca8f2f0eadc7ad4c6989cba517d1796964feced527f7db9fbb2a92cf6",
+    "unchanged_backend": "omnyid-homeserver:wed458-71a41069",
+    "backend_image_id": "sha256:303dcff4e0aa45cc37c94cda119c3f635c1cb763aa62923b7fbccb1a691b4a55",
+    "unchanged_caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0"
+  }
+}

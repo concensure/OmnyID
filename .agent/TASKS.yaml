@@ -17,10 +17,12 @@ lifecycle:
 tasks:
   - id: WED-460
     title: Preview all three existing RSVP invitation designs
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-460
     worktree: C:/temp/wt/omnyid-wed460
+    frozen_sha: 67c752e5e0b6b91381e1717ab86f406fde0036d6
+    release_worktree: C:/temp/wt/wed460-release-67c752e5
     depends_on: [WED-458, WED-459]
     files: [solid-ui/src/components/WeddingRsvpInvitation*, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/tests/*rsvp*, solid-ui/tests/e2e/*rsvp*, wedding/invite/**, wedding/assets/js/invitation*, wedding/assets/css/invitation*, .agent/**, Documents/verification/WED-460*]
     acceptance:
@@ -31,6 +33,7 @@ tasks:
     progress:
       - seating and gift registry are complete and live before this task starts
       - supplied competitor and microwedding research inform preview clarity, not a replacement feature system
+      - exact candidate released with 24 focused tests, six browser scenarios, typecheck, build and live asset/runtime evidence in Documents/verification/WED-460-release.json
 
   - id: WED-459
     title: Gift registry view using the existing invitation draft

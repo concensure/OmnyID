@@ -5691,3 +5691,11 @@ excluded; guests' public lookup follows saved revisions automatically.
 ## 2026-12-14: Gift registry extends the invitation
 
 WED-459 stores gift wording and provider links as one existing invitation text block. No second registry database, payment custody or publication path is introduced. Explicit revisioned draft saves preserve other sections; RSVP retains publication authority. Phase 2 gift tracking and analytics remain outside the research's Phase 1 validation gate.
+
+## 2026-12-14: RSVP previews share the public renderer
+
+WED-460 extends The Letter, The Issue and The Ticket instead of introducing new templates or a second RSVP system. The supplied competitor gap analysis is context, not a mandate to replace household capability links or build its entire feature list. The microwedding research informs a read-only phone/desktop preview and an explicit separate starter-selection action. Current draft previews include gift notes and all supported sections.
+
+The public DOM renderer is extracted to wedding/assets/js/invitation-render-core.js and shared with a Shadow DOM preview. The same stylesheet is scoped to the preview host; width units follow its container. No iframe policy relaxation, HTML interpolation, publish request or guest response occurs while previewing. Starter replacement now always confirms that custom sections, including gift notes, will be replaced.
+
+Live inspection found /wedding/invite/renderer.js returned text/html because the existing invitation route rewrites every path to its shell. Scripts/styles now load from the established /wedding/assets/ paths; Caddy remains unchanged. Public rendering was tested under the existing CSP and real deployed assets, with fictional responses intercepted only inside the verification browser.
