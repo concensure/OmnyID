@@ -1087,8 +1087,8 @@ async fn record_response_for_user_with_source(
         "ownerUserId": owner_user_id,
         "actorUserId": actor_user_id,
         "model_calls": 0,
-        "e2ee_required": request.private_answers_ciphertext.is_some() || request.encrypted_response_envelope.is_some(),
-        "private_fields": if request.encrypted_response_envelope.is_some() { vec!["encrypted_response_envelope"] } else if request.private_answers_ciphertext.is_some() { vec!["encrypted_private_payload"] } else { Vec::<&str>::new() },
+        "e2ee_required": response["encrypted_private_payload"].is_string() || response["encrypted_response_envelope"].is_string(),
+        "private_fields": if response["encrypted_response_envelope"].is_string() { vec!["encrypted_response_envelope"] } else if response["encrypted_private_payload"].is_string() { vec!["encrypted_private_payload"] } else { Vec::<&str>::new() },
     });
     let references = json!([
         {"type":"wedding_plan","target":request.wedding_plan_id,"label":"Wedding plan"},

@@ -110,7 +110,7 @@ async fn deliver(
     time: i64,
     valid: bool,
 ) -> (StatusCode, Value) {
-    let body=json!({"object":"whatsapp_business_account","entry":[{"id":"123","changes":[{"field":"messages","value":{"metadata":{"phone_number_id":"456"},"messages":[{"id":id,"from":from,"timestamp":time.to_string(),"type":"text","text":{"body":format!("{nonce} {command}")}}]}}]}]}).to_string();
+    let body=json!({"object":"whatsapp_business_account","entry":[{"id":"123","changes":[{"field":"messages","value":{"metadata":{"phone_number_id":"456"},"messages":[{"id":format!("{nonce}:{id}"),"from":from,"timestamp":time.to_string(),"type":"text","text":{"body":format!("{nonce} {command}")}}]}}]}]}).to_string();
     let mut mac = Hmac::<Sha256>::new_from_slice(b"test-app-secret").unwrap();
     mac.update(body.as_bytes());
     let signature = format!("sha256={}", hex::encode(mac.finalize().into_bytes()));
@@ -307,6 +307,69 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
             .1["processed"],
         0
     );
+
+    // A newer manual response defeats a stale chat confirmation.
+    assert_eq!(
+        deliver(&app, nonce, "NO", "choice-two", "61400000001", t + 2, true)
+            .await
+            .1["processed"],
+        1
+    );
+    let manual = json!({"wedding_plan_id":plan,"response_workspace_id":workspace,"invitation_id":"invite-one","person_id":"guest-one","event_id":"event-one","attendance":"not_attending","expected_revision":1,"idempotency_key":"test-manual-newer-response"});
+    let (saved, reply) = request_json(
+        &app,
+        Method::POST,
+        "/wedding/rsvp/responses",
+        &auth,
+        Some(&manual),
+    )
+    .await;
+    assert_eq!(saved, StatusCode::OK, "{reply}");
+    assert_eq!(
+        deliver(
+            &app,
+            nonce,
+            "CONFIRM NO",
+            "stale-confirm",
+            "61400000001",
+            t + 3,
+            true
+        )
+        .await
+        .1["processed"],
+        0
+    );
+    assert_eq!(
+        deliver(
+            &app,
+            nonce,
+            "MAYBE",
+            "choice-three",
+            "61400000001",
+            t + 4,
+            true
+        )
+        .await
+        .1["processed"],
+        1
+    );
+    assert_eq!(
+        deliver(
+            &app,
+            nonce,
+            "CONFIRM MAYBE",
+            "confirm-three",
+            "61400000001",
+            t + 5,
+            true
+        )
+        .await
+        .1["processed"],
+        1
+    );
+    let latest:Value=sqlx::query_scalar(&format!("SELECT content FROM {table} WHERE kind='wedding_rsvp_response' ORDER BY (content->>'revision')::bigint DESC LIMIT 1")).fetch_one(&db.pool).await.unwrap();
+    assert_eq!(latest["attendance"], "pending");
+    assert_eq!(latest["revision"], 3);
     let revoke = json!({"wedding_plan_id":plan,"response_workspace_id":workspace,"binding_id":prepared["binding_id"]});
     assert_eq!(
         request_json(
