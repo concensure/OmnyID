@@ -364,8 +364,7 @@ export function buildWeddingSeatingPlanState(input: {
 
     for (const [rowNumber, row] of table.rows.entries()) {
       const attending = rsvpIndex < 0 || isAttending(cell(row, rsvpIndex));
-      if (!attending) continue;
-      guestRowsConsidered += 1;
+      if (attending) guestRowsConsidered += 1;
       const nameLabel = cell(row, nameIndex) || `Guest ${guestRowsConsidered}`;
       const tableLabel = cell(row, tableIndex);
       const householdLabel = cell(row, householdIndex);
@@ -377,6 +376,8 @@ export function buildWeddingSeatingPlanState(input: {
       optimizerPeople.push({
         id: personId,
         label: nameLabel,
+        rsvpStatus: attending ? "Attending" : /maybe|tentative/i.test(cell(row, rsvpIndex)) ? "Maybe" : /declin|not attending|^no$/i.test(cell(row, rsvpIndex)) ? "Not attending" : "Pending",
+        mealPreference: cell(row, mealIndex) || null,
         householdId: hasUsefulValue(householdLabel) ? seatingId(householdLabel, "household") : null,
         familyId: hasUsefulValue(householdLabel) ? seatingId(householdLabel, "family") : null,
         relationshipLabel: roleLabel || null,
@@ -389,6 +390,7 @@ export function buildWeddingSeatingPlanState(input: {
       });
       const conflicts = conflictLabels(noteLabel);
       if (conflicts.length > 0) pendingConflictLabels.set(personId, conflicts);
+      if (!attending) continue;
       const isVip = /\b(vip|bride|groom|parent|family|bridal|wedding party|maid|best man|groomsman|bridesmaid)\b/i.test(roleLabel);
       const isSensitive = hasSensitiveSeating(`${noteLabel} ${roleLabel}`);
       const hasDietaryOrAccessibility = hasUsefulValue(dietaryLabel) || hasUsefulValue(accessibilityLabel);
