@@ -156,3 +156,27 @@ for (const pointer of ["mouse", "touch"]) for (const kind of ["table", "stage"])
     expect(Math.abs((await group.boundingBox())!.x - before!.x)).toBeLessThan(2);
   });
 }
+
+test("RSVP filters retain every status and keep-apart colours accompany labels", async ({ page }) => {
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?statuses=1");
+  const filter = page.getByLabel("Filter guests by RSVP");
+  for (const [status, name] of [["Pending", "Pending guest"], ["Not attending", "Declined guest"], ["Maybe", "Maybe guest"]]) {
+    await filter.selectOption(status!);
+    await expect(page.getByRole("button", { name: new RegExp(`${name}.*Drag to a table`) })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Alex.*Drag to a table/ })).toHaveCount(0);
+  }
+  await filter.selectOption("all");
+  const alex = page.getByRole("button", { name: /Alex.*Drag to a table/ });
+  await expect(alex).toContainText("Keep apart 1");
+  await expect(alex).toContainText("Vegetarian");
+  await expect(alex).toHaveCSS("color", "rgb(153, 27, 27)");
+});
+
+test("auto-seat uses current room chairs and can be undone as one edit", async ({ page }) => {
+  await page.goto("/workspace/e2e/wedding-seating-living-canvas.html?draft=1");
+  await page.getByText("Auto-seat and seat locks", { exact: true }).click();
+  await page.getByRole("button", { name: "Draft open seats", exact: true }).click();
+  await expect(page.getByText("0 to seat", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByText("2 to seat", { exact: true })).toBeVisible();
+});

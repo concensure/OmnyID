@@ -43,7 +43,8 @@ test("buildWeddingSeatingPlanState summarizes assigned tables and constraints", 
   assert.ok(state.actionItems.some((item) => /Brief venue on 1 accessibility/i.test(item.title)));
   assert.equal(state.optimizationPreview?.assignments.length, 3);
   assert.ok(state.optimizationPreview?.hardViolations.length === 0);
-  assert.equal(state.optimizationPeople.length, 3);
+  assert.equal(state.optimizationPeople.length, 4);
+  assert.equal(state.optimizationPeople.find((person) => person.label === "Drew")?.rsvpStatus, "Not attending");
   assert.equal(state.optimizationTables.length, 2);
   assert.ok(state.warningLabels.some((label) => /not assigned/i.test(label)));
   assert.ok(state.warningLabels.some((label) => /sensitive seating/i.test(label)));

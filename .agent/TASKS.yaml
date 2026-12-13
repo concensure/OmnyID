@@ -33,6 +33,7 @@ tasks:
       - exact committed candidate passes focused checks and deploys to Oracle with rollback evidence
     progress:
       - isolated from WED-429 untracked vendor enrichment; consumes committed WED-456 room evidence and WED-457 icons
+      - source verification candidates are commits on this task branch; frozen release SHA and clean release worktree will be appended in HANDOFF.md after validation
       - WED-456 remains marked active but its released files are consumed from d79a39a7; this separate worktree does not modify its checkout
 
   - id: WED-456

@@ -4,10 +4,16 @@ import { render } from "solid-js/web";
 import "../../src/index.css";
 import { WeddingSeatingCanvas } from "../../src/components/WeddingSeatingCanvas";
 
-const people = [
-  { id: "alex", label: "Alex", householdId: "household-one", socialGroups: ["School friends"] },
-  { id: "billie", label: "Billie", householdId: "household-one", socialGroups: ["School friends"] },
+const people: import("../../src/lib/weddingSeatingOptimizationState").WeddingSeatingPersonNode[] = [
+  { id: "alex", label: "Alex", rsvpStatus: "Attending", mealPreference: "Vegetarian", householdId: "household-one", socialGroups: ["School friends"] },
+  { id: "billie", label: "Billie", rsvpStatus: "Attending", mealPreference: "Chicken", householdId: "household-one", socialGroups: ["School friends"] },
 ];
+if (new URLSearchParams(window.location.search).has("statuses")) {
+  people[0]!.conflictPersonIds = ["billie"];
+  people.push({ id: "pending", label: "Pending guest", rsvpStatus: "Pending" },
+    { id: "declined", label: "Declined guest", rsvpStatus: "Not attending" },
+    { id: "maybe", label: "Maybe guest", rsvpStatus: "Maybe" });
+}
 const sourceTables = [{ id: "fixture-round", label: "Round table", capacity: 4 }];
 const savedRoom = {
   assignments: [],
@@ -44,7 +50,7 @@ function Fixture() {
         assignments: [...assignments],
         hardViolations: [{ type: "conflict_same_table" as const, personId: "alex", relatedPersonId: "billie", tableId: "fixture-round", label: "Private rule note." }],
       }) : undefined}
-      onApply={() => setSaved(true)}
+      onApply={(result) => { (window as any).__savedSeating = result; setSaved(true); }}
     />
     <Show when={saved()}><p role="status">Fixture save prepared.</p></Show>
   </>;

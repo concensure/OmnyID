@@ -15555,3 +15555,24 @@ Post-deploy: `/wedding/`, `/workspace/` and `/docs/` returned 200;
 `/healthz` remained protected (401); the new public table icon returned 200;
 Caddy was unchanged and the homeserver restart count was zero. The existing
 knowledge-card slow-query warnings remain unrelated to this release.
+
+## WED-458 seating improvements — candidate preparation (2026-12-14)
+
+Worktree C:/temp/wt/omnyid-wed458, branch agent/codex/WED-458, based on release
+record d79a39a7b8329bdf426ed4e7ee2c3643b963353b. WED-429's unrelated untracked
+vendor files remain untouched. Stable table/floor identity, viewport capture,
+whole-household allocation, all-status guest visibility, meal labels, numbered
+keep-apart colours, explicit fill-only and guest seat preservation controls,
+booked-room defaults and separate couple/venue/caterer print packs are implemented.
+The canvas's guest tray, floor objects and assistant command handling were split
+out; optimisation types are now a dedicated module.
+
+At db2d96e5cb3d8fac5059603797ddaf3726cec530 all 14 browser cases passed,
+including mouse/touch table/stage drags and 320–390px accessibility checks.
+Windows V8 JIT crashed during TypeScript without diagnostics; --jitless completed
+with exit 0. This evidence is superseded for release by subsequent source changes,
+which require fresh exact-SHA checks. Existing global line-budget failures include
+src/db.rs, weddingResponseWorkspaceViewState.ts and its unrelated test; do not
+silently enlarge their caps or rewrite other tasks' files. GitHub has no deployment
+records; latest available Actions run predates this task. Oracle read-only inventory
+reports homeserver wed457-5e201c92 and root filesystem 81% used.

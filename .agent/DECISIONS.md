@@ -5646,3 +5646,20 @@ supported set. Catalog-only icons are not persisted or surfaced as addable
 items until their data contract, validation, 2D renderer and 3D renderer are
 introduced together. This avoids creating plans which a current server cannot
 save or reload.
+
+## 2026-12-14 — Seating identity, household allocation and audience outputs (WED-458)
+
+Room objects render by stable id and pointer capture belongs to the persistent
+viewport. One gesture records one undo; cancellation and unmount remove listeners.
+Households reserve seats as groups when all members fit without violating hard
+rules or preserved placements. Failure remains visible; preferences never override
+keep-apart, accessibility or capacity. RSVP visibility is distinct from automatic
+eligibility: declined and awaiting guests remain visible without being auto-seated.
+Pending inclusion is explicit. Seat preservation uses the existing optional AFP
+preservePlacement field, so this change requires no migration.
+
+Print packs are explicit saved-revision snapshots, regenerated after changes.
+Venue output excludes guest names; caterer output adds names and meal choices;
+relationship rules and free-text sensitive notes are excluded throughout. A quote
+is not a booking: default room context requires explicit booked status and labelled
+venue/room evidence. PDF previews remain ephemeral browser URLs, never ledger data.

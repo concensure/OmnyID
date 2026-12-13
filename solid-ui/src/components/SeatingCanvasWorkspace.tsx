@@ -1,7 +1,7 @@
 import { WeddingSeatingFloorObjects } from "@/components/WeddingSeatingFloorObjects";
 import { seatingAssistantCommand } from "@/lib/weddingSeatingAssistantCommand";
 import { WeddingSeatingGuestTray } from "@/components/WeddingSeatingGuestTray";
-import { seatingGuestAppearance } from "@/lib/weddingSeatingGuestAppearance";
+import { seatingGuestAppearance, SEATING_RSVP_COLORS } from "@/lib/weddingSeatingGuestAppearance";
 import { startSeatingPointerGesture } from "@/lib/weddingSeatingPointerGesture";
 import { createEffect, createMemo, createSignal, For, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { WeddingInlineHelpNote } from "@/components/WeddingInlineHelpNote";
@@ -11,7 +11,6 @@ import { WeddingSeatingCanvasIcon, WEDDING_SEATING_TABLE_ICON } from "@/componen
 import { draggedWeddingSeatingGuestIds, type DraftFlightChip, type SeatingCanvasSnapshot, weddingSeatingTableBodyClass } from "@/lib/weddingSeatingCanvasInteractionState";
 import { WeddingSeatingVenuePlanControls } from "@/components/WeddingSeatingVenuePlanControls";
 import { WeddingSeatingVenueContextControls } from "@/components/WeddingSeatingVenueContextControls";
-import { apiUrlForPath } from "@/lib/api";
 import {
   buildWeddingSeatingCanvasTables,
   findWeddingSeatingCanvasOpenPosition,
@@ -84,6 +83,7 @@ export function WeddingSeatingCanvas(props: {
   const [tables, setTables] = createSignal<WeddingSeatingCanvasTable[]>([]);
   const [floorFeatures, setFloorFeatures] = createSignal<WeddingSeatingFloorFeature[]>([]);
   const [assignments, setAssignments] = createSignal<WeddingSeatingOptimizationAssignment[]>([]);
+  const [venuePreview, setVenuePreview] = createSignal("");
   const [venuePlan, setVenuePlan] = createSignal<WeddingSeatingVenuePlan | null>(null);
   const [venueContext, setVenueContext] = createSignal<WeddingSeatingVenueContext | null>(null);
   const [selectedPersonIds, setSelectedPersonIds] = createSignal<string[]>([]);
@@ -702,7 +702,7 @@ export function WeddingSeatingCanvas(props: {
       setVenueContext(next);
       setCanvasNotice(next?.locationName.trim() ? `${next.eventName} location set to ${next.locationName}. Save the seating plan to project it to the run sheet.` : "Add an event location to include it in the run sheet.");
     }} />
-    <Show when={props.allowVenuePlanEditing !== false}><WeddingSeatingVenuePlanControls value={venuePlan()} onChange={(next) => {
+    <Show when={props.allowVenuePlanEditing !== false}><WeddingSeatingVenuePlanControls onPreview={setVenuePreview} value={venuePlan()} onChange={(next) => {
       recordCanvasEdit();
       setVenuePlan(next);
       setCanvasNotice(next ? "Venue plan updated in this unsaved seating draft." : "Venue plan removed from this unsaved seating draft.");
@@ -797,7 +797,7 @@ export function WeddingSeatingCanvas(props: {
           onPointerCancel={() => { panStart = null; }}
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
-            <Show when={props.allowVenuePlanEditing !== false && venuePlan()?.previewUrl}>{(url) => <img aria-hidden="true" src={apiUrlForPath(url())} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
+            <Show when={props.allowVenuePlanEditing !== false && venuePlan() && venuePreview()}>{(url) => <img aria-hidden="true" src={url()} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
             <Show when={venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters}>{(dimensions) => {
               const pixelsPerMeter = Math.min(806 / dimensions().width, 520 / dimensions().length);
               const width = dimensions().width * pixelsPerMeter / 960 * 100;
@@ -908,7 +908,7 @@ export function WeddingSeatingCanvas(props: {
                       : `${table().label} empty chair ${chair.ordinal}. Drop or select a guest here.`}
                     aria-pressed={selected()}
                     class={`absolute left-1/2 top-1/2 z-30 flex min-h-10 min-w-10 ${table().capacity > 10 ? "max-w-14 px-1 text-[9px]" : "max-w-28 px-2 text-[10px]"} -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-semibold shadow-sm transition-[transform,opacity,box-shadow] ${arrivingPersonIds().includes(person()?.id ?? "") ? "animate-bounce ring-4 ring-sky-200 motion-reduce:animate-none" : ""} ${violationPersonIds().has(person()?.id ?? "") ? "border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-200" : seatDropTarget()?.seatId === chair.id ? seatDropTarget()!.valid ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : "border-rose-700 bg-rose-100 ring-4 ring-rose-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/80"}`}
-                    style={{ transform: `translate(calc(-50% + ${chair.x}px), calc(-50% + ${chair.y}px))`, color: person() ? seatingGuestAppearance(person()!, props.people).color : undefined, "border-color": person() ? seatingGuestAppearance(person()!, props.people).color : undefined }}
+                    style={{ transform: `translate(calc(-50% + ${chair.x}px), calc(-50% + ${chair.y}px))`, color: person() && !selected() ? seatingGuestAppearance(person()!, props.people).color : undefined, "border-color": person() ? seatingGuestAppearance(person()!, props.people).color : undefined }}
                     onPointerDown={(event) => event.stopPropagation()}
                     onDragStart={(event) => { const value = person(); if (value) startGuestDrag(event, value, selected()); }}
                     onDragEnd={() => { setDraggedPersonIds([]); setSeatDropTarget(null); }}
@@ -924,7 +924,7 @@ export function WeddingSeatingCanvas(props: {
                       else if (person()) setSelectedPersonIds([person()!.id]);
                     }}
                    title={person() ? `${seatingGuestAppearance(person()!, props.people).label} · ${person()!.mealPreference || "Meal not recorded"}` : undefined}
-                  >{person() ? table().capacity > 10 ? person()!.label.split(/\s+/).map((part) => part[0]).join("").slice(0, 3) : person()!.label : chair.ordinal}</button>;
+                  ><Show when={person()}>{(guest) => <span aria-label={guest().rsvpStatus || "Pending"} class="absolute -right-1 -top-1 h-3 w-3 rounded-full border border-white" style={{ "background-color": SEATING_RSVP_COLORS[guest().rsvpStatus || "Pending"] }} />}</Show>{person() ? table().capacity > 10 ? person()!.label.split(/\s+/).map((part) => part[0]).join("").slice(0, 3) : person()!.label : chair.ordinal}</button>;
                 }}</For>
                 <Show when={seated().some((assignment) => !weddingSeatingAssignmentHasResolvedSeat(assignment, assignments(), tables()))}>
                   <div class="absolute bottom-10 left-1/2 z-30 flex w-64 -translate-x-1/2 flex-wrap justify-center gap-1" aria-label={`${table().label} guests whose chair is not assigned`}>

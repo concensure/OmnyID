@@ -30,6 +30,7 @@ async function pdfPreview(url: string): Promise<string> {
 
 export function WeddingSeatingVenuePlanControls(props: {
   value: WeddingSeatingVenuePlan | null;
+  onPreview?: (url: string) => void;
   onChange: (value: WeddingSeatingVenuePlan | null) => void;
 }) {
   const [busy, setBusy] = createSignal(false);
@@ -46,6 +47,7 @@ export function WeddingSeatingVenuePlanControls(props: {
     if (ownedPreviewUrl) URL.revokeObjectURL(ownedPreviewUrl);
     ownedPreviewUrl = owned ? url : "";
     setPreviewUrl(url);
+    props.onPreview?.(url);
   }
 
   async function showSource(url: string, mimeType: string) {

@@ -3,7 +3,7 @@ import type { WeddingSeatingPersonNode } from "./weddingSeatingOptimizationState
 export const SEATING_RSVP_COLORS = {
   Attending: "#166534", Maybe: "#854d0e", Pending: "#1e40af", "Not attending": "#475569",
 };
-const PAIR_COLORS = ["#991b1b", "#be123c", "#b91c1c", "#9f1239", "#7f1d1d", "#c2410c"];
+const PAIR_COLORS = ["#991b1b", "#be123c", "#b91c1c", "#9f1239", "#7f1d1d", "#e11d48"];
 export function seatingKeepApartPairs(people: readonly WeddingSeatingPersonNode[]) {
   const ids = new Set(people.map((person) => person.id));
   const pairs = new Map<string, { ids: string[]; label: string; color: string }>();
