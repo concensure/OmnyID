@@ -9,7 +9,7 @@ test("all gift modes survive the existing invitation contract without changing o
     const next = applyGiftDraft(site, { mode, heading: "Gifts", message: giftWording(mode)[0], links: [{ label: "Our fund", url: "https://example.com/gifts" }] });
     assert.deepEqual(next.blocks.slice(0, site.blocks.length), site.blocks);
     assert.deepEqual(next.theme, site.theme);
-    assert.equal(readGiftDraft(normalizeWeddingRsvpInvitationSite(next)!).mode, mode);
+    assert.equal(readGiftDraft(normalizeWeddingRsvpInvitationSite(next).site!).mode, mode);
     assert.equal(next.publishedRevision, site.publishedRevision);
     const repeated = applyGiftDraft(next, { ...readGiftDraft(next), mode: "no_gifts" });
     assert.equal(repeated.blocks.length, next.blocks.length);
@@ -28,3 +28,4 @@ test("gift adapter preserves capacity and requires a visible message", () => {
   assert.throws(() => applyGiftDraft({ ...site, blocks: Array.from({ length: 30 }, () => site.blocks[0]) }, draft), /30 sections/);
   assert.throws(() => applyGiftDraft(site, { ...draft, message: " " }), /message/);
 });
+
