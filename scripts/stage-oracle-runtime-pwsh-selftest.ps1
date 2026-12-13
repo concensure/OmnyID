@@ -70,6 +70,8 @@ try {
         "scripts/omnyid-restore.sh",
         "scripts/omnyid-upgrade.sh",
         "scripts/oracle-renew-wt-cert.sh",
+        "scripts/install-omnyid-private.ps1",
+        "scripts/install-omnyid-private.sh",
         "scripts/runtime-env-entrypoint.sh",
         "scripts/startup-policy-check.ps1",
         "scripts/startup-policy-check.sh",
@@ -94,6 +96,7 @@ try {
         "solid-ui/vite.config.ts",
         "typescript-sdk/package-lock.json",
         "typescript-sdk/package.json",
+        "typescript-sdk/tsconfig.json",
         "typescript-sdk/tsconfig.build.json",
         "benchmarks/sample.jsonl"
     )) {
@@ -109,6 +112,7 @@ try {
         "schemas",
         "service-adapter-templates",
         "src",
+        "tests/fixtures",
         "wedding",
         "solid-ui/public",
         "solid-ui/src",
@@ -125,6 +129,7 @@ try {
     New-TestFile -RelativePath "postgres/migrations/0001_init.sql"
     New-TestFile -RelativePath "postgres/data/vendor-source.sql"
     New-TestFile -RelativePath "src/main.rs"
+    New-TestFile -RelativePath "tests/fixtures/runtime-fixture.json" -Contents "{}"
     New-TestFile -RelativePath "schemas/quotation/generic.v1.json" -Contents "{}"
     New-TestFile -RelativePath "wedding/index.html"
     New-TestFile -RelativePath "solid-ui/src/main.tsx"
@@ -155,6 +160,7 @@ try {
     Assert-True (Test-Path -LiteralPath (Join-Path $stageWithData "solid-ui/tailwind.config.cjs")) "expected Solid UI Tailwind config in staged output"
     Assert-True (Test-Path -LiteralPath (Join-Path $stageWithData "typescript-sdk/scripts/build-clean.mjs")) "expected TypeScript SDK build script in staged output"
     Assert-True (Test-Path -LiteralPath (Join-Path $stageWithData "typescript-sdk/src/index.ts")) "expected TypeScript SDK source in staged output"
+    Assert-True (Test-Path -LiteralPath (Join-Path $stageWithData "typescript-sdk/tsconfig.json")) "expected base TypeScript SDK configuration in staged output"
     Assert-True (Test-Path -LiteralPath (Join-Path $stageWithData "benchmarks/sample.jsonl")) "expected simulated sample data when IncludeSimulatedData is enabled"
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $stageWithData "target"))) "did not expect target in staged output"
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $stageWithData "training_data"))) "did not expect training_data in staged output"
@@ -168,8 +174,8 @@ try {
     $manifestWithData = Get-Content (Join-Path $stageWithData "oracle-runtime-manifest.json") -Raw | ConvertFrom-Json
     $manifestWithoutData = Get-Content (Join-Path $stageWithoutData "oracle-runtime-manifest.json") -Raw | ConvertFrom-Json
 
-    Assert-Equal $manifestWithData.copied_path_count 59 "expected copied path count with simulated data"
-    Assert-Equal $manifestWithoutData.copied_path_count 58 "expected copied path count without simulated data"
+    Assert-Equal $manifestWithData.copied_path_count 63 "expected copied path count with simulated data"
+    Assert-Equal $manifestWithoutData.copied_path_count 62 "expected copied path count without simulated data"
     Assert-True ($manifestWithData.total_staged_bytes -gt $manifestWithoutData.total_staged_bytes) "expected simulated-data stage to be larger"
     Assert-True ($manifestWithData.largest_paths.Count -gt 0) "expected largest paths list in manifest"
     Assert-Equal $manifestWithData.include_simulated_data $true "expected manifest to record simulated-data inclusion"

@@ -15502,3 +15502,17 @@ search results into SeaweedFS: the repository policy requires a licence or
 first-party provenance. Obtain vendor-authorised assets or a vetted
 commercial/open licence batch for the remaining 231 venues before loading any
 new bytes.
+
+## WED-456 release-candidate staging repair (2026-12-13)
+
+The isolated Oracle homeserver image build for `8abb9548` completed successfully
+as `omnyid-homeserver:wed456-8abb9548`; production was not promoted. Its
+matching UI image build exposed an actual candidate-only failure before any
+asset swap: `typescript-sdk/tsconfig.build.json` extends
+`typescript-sdk/tsconfig.json`, but the runtime staging allowlist omitted that
+base file. Docker consequently used obsolete ES3 defaults and rejected `Map`,
+`Set`, `Array.from` and `includes` in the SDK. Add the base config to the
+staging contract and its self-test fixture before creating a new exact commit
+and candidate. A rollback archive of the current `omnyid_workspace-assets`
+volume is retained at `/home/ubuntu/omnyid-candidates/wed456-8abb9548/rollback/`
+with SHA-256 `905afddf5549f4802c2f6cb8d3f173ce7efcf942c65ae5948eec9bc0ecd4c1f6`.

@@ -81,6 +81,9 @@ $solidUiDirectories = @(
 $typescriptSdkFiles = @(
     "typescript-sdk/package-lock.json",
     "typescript-sdk/package.json",
+    # tsconfig.build extends this file; omitting it makes the isolated UI
+    # image fall back to TypeScript's ES3 library defaults.
+    "typescript-sdk/tsconfig.json",
     "typescript-sdk/tsconfig.build.json"
 )
 
