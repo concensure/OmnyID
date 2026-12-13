@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-460
+    title: Preview all three existing RSVP invitation designs
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-460
+    worktree: C:/temp/wt/omnyid-wed460
+    depends_on: [WED-458, WED-459]
+    files: [solid-ui/src/components/WeddingRsvpInvitation*, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/tests/*rsvp*, solid-ui/tests/e2e/*rsvp*, wedding/invite/**, wedding/assets/js/invitation*, wedding/assets/css/invitation*, .agent/**, Documents/verification/WED-460*]
+    acceptance:
+      - all three existing templates have real visual previews in RSVP before setup and during editing
+      - phone and desktop previews reuse the public renderer and styles without changing saved drafts or publishing
+      - contextual controls preserve the existing RSVP data and household privacy model
+      - responsive and public-renderer regressions, typecheck and production build precede clean Oracle release
+    progress:
+      - seating and gift registry are complete and live before this task starts
+      - supplied competitor and microwedding research inform preview clarity, not a replacement feature system
+
   - id: WED-459
     title: Gift registry view using the existing invitation draft
     status: done

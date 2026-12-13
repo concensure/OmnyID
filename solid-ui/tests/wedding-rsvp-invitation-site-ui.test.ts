@@ -29,7 +29,7 @@ test("recoverable RSVP key records remain wrapped and scope-bound", () => {
 
 test("the public renderer is fixed-schema, first-party and owns its immutable footer", () => {
   const html = read("../wedding/invite/index.html");
-  const renderer = read("../wedding/invite/renderer.js");
+  const renderer = read("../wedding/assets/js/invitation-render-core.js");
   assert.match(html, /class="omnyid-footer"/);
   assert.match(html, /<noscript>/);
   assert.match(html, /Made with <a href="\/wedding\/index\.html">OmnyID Weddings/);
@@ -60,8 +60,8 @@ test("the RSVP view shows every invitation starter before a couple has a saved s
   const context = read("src/components/WeddingWorkspaceContextPanels.tsx");
   const catalog = read("src/lib/weddingRsvpInvitationSiteState.ts");
   assert.match(context, /Your invitation website starts here/);
-  assert.match(context, /WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG/);
-  assert.match(context, /Invitation website starters/);
+  assert.match(context, /WeddingRsvpInvitationTemplateGallery/);
+  assert.match(read("src/components/WeddingRsvpInvitationTemplateGallery.tsx"), /Invitation website starters/);
   assert.match(context, /No AI-written copy, autoplay audio or external visual embeds/);
   assert.match(catalog, /label: "The Letter"/);
   assert.match(catalog, /label: "The Issue"/);
@@ -69,7 +69,7 @@ test("the RSVP view shows every invitation starter before a couple has a saved s
 });
 
 test("the three public starters have distinct first-party visual treatment and reduced-motion support", () => {
-  const styles = read("../wedding/invite/styles-v2.css");
+  const styles = read("../wedding/assets/css/invitation.css");
   assert.match(styles, /data-invitation-template="eucalyptus"/);
   assert.match(styles, /data-invitation-template="editorial"/);
   assert.match(styles, /data-invitation-template="intimate"/);

@@ -1,0 +1,78 @@
+@font-face { font-family: "Young Serif"; src: url("/wedding/assets/fonts/young-serif-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("/wedding/assets/fonts/dm-sans-latin.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --bg: #fffcf5;
+  --surface: #fff;
+  --text: #183d36;
+  --muted: #4c625d;
+  --accent: #14665b;
+  --accentText: #fff;
+  --display: Georgia, serif;
+  --body: Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.6; }
+a { color: inherit; }
+main { min-height: 70vh; }
+.invite-block, .state-card { width: min(100% - 2rem, 760px); margin: 1rem auto; padding: clamp(1.25rem, 5vw, 3rem); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+.hero { text-align: center; padding-block: clamp(3rem, 12vw, 7rem); }
+h1, h2 { margin: .2rem 0 .75rem; font-family: var(--display); line-height: 1.15; }
+h1 { font-size: clamp(2.4rem, 10vw, 5rem); }
+h2 { font-size: clamp(1.6rem, 6vw, 2.6rem); }
+p { margin: .45rem 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; margin-top: 1rem; padding: .7rem 1.2rem; background: var(--accent); color: var(--accentText); font-weight: 700; text-decoration: none; border: 0; }
+.button.secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+.facts, .schedule { display: grid; gap: .8rem; margin: 1rem 0; padding: 0; list-style: none; }
+.fact, .schedule li { padding: 1rem; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.photo { display: block; max-width: 100%; height: auto; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.gallery figure { margin: 0; }
+.gallery .photo { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.omnyid-footer { width: min(100% - 2rem, 760px); margin: 2rem auto; padding: 2rem 1rem; text-align: center; border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); font-size: .85rem; }
+.omnyid-footer img { width: 92px; height: auto; }
+.retry { cursor: pointer; }
+
+/* The Letter: tactile garden stationery without stock texture or animation. */
+:root[data-invitation-template="eucalyptus"] .invite-block, :root[data-invitation-template="eucalyptus"] .state-card { border-radius: 1.5rem 1.5rem 1.5rem .35rem; box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 9%, transparent); }
+:root[data-invitation-template="eucalyptus"] .hero { position: relative; margin-top: 2rem; border-top: 4px double color-mix(in srgb, var(--accent) 50%, transparent); }
+:root[data-invitation-template="eucalyptus"] .photo { border: .6rem solid color-mix(in srgb, var(--bg) 72%, var(--surface)); border-radius: 9rem 9rem .4rem .4rem; }
+:root[data-invitation-template="eucalyptus"] .button { border-radius: 999px; }
+:root[data-invitation-template="eucalyptus"] .fact, :root[data-invitation-template="eucalyptus"] .schedule li { border-radius: .85rem; }
+
+/* The Issue: a sharp, ruled editorial layout with an intentionally asymmetric cover. */
+:root[data-invitation-template="editorial"] .invite-block, :root[data-invitation-template="editorial"] .state-card { border-radius: 0; border-inline: 0; }
+:root[data-invitation-template="editorial"] .hero { width: min(100% - 2rem, 920px); margin-top: 0; text-align: left; border-top: .75rem solid var(--accent); }
+:root[data-invitation-template="editorial"] .hero h1 { max-width: 10ch; font-size: clamp(3rem, 12vw, 7rem); text-transform: uppercase; letter-spacing: -.055em; }
+:root[data-invitation-template="editorial"] .hero .eyebrow { border-bottom: 1px solid currentColor; padding-bottom: .4rem; }
+:root[data-invitation-template="editorial"] .photo { filter: contrast(1.05) grayscale(.15); border: 1px solid var(--text); }
+:root[data-invitation-template="editorial"] .button { border-radius: 0; text-transform: uppercase; letter-spacing: .07em; }
+:root[data-invitation-template="editorial"] .fact, :root[data-invitation-template="editorial"] .schedule li { border-left: .28rem solid var(--accent); }
+
+/* The Ticket: a two-colour event-poster feel, using CSS perforation rather than a borrowed asset. */
+:root[data-invitation-template="intimate"] .invite-block, :root[data-invitation-template="intimate"] .state-card { border: 2px solid var(--accent); border-radius: .2rem; box-shadow: .45rem .45rem 0 color-mix(in srgb, var(--accent) 24%, transparent); }
+:root[data-invitation-template="intimate"] .hero { border-bottom: 2px dashed var(--accent); }
+:root[data-invitation-template="intimate"] h1, :root[data-invitation-template="intimate"] h2 { letter-spacing: -.035em; }
+:root[data-invitation-template="intimate"] .photo { border: .45rem solid var(--accent); filter: saturate(.78) contrast(1.08); }
+:root[data-invitation-template="intimate"] .button { border-radius: .2rem; box-shadow: .22rem .22rem 0 color-mix(in srgb, var(--text) 38%, transparent); }
+:root[data-invitation-template="intimate"] .fact, :root[data-invitation-template="intimate"] .schedule li { border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Two contained first-party flourishes; only Lively opts in, and reduced motion wins. */
+:root[data-invitation-motion="lively"][data-invitation-template="eucalyptus"] .hero::after { content: "✦"; display: block; margin-top: 1rem; color: var(--accent); animation: invite-breathe 3s ease-in-out infinite; }
+:root[data-invitation-motion="lively"][data-invitation-template="intimate"] .hero { animation: invite-rise .55s ease-out both; }
+@keyframes invite-breathe { 50% { opacity: .45; transform: translateY(-.25rem); } }
+@keyframes invite-rise { from { opacity: .01; transform: translateY(.65rem); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 390px) {
+  .invite-block, .state-card { width: calc(100% - 1rem); padding: 1rem; }
+  .hero { padding-block: 2.5rem; }
+  .omnyid-footer { width: calc(100% - 1rem); }
+  :root[data-invitation-template="editorial"] .hero { width: calc(100% - 1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,10 +1,11 @@
+import { WeddingRsvpInvitationPreview } from "./WeddingRsvpInvitationPreview";
+import { WeddingRsvpInvitationTemplateGallery } from "./WeddingRsvpInvitationTemplateGallery";
 import { WeddingRsvpTextLinksEditor } from "./WeddingRsvpTextLinksEditor";
 import { For, Show, createMemo, createSignal, onMount } from "solid-js";
 import type { SendAfpMessageInput } from "@/lib/api";
 import {
   applyWeddingRsvpInvitationSiteCommand,
   createWeddingRsvpInvitationSiteDraft,
-  projectWeddingRsvpInvitationSite,
   WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG,
   type WeddingRsvpInvitationBlock,
   type WeddingRsvpInvitationBindingField,
@@ -81,7 +82,6 @@ export function WeddingRsvpInvitationSiteEditor(props: {
   const [recoveryConfirmed, setRecoveryConfirmed] = createSignal(false);
   const [savedRecovery, setSavedRecovery] = createSignal<WeddingRsvpKeyRecoveryRecord | null>(null);
   const [draggedBlockId, setDraggedBlockId] = createSignal<string | null>(null);
-  const preview = createMemo(() => projectWeddingRsvpInvitationSite(site(), "preview"));
   const dirty = createMemo(() => JSON.stringify(site()) !== JSON.stringify(savedSite()));
   const publicUrl = createMemo(() => site().publicId ? weddingRsvpInvitationSiteUrl(site().publicId!) : "");
 
@@ -105,7 +105,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
   });
 
   function template(id: WeddingRsvpInvitationTemplateId) {
-    if (dirty() && !window.confirm("Switching starter will replace the unsaved section layout. Continue?")) return;
+    if (!window.confirm("Use this starter? It replaces the current section layout, including gift notes and custom sections. Your published website stays unchanged until you save and publish.")) return;
     const next = createWeddingRsvpInvitationSiteDraft(id, { weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId }, facts(props.setup));
     next.revision = site().revision; next.publicId = site().publicId; next.publishedRevision = site().publishedRevision;
     setSite(next); setNotice(`${WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG.find((item) => item.id === id)?.label} starter applied. Review and save it before publishing.`);
@@ -237,7 +237,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
     <Show when={loaded()} fallback={<p role="status" class="mt-3 text-sm">Checking website publishing…</p>}>
       <Show when={!enabled()}><p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Invitation website publishing is switched off in this environment. Existing RSVP setup remains available.</p></Show>
       <Show when={enabled()}>
-        <fieldset class="mt-3"><legend class="text-xs font-semibold text-teal-950">Choose a starter</legend><div class="mt-2 grid gap-2 sm:grid-cols-3"><For each={WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG}>{(item) => <button type="button" aria-pressed={site().templateId === item.id} class="min-h-20 rounded-xl border p-3 text-left text-xs aria-pressed:border-teal-700 aria-pressed:bg-teal-50" onClick={() => template(item.id)}><strong class="block text-sm">{item.label}</strong><span class="mt-1 block leading-5">{item.detail}</span></button>}</For></div></fieldset>
+        <WeddingRsvpInvitationTemplateGallery facts={facts(props.setup)} selectedId={site().templateId} onChoose={template} />
         <fieldset class="mt-3 rounded-xl border border-teal-100 p-3"><legend class="px-1 text-xs font-semibold">Motion</legend><p class="text-xs text-teal-900/70">Calm is the default. Lively adds two small first-party visual flourishes; neither option autoplays media.</p><div class="mt-2 flex gap-2"><button type="button" aria-pressed={site().motion === "calm"} class="min-h-11 rounded-lg border px-3 text-xs font-semibold aria-pressed:border-teal-700 aria-pressed:bg-teal-50" onClick={() => command({ type: "set_motion", motion: "calm" })}>Calm</button><button type="button" aria-pressed={site().motion === "lively"} class="min-h-11 rounded-lg border px-3 text-xs font-semibold aria-pressed:border-teal-700 aria-pressed:bg-teal-50" onClick={() => command({ type: "set_motion", motion: "lively" })}>Lively</button></div></fieldset>
         <div class="mt-3 rounded-xl border border-teal-100 p-3"><p class="text-xs font-semibold">Add a section</p><div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5"><For each={["text", "photo", "gallery", "schedule", "map"] as const}>{(type) => <button type="button" class="min-h-11 rounded-lg border border-teal-200 text-xs font-semibold" onClick={() => command({ type: "add", block: freshBlock(type) })}>+ {BLOCK_LABEL[type]}</button>}</For></div></div>
         <div class="mt-3 grid gap-2">
@@ -274,7 +274,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
           <button type="button" disabled={dirty() || busy() || recoveryPassword().length < 12 || !recoveryConfirmed()} class="min-h-11 rounded-lg bg-emerald-800 font-semibold text-white disabled:opacity-40" onClick={() => void publish()}>Publish</button>
           <button type="button" disabled={publicationStatus() !== "published" || busy()} class="min-h-11 rounded-lg border border-rose-200 font-semibold text-rose-900 disabled:opacity-40" onClick={() => void unpublish()}>Unpublish</button>
         </div>
-        <Show when={showPreview()}><div class="mt-3 overflow-hidden rounded-xl border p-4" style={{ background: preview().projection?.theme.background, color: preview().projection?.theme.text }}><For each={preview().projection?.blocks ?? []}>{(block) => <section class="mb-3 rounded-lg bg-white/80 p-3"><strong>{BLOCK_LABEL[block.type]}</strong><Show when={editableHeading(block)}><h5 class="mt-1 text-xl">{editableHeading(block)}</h5></Show></section>}</For><footer class="border-t pt-3 text-xs font-semibold">Made with OmnyID Weddings</footer></div></Show>
+        <Show when={showPreview()}><WeddingRsvpInvitationPreview site={site()} label="Current invitation draft preview" /></Show>
         <Show when={publicationStatus() === "published" && publicUrl()}><div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs font-semibold text-emerald-950">Public invitation website</p><p class="mt-1 break-all text-xs">{publicUrl()}</p><p class="mt-2 text-xs leading-5 text-emerald-950/80">This link shares your event website only. To let a guest update their RSVP, create that household’s protected RSVP link above.</p><div class="mt-2 flex flex-wrap gap-2"><button type="button" class="min-h-11 rounded-lg bg-emerald-800 px-4 text-sm font-semibold text-white" onClick={() => void copyUrl()}>Copy public website</button><button type="button" class="min-h-11 rounded-lg border border-emerald-600 px-4 text-sm font-semibold" onClick={() => void shareUrl()}>Share public website…</button><a class="flex min-h-11 items-center rounded-lg border border-emerald-600 px-4 text-sm font-semibold" href={publicUrl()} target="_blank" rel="noreferrer">Open public website</a><a class="flex min-h-11 items-center rounded-lg border border-emerald-600 px-4 text-sm font-semibold" href={`mailto:?subject=${encodeURIComponent("Our wedding invitation")}&body=${encodeURIComponent(publicUrl())}`}>Email public website</a><a class="flex min-h-11 items-center rounded-lg border border-emerald-600 px-4 text-sm font-semibold" href={`https://wa.me/?text=${encodeURIComponent(publicUrl())}`} target="_blank" rel="noreferrer">WhatsApp public website</a><a class="flex min-h-11 items-center rounded-lg border border-emerald-600 px-4 text-sm font-semibold" href={`sms:?&body=${encodeURIComponent(publicUrl())}`}>SMS public website</a></div></div></Show>
       </Show>
     </Show>
