@@ -399,13 +399,13 @@ export function buildWeddingSeatingOptimizationResult(input: {
 
 export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures" | "venuePlan" | "venueContext">>): string {
   const assignmentPart = input.assignments
-    .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}:${assignment.preservePlacement !== false}`)
+    .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}${assignment.preservePlacement === false ? ":unlocked" : ""}`)
     .join("|");
   const layoutPart = (input.tableLayout ?? [])
     .map((table) => `${table.tableId}:${table.shape}:${table.capacity}:${table.x}:${table.y}:${table.rotation}:${table.widthMeters ?? ""}:${table.depthMeters ?? ""}:${table.layoutLocked ?? false}:${table.label}`)
     .join("|");
   const floorPart = (input.floorFeatures ?? [])
-    .map((floor) => `${floor.id}:${floor.x}:${floor.y}:${floor.width}:${floor.height}:${floor.rotation}`)
+    .map((floor) => `${floor.id}:${floor.x}:${floor.y}:${floor.width}:${floor.height}:${floor.rotation}:${floor.widthMeters ?? ""}:${floor.depthMeters ?? ""}`)
     .join("|");
   const plan = input.venuePlan;
   const planPart = plan ? [
@@ -597,6 +597,8 @@ function floorFeatureFromValue(value: unknown): WeddingSeatingFloorFeature | nul
     id,
     label: clean(record.label).slice(0, 80) || "Area",
     kind: kind as WeddingSeatingFloorFeature["kind"],
+    ...(record.widthMeters !== undefined ? { widthMeters: boundedNumber(record.widthMeters, 0.3, 30, 2) } : {}),
+    ...(record.depthMeters !== undefined ? { depthMeters: boundedNumber(record.depthMeters, 0.3, 30, 2) } : {}),
     x: boundedNumber(record.x, 0, 88, 45),
     y: boundedNumber(record.y, 0, 84, 45),
     width: boundedNumber(record.width, 8, 60, 24),

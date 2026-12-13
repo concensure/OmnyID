@@ -1,3 +1,4 @@
+import { WeddingGuestImportReview } from "@/components/WeddingGuestImportReview";
 // @locs-version: 2.1
 import { createMemo, createSignal, For, Show } from "solid-js";
 
@@ -595,6 +596,7 @@ export function WeddingWorkspaceContextPanels(props: {
       </div>
 
       <div hidden={activeMenu() !== "guests" && activeMenu() !== "people"} class={activeMenu() === "people" ? "mt-3" : ""}>
+        <WeddingGuestImportReview existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
         <WeddingGuestOperationsCard
           state={props.state.guestTracking}
           metadata={props.state.workspace.metadata}
@@ -680,6 +682,7 @@ export function WeddingWorkspaceContextPanels(props: {
       </Show>
 
       <div hidden={activeMenu() !== "seating"}>
+        <WeddingGuestImportReview existingNames={(props.state.guestTracking.guestRows ?? []).map(g => g.displayName)} onSave={saveGuestDraft} />
         <WeddingSeatingPanel
           state={props.state}
           saveProjection={props.saveProjection}

@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { buildWeddingSeatingOptionThumbnail } from "@/lib/weddingSeatingOptionThumbnailState";
 import type { WeddingSeatingOptimizationResult, WeddingSeatingTableLayout, WeddingSeatingTableNode } from "@/lib/weddingSeatingOptimizationState";
 
-function tableBodyClass(shape: "round" | "square" | "rectangle" | "head" | "sweetheart"): string {
+function tableBodyClass(shape: WeddingSeatingTableLayout["shape"]): string {
   if (shape === "round") return "rounded-full";
   if (shape === "square") return "rounded-sm";
   return "rounded-md";

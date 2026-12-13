@@ -21,6 +21,9 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::{sync::Arc, time::Duration};
 
+#[path = "wedding_seating_public_routes.rs"]
+mod public_lookup;
+
 const SEATING_TAG: &str = "wedding_seating";
 const PLAN_ARTIFACT_ID: &str = "wedding-seating-current-plan";
 const CONSTRAINT_ARTIFACT_PREFIX: &str = "wedding-seating-constraint:";
@@ -29,7 +32,7 @@ const REVIEW_ARTIFACT_PREFIX: &str = "wedding-seating-change-review:";
 const OUTPUT_RECEIPT_ARTIFACT_PREFIX: &str = "wedding-seating-output-receipt:";
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
-    Router::new().route(
+    Router::new().merge(public_lookup::routes()).route(
         "/wedding/seating/projections",
         get(list_http).post(store_http),
     )
@@ -195,6 +198,8 @@ fn valid_seating_geometry(content: &Value) -> bool {
                 && matches!(record.get("kind").and_then(Value::as_str), Some("venue_room" | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "cake_table" | "gift_table" | "photo_booth" | "lounge" | "entrance" | "custom"))
                 && bounded_number(record, "x", 0.0, 88.0)
                 && bounded_number(record, "y", 0.0, 84.0)
+                && record.get("widthMeters").map_or(true, |_| bounded_number(record, "widthMeters", 0.3, 30.0))
+                && record.get("depthMeters").map_or(true, |_| bounded_number(record, "depthMeters", 0.3, 30.0))
                 && bounded_number(record, "width", 8.0, 60.0)
                 && bounded_number(record, "height", 8.0, 60.0)
                 && matches!(record.get("rotation").and_then(Value::as_i64), Some(0 | 90 | 180 | 270))

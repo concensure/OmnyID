@@ -16,6 +16,7 @@ export function WeddingSeatingRecoveryControls(props: { workspaceId: string; bas
   const key = () => weddingAccountScopedStorageKey(`omnyid.wedding.seating.draft.${props.workspaceId}`);
   const [recovery, setRecovery] = createSignal<Backup | null>(null);
   const [notice, setNotice] = createSignal("");
+  let wasDirty = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const backup = (): Backup => ({ version: 1, workspaceId: props.workspaceId, baseRevision: props.baseRevision, savedAt: new Date().toISOString(), snapshot: props.snapshot() });
   onMount(() => {
@@ -24,6 +25,8 @@ export function WeddingSeatingRecoveryControls(props: { workspaceId: string; bas
   createEffect(() => {
     const dirty = props.dirty, serialized = JSON.stringify(backup());
     clearTimeout(timer);
+    if (!dirty && wasDirty && !recovery()) { try { localStorage.removeItem(key()); } catch {} setNotice("Shared revision saved; browser draft cleared."); }
+    wasDirty = dirty;
     if (!dirty || recovery()) return;
     timer = setTimeout(() => {
       try { localStorage.setItem(key(), serialized); setNotice("Draft autosaved on this browser. Save seating to share a new revision."); }

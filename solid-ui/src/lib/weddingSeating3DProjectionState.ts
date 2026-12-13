@@ -54,6 +54,7 @@ export type WeddingSeating3DProjection = {
   fingerprint: string;
   tables: WeddingSeating3DTable[];
   danceFloors: WeddingSeatingFloorFeature[];
+  pixelsPerMeter?: number;
   constellationEdges: Array<{ id: string; fromGuestId: string; toGuestId: string }>;
   unresolved: WeddingSeating3DUnresolved[];
   knownGuestCount: number;
@@ -177,6 +178,7 @@ export function buildWeddingSeating3DProjection(input: {
   return {
     fingerprint: input.fingerprint,
     tables,
+    pixelsPerMeter: input.pixelsPerMeter,
     danceFloors: (input.floorFeatures ?? []).map((floor) => ({ ...floor })),
     constellationEdges,
     unresolved: unresolvedRows,

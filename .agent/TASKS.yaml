@@ -25,7 +25,7 @@ tasks:
     frozen_sha: 6f552bd04786c74f31c18e3c60612602d88c4423
     release_worktree: C:/temp/wt/wed458-release-6f552bd0
     depends_on: [WED-453, WED-456, WED-457]
-    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, postgres/migrations/**, src/db.rs, solid-ui/src/lib/api.ts, solid-ui/src/components/*Guest*, Documents/verification/WED-458*, .agent/**]
+    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, postgres/migrations/**, src/db/migration_catalog.rs, Cargo.toml, Cargo.lock, solid-ui/src/lib/api.ts, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/seating-lookup.tsx, solid-ui/seating-lookup.html, solid-ui/vite.config.mjs, solid-ui/src/components/*Guest*, Documents/verification/WED-458*, .agent/**]
     acceptance:
       - sustained mouse and touch table/stage drags survive reactive updates
       - households stay together where hard rules and capacity allow, with explained exceptions

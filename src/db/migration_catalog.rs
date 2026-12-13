@@ -941,4 +941,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Room dimensions and named verified venue-capacity arrangements",
         include_str!("../../postgres/migrations/0185_wedding_vendor_room_layout_evidence.sql"),
     ),
+    (
+        "0186_wedding_seating_public_lookup",
+        "Opt-in expiring guest seating lookup publication settings",
+        include_str!("../../postgres/migrations/0186_wedding_seating_public_lookup.sql"),
+    ),
 ];

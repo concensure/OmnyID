@@ -208,7 +208,7 @@ export function createWeddingSeating3DRenderer(input: {
       const geometry = rounded ? shared.roundFeature : elevated ? shared.raisedFeature : shared.danceFloor;
       const mesh = selectable(new THREE.Mesh(geometry, material), "dance_floor", floor.id, floor.label);
       mesh.position.set(0, elevated || rounded ? 0.21 : 0.06, 0);
-      mesh.scale.set(floor.width * 0.09, 1, floor.height * 0.075);
+      mesh.scale.set((floor.widthMeters ?? floor.width * 4.5 / 60) * (projection.pixelsPerMeter ?? 60) * 0.018, 1, (floor.depthMeters ?? floor.height * 3.4 / 60) * (projection.pixelsPerMeter ?? 60) * 0.018);
       mesh.rotation.y = -floor.rotation * Math.PI / 180;
       floorGroup.add(mesh);
       root.add(floorGroup);

@@ -476,7 +476,6 @@ export function WeddingSeatingCanvas(props: {
     const displaced = peopleAt(table.id).length;
     setTables((current) => current.filter((item) => item.id !== table.id));
     setAssignments((current) => current.filter((assignment) => assignment.tableId !== table.id));
-    setLockedTableIds((current) => current.filter((id) => id !== table.id));
     setCanvasNotice(`${table.label} removed${displaced ? `; ${displaced} guest${displaced === 1 ? " is" : "s are"} back in To seat` : ""}.`);
   }
   function duplicateTable(table: WeddingSeatingCanvasTable): void {
@@ -777,7 +776,7 @@ export function WeddingSeatingCanvas(props: {
             <Show when={activeAlignment()?.alignedXWith}><div aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-50 border-l-2 border-dashed border-emerald-500" style={{ left: `${(activeAlignment()?.x ?? 0) + 16.67}%` }} /></Show>
             <Show when={activeAlignment()?.alignedYWith}><div aria-hidden="true" class="pointer-events-none absolute inset-x-0 z-50 border-t-2 border-dashed border-emerald-500" style={{ top: `${(activeAlignment()?.y ?? 0) + 18.06}%` }} /></Show>
             <Show when={tables().length === 0 && floorFeatures().length === 0}><p class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center text-center text-sm font-semibold text-wedding-ink/55">Blank room ready — add a table or area to start your layout.</p></Show>
-            <WeddingSeatingFloorObjects features={floorFeatures()} selectedId={selectedFloorId()}
+            <WeddingSeatingFloorObjects pixelsPerMeter={metricScale()} features={floorFeatures()} selectedId={selectedFloorId()}
               onSelect={setSelectedFloorId} onMove={moveFloor} recordEdit={recordCanvasEdit} update={setFloorFeatures} />
             <Show when={violationConnectors().length > 0}>
               <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible" viewBox="0 0 960 620">

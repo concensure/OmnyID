@@ -2764,6 +2764,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ulid",
+ "unicode-normalization",
  "urlencoding",
  "wtransport",
  "x25519-dalek",

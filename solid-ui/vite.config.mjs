@@ -77,6 +77,7 @@ export default defineConfig({
         quotationResponse: resolve(import.meta.dirname, "quotation-response.html"),
         runsheetShare: resolve(import.meta.dirname, "runsheet-share.html"),
         rsvp: resolve(import.meta.dirname, "rsvp.html"),
+        seatingLookup: resolve(import.meta.dirname, "seating-lookup.html"),
       },
       onwarn(warning, warn) {
         const message = typeof warning === "string" ? warning : warning.message ?? "";

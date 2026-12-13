@@ -1,3 +1,4 @@
+import { WeddingSeatingPublication } from "@/components/WeddingSeatingPublication";
 import { weddingSeatingPrintPack } from "@/lib/weddingSeatingPrintPack";
 // @locs-version: 2.1
 import { createMemo, createSignal, For, Show } from "solid-js";
@@ -966,7 +967,8 @@ export function WeddingSeatingPanel(props: {
           Tables: {props.state.seatingPlan.tableLabels.slice(0, 6).join(", ")}
         </p>
       </Show>
-      <WeddingSeatingCollaboratorsCard
+      <WeddingSeatingPublication weddingPlanId={props.state.workspace.metadata.weddingPlanId} workspaceId={props.state.workspace.metadata.responseWorkspaceId} ready={Boolean(props.state.seatingPlan.acceptedOptimization?.assignments.length)} />
+        <WeddingSeatingCollaboratorsCard
         weddingPlanId={props.state.workspace.metadata.weddingPlanId}
         responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId}
       />
