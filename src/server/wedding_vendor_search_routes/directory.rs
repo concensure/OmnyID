@@ -365,6 +365,13 @@ fn rooms_evidence(rooms: &[WeddingVendorRoomRecord]) -> Option<Value> {
                     "availability_note": room.availability_note,
                     "source_url": room.source_url,
                     "source_label": room.source_label,
+                    "length_m": room.length_m,
+                    "width_m": room.width_m,
+                    "height_m": room.height_m,
+                    "area_sqm": room.area_sqm,
+                    "room_shape": room.room_shape,
+                    "measurement_status": room.measurement_status,
+                    "layouts": room.layouts,
                     "photo_urls": photo_urls,
                 })
             })

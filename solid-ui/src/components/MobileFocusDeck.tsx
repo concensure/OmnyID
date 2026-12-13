@@ -215,7 +215,7 @@ export function MobileFocusDeck(props: {
           <button type="button" class="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border-2 border-wedding-cta bg-white px-2 text-center text-sm font-bold leading-tight text-wedding-text [overflow-wrap:anywhere] hover:bg-wedding-surface-blush focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wedding-accent focus-visible:ring-offset-2" aria-label={primaryActionLabel()} onClick={() => commit("approve", "button")}><DeckIcon d="M5 13l4 4L19 7" />{primaryActionLabel()}</button>
         </nav>
         <Show when={reminderItem()}>
-          <div class="fixed inset-0 z-[80] flex items-end bg-black/35 p-3" role="presentation" onClick={() => setReminderItem(null)}>
+          <div class="fixed inset-0 z-[80] flex items-end bg-black/35 p-3 pb-[calc(var(--wedding-mobile-tab-height,3rem)+0.75rem)] sm:pb-3" role="presentation" onClick={() => setReminderItem(null)}>
             <section class="w-full rounded-2xl bg-white p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="wedding-reminder-title" data-deck-interactive onClick={(event) => event.stopPropagation()}>
               <h3 id="wedding-reminder-title" class="text-base font-semibold text-wedding-text">When should this return?</h3>
               <p class="mt-1 text-sm leading-5 text-wedding-muted">The suggested date is {reminderLabel()}. Change it here if another day suits you.</p>

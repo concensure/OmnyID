@@ -96,6 +96,57 @@ export type WeddingSeatingVenuePlan = {
   retentionLabel: "account_file_until_deleted";
 };
 
+/** The couple's editable event/place choice. This is separate from a private
+ * uploaded floor plan, so a useful run-sheet location can be saved without
+ * uploading a drawing. */
+export type WeddingSeatingVenueContext = {
+  eventName: string;
+  locationName: string;
+  venueName: string | null;
+  vendorId: string | null;
+  roomName: string | null;
+  arrangementName: string | null;
+  arrangementCapacity: number | null;
+  roomDimensionsMeters: { width: number; length: number } | null;
+};
+
+function weddingSeatingVenueContextFromValue(value: unknown): WeddingSeatingVenueContext | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const eventName = clean(record.event_name ?? record.eventName).slice(0, 80);
+  const locationName = clean(record.location_name ?? record.locationName).slice(0, 240);
+  if (!eventName || !locationName) return null;
+  const dimensions = record.room_dimensions_meters ?? record.roomDimensionsMeters;
+  const dimensionRecord = dimensions && typeof dimensions === "object" && !Array.isArray(dimensions) ? dimensions as Record<string, unknown> : null;
+  const width = numeric(dimensionRecord?.width);
+  const length = numeric(dimensionRecord?.length);
+  const capacity = numeric(record.arrangement_capacity ?? record.arrangementCapacity);
+  return {
+    eventName,
+    locationName,
+    venueName: clean(record.venue_name ?? record.venueName).slice(0, 240) || null,
+    vendorId: clean(record.vendor_id ?? record.vendorId).slice(0, 200) || null,
+    roomName: clean(record.room_name ?? record.roomName).slice(0, 160) || null,
+    arrangementName: clean(record.arrangement_name ?? record.arrangementName).slice(0, 160) || null,
+    arrangementCapacity: capacity > 0 && capacity <= 100000 ? Math.round(capacity) : null,
+    roomDimensionsMeters: width >= 0.5 && width <= 500 && length >= 0.5 && length <= 500 ? { width, length } : null,
+  };
+}
+
+function weddingSeatingVenueContextLedgerValue(value: WeddingSeatingVenueContext | null | undefined): Record<string, unknown> | null {
+  if (!value) return null;
+  return {
+    event_name: value.eventName,
+    location_name: value.locationName,
+    venue_name: value.venueName,
+    vendor_id: value.vendorId,
+    room_name: value.roomName,
+    arrangement_name: value.arrangementName,
+    arrangement_capacity: value.arrangementCapacity,
+    room_dimensions_meters: value.roomDimensionsMeters,
+  };
+}
+
 export type WeddingSeatingOptimizationHardViolation = {
   type: "table_capacity" | "conflict_same_table" | "accessibility_table_required" | "child_without_guardian" | "manual_placement_unavailable" | "required_table_feature" | "required_together_separate";
   personId?: string | null;
@@ -128,6 +179,7 @@ export type WeddingSeatingOptimizationResult = {
   tableLayout?: WeddingSeatingTableLayout[];
   floorFeatures?: WeddingSeatingFloorFeature[];
   venuePlan?: WeddingSeatingVenuePlan | null;
+  venueContext?: WeddingSeatingVenueContext | null;
   totalScore: number;
   hardViolations: WeddingSeatingOptimizationHardViolation[];
   softSignals: WeddingSeatingOptimizationSoftSignal[];
@@ -460,7 +512,7 @@ export function buildWeddingSeatingOptimizationResult(input: {
   };
 }
 
-export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures" | "venuePlan">>): string {
+export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeatingOptimizationResult, "assignments"> & Partial<Pick<WeddingSeatingOptimizationResult, "tableLayout" | "floorFeatures" | "venuePlan" | "venueContext">>): string {
   const assignmentPart = input.assignments
     .map((assignment) => `${assignment.personId}:${assignment.tableId}${assignment.seatId ? `:${assignment.seatId}` : ""}`)
     .join("|");
@@ -484,7 +536,9 @@ export function weddingSeatingOptimizationFingerprint(input: Pick<WeddingSeating
     plan.roomDimensionsMeters?.length ?? "",
     plan.venueConfirmedAt ?? "unconfirmed",
   ].join(":") : "";
-  const geometryPart = [layoutPart, floorPart, planPart].filter(Boolean).join("#");
+  const context = input.venueContext;
+  const contextPart = context ? [context.eventName, context.locationName, context.venueName ?? "", context.vendorId ?? "", context.roomName ?? "", context.arrangementName ?? "", context.arrangementCapacity ?? "", context.roomDimensionsMeters?.width ?? "", context.roomDimensionsMeters?.length ?? ""].join(":") : "";
+  const geometryPart = [layoutPart, floorPart, planPart, contextPart].filter(Boolean).join("#");
   return geometryPart ? `${assignmentPart}#${geometryPart}` : assignmentPart;
 }
 
@@ -854,6 +908,7 @@ export function weddingSeatingOptimizationResultToAfpMessage(input: {
       table_layout: input.result.tableLayout ?? [],
       floor_features: input.result.floorFeatures ?? [],
       venue_plan: weddingSeatingVenuePlanLedgerValue(input.result.venuePlan),
+      venue_context: weddingSeatingVenueContextLedgerValue(input.result.venueContext),
       total_score: input.result.totalScore,
       hard_violations: input.result.hardViolations,
       soft_signals: input.result.softSignals,
@@ -953,6 +1008,7 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
     ? content.floor_features.map(floorFeatureFromValue).filter((item): item is WeddingSeatingFloorFeature => item !== null).slice(0, 8)
     : [];
   const venuePlan = weddingSeatingVenuePlanFromValue(content.venue_plan);
+  const venueContext = weddingSeatingVenueContextFromValue(content.venue_context);
   const hardViolations = Array.isArray(content.hard_violations)
     ? content.hard_violations.map(violationFromValue).filter((item): item is WeddingSeatingOptimizationHardViolation => item !== null)
     : [];
@@ -969,6 +1025,7 @@ export function weddingSeatingOptimizationResultFromAfpMessage(message: AfpMessa
     tableLayout,
     floorFeatures,
     venuePlan,
+    venueContext,
     totalScore: numeric(content.total_score) || assignments.reduce((total, assignment) => total + assignment.score, 0),
     hardViolations,
     softSignals,

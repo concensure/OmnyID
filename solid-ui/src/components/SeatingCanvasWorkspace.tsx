@@ -4,6 +4,7 @@ import { WeddingSeatingCanvasGuestButton } from "@/components/WeddingSeatingCanv
 import { WeddingSeatingCanvasPalette } from "@/components/WeddingSeatingCanvasPalette";
 import { draggedWeddingSeatingGuestIds, type DraftFlightChip, type SeatingCanvasSnapshot, weddingSeatingTableBodyClass } from "@/lib/weddingSeatingCanvasInteractionState";
 import { WeddingSeatingVenuePlanControls } from "@/components/WeddingSeatingVenuePlanControls";
+import { WeddingSeatingVenueContextControls } from "@/components/WeddingSeatingVenueContextControls";
 import { apiUrlForPath } from "@/lib/api";
 import {
   buildWeddingSeatingCanvasTables,
@@ -35,6 +36,7 @@ import type {
   WeddingSeatingTableLayout,
   WeddingSeatingTableNode,
   WeddingSeatingVenuePlan,
+  WeddingSeatingVenueContext,
 } from "@/lib/weddingSeatingOptimizationState";
 import { weddingSeatingOptimizationFingerprint } from "@/lib/weddingSeatingOptimizationState";
 import {
@@ -77,6 +79,7 @@ export function WeddingSeatingCanvas(props: {
   const [floorFeatures, setFloorFeatures] = createSignal<WeddingSeatingFloorFeature[]>([]);
   const [assignments, setAssignments] = createSignal<WeddingSeatingOptimizationAssignment[]>([]);
   const [venuePlan, setVenuePlan] = createSignal<WeddingSeatingVenuePlan | null>(null);
+  const [venueContext, setVenueContext] = createSignal<WeddingSeatingVenueContext | null>(null);
   const [selectedPersonIds, setSelectedPersonIds] = createSignal<string[]>([]);
   const [hoveredPersonId, setHoveredPersonId] = createSignal<string | null>(null);
   const [draggedPersonIds, setDraggedPersonIds] = createSignal<string[]>([]);
@@ -143,6 +146,7 @@ export function WeddingSeatingCanvas(props: {
     }) : []);
     setFloorFeatures(hasSavedCanvas ? normalizeWeddingSeatingFloorFeatures(props.result?.floorFeatures ?? []) : []);
     setVenuePlan(hasSavedCanvas ? props.result?.venuePlan ?? null : null);
+    setVenueContext(hasSavedCanvas ? props.result?.venueContext ?? null : null);
     setUndoStack([]);
     setRedoStack([]);
     setDraftSnapshot(null);
@@ -160,6 +164,7 @@ export function WeddingSeatingCanvas(props: {
       floorFeatures: floorFeatures().map((feature) => ({ ...feature })),
       assignments: assignments().map((assignment) => ({ ...assignment, reasonLabels: [...assignment.reasonLabels] })),
       venuePlan: venuePlan() ? structuredClone(venuePlan()) : null,
+      venueContext: venueContext() ? structuredClone(venueContext()) : null,
     };
   }
 
@@ -171,6 +176,7 @@ export function WeddingSeatingCanvas(props: {
       assignments: snapshot.assignments, people: props.people, tables: recoveredTables,
     }));
     setVenuePlan(snapshot.venuePlan ? structuredClone(snapshot.venuePlan) : null);
+    setVenueContext(snapshot.venueContext ? structuredClone(snapshot.venueContext) : null);
     setSelectedPersonIds([]);
   }
 
@@ -246,6 +252,7 @@ export function WeddingSeatingCanvas(props: {
       tableLayout: weddingSeatingTableLayout(tables()),
       floorFeatures: floorFeatures(),
       venuePlan: venuePlan(),
+      venueContext: venueContext(),
     };
     return buildWeddingSeating3DProjection({
       assignments: result.assignments,
@@ -730,6 +737,7 @@ export function WeddingSeatingCanvas(props: {
       tableLayout: weddingSeatingTableLayout(tables()),
       floorFeatures: floorFeatures(),
       venuePlan: venuePlan(),
+      venueContext: venueContext(),
       totalScore: base?.totalScore ?? 0,
       hardViolations: base?.hardViolations ?? [],
       softSignals: base?.softSignals ?? [],
@@ -782,6 +790,11 @@ export function WeddingSeatingCanvas(props: {
       </div>
     </div>
     <WeddingInlineHelpNote class="mt-3">Start with a blank room, add the tables and areas you actually need, then seat guests. Drag blank room space to pan; use Ctrl/Cmd + wheel or the zoom buttons to zoom. Table moves, seat counts and 90° rotation are saved with this seating plan.</WeddingInlineHelpNote>
+    <WeddingSeatingVenueContextControls value={venueContext()} onChange={(next) => {
+      recordCanvasEdit();
+      setVenueContext(next);
+      setCanvasNotice(next?.locationName.trim() ? `${next.eventName} location set to ${next.locationName}. Save the seating plan to project it to the run sheet.` : "Add an event location to include it in the run sheet.");
+    }} />
     <Show when={props.allowVenuePlanEditing !== false}><WeddingSeatingVenuePlanControls value={venuePlan()} onChange={(next) => {
       recordCanvasEdit();
       setVenuePlan(next);
@@ -931,11 +944,11 @@ export function WeddingSeatingCanvas(props: {
         >
           <div class="absolute left-1/2 top-1/2 h-[620px] w-[960px] origin-center" style={{ transform: `translate(calc(-50% + ${pan().x}px), calc(-50% + ${pan().y}px)) scale(${zoom()})` }}>
             <Show when={props.allowVenuePlanEditing !== false && venuePlan()?.previewUrl}>{(url) => <img aria-hidden="true" src={apiUrlForPath(url())} class="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-45" alt="" />}</Show>
-            <Show when={venuePlan()?.roomDimensionsMeters}>{(dimensions) => {
+            <Show when={venuePlan()?.roomDimensionsMeters ?? venueContext()?.roomDimensionsMeters}>{(dimensions) => {
               const longest = Math.max(dimensions().width, dimensions().length);
               const width = dimensions().width / longest * 84;
               const height = dimensions().length / longest * 84;
-              return <div aria-label={`Booked room ${dimensions().width} by ${dimensions().length} metres`} class="pointer-events-none absolute left-1/2 top-1/2 z-0 flex -translate-x-1/2 -translate-y-1/2 items-start justify-center border-[3px] border-sky-700/80 bg-sky-100/10 pt-1 text-[11px] font-bold text-sky-950" style={{ width: `${width}%`, height: `${height}%` }}><span class="rounded bg-white/85 px-2 py-1">Booked room · {dimensions().width} m × {dimensions().length} m</span></div>;
+              return <div aria-label={`Booked room ${dimensions().width} by ${dimensions().length} metres`} class="pointer-events-none absolute left-1/2 top-1/2 z-0 flex -translate-x-1/2 -translate-y-1/2 items-start justify-center border-[3px] border-sky-700/80 bg-sky-100/10 pt-1 text-[11px] font-bold text-sky-950" style={{ width: `${width}%`, height: `${height}%` }}><span class="rounded bg-white/85 px-2 py-1">{venueContext()?.roomName || "Booked room"} · {dimensions().width} m × {dimensions().length} m</span></div>;
             }}</Show>
             <Show when={activeAlignment()?.alignedXWith}><div aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-50 border-l-2 border-dashed border-emerald-500" style={{ left: `${(activeAlignment()?.x ?? 0) + 16.67}%` }} /></Show>
             <Show when={activeAlignment()?.alignedYWith}><div aria-hidden="true" class="pointer-events-none absolute inset-x-0 z-50 border-t-2 border-dashed border-emerald-500" style={{ top: `${(activeAlignment()?.y ?? 0) + 18.06}%` }} /></Show>

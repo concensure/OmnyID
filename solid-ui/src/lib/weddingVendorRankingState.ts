@@ -859,7 +859,7 @@ function rankCandidate(
     email: source.email,
     instagramUrl: source.instagramUrl,
     snippet: source.snippet,
-    rooms: weddingVendorRoomCardRows(source.rooms),
+    rooms: weddingVendorRoomCardRows(source.rooms, context.guests),
     score: fit ?? 0,
     matchedPreferenceTokens,
     preferenceMatchLabel: matchedPreferenceTokens.length > 0

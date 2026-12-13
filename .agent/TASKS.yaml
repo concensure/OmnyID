@@ -16,25 +16,32 @@ lifecycle:
 
 tasks:
   - id: WED-456
-    title: Make Wedding partner sharing discoverable and scope shared contacts and activity
+    title: Complete Wedding partner sharing, venue-room evidence and mobile decision containment
     status: in_progress
     owner: codex
     branch: agent/codex/WED-429
     worktree: C:/temp/wt/omnyid-wed429
     base_sha: e7f50944a8c19c1a6cf9af005b9c0239bd2b11e3
     depends_on: [WED-453]
-    files: [solid-ui/src/components/WeddingCollaborationAccessCard.tsx, solid-ui/src/components/WeddingSharedActivityCard.tsx, solid-ui/src/components/WeddingTaskOwnerPicker.tsx, solid-ui/src/lib/weddingSharedContactState.ts, solid-ui/src/lib/api.ts, src/db.rs, src/server/wedding_partner_sharing_routes.rs, postgres/migrations/**, wedding/**, docs/**, Documents/marketing/**, .agent/**]
+    files: [solid-ui/src/components/WeddingCollaborationAccessCard.tsx, solid-ui/src/components/WeddingSharedActivityCard.tsx, solid-ui/src/components/WeddingTaskOwnerPicker.tsx, solid-ui/src/components/WeddingDecisionFocusCard.tsx, solid-ui/src/components/MobileFocusDeck.tsx, solid-ui/src/components/SeatingCanvasWorkspace.tsx, solid-ui/src/components/WeddingSeatingVenuePlanControls.tsx, solid-ui/src/lib/weddingSharedContactState.ts, solid-ui/src/lib/weddingVendorRoomState.ts, solid-ui/src/lib/weddingVendorRankingState.ts, solid-ui/src/lib/weddingSeatingOptimizationState.ts, solid-ui/src/lib/weddingRunSheetProjectorState.ts, solid-ui/src/lib/api.ts, src/db.rs, src/server/wedding_partner_sharing_routes.rs, postgres/migrations/**, postgres/data/**, scripts/**, wedding/**, docs/**, Documents/marketing/**, .agent/**]
     acceptance:
       - Wedding workspace exposes a clear partner-share entry and Wedding-scoped shared activity without reintroducing partner records into generic dashboard or exports
       - private contacts remain account-private until an explicit selected-field copy creates a distinct Wedding contact; task assignment uses the Wedding contact reference and does not send to the contact
       - public Wedding pages expose no Ask Sprout control
       - the requested petal-popper and celebrant posts are integrated without merging WED-454 or WED-455
+      - the supplied Sydney room CSV is imported idempotently only for existing canonical venue records, preserving every verified room, dimension and arrangement without treating blank cells as zero
+      - a venue comparison chooses and displays the smallest verified non-standing room arrangement that accommodates the entered guest count; the seating canvas saves an editable event, venue, room and arrangement context and its location projects into the run sheet
+      - mobile reminder sheets remain above the measured bottom navigation and their actions are reachable at phone viewport sizes
+      - vendor image audit reuses existing approved stored assets before adding only provenance-recorded, publicly usable images
       - exact clean release is tested and deployed to Oracle with rollback evidence
 
     progress:
       - applied the celebrant editorial handover with its required apply.py installer only; no WED-455 branch content was merged
       - added the named WED-454 petal-popper content without a branch merge, with existing cover photography and supplied SVG illustrations
       - static catalogue, metadata, site-link and CSP smoke checks pass for 100 articles; Solid typecheck and cargo check complete without source diagnostics
+      - added migration 0185 and an idempotent CSV-to-SQL generator: the supplied source hash is ad6dcf04ce13c0b63b0fd15aa3a39c4005c8c28862736cc5411d23f2d4e6870c; its current Oracle directory match has 299 safe room rows and 218 skipped rows whose canonical venue is absent (no vendors are created)
+      - added named room layouts/dimensions through directory ranking, comparison cards, seating venue context and run-sheet projection; 38 focused Solid regressions, generator tests and cargo check pass
+      - Oracle media audit found 158 venue records with 398 provenance-labelled listing photos, and no approved owner or room object-store photos; remaining photos require licensed first-party/owner assets rather than Google-image copying
 
   - id: WED-453
     title: Repair Wedding public checklist and private workspace interaction regressions

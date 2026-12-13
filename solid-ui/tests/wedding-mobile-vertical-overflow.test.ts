@@ -60,3 +60,12 @@ test("wedding modal surfaces opt into the shared visual-viewport contract", () =
   const missing = required.filter((file) => !readFileSync(path.join(components, file), "utf8").includes("wedding-mobile-dialog"));
   assert.deepEqual(missing, []);
 });
+
+test("decision reminder actions clear the measured phone navigation", () => {
+  const decision = readFileSync(path.join(components, "WeddingDecisionFocusCard.tsx"), "utf8");
+  const focusDeck = readFileSync(path.join(components, "MobileFocusDeck.tsx"), "utf8");
+  const measuredClearance = /pb-\[calc\(var\(--wedding-mobile-tab-height,3rem\)\+0\.75rem\)\]/;
+
+  assert.match(decision, measuredClearance);
+  assert.match(focusDeck, measuredClearance);
+});

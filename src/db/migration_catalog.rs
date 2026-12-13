@@ -936,4 +936,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Non-authoritative, content-free binding, receipt, outbox and usage controls for the disabled Wedding RSVP WhatsApp adapter",
         include_str!("../../postgres/migrations/0184_wedding_rsvp_whatsapp_transport_controls.sql"),
     ),
+    (
+        "0185_wedding_vendor_room_layout_evidence",
+        "Room dimensions and named verified venue-capacity arrangements",
+        include_str!("../../postgres/migrations/0185_wedding_vendor_room_layout_evidence.sql"),
+    ),
 ];

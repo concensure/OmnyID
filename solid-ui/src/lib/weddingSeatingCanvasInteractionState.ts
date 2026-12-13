@@ -1,7 +1,7 @@
 import type { WeddingSeatingCanvasTable } from "@/lib/weddingSeatingCanvasLayoutState";
-import type { WeddingSeatingFloorFeature, WeddingSeatingOptimizationAssignment, WeddingSeatingTableLayout, WeddingSeatingVenuePlan } from "@/lib/weddingSeatingOptimizationState";
+import type { WeddingSeatingFloorFeature, WeddingSeatingOptimizationAssignment, WeddingSeatingTableLayout, WeddingSeatingVenueContext, WeddingSeatingVenuePlan } from "@/lib/weddingSeatingOptimizationState";
 
-export type SeatingCanvasSnapshot = { tables: WeddingSeatingCanvasTable[]; floorFeatures: WeddingSeatingFloorFeature[]; assignments: WeddingSeatingOptimizationAssignment[]; venuePlan: WeddingSeatingVenuePlan | null };
+export type SeatingCanvasSnapshot = { tables: WeddingSeatingCanvasTable[]; floorFeatures: WeddingSeatingFloorFeature[]; assignments: WeddingSeatingOptimizationAssignment[]; venuePlan: WeddingSeatingVenuePlan | null; venueContext: WeddingSeatingVenueContext | null };
 export type DraftFlightChip = { personId: string; label: string; from: { x: number; y: number }; to: { x: number; y: number }; delayMs: number };
 
 export function draggedWeddingSeatingGuestIds(event: DragEvent, activeIds: readonly string[], dragType: string): string[] {

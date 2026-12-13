@@ -74,7 +74,11 @@ export function deriveWeddingVendorFacets(input: { source: WeddingVendorRankingS
   if (stored && Array.isArray(stored.value)) for (const facetId of stored.value.filter((id): id is string => typeof id === "string")) add(facetId, stored.confidence, evidence("style_facets", stored));
   const guests = input.guestCount ?? null;
   if (guests && guests > 0) {
-    const roomCapacities = (source.rooms ?? []).map((room) => number(room.capacity_seated)).filter((capacity): capacity is number => capacity !== null && capacity > 0);
+    const roomCapacities = (source.rooms ?? []).flatMap((room) => {
+      const layouts = Array.isArray(room.layouts) ? room.layouts : [];
+      const verified = layouts.filter((layout) => !layout.is_standing).map((layout) => number(layout.capacity));
+      return verified.length > 0 ? verified : [number(room.capacity_seated)];
+    }).filter((capacity): capacity is number => capacity !== null && capacity > 0);
     const suitable = roomCapacities.filter((capacity) => capacity >= guests).sort((left, right) => left - right)[0] ?? null;
     const fallback = number(view(source, "capacity_seated_max")?.value);
     const capacity = suitable ?? fallback;

@@ -157,6 +157,15 @@ function sourceNarrative(source: Source): string {
 
 function sourceKind(source: Source): string {
   const text = sourceText(source);
+  const seatingVenue = objectValue(source.contentObject.venue_context);
+  const seatingEvent = clean(seatingVenue.event_name).toLocaleLowerCase();
+  const seatingLocation = clean(seatingVenue.location_name);
+  if (seatingLocation) {
+    if (/ceremony|celebrant/.test(seatingEvent)) return "ceremony";
+    if (/photo|portrait/.test(seatingEvent)) return "photos";
+    if (/cocktail|reception|after.?party|welcome/.test(seatingEvent)) return "reception";
+    return "setup";
+  }
   if (/run.?sheet|master schedule|vendor distribution/.test(text)) return "run_sheet";
   if (/ceremony|celebrant/.test(text)) return "ceremony";
   if (/reception|speech|first dance|cake|cocktail|meal|cater/.test(text)) return "reception";
@@ -179,6 +188,10 @@ function sourceLogicalId(source: Source): string {
 }
 
 function sourceTitle(source: Source, category: string): string {
+  const seatingVenue = objectValue(source.contentObject.venue_context);
+  const seatingEvent = clean(seatingVenue.event_name);
+  const seatingLocation = clean(seatingVenue.location_name);
+  if (seatingEvent && seatingLocation) return `${seatingEvent} seating at ${seatingLocation}`;
   return clean(source.contentObject.title)
     || clean(source.contentObject.name)
     || clean(source.contentObject.label)
@@ -263,12 +276,14 @@ function boundedMinutes(value: unknown): number | null {
 
 function sourceLocation(source: Source): string | null {
   const venue = objectValue(source.contentObject.venue);
+  const seatingVenue = objectValue(source.contentObject.venue_context);
   return clean(source.contentObject.location)
     || clean(source.contentObject.location_name)
     || clean(source.contentObject.venue_name)
     || clean(source.contentObject.address)
     || clean(venue.name)
     || clean(venue.address)
+    || clean(seatingVenue.location_name)
     || null;
 }
 

@@ -15457,3 +15457,48 @@ its mandated `apply.py`; neither WED-455 nor WED-454 was merged. The partner
 surface now has a Today share entry, content-free exact-plan activity endpoint,
 and Wedding-contact-only task assignment group; generic dashboard/export remain
 personal-account views. Full clean-release and Oracle evidence remain to do.
+
+## WED-456 venue-room evidence and mobile containment (2026-12-13)
+
+Working tree remains `C:/temp/wt/omnyid-wed429` on `agent/codex/WED-429`.
+Migration `0185_wedding_vendor_room_layout_evidence` adds optional room
+dimensions/shape/status and a child table for named capacity arrangements. The
+directory now returns that evidence; ranking chooses the tightest named
+non-standing arrangement that fits the entered guest total (with an explicit
+legacy seated-capacity fallback only where no named layout exists). Saved
+comparison cards include the room, setup, capacity and dimensions.
+
+`scripts/import_sydney_venue_room_evidence.py` reads the supplied CSV after
+its prose preamble and produces a transaction-safe upsert file against a
+read-only canonical venue TSV. It does not create vendors or convert blanks to
+zero. On the current Oracle venue list the pinned input SHA-256
+`ad6dcf04ce13c0b63b0fd15aa3a39c4005c8c28862736cc5411d23f2d4e6870c` yields
+299 matched room rows and skips 218 rows for genuinely absent canonical venue
+records. Its regression file tests matching, blank handling and source URL
+provenance. The generated SQL/report are temporary files under `C:/temp/` and
+must be freshly regenerated from the committed script and a production
+canonical-venue export immediately before the data load.
+
+The seating canvas now has an editable event/location/venue/room/arrangement
+context. It is persisted in the seating AFP, survives undo/reload, displays a
+to-scale supplied room boundary, and projects its location into the private
+run sheet after Save. The phone reminder sheets reserve the measured bottom-nav
+height and retain their modal layer above the tab bar, keeping both actions
+reachable.
+
+Validation: Solid typecheck; 38 focused room/seating/run-sheet/mobile state
+tests; generator `unittest`; Python compile; `cargo check`; and diff whitespace
+check pass. `cargo fmt --check` reports broad pre-existing whole-repository
+formatting drift; do not apply it as a task-wide rewrite. A focused Rust test
+attempt still fails at the local Windows MSVC linker with
+`STATUS_ACCESS_VIOLATION`, after source checking, so the clean Linux candidate
+build must be treated as the Rust execution gate.
+
+Photo audit (read-only Oracle): 389 venue records, 158 with 398
+provenance-labelled listing photos; no live owner assets and no room photos in
+the object store. Existing rows include Google Places proxy media and
+provenance-labelled listing/official images. Do not download Google image
+search results into SeaweedFS: the repository policy requires a licence or
+first-party provenance. Obtain vendor-authorised assets or a vetted
+commercial/open licence batch for the remaining 231 venues before loading any
+new bytes.

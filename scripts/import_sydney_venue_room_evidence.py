@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Generate an idempotent, reviewable SQL load for the supplied Sydney room CSV.
+
+The source contains room rows, not vendor records.  This tool intentionally
+refuses to invent a vendor: each source venue must match an existing canonical
+Venue record (or a small reviewed alias below).  Blank dimensions/capacities
+remain NULL; they are never changed to zero.
+
+Usage:
+  python scripts/import_sydney_venue_room_evidence.py --csv "...Rooms.csv" \
+    --vendors oracle-venues.tsv --sql-out venue-rooms.sql --report-out venue-rooms.json
+
+The TSV is `vendor_id<TAB>vendor_name`, produced from the target database.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+
+# These are reviewed naming variants for records already in the directory.
+# They are aliases only: an alias never creates a vendor.
+REVIEWED_VENDOR_ALIASES = {
+    "Allegro": "Allegro Function Centre",
+    "Chapel Hill Retreat - Wedding and Event Venue": "Chapel Hill Retreat",
+    "Cronulla RSL Club": "Esplanade Events (Cronulla RSL & Cronulla Surf Life Saving Club)",
+    "Harbourside Room at the MCA": "Museum of Contemporary Art Australia (MCA)",
+    "Horizons": "Horizons (Horizons Beach Venue by Top Cat Catering)",
+    "InterContinental Sydney by IHG": "InterContinental Sydney",
+    "InterContinental Sydney Double Bay by IHG": "InterContinental Sydney Double Bay",
+    "Jonah’s Restaurant & Boutique Hotel": "Jonah's",
+    "Pier One Sydney Harbour, Autograph Collection": "Pier One Sydney Harbour",
+    "Public Dining Room Balmoral": "Public Dining Room",
+    "Q Station Manly": "Q Station",
+    "The Eveleigh | Events by The Grounds": "The Eveleigh",
+    "The William Inglis Hotel Warwick Farm - MGallery Collection": "The William Inglis Hotel at Riverside Stables",
+    "Weddings & Events, Park Hyatt Sydney": "Park Hyatt Sydney",
+    "Weddings at The Brighton Hotel Sydney - MGallery Collection": "The Brighton Hotel Sydney - MGallery Collection",
+    "Zest Waterfront Venues – The Spit": "Zest Waterfront Venues - Boathouse at The Spit",
+}
+
+LAYOUT_COLUMNS = (
+    ("Banquet / seated dining", False), ("Banquet with dance floor", False),
+    ("Cocktail / standing", True), ("Theatre", False), ("Classroom", False),
+    ("Cabaret", False), ("Boardroom", False), ("U-shape", False),
+    ("Hollow square", False), ("Other setup / limit", False),
+)
+
+
+def normal(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.lower().replace("&", " and "))
+
+
+def text(value: object) -> str | None:
+    result = str(value or "").strip()
+    return result or None
+
+
+def public_url(value: object) -> str | None:
+    """Keep a URL only when the source actually supplied one.
+
+    Several CSV cells say things such as "Open capacity source".  They are
+    useful provenance labels, but are not links and must not be emitted as a
+    misleading source_url.
+    """
+    candidate = text(value)
+    return candidate if candidate and re.match(r"https?://", candidate, re.IGNORECASE) else None
+
+
+def number(value: object) -> float | None:
+    raw = text(value)
+    if raw is None:
+        return None
+    try:
+        parsed = float(raw.replace(",", ""))
+    except ValueError:
+        return None
+    return parsed if parsed > 0 else None
+
+
+def capacity(value: object) -> int | None:
+    parsed = number(value)
+    return int(parsed) if parsed is not None and parsed.is_integer() and parsed <= 100000 else None
+
+
+def sql_literal(value: object) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, (int, float)):
+        return str(value)
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as source:
+        rows = list(csv.reader(source))
+    header_index = next((index for index, row in enumerate(rows) if "Venue ID" in row and "Room or space" in row), None)
+    if header_index is None:
+        raise ValueError("could not find the CSV room header")
+    headers = rows[header_index]
+    return [dict(zip(headers, row)) for row in rows[header_index + 1:] if len(row) > 3 and text(row[2]) and text(row[3])]
+
+
+def read_vendors(path: Path) -> dict[str, tuple[str, str]]:
+    result: dict[str, tuple[str, str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        vendor_id, _, name = line.partition("\t")
+        if vendor_id and name and normal(name) not in result:
+            result[normal(name)] = (vendor_id, name)
+    if not result:
+        raise ValueError("vendor TSV contained no canonical venue rows")
+    return result
+
+
+def sql_for(rows: list[dict[str, str]], vendors: dict[str, tuple[str, str]], csv_hash: str) -> tuple[str, dict[str, Any]]:
+    matched = 0
+    skipped: dict[str, int] = {}
+    statements = ["BEGIN;", "-- Generated by scripts/import_sydney_venue_room_evidence.py. Do not edit by hand."]
+    for row in rows:
+        source_venue = text(row.get("Venue"))
+        room_name = text(row.get("Room or space"))
+        if not source_venue or not room_name:
+            continue
+        canonical_name = REVIEWED_VENDOR_ALIASES.get(source_venue, source_venue)
+        vendor = vendors.get(normal(canonical_name))
+        if vendor is None:
+            skipped[source_venue] = skipped.get(source_venue, 0) + 1
+            continue
+        vendor_id, _ = vendor
+        layouts = [(label, standing, capacity(row.get(label))) for label, standing in LAYOUT_COLUMNS]
+        layouts = [(label, standing, value) for label, standing, value in layouts if value is not None]
+        seated = max((value for _, standing, value in layouts if not standing), default=None)
+        standing = max((value for _, is_standing, value in layouts if is_standing), default=None)
+        evidence = {
+            "sydney_room_dimensions_csv": {
+                "venue_id": text(row.get("Venue ID")), "source_venue": source_venue,
+                "room_source": text(row.get("Room source")), "notes": text(row.get("Notes")),
+                "shape_evidence": text(row.get("Shape evidence / dimensions hint")),
+                "source_sha256": csv_hash,
+            }
+        }
+        room_key = hashlib.sha256(f"{vendor_id}\0{room_name}".encode()).hexdigest()[:24]
+        room_values = [
+            f"csv-room-{room_key}", vendor_id, room_name, 1000, seated, standing,
+            public_url(row.get("Room shape source")),
+            "Sydney Wedding Venues — Room Dimensions CSV (2026-12-12)"
+            + (f" · {text(row.get('Room source'))}" if text(row.get("Room source")) else ""),
+        ]
+        room_values_sql = ", ".join([*(sql_literal(value) for value in room_values), sql_literal(json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))) + "::jsonb", *(sql_literal(value) for value in [
+            number(row.get("Length (m)")), number(row.get("Width (m)")), number(row.get("Height (m)")),
+            number(row.get("Area (m²)")), text(row.get("Room shape")), text(row.get("Measurement status")),
+        ])])
+        statements.append(
+            "INSERT INTO wedding_vendor_rooms (room_id, vendor_id, room_name, sort_order, capacity_seated, capacity_standing, "
+            "source_url, source_label, evidence, length_m, width_m, height_m, area_sqm, room_shape, measurement_status) VALUES ("
+            + room_values_sql + ") ON CONFLICT (vendor_id, room_name) DO UPDATE SET "
+            "length_m=COALESCE(EXCLUDED.length_m,wedding_vendor_rooms.length_m), width_m=COALESCE(EXCLUDED.width_m,wedding_vendor_rooms.width_m), "
+            "height_m=COALESCE(EXCLUDED.height_m,wedding_vendor_rooms.height_m), area_sqm=COALESCE(EXCLUDED.area_sqm,wedding_vendor_rooms.area_sqm), "
+            "room_shape=COALESCE(EXCLUDED.room_shape,wedding_vendor_rooms.room_shape), measurement_status=COALESCE(EXCLUDED.measurement_status,wedding_vendor_rooms.measurement_status), "
+            "evidence=wedding_vendor_rooms.evidence || EXCLUDED.evidence, updated_at=NOW();"
+        )
+        for arrangement, is_standing, value in layouts:
+            statements.append(
+                "INSERT INTO wedding_vendor_room_layouts (room_id, arrangement_name, capacity, is_standing, source_url, source_label, layout_notes, capacity_status) "
+                "SELECT room_id, " + ", ".join(map(sql_literal, [arrangement, value, is_standing, public_url(row.get("Capacity source")), "Sydney Wedding Venues — Room Dimensions CSV (2026-12-12)" + (f" · {text(row.get('Capacity source'))}" if text(row.get("Capacity source")) else ""), text(row.get("Layout notes")), text(row.get("Capacity status"))]))
+                + " FROM wedding_vendor_rooms WHERE vendor_id=" + sql_literal(vendor_id) + " AND room_name=" + sql_literal(room_name)
+                + " ON CONFLICT (room_id, arrangement_name) DO UPDATE SET capacity=EXCLUDED.capacity, is_standing=EXCLUDED.is_standing, source_url=EXCLUDED.source_url, source_label=EXCLUDED.source_label, layout_notes=EXCLUDED.layout_notes, capacity_status=EXCLUDED.capacity_status, updated_at=NOW();"
+            )
+        matched += 1
+    statements.append("COMMIT;")
+    return "\n".join(statements) + "\n", {"source_sha256": csv_hash, "input_room_rows": len(rows), "matched_room_rows": matched, "skipped_room_rows": sum(skipped.values()), "skipped_venues": skipped}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--csv", type=Path, required=True)
+    parser.add_argument("--vendors", type=Path, required=True)
+    parser.add_argument("--sql-out", type=Path, required=True)
+    parser.add_argument("--report-out", type=Path, required=True)
+    args = parser.parse_args()
+    raw = args.csv.read_bytes()
+    sql, report = sql_for(read_csv(args.csv), read_vendors(args.vendors), hashlib.sha256(raw).hexdigest())
+    args.sql_out.write_text(sql, encoding="utf-8", newline="\n")
+    args.report_out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

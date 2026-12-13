@@ -46,6 +46,17 @@ test("structured wedding facts produce deterministic source-linked rows with zer
   assert.equal(plan.nextCheckpoint?.projectorVersion, 1);
 });
 
+test("saved seating venue context supplies the editable location to the run sheet", () => {
+  const message = {
+    id: "seating-location", type: "ledger", timestamp: "2026-12-13T00:00:00Z",
+    content: { kind: "wedding_seating_optimization", wedding_plan_id: "plan-1", venue_context: { event_name: "Reception", location_name: "Harbour Bar", room_name: "Dining room" } },
+  };
+  const plan = buildWeddingRunSheetProjectionPlan({ databaseId: "database:runsheet", weddingPlanId: "plan-1", messages: [message], changedMessageIds: [message.id], currentRows: [] });
+  assert.equal(plan.records.length, 1);
+  assert.equal(plan.records[0]?.data.location, "Harbour Bar");
+  assert.match(String(plan.records[0]?.data.title), /Reception seating at Harbour Bar/);
+});
+
 test("same source replay is fingerprint-idempotent", () => {
   const message = taskMessage("task-1", "Send final master run sheet to vendors");
   const first = buildWeddingRunSheetProjectionPlan({ databaseId: "database:runsheet", weddingPlanId: "plan-1", messages: [message], changedMessageIds: [message.id], currentRows: [] });

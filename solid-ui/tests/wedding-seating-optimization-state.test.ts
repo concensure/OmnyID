@@ -377,6 +377,21 @@ test("weddingSeatingOptimizationResultToAfpMessage emits ledger, topology tags, 
   assert.deepEqual(restored?.floorFeatures, result.floorFeatures);
 });
 
+test("seating venue context survives AFP persistence without requiring a floor-plan upload", () => {
+  const message = weddingSeatingOptimizationResultToAfpMessage({
+    result: {
+      assignments: [], tableLayout: [], floorFeatures: [], venuePlan: null,
+      venueContext: { eventName: "Reception", locationName: "Harbour Bar", venueName: null, vendorId: null, roomName: "Private dining room", arrangementName: "Banquet / seated dining", arrangementCapacity: 90, roomDimensionsMeters: { width: 10, length: 16 } },
+      totalScore: 0, hardViolations: [], softSignals: [], explanationLabels: ["Room context saved."], proactiveIssueLabels: [], applyLabel: "Save", alternativeLabel: "Alternative", fingerprint: null,
+    },
+    metadata: { weddingPlanId: "plan-room", responseWorkspaceId: "workspace-room" },
+  });
+  assert.equal(message.content.venue_context.location_name, "Harbour Bar");
+  assert.deepEqual(weddingSeatingOptimizationResultFromAfpMessage(message)?.venueContext, {
+    eventName: "Reception", locationName: "Harbour Bar", venueName: null, vendorId: null, roomName: "Private dining room", arrangementName: "Banquet / seated dining", arrangementCapacity: 90, roomDimensionsMeters: { width: 10, length: 16 },
+  });
+});
+
 test("buildWeddingSeatingOptimizationResult keeps a saved household together ahead of a soft table preference", () => {
   const result = buildWeddingSeatingOptimizationResult({
     tables: [

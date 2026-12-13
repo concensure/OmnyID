@@ -42,7 +42,26 @@ pub struct WeddingVendorRoomRecord {
     pub source_label: Option<String>,
     pub source_checked_at: Option<String>,
     pub evidence: Value,
+    pub length_m: Option<f64>,
+    pub width_m: Option<f64>,
+    pub height_m: Option<f64>,
+    pub area_sqm: Option<f64>,
+    pub room_shape: Option<String>,
+    pub measurement_status: Option<String>,
+    #[serde(default)]
+    pub layouts: Vec<WeddingVendorRoomLayoutRecord>,
     pub photos: Vec<WeddingVendorRoomPhotoRecord>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct WeddingVendorRoomLayoutRecord {
+    pub arrangement_name: String,
+    pub capacity: i32,
+    pub is_standing: bool,
+    pub source_url: Option<String>,
+    pub source_label: Option<String>,
+    pub layout_notes: Option<String>,
+    pub capacity_status: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -295,7 +314,10 @@ impl Db {
             SELECT room_id, vendor_id, room_name, sort_order, description, capacity_seated,
                    capacity_standing, pricing_label, price_from_cents, minimum_spend_cents,
                    minimum_spend_note, inclusions, availability_note, source_url, source_label,
-                   source_checked_at::text AS source_checked_at, evidence
+                   source_checked_at::text AS source_checked_at, evidence,
+                   length_m::float8 AS length_m, width_m::float8 AS width_m,
+                   height_m::float8 AS height_m, area_sqm::float8 AS area_sqm,
+                   room_shape, measurement_status
             FROM wedding_vendor_rooms
             WHERE vendor_id = ANY($1)
             ORDER BY vendor_id ASC, sort_order ASC, room_name ASC
@@ -309,7 +331,34 @@ impl Db {
             .map(|row| row.get::<String, _>("room_id"))
             .collect::<Vec<_>>();
         let mut photos_by_room: HashMap<String, Vec<WeddingVendorRoomPhotoRecord>> = HashMap::new();
+        let mut layouts_by_room: HashMap<String, Vec<WeddingVendorRoomLayoutRecord>> =
+            HashMap::new();
         if !room_ids.is_empty() {
+            let layout_rows = sqlx::query(
+                r#"
+                SELECT room_id, arrangement_name, capacity, is_standing, source_url, source_label,
+                       layout_notes, capacity_status
+                FROM wedding_vendor_room_layouts
+                WHERE room_id = ANY($1)
+                ORDER BY room_id ASC, is_standing ASC, capacity ASC, arrangement_name ASC
+                "#,
+            )
+            .bind(&room_ids)
+            .fetch_all(&self.pool)
+            .await?;
+            for row in layout_rows {
+                layouts_by_room.entry(row.get("room_id")).or_default().push(
+                    WeddingVendorRoomLayoutRecord {
+                        arrangement_name: row.get("arrangement_name"),
+                        capacity: row.get("capacity"),
+                        is_standing: row.get("is_standing"),
+                        source_url: row.get("source_url"),
+                        source_label: row.get("source_label"),
+                        layout_notes: row.get("layout_notes"),
+                        capacity_status: row.get("capacity_status"),
+                    },
+                );
+            }
             let photo_rows = sqlx::query(
                 r#"
                 SELECT room_id, slot, storage_bucket, storage_key, photo_url, content_type,
@@ -345,6 +394,7 @@ impl Db {
                 .entry(vendor_id.clone())
                 .or_default()
                 .push(WeddingVendorRoomRecord {
+                    layouts: layouts_by_room.remove(&room_id).unwrap_or_default(),
                     photos: photos_by_room.remove(&room_id).unwrap_or_default(),
                     room_id,
                     vendor_id,
@@ -363,6 +413,12 @@ impl Db {
                     source_label: row.get("source_label"),
                     source_checked_at: row.get("source_checked_at"),
                     evidence: row.get("evidence"),
+                    length_m: row.get("length_m"),
+                    width_m: row.get("width_m"),
+                    height_m: row.get("height_m"),
+                    area_sqm: row.get("area_sqm"),
+                    room_shape: row.get("room_shape"),
+                    measurement_status: row.get("measurement_status"),
                 });
         }
         Ok(by_vendor)
