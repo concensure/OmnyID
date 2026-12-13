@@ -36,6 +36,8 @@ tasks:
     progress:
       - isolated from WED-429 untracked vendor enrichment; consumes committed WED-456 room evidence and WED-457 icons
       - source verification candidates are commits on this task branch; frozen release SHA and clean release worktree will be appended in HANDOFF.md after validation
+      - frontend 6f552bd04786c74f31c18e3c60612602d88c4423 released to Oracle; 107 focused tests, 16 browser cases, typecheck and production build; rollback evidence retained
+      - full reference parity remains incomplete; public QR lookup, guided imports and metric furniture geometry remain open in Documents/verification/WED-458-seating-feature-audit.md
       - WED-456 remains marked active but its released files are consumed from d79a39a7; this separate worktree does not modify its checkout
 
   - id: WED-456

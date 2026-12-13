@@ -15582,3 +15582,38 @@ clean detached worktree C:/temp/wt/wed458-release-6f552bd0. Production build fla
 must match the VITE_* defaults in solid-ui/Dockerfile, especially living seating;
 a default local Vite build is not the deployable artifact. Backend source/image
 remains WED-457 because this candidate changes no server code or schema.
+
+The feature-by-feature audit is Documents/verification/WED-458-seating-feature-audit.md.
+Full Lovely Seating parity remains incomplete: public QR lookup, guided/AI imports,
+fully metric furniture geometry, additional objects/patterns and advanced mobile
+flows are not part of the verified frontend candidate. WED-458 remains open for
+that broader scope. Do not claim that the user’s complete parity request is done.
+
+## WED-458 frontend promoted to Oracle (2026-12-14)
+
+Released source 6f552bd04786c74f31c18e3c60612602d88c4423, built in clean
+C:/temp/wt/wed458-release-6f552bd0 with production Dockerfile VITE defaults.
+Evidence: Documents/verification/WED-458-release-evidence.json. All 107 focused
+state tests, 16 browser cases, jitless TypeScript and production Vite build completed.
+Broader Wedding tests: 2538 pass, six fail; all six reproduced on previous live
+source 5e201c92f25d4e93f7914fddfc4750725909766e. Three existing unrelated
+line-budget offenders remain untouched. No GitHub PR, CI or deployment record was
+published under the existing Oracle-only delivery workflow.
+
+Oracle candidate /home/ubuntu/omnyid-candidates/wed458-6f552bd0 holds the source
+marker, verified archive and promotion script. Rollback is its
+rollback/workspace-assets-before.tgz (SHA-256
+45e7f55d469546c24f4ff58e4690564679719cf375ac2dc0d3da6d0b704bf093), with the
+unchanged Caddyfile snapshot beside it. Restore that archive into the existing
+omnyid_workspace-assets volume and remove the new seating-release.json marker to
+roll back. Backend remains omnyid-homeserver:wed457-5e201c92, restart count zero.
+No migration, proxy reload, server rebuild or service restart was performed.
+
+Wedding, Workspace, Docs, main bundle and release marker returned 200; protected
+health remained 401. A 390px browser opened the account sign-in form from the
+Wedding workspace auth link (the current product uses that form instead of a Docs
+redirect). Live index, main JS and release marker hashes match built artifacts.
+Python urllib received an edge 403 during the additional integrity query; the
+browser request client completed all three integrity checks with 200 and matching
+hashes. Full reference parity remains open per the audit; this release does not
+complete every requested competitor feature.

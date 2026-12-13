@@ -1,0 +1,82 @@
+{
+  "source_sha": "6f552bd04786c74f31c18e3c60612602d88c4423",
+  "release_worktree": "C:/temp/wt/wed458-release-6f552bd0",
+  "recorded_at": "2026-12-13T13:27:58.132381+00:00",
+  "deployment_kind": "frontend assets only",
+  "candidate": "/home/ubuntu/omnyid-candidates/wed458-6f552bd0",
+  "archive_sha256": "7c094273ff80c7ca5fde882b66504a46903964dc4f0682e7596ca78579d4b41a",
+  "rollback_archive": "/home/ubuntu/omnyid-candidates/wed458-6f552bd0/rollback/workspace-assets-before.tgz",
+  "rollback_sha256": "45e7f55d469546c24f4ff58e4690564679719cf375ac2dc0d3da6d0b704bf093",
+  "caddy_sha256_unchanged": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+  "backend_image_unchanged": "omnyid-homeserver:wed457-5e201c92",
+  "backend_restart_count": 0,
+  "typecheck": {
+    "exit_code": 0,
+    "mode": "node --jitless --max-old-space-size=8192 tsc --noEmit",
+    "log": "C:/temp/wed458-release-typecheck.log"
+  },
+  "focused_tests": {
+    "passed": 107,
+    "failed": 0
+  },
+  "browser_tests": {
+    "passed": 16,
+    "failed": 0
+  },
+  "broad_wedding_tests": {
+    "passed": 2538,
+    "failed": 6,
+    "baseline_reproduced": 6,
+    "log": "C:/temp/wed458-release-wedding-tests.log"
+  },
+  "line_budget": "Pre-existing failures in three untouched files; see C:/temp/wed458-release-line-budget.log",
+  "production_build": {
+    "exit_code": 0,
+    "log": "C:/temp/wed458-release-build-production.log",
+    "flags": {
+      "VITE_PLANNING_UNIFIED_INTERVENTIONS_ENABLED": "false",
+      "VITE_WEDDING_AUTOMATIC_SHORTLIST_ENABLED": "true",
+      "VITE_WEDDING_VENDOR_RANKING_POLICY_V2": "false",
+      "VITE_PLANNING_CRITICAL_PATH_ENABLED": "false",
+      "VITE_PLANNING_CONSTRAINT_CAPTURE_ENABLED": "false",
+      "VITE_PLANNING_COST_TRADEOFFS_ENABLED": "false",
+      "VITE_WEDDING_3D_CONSTELLATIONS_ENABLED": "true",
+      "VITE_API_BASE": "",
+      "VITE_PLANNING_VENDOR_CHANGES_ENABLED": "false",
+      "VITE_PLANNING_CONSTRAINT_INTERVENTION_ENABLED": "false",
+      "VITE_WEDDING_LIVING_SEATING_ENABLED": "true",
+      "VITE_PLANNING_CONSTRAINT_EVALUATION_ENABLED": "false",
+      "VITE_WEDDING_3D_RIPPLE_ENABLED": "true",
+      "VITE_WEDDING_3D_PREVIEW_ENABLED": "true"
+    }
+  },
+  "smoke": {
+    "/wedding/": 200,
+    "/workspace/": 200,
+    "/docs/": 200,
+    "/healthz": 401,
+    "signin": "390px browser opened account sign-in form"
+  },
+  "live_assets": [
+    {
+      "asset": "index.html",
+      "status": 200,
+      "sha256": "91753f55985c63bd01f063a4028aad531ea9069b38bce277951a27b7ee1aa45d",
+      "matches_built_artifact": true
+    },
+    {
+      "asset": "assets/main-DUXdC0bj.js",
+      "status": 200,
+      "sha256": "4a728775ea97d901926b4b1a3e80b515654defea5d8fc468515f75e06597ec12",
+      "matches_built_artifact": true
+    },
+    {
+      "asset": "seating-release.json",
+      "status": 200,
+      "sha256": "eb9eea52f678209aded1e972c8e0feaddb80db9654e0ed8e8c5830e814313d20",
+      "matches_built_artifact": true
+    }
+  ],
+  "full_reference_parity": "incomplete; see WED-458-seating-feature-audit.md",
+  "github": "No remote branch, PR or new Actions/Deployment published under existing Oracle-only delivery workflow."
+}
