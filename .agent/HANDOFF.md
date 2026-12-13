@@ -15516,3 +15516,9 @@ staging contract and its self-test fixture before creating a new exact commit
 and candidate. A rollback archive of the current `omnyid_workspace-assets`
 volume is retained at `/home/ubuntu/omnyid-candidates/wed456-8abb9548/rollback/`
 with SHA-256 `905afddf5549f4802c2f6cb8d3f173ce7efcf942c65ae5948eec9bc0ecd4c1f6`.
+
+The repair is committed as `49cc5f1d839cf554dc163a3d12d1d03c13a133cf`.
+`stage-oracle-runtime-pwsh-selftest.ps1` passes, and clean detached worktree
+`C:/temp/wt/wed456-release-49cc5f1d` produced a manifest whose source marker
+matches that full SHA. Continue from that exact worktree; rebuild both images
+from its isolated runtime bundle before considering promotion.
