@@ -90,6 +90,8 @@ pub(super) fn project(message: AFPMessage, role: &str) -> Option<AFPMessage> {
                     "wedding_plan_id",
                     "response_workspace_id",
                     "seating_revision",
+                    "seatingRevision",
+                    "seatingArtifactId",
                     "seating_artifact_id",
                     "revision",
                     "artifact_id",

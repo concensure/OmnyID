@@ -423,7 +423,7 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
         .await;
         assert_eq!(status, StatusCode::FORBIDDEN, "restricted {path}: {body}");
     }
-    let message = json!({"id":Ulid::new().to_string(),"thread_id":"seating-test","from":"test","to":[],"timestamp":Utc::now().to_rfc3339(),"type":"ledger","kind":"wedding_seating_optimization","subtype":"wedding_seating_optimization","content":{"ledger_kind":"wedding_seating_optimization","assignment_fingerprint":"guest-one:table-one","assignments":[{"personId":"guest-one","personLabel":"Guest","tableId":"table-one","reasonLabels":["PRIVATE RELATIONSHIP"]}],"private_note":"PRIVATE RELATIONSHIP"},"metadata":{"weddingPlanId":plan,"responseWorkspaceId":workspace,"private_note":"PRIVATE RELATIONSHIP"},"supertags":["wedding_seating"],"references":[{"type":"wedding_plan","target":plan},{"type":"response_workspace","target":workspace}],"store_in_relational":true,"signature":"test"});
+    let message = json!({"id":Ulid::new().to_string(),"thread_id":Ulid::new().to_string(),"from":"system://wedding-planning","to":["agent://wedding-planning"],"timestamp":Utc::now().to_rfc3339(),"type":"ledger","kind":"wedding_seating_optimization","subtype":"wedding_seating_optimization","content":{"ledger_kind":"wedding_seating_optimization","assignment_fingerprint":"guest-one:table-one","assignments":[{"personId":"guest-one","personLabel":"Guest","tableId":"table-one","reasonLabels":["PRIVATE RELATIONSHIP"]}],"private_note":"PRIVATE RELATIONSHIP"},"metadata":{"weddingPlanId":plan,"responseWorkspaceId":workspace,"private_note":"PRIVATE RELATIONSHIP"},"supertags":["wedding_seating"],"references":[{"type":"wedding_plan","target":plan},{"type":"response_workspace","target":workspace}],"store_in_relational":true,"signature":"test"});
     let seating = json!({"wedding_plan_id":plan,"response_workspace_id":workspace,"expected_revision":0,"message":message});
     assert_eq!(
         request_json(
@@ -456,6 +456,7 @@ async fn signed_confirmations_use_one_scoped_revisioned_rsvp_writer() {
     .await;
     assert_eq!(status, StatusCode::OK, "{view}");
     assert!(view.to_string().contains("Guest"));
+    assert_eq!(view["messages"][0]["metadata"]["seatingRevision"], 1);
     assert!(!view.to_string().contains("PRIVATE RELATIONSHIP"));
     let wrong = format!(
         "/wedding/seating/projections?wedding_plan_id={plan}&response_workspace_id=other-workspace"

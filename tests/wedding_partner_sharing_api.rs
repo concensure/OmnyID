@@ -365,7 +365,7 @@ async fn membership_is_two_person_revisioned_and_revocable() {
 
     let seating_message = json!({
         "id":Ulid::new().to_string(),
-        "thread_id":format!("wedding_seating:{workspace_id}"),
+        "thread_id":Ulid::new().to_string(),
         "from":"system://wedding-planning",
         "to":["agent://wedding-planning"],
         "timestamp":Utc::now().to_rfc3339(),
