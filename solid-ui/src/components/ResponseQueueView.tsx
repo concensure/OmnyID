@@ -2081,7 +2081,7 @@ export function ResponseQueueView(props: {
 
   return (
     <div class={RESPONSE_QUEUE_VIEW_CLASS}>
-      <WeddingSponsoredPlacement kind="favour" enabled={favourRequested() && favourCreativeEligible(weddingFollowUpCoupleNames(), weddingFollowUpDate())} />
+      <WeddingSponsoredPlacement kind="favour" enabled={favourRequested() && favourCreativeEligible(weddingFollowUpCoupleNames(), parseWeddingDateInput(weddingFollowUpDate()) ?? "")} />
       <Show when={visibleWeddingWorkspace()}>
         <div class="relative z-[200] -mx-1 flex flex-wrap items-start gap-2 overflow-visible px-1 pb-1 phone:hidden sm:pb-0">
           <div role="tablist" aria-label="Wedding planner sections" class="flex shrink-0 gap-2">

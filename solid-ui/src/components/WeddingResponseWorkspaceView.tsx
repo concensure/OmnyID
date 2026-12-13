@@ -1,3 +1,4 @@
+import {partnerFeatureAllowed} from "@/lib/weddingPartnerContent";
 // @locs-version: 2.1
 import { createEffect, createMemo, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { WeddingProjectionQueuePanel } from "@/components/WeddingProjectionQueuePanel";
@@ -910,7 +911,7 @@ export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceView
 
   const orderedHomeSections = createMemo(() => {
     const sections = homeSections().filter((section) =>
-      section.visible && shouldShowWeddingHomeSection(section.id)
+      section.visible && shouldShowWeddingHomeSection(section.id) && partnerFeatureAllowed(({vendor_search:"response_queue",quote_replies:"response_queue",vendor_follow_up:"response_queue",photos:"memories"} as Record<string,string>)[section.id] ?? "home")
     );
     const order = normalizeWeddingHomeSectionOrder(homeSectionOrder());
     const orderById = new Map(order.map((id, index) => [id, index]));
@@ -998,7 +999,7 @@ export function WeddingResponseWorkspaceView(props: WeddingResponseWorkspaceView
             feedbackConfirmationPrompt={preferenceFeedback.feedbackConfirmation()?.prompt ?? null} feedbackConfirmationActionLabel={preferenceFeedback.feedbackConfirmation()?.kind === "intimate" ? "Make it a must-have" : "Review preferences"} feedbackNotice={preferenceFeedback.feedbackNotice()}
             onConfirmFeedbackSuggestion={preferenceFeedback.confirmFeedbackSuggestion} onDismissFeedbackSuggestion={preferenceFeedback.dismissFeedbackSuggestion}
             onAcceptQuote={(quote, sourceId) => void quoteAcceptance.accept(quote, sourceId)}
-          />{homeSections().find((section) => section.id === "vendor_follow_up")?.render()}</div>
+          />{partnerFeatureAllowed("response_queue") && homeSections().find((section) => section.id === "vendor_follow_up")?.render()}</div>
         </Show>
 
         <WeddingWorkspaceDocumentsPanel

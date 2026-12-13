@@ -489,7 +489,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function approveDecisionImmediately(item: FocusDeckItem, method: InputMethod) {
-    requestFavourCreative(item.title);
+    requestFavourCreative(`${item.title} ${item.whyNowLabel}`);
     const decision = decisionItemFor(item.id);
     if (!decision) return;
     const comparison = item.vendorComparison;
@@ -568,7 +568,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function openVendorResearch(item: FocusDeckItem) {
-    requestFavourCreative(item.title);
+    requestFavourCreative(`${item.title} ${item.whyNowLabel}`);
     const decision = decisionItemFor(item.id);
     const query = decision ? weddingVendorResearchQueryForDecision(decision) : null;
     if (!query) return false;
@@ -582,7 +582,7 @@ export function WeddingMobileFocusHome(props: {
   }
 
   function openDecisionSurface(item: FocusDeckItem) {
-    requestFavourCreative(item.title);
+    requestFavourCreative(`${item.title} ${item.whyNowLabel}`);
     if (openVendorResearch(item)) return;
     const research = researchForDecision(item.id);
     const title = taskForDecision(item.id)?.title ?? item.title;

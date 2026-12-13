@@ -539,7 +539,7 @@ export function WeddingDecisionFocusCard(props: {
     if (launch) dispatchWeddingVendorSearchLaunch(launch);
   }
   function launchVendorResearch(item: (typeof props.state.personalOsProjection.decisionLoadRelief.focusItems)[number]) {
-    requestFavourCreative(item.title);
+    requestFavourCreative(`${item.title} ${item.explanation}`);
     const query = weddingVendorResearchQueryForDecision(item);
     if (!query) return false;
     const launch = saveWeddingVendorSearchLaunch(query, { source: "wedding_home" });
@@ -683,6 +683,7 @@ export function WeddingDecisionFocusCard(props: {
                     ) : undefined}
                     onRecommendationSelect={researchFor(item.id) ? () => toggleResearch(item.id) : undefined}
                     onAction={(action) => {
+                      if(action.intent === "approve" || action.id === "open" || action.id === "select_recommended") requestFavourCreative(`${item.title} ${item.explanation}`);
                       if (action.id === "complete_custom") {
                         completeCustomPlanDecision(item);
                       } else if (action.id === "later") {

@@ -736,7 +736,7 @@ export function WeddingVendorSearchHomeSection(props: {
                 </>
               )}
             </Show>
-            <WeddingSponsoredPlacement category={comparisonPreview().category ?? undefined} />
+            <WeddingSponsoredPlacement category={result().preview?.vendorComparisonCards?.[0]?.category ?? result().preview?.category ?? undefined} />
             <div class="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
