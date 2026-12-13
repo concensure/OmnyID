@@ -1,0 +1,85 @@
+{
+  "source_sha": "71a410696c915a4c8ddb6780ddc3e66d89d91c19",
+  "release_worktree": "C:/temp/wt/wed458-release-71a41069",
+  "recorded_at": "2026-12-13T21:21:36.623827+00:00",
+  "candidate": "/home/ubuntu/omnyid-candidates/wed458-71a41069",
+  "backend_image": "omnyid-homeserver:wed458-71a41069",
+  "backend_image_id": "sha256:303dcff4e0aa45cc37c94cda119c3f635c1cb763aa62923b7fbccb1a691b4a55",
+  "previous_backend_image": "omnyid-homeserver:wed457-5e201c92",
+  "migration": "0186_wedding_seating_public_lookup.sql (additive)",
+  "backend_archive_sha256": "87e40dbeb91a76abcc6e54e13f21acda45ca8ac627fc3e35f922582e312f99dd",
+  "frontend_archive_sha256": "131676431777c857aa0973d3bc2fcbced57806286a3cc79b010a95e5812744c1",
+  "focused_tests": {
+    "passed": 161,
+    "failed": 0
+  },
+  "browser_tests": {
+    "passed": 23,
+    "failed": 0
+  },
+  "rust_seating_tests": {
+    "passed": 8,
+    "failed": 0,
+    "log": "C:/temp/wed458-release-71a41069-rust-r2.log",
+    "retry_reason": "Initial Windows incremental build crashed with STATUS_ACCESS_VIOLATION; retry used CARGO_INCREMENTAL=0 and RUST_MIN_STACK=268435456."
+  },
+  "typecheck": {
+    "exit_code": 0,
+    "log": "C:/temp/wed458-release-71a41069-tsc.log",
+    "mode": "jitless"
+  },
+  "production_frontend_build": {
+    "exit_code": 0,
+    "log": "C:/temp/wed458-release-71a41069-ui.log",
+    "flags": "VITE defaults from solid-ui/Dockerfile"
+  },
+  "broad_wedding_tests": {
+    "passed": 2550,
+    "failed": 6,
+    "new_failures": 0,
+    "baseline": "Same six failures reproduced on prior live 5e201c92 during the earlier WED-458 release."
+  },
+  "line_budget": "Same three pre-existing unrelated violations; modified seating files stay within their limits.",
+  "staging": {
+    "source_sha": "71a410696c915a4c8ddb6780ddc3e66d89d91c19",
+    "checks": [
+      "viewer/editor/outsider cannot publish",
+      "publication optimistic revision conflict",
+      "anonymous metadata excludes guest names and disables caching",
+      "accent typo alias lookup; no prefix directory or private notes",
+      "lookup follows latest saved canonical seating revision",
+      "optional meals and first names require publication opt-in",
+      "revocation and server-side expiry both close existing links",
+      "authenticated staging health and import scope protection"
+    ],
+    "completed_at": "2026-12-13T21:15:50.732066+00:00"
+  },
+  "live": {
+    "source_sha": "71a410696c915a4c8ddb6780ddc3e66d89d91c19",
+    "observed_at": "2026-12-13T21:20:50.360Z",
+    "routes": {
+      "/wedding/": 200,
+      "/workspace/": 200,
+      "/docs/": 200,
+      "/workspace/seating-lookup.html": 200,
+      "/healthz": 401
+    },
+    "index.html_sha256": "aa5574c61b3b58ba40c03aaa78fdca764f0d6b46e9166e4525dffecb391f222c",
+    "seating-lookup.html_sha256": "858be44199c2d3785437cfeb8bb53448e9c7eb89e5e30943aff0b580310a2f8f",
+    "mobile_signin_form": true,
+    "unpublished_lookup_unavailable": true,
+    "mobile_lookup_no_horizontal_overflow": true
+  },
+  "rollback_checksums": [
+    "5b8ba9c28cfc2358e890d117524bb33ce9889180a221d41f98468d03bb73e9db  rollback/database-before.dump",
+    "72ffb3a121267decb5781ed5c85c69cce8d60d166218fc57cb66ef405e39d52e  rollback/workspace-assets-before.tgz",
+    "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0  rollback/Caddyfile"
+  ],
+  "promotion_log": "C:/temp/wed458-71a41069-pipeline.log",
+  "remote_promotion_log": "/home/ubuntu/omnyid-candidates/wed458-71a41069/pipeline.log",
+  "caddy_config_unchanged": true,
+  "observed_backend_restart_count": 0,
+  "disk_used_percent_after_release": 82,
+  "ai_provider_test": "Review UI and server validation tested; no real guest data or funded provider request sent. Existing production AI policy and provider-secret files are configured.",
+  "github": "No GitHub upload/PR/CI run under inherited Oracle-only delivery workflow."
+}

@@ -5663,3 +5663,27 @@ Venue output excludes guest names; caterer output adds names and meal choices;
 relationship rules and free-text sensitive notes are excluded throughout. A quote
 is not a booking: default room context requires explicit booked status and labelled
 venue/room evidence. PDF previews remain ephemeral browser URLs, never ledger data.
+
+
+# 2026-12-14: Seating publication is a restricted projection of the saved private plan
+
+The couple explicitly publishes an expiring name-query link. Publication settings
+hold aliases and optional meal display, while table/chair positions are projected
+from the latest canonical saved seating revision. Anonymous requests never expose
+the guest directory, relationship reasons or dietary/access notes. Tablemates are
+opt-in first names. Publication uses the existing owner/co-owner scope, optimistic
+revision checking and server-side revocation/expiry; seating editors/viewers cannot
+publish. The additive publication table is operational state, not a second seating
+ledger.
+
+Guest document/AI imports prepare editable rows only. The existing guest boundary
+writer remains authoritative. Explicit household and plus-one fields are reviewed,
+duplicates start unselected, separately listed partners are not recreated as
+companions, and imports give distinct people independent identities. The existing
+funded inference policy governs optional model extraction, with no send or save tool.
+
+Furniture geometry uses metre dimensions plus a room or uploaded-image scale.
+Persisted table locks and individual placement preservation have separate purposes.
+Local browser recovery and private backups do not publish an unfinished shared plan.
+Downloaded vendor packs are deliberate snapshots with private relationship rules
+excluded; guests' public lookup follows saved revisions automatically.

@@ -1,9 +1,9 @@
 # WED-458 seating feature audit
 
-Frozen implementation candidate: `1593539d688759018d4dd9e60a13358e51a6bac3`.
-Clean release checkout: `C:/temp/wt/wed458-release-1593539d`.
+Frozen implementation candidate: `71a410696c915a4c8ddb6780ddc3e66d89d91c19`.
+Clean release checkout: `C:/temp/wt/wed458-release-71a41069`.
 Reference: full supplied `Documents/design/wedding planner/seating plan/lovelyseating research.md`.
-Deployment and runtime verification are pending; this document does not establish release health.
+Released to Oracle. Machine observations, exact-SHA validation and rollback artifacts are recorded in `WED-458-completion-release-evidence.json`.
 
 | Reference capability | Implementation |
 |---|---|

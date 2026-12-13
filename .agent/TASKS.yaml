@@ -17,15 +17,15 @@ lifecycle:
 tasks:
   - id: WED-458
     title: Reliable seating canvas, household priorities and useful guest/vendor outputs
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-458
     worktree: C:/temp/wt/omnyid-wed458
     base_sha: d79a39a7b8329bdf426ed4e7ee2c3643b963353b
-    frozen_sha: 1593539d688759018d4dd9e60a13358e51a6bac3
-    release_worktree: C:/temp/wt/wed458-release-1593539d
+    frozen_sha: 71a410696c915a4c8ddb6780ddc3e66d89d91c19
+    release_worktree: C:/temp/wt/wed458-release-71a41069
     depends_on: [WED-453, WED-456, WED-457]
-    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/src/lib/weddingBoundaryLedgerState.ts, solid-ui/src/lib/weddingRsvpResponseState.ts, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, src/server/openrouter_funded_inference.rs, src/server/wedding_vendor_search_routes.rs (existing room test fixture repair), postgres/migrations/**, src/db/migration_catalog.rs, Cargo.toml, Cargo.lock, solid-ui/src/lib/api.ts, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/seating-lookup.tsx, solid-ui/seating-lookup.html, solid-ui/vite.config.mjs, solid-ui/src/components/*Guest*, Documents/verification/WED-458*, .agent/**]
+    files: [scripts/stage-oracle-runtime.ps1, solid-ui/src/lib/weddingMealChoiceState.ts, solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/src/lib/weddingBoundaryLedgerState.ts, solid-ui/src/lib/weddingRsvpResponseState.ts, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, src/server/openrouter_funded_inference.rs, src/server/wedding_vendor_search_routes.rs (existing room test fixture repair), postgres/migrations/**, src/db/migration_catalog.rs, Cargo.toml, Cargo.lock, solid-ui/src/lib/api.ts, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/seating-lookup.tsx, solid-ui/seating-lookup.html, solid-ui/vite.config.mjs, solid-ui/src/components/*Guest*, Documents/verification/WED-458*, .agent/**]
     acceptance:
       - sustained mouse and touch table/stage drags survive reactive updates
       - households stay together where hard rules and capacity allow, with explained exceptions
@@ -33,19 +33,15 @@ tasks:
       - known booked-room evidence supplies editable scale defaults
       - reference research features are audited and implemented with mobile contextual controls and useful private vendor outputs
       - exact committed candidate passes focused checks and deploys to Oracle with rollback evidence
-    remaining_sequence:
-      - metric geometry, supported ceremony objects, arrangement patterns and persistent layout locks
-      - autosaved local recovery, backups, mobile day-of controls and current-rule review
-      - guided guest import with mapping, duplicate review and document extraction
-      - explicit hosted seat lookup publication, restricted results, expiry and QR
-      - full seating verification and Oracle deployment before gift-registry work
+    remaining_sequence: []
     progress:
       - resumed at 249e37dc; gift registry spec and implementation are queued strictly after seating completion
       - RSVP three-template previews are queued after seating and gift registry; extend the existing RSVP system using the two requested research files as references
       - isolated from WED-429 untracked vendor enrichment; consumes committed WED-456 room evidence and WED-457 icons
       - source verification candidates are commits on this task branch; frozen release SHA and clean release worktree will be appended in HANDOFF.md after validation
       - frontend 6f552bd04786c74f31c18e3c60612602d88c4423 released to Oracle; 107 focused tests, 16 browser cases, typecheck and production build; rollback evidence retained
-      - full reference parity remains incomplete; public QR lookup, guided imports and metric furniture geometry remain open in Documents/verification/WED-458-seating-feature-audit.md
+      - completion source 71a410696c915a4c8ddb6780ddc3e66d89d91c19 released with metric layouts, reviewed imports, recovery, mobile placement, themed outputs and expiring guest lookup
+      - final validation and rollback evidence are in Documents/verification/WED-458-completion-release-evidence.json; optional research enhancements remain distinguished in the feature audit
       - WED-456 remains marked active but its released files are consumed from d79a39a7; this separate worktree does not modify its checkout
 
   - id: WED-456

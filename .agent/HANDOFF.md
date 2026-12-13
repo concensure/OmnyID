@@ -15617,3 +15617,82 @@ Python urllib received an edge 403 during the additional integrity query; the
 browser request client completed all three integrity checks with 200 and matching
 hashes. Full reference parity remains open per the audit; this release does not
 complete every requested competitor feature.
+
+
+## WED-458 completion candidate — Oracle validation in progress (2026-12-14)
+
+Implementation source is `71a410696c915a4c8ddb6780ddc3e66d89d91c19` on
+`agent/codex/WED-458`, task worktree `C:/temp/wt/omnyid-wed458`.
+Frozen clean release checkout: `C:/temp/wt/wed458-release-71a41069`.
+The feature audit now records metric geometry, persistent locks, uploaded scale,
+local recovery/backups, reviewed document/AI import, complete RSVP/age handling,
+mobile long-press placement, themed print/image packs and expiring guest lookup.
+Distinct imported people have independent IDs; named companions already present
+in the list are flagged instead of created twice. Guest lookup uses the existing
+canonical saved plan and keeps private rules out of anonymous results.
+
+Local candidate evidence is in `C:/temp/wed458-release-71a41069-*.log`:
+161 focused state tests; 23 browser tests; jitless TypeScript; production Vite
+build using the Dockerfile flags. The broad Wedding suite has 2,550 passes and
+the same six baseline failures already documented in the previous release.
+The global line-budget check retains the same three existing unrelated offenders.
+Eight Rust seating tests pass in `*-rust-r2.log`; the first Windows run crashed
+with STATUS_ACCESS_VIOLATION, so the successful retry disabled incremental cache
+and used RUST_MIN_STACK=268435456. No GitHub upload/PR or CI run was requested
+under the inherited Oracle-only delivery workflow.
+
+Oracle final candidate: `/home/ubuntu/omnyid-candidates/wed458-71a41069`.
+The backend source archive is produced directly by Git from the frozen SHA and
+contains the Dockerfile inputs; its SHA-256 is
+`87e40dbeb91a76abcc6e54e13f21acda45ca8ac627fc3e35f922582e312f99dd`.
+The final frontend archive SHA-256 is
+`131676431777c857aa0973d3bc2fcbced57806286a3cc79b010a95e5812744c1`.
+The isolated backend build is still running; final staging and production
+promotion are not yet complete. The earlier 1593539d backend passed the synthetic
+API lifecycle check, but that is preliminary evidence only. Its first staging
+startup exposed the host script's missing executable permission and Windows line
+endings; the candidate staging override now uses production's existing bash
+wrapper. The initial test fixture used an unnormalised thread ID and was corrected
+to match the existing AFP transport's ULID requirement; no application change was
+needed. The staging roles, publication conflict, lookup/redaction, current revision,
+expiry/revocation and authenticated health checks then passed.
+
+Production still runs backend `omnyid-homeserver:wed457-5e201c92` and the earlier
+6f552bd0 frontend until the final candidate passes staging. The candidate's
+`promote.sh` captures the old image, Caddyfile, frontend archive and database dump;
+it validates unchanged Caddy routes, disk and staging evidence before swapping
+only the homeserver image and UI assets. Retain all worktrees and candidate files.
+
+Gift registry research/spec/tasks/implementation remain queued strictly after
+seating completion and release. The user additionally queued RSVP three-template
+previews, extending the existing RSVP system after seating and registry; consult
+the two specified RSVP research files as references, not as a replacement system.
+
+
+## WED-458 completion promoted to Oracle (2026-12-14)
+
+The completion candidate above is now deployed from exact source
+`71a410696c915a4c8ddb6780ddc3e66d89d91c19`. Evidence:
+`Documents/verification/WED-458-completion-release-evidence.json`.
+The final image `omnyid-homeserver:wed458-71a41069` has image ID
+`sha256:303dcff4e0aa45cc37c94cda119c3f635c1cb763aa62923b7fbccb1a691b4a55`.
+Final staging repeated all eight lifecycle checks against that image before
+production. Migration 0186 is additive. Caddy configuration was compared and
+validated unchanged. Production route checks and the 390px sign-in/lookup browser
+smoke completed; live HTML hashes and release marker match the local artifacts.
+Anonymous health remains the expected protected 401; authenticated staging health
+was tested. Backend and Caddy report zero restarts after deployment.
+
+Rollback: `/home/ubuntu/omnyid-candidates/wed458-71a41069/rollback/` retains
+`production-image.yml` targeting `omnyid-homeserver:wed457-5e201c92`,
+`Caddyfile`, `workspace-assets-before.tgz` and `database-before.dump` (0600).
+Checksums are in `rollback/SHA256SUMS` and the release evidence. Restore the old
+image with the candidate's production compose file and rollback override, and
+extract the prior UI archive into `omnyid_workspace-assets`; the new additive
+publication table can remain during code rollback. The migration does not require
+restoring an old database over newer user writes. No rollback was needed.
+
+WED-458 is complete for the requested seating/core competitor scope. The feature
+audit distinguishes optional research suggestions and manual evidence review.
+Proceed to the requested gift registry research, spec/tasks and implementation,
+then the queued RSVP template-preview review. Preserve all retained worktrees.
