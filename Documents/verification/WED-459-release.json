@@ -1,0 +1,16 @@
+{
+  "source_sha": "756095a1ba829044567e65391ed89a9cb629a596",
+  "observed_at": "2026-12-13T21:33:08.138Z",
+  "routes": {
+    "/wedding/": 200,
+    "/workspace/": 200,
+    "/docs/": 200,
+    "/workspace/seating-lookup.html": 200,
+    "/healthz": 401
+  },
+  "index.html_sha256": "dd19ffcb9563e986a6323af1c6b2c92599744078e3d91c4084a6baa50d2a940d",
+  "seating-lookup.html_sha256": "15787f5723e6bde9e85c268cc727ab1507b722cdcce4753ab3b70693f440afa3",
+  "mobile_signin_form": true,
+  "unpublished_lookup_unavailable": true,
+  "mobile_lookup_no_horizontal_overflow": true
+}

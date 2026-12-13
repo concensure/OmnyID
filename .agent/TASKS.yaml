@@ -17,10 +17,12 @@ lifecycle:
 tasks:
   - id: WED-459
     title: Gift registry view using the existing invitation draft
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-459
     worktree: C:/temp/wt/omnyid-wed459
+    frozen_sha: 756095a1ba829044567e65391ed89a9cb629a596
+    release_worktree: C:/temp/wt/wed459-release-756095a1
     base_sha: eb473a0594b612f3b028e5a3efac5777c0d8cd65
     depends_on: [WED-458]
     files: [solid-ui/src/components/WeddingGiftRegistryView.tsx, solid-ui/src/components/WeddingRsvpTextLinksEditor.tsx, solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/MobileHomeMenuSheet.tsx, solid-ui/src/lib/weddingGiftRegistryState.ts, solid-ui/src/lib/weddingWorkspace*MenuState.ts, solid-ui/tests/*gift*, Documents/marketing/wedding planning/gift registry/**, .agent/**]

@@ -15696,3 +15696,11 @@ WED-458 is complete for the requested seating/core competitor scope. The feature
 audit distinguishes optional research suggestions and manual evidence review.
 Proceed to the requested gift registry research, spec/tasks and implementation,
 then the queued RSVP template-preview review. Preserve all retained worktrees.
+
+## WED-459 gift registry released (2026-12-14)
+
+Source 756095a1ba829044567e65391ed89a9cb629a596, task worktree C:/temp/wt/omnyid-wed459, clean release C:/temp/wt/wed459-release-756095a1. More/mobile navigation now opens gift wording, presets and provider links using the existing invitation text-block and revisioned draft API. Shared text-link controls extend RSVP. Spec and tasks are committed beside the research and copied to the exact requested primary-checkout folder. No backend changes.
+
+18 focused tests, three responsive/conflict browser scenarios, jitless typecheck and production Vite build completed. Logs C:/temp/wed459-*.log. Source/hash/route evidence: Documents/verification/WED-459-release.json. GitHub CI/PR was not run under the inherited Oracle-only workflow.
+
+Oracle candidate /home/ubuntu/omnyid-candidates/wed459-756095a1 retains rollback/Caddyfile, rollback/homeserver.txt and rollback/workspace-assets-before.tgz (sha256 98ea91e44ab78d971a181080fdae22e93768dbe680d95ef9220df522236e4cf8). Restore that archive to omnyid_workspace-assets for frontend rollback. Backend remains omnyid-homeserver:wed458-71a41069, image sha256:303dcff4e0aa45cc37c94cda119c3f635c1cb763aa62923b7fbccb1a691b4a55. Caddy validated and stayed unchanged; live assets match, routes return 200 and protected health returns 401. Mobile sign-in and seating lookup smoke completed. No rollback needed. Next: queued RSVP three-template previews, extending existing renderer rather than a parallel system.

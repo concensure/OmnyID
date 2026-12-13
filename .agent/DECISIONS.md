@@ -5687,3 +5687,7 @@ Persisted table locks and individual placement preservation have separate purpos
 Local browser recovery and private backups do not publish an unfinished shared plan.
 Downloaded vendor packs are deliberate snapshots with private relationship rules
 excluded; guests' public lookup follows saved revisions automatically.
+
+## 2026-12-14: Gift registry extends the invitation
+
+WED-459 stores gift wording and provider links as one existing invitation text block. No second registry database, payment custody or publication path is introduced. Explicit revisioned draft saves preserve other sections; RSVP retains publication authority. Phase 2 gift tracking and analytics remain outside the research's Phase 1 validation gate.
