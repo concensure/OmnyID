@@ -18,6 +18,8 @@ export type WeddingSeatingOptimizationNeed =
 export type WeddingSeatingPersonNode = {
   id: string;
   label: string;
+  rsvpStatus?: "Attending" | "Maybe" | "Pending" | "Not attending";
+  mealPreference?: string | null;
   householdId?: string | null;
   familyId?: string | null;
   relationshipLabel?: string | null;
@@ -415,7 +417,7 @@ export function buildWeddingSeatingOptimizationResult(input: {
       return leftRank - rightRank || left.label.localeCompare(right.label) || left.id.localeCompare(right.id);
     });
   const people = (input.people ?? [])
-    .filter((person) => clean(person.id) && clean(person.label))
+    .filter((person) => clean(person.id) && clean(person.label) && person.rsvpStatus !== "Not attending" && person.rsvpStatus !== "Pending")
     .slice()
     .sort((left, right) => personSortRank(left) - personSortRank(right) || left.label.localeCompare(right.label) || left.id.localeCompare(right.id));
   const occupancy = new Map<string, TableOccupancy>();
@@ -461,21 +463,52 @@ export function buildWeddingSeatingOptimizationResult(input: {
       ], 6),
     });
   }
-  for (const person of people) {
-    if (preservedByPerson.has(person.id)) continue;
-    const candidates = tables.map((table, index) => evaluateCandidate(person, table, occupancy.get(table.id)?.people ?? [], index));
-    const chosen = bestCandidate(candidates);
+  // Reserve a whole household before individuals consume its remaining chairs.
+  // Hard feasibility and preserved seats always outrank household cohesion.
+  const pending = people.filter((person) => !preservedByPerson.has(person.id));
+  const groups = new Map<string, WeddingSeatingPersonNode[]>();
+  for (const person of pending) {
+    const key = person.householdId ? `household:${person.householdId}` : `person:${person.id}`;
+    groups.set(key, [...(groups.get(key) ?? []), person]);
+  }
+  const orderedGroups = [...groups.values()].sort((a, b) =>
+    Math.min(...a.map(personSortRank)) - Math.min(...b.map(personSortRank)) || b.length - a.length);
+  const householdIssues: string[] = [];
+  const place = (person: WeddingSeatingPersonNode, chosen: CandidateScore) => {
     occupancy.get(chosen.table.id)?.people.push(person);
     hardViolations.push(...chosen.violations);
     softSignals.push(...chosen.signals);
-    assignments.push({
-      personId: person.id,
-      personLabel: person.label,
-      tableId: chosen.table.id,
-      tableLabel: chosen.table.label,
-      score: chosen.score,
-      reasonLabels: chosen.reasonLabels.length > 0 ? chosen.reasonLabels : [`${chosen.table.label} is the best available fit for ${person.label}.`],
+    assignments.push({ personId: person.id, personLabel: person.label,
+      tableId: chosen.table.id, tableLabel: chosen.table.label, score: chosen.score,
+      reasonLabels: chosen.reasonLabels.length ? chosen.reasonLabels : [`${chosen.table.label} is the best available fit for ${person.label}.`],
     });
+  };
+  for (const members of orderedGroups) {
+    const householdId = members[0]!.householdId;
+    const fixedTables = new Set(people.filter((p) => householdId && p.householdId === householdId)
+      .flatMap((p) => preservedByPerson.get(p.id)?.tableId ?? []));
+    const groupCandidates = tables.flatMap((table, index) => {
+      if (fixedTables.size && (fixedTables.size > 1 || !fixedTables.has(table.id))) return [];
+      const seated = [...(occupancy.get(table.id)?.people ?? [])];
+      const candidates = members.map((person) => {
+        const candidate = evaluateCandidate(person, table, seated, index);
+        seated.push(person);
+        return candidate;
+      });
+      return candidates.every((candidate) => candidate.violations.length === 0)
+        ? [{ table, orderRank: index, score: candidates.reduce((sum, c) => sum + c.score, 0),
+          violations: [], signals: [], reasonLabels: [] }] : [];
+    });
+    const groupTable = groupCandidates.length ? bestCandidate(groupCandidates).table : null;
+    if (!groupTable && householdId && members.length + fixedTables.size > 1) {
+      householdIssues.push(`${members[0]!.label}'s household could not fit together with the current capacity, required rules and preserved seats.`);
+    }
+    for (const person of members) {
+      const candidates = (groupTable ? [groupTable] : tables).map((table, index) =>
+        evaluateCandidate(person, table, occupancy.get(table.id)?.people ?? [], index));
+      if (candidates.length) place(person, bestCandidate(candidates));
+      else householdIssues.push(`${person.label} needs a table with available capacity.`);
+    }
   }
 
   const assignmentByPerson = new Map(assignments.map((assignment) => [assignment.personId, assignment]));
@@ -496,7 +529,7 @@ export function buildWeddingSeatingOptimizationResult(input: {
     }
   }
 
-  const proactiveIssueLabels = isolationIssueLabels(assignments, people, occupancy);
+  const proactiveIssueLabels = [...householdIssues, ...isolationIssueLabels(assignments, people, occupancy)];
   const explanationLabels = buildExplanationLabels(assignments, hardViolations, proactiveIssueLabels);
   const fingerprint = weddingSeatingOptimizationFingerprint({ assignments });
   return {

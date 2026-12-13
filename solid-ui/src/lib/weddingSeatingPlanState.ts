@@ -519,6 +519,18 @@ export function buildWeddingSeatingPlanState(input: {
     seatsPerTable,
     accessibilityConstraintCount > 0,
   );
+  // The live guest projection is authoritative for RSVP and includes every status.
+  for (const guest of input.guestTracking?.guestRows ?? []) {
+    const existing = optimizerPeople.find((person) => person.id === (guest.personId || guest.id)
+      || person.label.toLowerCase() === guest.displayName.toLowerCase());
+    const patch = { rsvpStatus: guest.rsvpStatus, mealPreference: guest.mealPreference };
+    if (existing) Object.assign(existing, patch);
+    else optimizerPeople.push({ id: guest.personId || guest.id, label: guest.displayName,
+      householdId: guest.householdId || (hasUsefulValue(guest.householdLabel) ? guest.householdLabel : null),
+      ...patch, dietaryRequirements: splitList(guest.dietaryNote || ""),
+      accessibilityNeeds: accessibilityNeeds(guest.accessibilityNote || ""),
+    });
+  }
   const optimizationPeople = activeSeatingConstraints.reduce(
     (people, action) => applyWeddingSeatingConstraintAction(people, action),
     applyConflictLabels(optimizerPeople, pendingConflictLabels),

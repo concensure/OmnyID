@@ -15,6 +15,26 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-458
+    title: Reliable seating canvas, household priorities and useful guest/vendor outputs
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-458
+    worktree: C:/temp/wt/omnyid-wed458
+    base_sha: d79a39a7b8329bdf426ed4e7ee2c3643b963353b
+    depends_on: [WED-453, WED-456, WED-457]
+    files: [solid-ui/src/components/*Seating*, solid-ui/src/lib/weddingSeating*, solid-ui/src/lib/weddingGuest*, solid-ui/tests/*seating*, solid-ui/tests/e2e/*seating*, src/server/wedding_seating*, Documents/verification/WED-458*, .agent/**]
+    acceptance:
+      - sustained mouse and touch table/stage drags survive reactive updates
+      - households stay together where hard rules and capacity allow, with explained exceptions
+      - all RSVP statuses and keep-apart pairs have accessible visual identification
+      - known booked-room evidence supplies editable scale defaults
+      - reference research features are audited and implemented with mobile contextual controls and useful private vendor outputs
+      - exact committed candidate passes focused checks and deploys to Oracle with rollback evidence
+    progress:
+      - isolated from WED-429 untracked vendor enrichment; consumes committed WED-456 room evidence and WED-457 icons
+      - WED-456 remains marked active but its released files are consumed from d79a39a7; this separate worktree does not modify its checkout
+
   - id: WED-456
     title: Complete Wedding partner sharing, venue-room evidence and mobile decision containment
     status: in_progress
