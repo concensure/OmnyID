@@ -107,7 +107,7 @@ fn budget_projections_keep_existing_decisions_in_the_canonical_owner_ledger() {
 
 #[test]
 fn seating_projections_keep_existing_records_in_the_canonical_owner_ledger() {
-    assert!(SEATING_PROJECTION_ROUTES.contains("resolve_wedding_scope"));
+    assert!(SEATING_PROJECTION_ROUTES.contains("resolve_wedding_seating_scope"));
     assert!(SEATING_PROJECTION_ROUTES.contains("&scope.owner_user_id"));
     assert!(SEATING_PROJECTION_ROUTES.contains("&actor.id"));
     assert!(SEATING_PROJECTION_ROUTES.contains("wedding_seating_constraint"));
