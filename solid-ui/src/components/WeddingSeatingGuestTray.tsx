@@ -10,6 +10,7 @@ export function WeddingSeatingGuestTray(props: {
   onNotice: (message: string) => void;
   guestButton: (person: WeddingSeatingPersonNode) => JSX.Element;
 }) {
+  const [expanded, setExpanded] = createSignal(false);
   const [guestSearch, setGuestSearch] = createSignal("");
   const [rsvpFilter, setRsvpFilter] = createSignal("all");
   const [showSeatedGuests, setShowSeatedGuests] = createSignal(false);
@@ -41,7 +42,8 @@ export function WeddingSeatingGuestTray(props: {
       return (rsvpFilter() === "all" || (person.rsvpStatus ?? "Pending") === rsvpFilter()) && (!query || searchable.includes(query)) && (group === "all" || (person.socialGroups ?? []).includes(group));
     });
   });
-  return <aside class={`${props.fullscreen ? "max-h-[calc(100dvh-18rem)]" : "max-h-[34rem]"} overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3`}>
+  return <><button type="button" class="mb-2 min-h-11 rounded-lg border bg-white px-3 text-xs font-semibold lg:hidden" onClick={() => setExpanded(true)}>Expand guest tray</button><aside aria-label="Seating guests" class={`${expanded() ? "fixed inset-x-2 bottom-2 z-[6500] max-h-[70dvh] bg-white shadow-2xl" : props.fullscreen ? "max-h-[calc(100dvh-18rem)]" : "max-h-[34rem]"} overflow-auto rounded-xl border border-wedding-border bg-wedding-page p-3`}>
+        <Show when={expanded()}><button type="button" class="mb-2 min-h-11 w-full rounded border bg-white px-3 text-xs font-semibold" onClick={() => setExpanded(false)}>Close guest tray</button></Show>
         <div class="flex items-center justify-between gap-2">
           <div><p class="text-xs font-semibold">To seat</p><p class="mt-1 text-[11px] text-wedding-ink/70">Drop on a table for any free chair, or directly on a chair.</p></div>
           <span class="text-[11px] text-wedding-ink/70">{props.selectedPersonIds.length} selected</span>
@@ -76,5 +78,5 @@ export function WeddingSeatingGuestTray(props: {
             </div>
           </div>
         </Show>
-      </aside>;
+      </aside></>;
 }
