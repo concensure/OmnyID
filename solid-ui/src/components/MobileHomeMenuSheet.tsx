@@ -40,6 +40,8 @@ const WEDDING_MENU: WeddingMenuDestination[] = [
   { id: "home", label: "Live vendor research", sectionId: "vendor_search", mode: "overview" },
   { id: "people", label: "People" }, { id: "plan", label: "Plan" },
   { id: "budget", label: "Budget" }, { id: "documents", label: "Documents" },
+  { id: "registry", label: "Gift registry" },
+  { id: "rsvp", label: "RSVP" },
   { id: "memories", label: "Memories" }, { id: "inspiration", label: "Inspiration" }, { id: "timeline", label: "Timeline" },
 ];
 

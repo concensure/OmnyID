@@ -13,6 +13,7 @@ const TITLE_BY_MENU: Record<WeddingWorkspaceMenuId, string> = {
   guests: "Guests",
   inspiration: "Inspiration",
   rsvp: "RSVP",
+  registry: "Gift registry",
   memories: "Memories",
   seating: "Seating",
   helpers: "Who is helping",

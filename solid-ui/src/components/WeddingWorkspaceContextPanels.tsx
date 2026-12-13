@@ -1,3 +1,4 @@
+import { WeddingGiftRegistryView } from "./WeddingGiftRegistryView";
 import { WeddingGuestImportReview } from "@/components/WeddingGuestImportReview";
 // @locs-version: 2.1
 import { createMemo, createSignal, For, Show } from "solid-js";
@@ -639,6 +640,9 @@ export function WeddingWorkspaceContextPanels(props: {
         </Show>
       </div>
 
+      <Show when={activeMenu() === "registry"}>
+        <WeddingGiftRegistryView weddingPlanId={props.state.workspace.metadata.weddingPlanId} responseWorkspaceId={props.state.workspace.metadata.responseWorkspaceId} onOpenRsvp={() => props.onSelectMenu?.("rsvp")} />
+      </Show>
       <Show when={activeMenu() === "rsvp"}>
         <section class="rounded-[24px] border border-teal-100 bg-gradient-to-br from-teal-50 via-white to-rose-50 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none sm:rounded-[28px]" aria-labelledby="wedding-rsvp-home-title">
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-teal-800/70">RSVP</p>

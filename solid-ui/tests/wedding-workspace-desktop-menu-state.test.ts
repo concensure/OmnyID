@@ -17,6 +17,6 @@ test("primary navigation exposes RSVP and photo-style Memories entries for coupl
   assert.deepEqual(weddingWorkspaceMenuItemsForEmail("couple@example.test").map((item) => item.id), ["home", "people", "rsvp", "plan", "budget", "response_queue", "memories"]);
   assert.deepEqual(weddingWorkspaceMenuItemsForEmail("CONCENSURE@GMAIL.COM").map((item) => item.id), ["home", "people", "rsvp", "plan", "budget", "response_queue", "memories"]);
   assert.equal(weddingWorkspaceMenuItemsForEmail("couple@example.test").find((item) => item.id === "memories")?.icon, "photo");
-  assert.deepEqual(weddingWorkspaceMoreItemsForEmail("couple@example.test").map((item) => item.id), ["documents"]);
+  assert.deepEqual(weddingWorkspaceMoreItemsForEmail("couple@example.test").map((item) => item.id), ["registry", "documents"]);
   assert.deepEqual(WEDDING_WORKSPACE_RAIL_MENU_ITEMS.map((item) => item.menu), ["home", "people", "rsvp", "plan", "budget", "response_queue", "memories"]);
 });

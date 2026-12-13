@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-459
+    title: Gift registry view using the existing invitation draft
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-459
+    worktree: C:/temp/wt/omnyid-wed459
+    base_sha: eb473a0594b612f3b028e5a3efac5777c0d8cd65
+    depends_on: [WED-458]
+    files: [solid-ui/src/components/WeddingGiftRegistryView.tsx, solid-ui/src/components/WeddingRsvpTextLinksEditor.tsx, solid-ui/src/components/WeddingRsvpInvitationSiteEditor.tsx, solid-ui/src/components/WeddingWorkspaceContextPanels.tsx, solid-ui/src/components/MobileHomeMenuSheet.tsx, solid-ui/src/lib/weddingGiftRegistryState.ts, solid-ui/src/lib/weddingWorkspace*MenuState.ts, solid-ui/tests/*gift*, Documents/marketing/wedding planning/gift registry/**, .agent/**]
+    acceptance:
+      - specification and tasks accompany the supplied research before implementation
+      - More and mobile navigation open gift wording and provider links in the existing invitation draft
+      - draft saves preserve unrelated invitation content and use revision checks; publishing remains explicit in RSVP
+      - responsive controls, safe links and focused tests precede clean-SHA Oracle promotion
+    progress:
+      - seating completed first; consumes existing invitation text-link and save/publish contracts
+      - shared WED-456 checkout is untouched; new gift documents only in its broad marketing scope
+
   - id: WED-458
     title: Reliable seating canvas, household priorities and useful guest/vendor outputs
     status: done

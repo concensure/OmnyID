@@ -58,6 +58,12 @@ export const WEDDING_WORKSPACE_PRIMARY_MENU_ITEMS: readonly WeddingWorkspaceDesk
 
 export const WEDDING_WORKSPACE_MORE_MENU_ITEMS: readonly WeddingWorkspaceDesktopMenuItem[] = [
   {
+    id: "registry", icon: "files", label: "Gift registry",
+    title: "Gift wording and provider links on your invitation.",
+    className: "border-rose-200 bg-rose-50 text-rose-950",
+    activeClassName: "border-rose-300 bg-rose-100 text-rose-950",
+  },
+  {
     id: "documents", icon: "files", label: "Documents",
     title: "Open planning files, imports, exports, and wedding documents.",
     className: "border-slate-200 bg-slate-50/80 text-slate-800 hover:border-slate-300",
