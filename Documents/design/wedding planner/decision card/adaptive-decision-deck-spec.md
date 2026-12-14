@@ -74,3 +74,34 @@ fixtures and state tests; do not substitute a separate demonstration system.
 4. Document/vendor-event reconciliation through current AFP scope and approval gates.
 
 These phases require their own acceptance tests and task claims before implementation.
+
+## WED-465: curated review and recorded completion
+
+Add fourteen optional topics across Ceremony, Music, Weather & logistics and Guest
+access to the existing collapsed coverage view. A planning-area selector narrows the
+review without another onboarding questionnaire. Each prompt explains the choice,
+provides suggested alternatives when included and explicitly avoids legal or booking
+claims. Browsing never creates tasks. Stable coverage-topic identifiers and explicit
+coverage_topic_id metadata connect generated cards; search aliases are discovery only,
+never fuzzy merging or exclusion rules. DJ/band exclusions cannot suppress songs or
+playback. Exact topic exclusions cover explicitly linked generated cards and their
+existing direct causal children, with the existing confirmation and restoration.
+
+Already sorted requires an outcome/confirmation note for custom/library decisions.
+Use the existing custom-decision AFP with additive completion_note and completed_at
+fields; reopening retains these fields, original note, choices, identity and creation
+time. Prior events remain in AFP. This is couple-recorded evidence, not independently
+verified completion. Existing generated/vendor tasks retain their own completion and
+approval contracts. Category placeholders can be reopened only while they are the
+sole custom card for that category. Completed custom decisions remain discoverable
+through Already sorted even when absent from the active deck.
+
+Expanded review rows expose at most four actions. The completion form replaces those
+actions with Save/Cancel and a required, length-limited textarea. Existing active card
+primary actions and Decide later reminders are unchanged. No new account, publication,
+backend schema or document ingestion path.
+
+Remaining work: intake-informed applicability suggestions; AI-assisted gap suggestions
+with source evidence and uncertainty; document/vendor-event reconciliation. These
+require explicit review before activation and must consume existing approval/AFP
+contracts. No automatic inference is shipped in this phase.

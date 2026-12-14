@@ -16,3 +16,16 @@ evidence-backed Already sorted closure; contextual applicability review; AI gap
 reconciliation; document-triggered coverage suggestions. Do not replace onboarding.
 
 Release evidence: `Documents/verification/WED-464-release.json`; source `cdd7e93accd3be7189b8386701d7422ff22c4063`.
+
+## WED-465 continuation
+
+- [x] Curate ceremony, music, weather/logistics and access topics with stable IDs.
+- [x] Review one area at a time; discovery alone creates no tasks.
+- [x] Match only explicit topic IDs/metadata; retain independent vendor/song choices.
+- [x] Record Already sorted notes and reopen using existing scoped custom AFP.
+- [x] Include completed custom decisions in coverage without reactivating them.
+- [ ] Verify scoped replay, mobile/desktop interaction, required notes and deduplication.
+- [ ] Freeze, build and release with rollback and observed evidence.
+- [ ] Intake-informed applicability review (beyond manual area filtering).
+- [ ] Evidence-linked AI gap reconciliation with explicit acceptance.
+- [ ] Document/vendor-event suggestions using existing scoped approval contracts.

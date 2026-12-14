@@ -1,4 +1,5 @@
 import { WEDDING_VENDOR_CHECKLIST } from "./weddingVendorChecklistState";
+import { topicMatches } from "./weddingDecisionTopics";
 
 export const coverageCategories = WEDDING_VENDOR_CHECKLIST.map(item => ({ id: `coverage-category:${item.id}`, categoryId: item.id, title: item.label, terms: item.searchTerms }));
 export function decisionCategory(item: { id: string; actionMetadata?: Record<string, unknown> | null }): string | null {
@@ -11,8 +12,8 @@ export function categoryMatches(item: { id: string; actionMetadata?: Record<stri
 }
 
 export function categoryDecisionFollowUps<T extends { id: string; parentDecisionId?: string | null; actionMetadata?: Record<string, unknown> | null }>(items: readonly T[], id: string): T[] {
-  if (!id.startsWith("coverage-category:")) return [];
-  const matches = items.filter(item => item.id !== id && categoryMatches(item, id.slice("coverage-category:".length)));
+  if (!id.startsWith("coverage-category:") && !id.startsWith("coverage-topic:")) return [];
+  const matches = items.filter(item => item.id !== id && (id.startsWith("coverage-topic:") ? topicMatches(item, id) : categoryMatches(item, id.slice("coverage-category:".length))));
   const ids = new Set(matches.map(item => item.id));
   return items.filter(item => {
     const metadata = item.actionMetadata ?? {};

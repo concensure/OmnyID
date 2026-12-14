@@ -1,5 +1,6 @@
 import { createSignal, untrack } from "solid-js";
 import { categoryDecisionFollowUps } from "./weddingDecisionCoverage";
+import { findDecisionTopic, topicMatches } from "./weddingDecisionTopics";
 import type { AfpMessage, SendAfpMessageInput } from "@/lib/api";
 import type { WeddingPersonalOsRankedItem } from "@/lib/weddingPersonalOsProjectionState";
 import {
@@ -28,7 +29,7 @@ export function weddingCustomDecisionItem(decision: CustomPlanDecision): Wedding
     evidenceLabels: decision.parentDecisionTitle ? [`Linked to: ${decision.parentDecisionTitle}`] : [],
     sourceSurface: "decision_queue", simulatorSeedKind: "decision",
     linkedArtifactId: null, workspaceMenu: null,
-    actionMetadata: { custom_plan_decision: true, custom_choices: decision.choices, parent_decision_id: decision.parentDecisionId },
+    actionMetadata: { custom_plan_decision: true, custom_choices: decision.choices, parent_decision_id: decision.parentDecisionId, coverage_topic_id: findDecisionTopic(decision.id)?.id },
     decisionContract: null,
   };
 }
@@ -117,8 +118,9 @@ export function createWeddingDecisionPlanEditController(input: {
   const includeCoverageTopic = (id: string, topicTitle: string) => {
     const existing = input.getItems().find(item => item.id === id);
     const prior = state().customDecisions.find(item => item.id === id);
-    if (!existing && !prior && !categoryDecisionFollowUps(input.getItems(), id).length) {
-      const decision = { ...newCustomPlanDecision({ title: `Plan ${topicTitle.toLowerCase()}`, note: "Included from your known-topic coverage review. Nothing is booked or sent." }), id };
+    const topic = findDecisionTopic(id);
+    if (!existing && !prior && !input.getItems().some(item => topicMatches(item, id)) && !categoryDecisionFollowUps(input.getItems(), id).length) {
+      const decision = { ...newCustomPlanDecision({ title: topic?.title ?? `Plan ${topicTitle.toLowerCase()}`, choices: topic?.choices, note: topic?.prompt ?? "Included from your known-topic coverage review. Nothing is booked or sent." }), id };
       persist(applyCustomPlanDecision(state(), decision));
       sync(customPlanDecisionToAfpSendInput(input.scope, decision), "Added on this device. Account sync did not complete.", false);
     }
@@ -126,10 +128,30 @@ export function createWeddingDecisionPlanEditController(input: {
     saveApplicability(item, "restored");
   };
 
+  const setCoverageCompletion = (id: string, completed: boolean, completionNote = "") => {
+    const prior = state().customDecisions.find(item => item.id === id);
+    const topic = findDecisionTopic(id);
+    // Generated tasks retain their existing approval/booking contracts.
+    if (!prior && (!topic || input.getItems().some(item => topicMatches(item, id)))) return;
+    if (completed && !completionNote.trim()) return;
+    if (!completed && (!prior || prior.status !== "completed")) return;
+    const now = new Date().toISOString();
+    const decision: CustomPlanDecision = {
+      ...(prior ?? { ...newCustomPlanDecision({ title: topic!.title, note: topic!.prompt, choices: topic!.choices }), id }),
+      status: completed ? "completed" : "open", changedAt: now,
+      completionNote: completed ? completionNote.trim().slice(0, 2000) : prior?.completionNote,
+      completedAt: completed ? now : prior?.completedAt,
+    };
+    persist(applyCustomPlanDecision(state(), decision));
+    sync(customPlanDecisionToAfpSendInput(input.scope, decision), "Saved on this device. Account sync did not complete.", false);
+    saveApplicability(weddingCustomDecisionItem(decision), "restored");
+    setNotice(completed ? "Recorded as sorted with your note. This does not confirm a booking or send anything." : "Reopened with your previous completion note retained.");
+  };
+
   return {
     state, projectMessages, notApplicableCandidate, setNotApplicableCandidate,
     showEditor, setShowEditor, editorParent, title, setTitle, choices, setChoices,
     dueAt, setDueAt, note, setNote, notice, undoItem,
-    saveApplicability, openEditor, saveDecision, completeDecision, includeCoverageTopic,
+    saveApplicability, openEditor, saveDecision, completeDecision, includeCoverageTopic, setCoverageCompletion,
   };
 }

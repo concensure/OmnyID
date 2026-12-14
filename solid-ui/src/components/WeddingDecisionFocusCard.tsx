@@ -1,3 +1,4 @@
+import { topicMatches } from "@/lib/weddingDecisionTopics";
 import {requestFavourCreative,partnerFeatureAllowed} from "@/lib/weddingPartnerContent";
 // @locs-version: 1.0
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
@@ -184,13 +185,13 @@ export function WeddingDecisionFocusCard(props: {
   const coverageItems = createMemo(() => {
     const ranked = props.state.personalOsProjection.rankedItems;
     const ids = new Set(ranked.map(item => item.id));
-    return [...ranked, ...planEditState().customDecisions.filter(item => item.status === "open" && !ids.has(item.id) && (!item.id.startsWith("coverage-category:") || !ranked.some(existing => existing.actionMetadata?.vendor_lead_time_category_id === item.id.slice("coverage-category:".length)))).map(weddingCustomDecisionItem)];
+    return [...ranked, ...planEditState().customDecisions.filter(item => item.status === "open" && !ids.has(item.id) && !ranked.some(existing => topicMatches(existing, item.id)) && (!item.id.startsWith("coverage-category:") || !ranked.some(existing => existing.actionMetadata?.vendor_lead_time_category_id === item.id.slice("coverage-category:".length)))).map(weddingCustomDecisionItem)];
   });
   const planRelief = createMemo(() => {
     const relief = props.state.personalOsProjection.decisionLoadRelief;
     const existingIds = new Set(relief.focusItems.map((item) => item.id));
     const custom = planEditState().customDecisions
-      .filter((item) => item.status === "open" && !existingIds.has(item.id))
+      .filter((item) => item.status === "open" && !existingIds.has(item.id) && !props.state.personalOsProjection.rankedItems.some(existing => topicMatches(existing, item.id)))
       .filter((item) => !item.id.startsWith("coverage-category:") || !relief.focusItems.some(existing => existing.actionMetadata?.vendor_lead_time_category_id === item.id.slice("coverage-category:".length)))
       .map(weddingCustomDecisionItem);
     const focusItems = [...relief.focusItems, ...custom].sort((left, right) => right.rankWeight - left.rankWeight);

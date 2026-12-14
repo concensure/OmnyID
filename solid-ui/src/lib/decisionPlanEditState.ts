@@ -1,5 +1,5 @@
 import type { AfpMessage, SendAfpMessageInput } from "@/lib/api";
-import { categoryMatches } from "./weddingDecisionCoverage";
+import { categoryDecisionFollowUps } from "./weddingDecisionCoverage";
 
 export type DecisionPlanScope = {
   kind: "personal" | "wedding";
@@ -27,6 +27,8 @@ export type CustomPlanDecision = {
   parentDecisionId: string | null;
   parentDecisionTitle: string | null;
   status: "open" | "completed";
+  completionNote?: string | null;
+  completedAt?: string | null;
   createdAt: string;
   changedAt: string;
 };
@@ -109,6 +111,8 @@ function customFrom(value: unknown): CustomPlanDecision | null {
     parentDecisionId: clean(data.parent_decision_id ?? data.parentDecisionId) || null,
     parentDecisionTitle: clean(data.parent_decision_title ?? data.parentDecisionTitle) || null,
     status,
+    completionNote: clean(data.completion_note ?? data.completionNote).slice(0, 2000) || null,
+    completedAt: clean(data.completed_at ?? data.completedAt) || null,
     createdAt,
     changedAt,
   };
@@ -185,13 +189,7 @@ export function notApplicableDecisionIds(state: DecisionPlanEditState, currentIt
   for (const item of state.applicability) {
     if (item.state !== "not_applicable") continue;
     result.add(item.decisionId);
-    if (item.decisionId.startsWith("coverage-category:")) {
-      const categoryId = item.decisionId.slice("coverage-category:".length);
-      currentItems?.filter(candidate => categoryMatches(candidate, categoryId)).forEach(candidate => {
-        result.add(candidate.id);
-        directCausalDecisionFollowUps(currentItems, candidate.id).forEach(child => result.add(child.id));
-      });
-    }
+    categoryDecisionFollowUps(currentItems ?? [], item.decisionId).forEach(candidate => result.add(candidate.id));
     const causalIds = currentItems
       ? directCausalDecisionFollowUps(currentItems, item.decisionId).map((candidate) => candidate.id)
       : item.affectedDecisionIds;
@@ -305,6 +303,8 @@ export function customPlanDecisionToAfpSendInput(
     parent_decision_id: decision.parentDecisionId,
     parent_decision_title: decision.parentDecisionTitle,
     status: decision.status,
+    completion_note: decision.completionNote ?? null,
+    completed_at: decision.completedAt ?? null,
     created_at: decision.createdAt,
     changed_at: decision.changedAt,
     suggested_next_task_requires_approval: true,
