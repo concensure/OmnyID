@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-12-14
+updated: 2026-12-15
 
 lifecycle:
   allowed_statuses:
@@ -17,10 +17,13 @@ lifecycle:
 tasks:
   - id: WED-465
     title: Curated decision topics and evidence-backed reversible completion
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-465
     worktree: C:/temp/wt/omnyid-wed465
+    frozen_sha: 7aa7be234c372d7aff2ac79055f22e1a362fd33a
+    release_worktree: C:/temp/wt/wed465-release-7aa7be23
+    evidence: Documents/verification/WED-465-release.json
     base_sha: 656cd7d8f1160b95443eac01024048a9f790c589
     depends_on: [WED-464]
     files: [solid-ui/src/lib/*Decision*, solid-ui/src/lib/decisionPlanEditState.ts, solid-ui/src/components/WeddingDecisionCoverage.tsx, solid-ui/tests/**, Documents/design/wedding planner/decision card/**, Documents/verification/WED-465*, .agent/**]

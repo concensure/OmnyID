@@ -1,9 +1,9 @@
 # Current Project State
 
-Latest frontend release: WED-464, source `cdd7e93accd3be7189b8386701d7422ff22c4063`.
+Latest frontend release: WED-465, source `7aa7be234c372d7aff2ac79055f22e1a362fd33a`.
 Backend remains WED-463, source `e3410e3fe315de010bdbf301fc5c72d7f462dc44`.
-Machine-observed release/runtime/browser evidence: `Documents/verification/WED-464-release.json`.
-Task branch: `agent/codex/WED-464`; release worktree: `C:/temp/wt/wed464-release-cdd7e93a`.
+Machine-observed release/runtime/browser evidence: `Documents/verification/WED-465-release.json`.
+Task branch: `agent/codex/WED-465`; release worktree: `C:/temp/wt/wed465-release-7aa7be23`.
 Engagement tasks are complete; vendor paid activation still awaits Stripe portal permissions.
 WhatsApp provider activation and sending remain disabled and externally gated.
 The older implementation/release notes below are historical context.

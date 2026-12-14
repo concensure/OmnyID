@@ -24,8 +24,10 @@ Release evidence: `Documents/verification/WED-464-release.json`; source `cdd7e93
 - [x] Match only explicit topic IDs/metadata; retain independent vendor/song choices.
 - [x] Record Already sorted notes and reopen using existing scoped custom AFP.
 - [x] Include completed custom decisions in coverage without reactivating them.
-- [ ] Verify scoped replay, mobile/desktop interaction, required notes and deduplication.
-- [ ] Freeze, build and release with rollback and observed evidence.
+- [x] Verify scoped replay, mobile/desktop interaction, required notes and deduplication.
+- [x] Freeze, build and release with rollback and observed evidence.
 - [ ] Intake-informed applicability review (beyond manual area filtering).
 - [ ] Evidence-linked AI gap reconciliation with explicit acceptance.
 - [ ] Document/vendor-event suggestions using existing scoped approval contracts.
+
+WED-465 release evidence: `Documents/verification/WED-465-release.json`; source `7aa7be234c372d7aff2ac79055f22e1a362fd33a`.

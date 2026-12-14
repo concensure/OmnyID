@@ -1,3 +1,41 @@
+## WED-465 decision coverage release — 15 December 2026
+
+Task worktree `C:/temp/wt/omnyid-wed465`, branch `agent/codex/WED-465`.
+Frozen source `7aa7be234c372d7aff2ac79055f22e1a362fd33a`; clean release worktree
+`C:/temp/wt/wed465-release-7aa7be23`. This commit only records release/docs.
+Authority: `Documents/verification/WED-465-release.json`.
+
+Added fourteen optional ceremony/music/weather/access prompts, planning-area filtering,
+required outcome notes for Already sorted, retained-note reopening, and completed
+custom-card discovery. Stable IDs/explicit metadata preserve category independence;
+no fuzzy merging, new onboarding, vendor booking or external send. At most four
+expanded row actions; completion form reveals only when requested. Existing active
+primary actions and reminders remain. New controls retain Experimental label.
+
+Files: WeddingDecisionCoverage/FocusCard, weddingDecisionTopics/Coverage/controller,
+decisionPlanEditState, focused state/browser tests, decision spec/tasks and ledger.
+Observed final checks: 11 focused tests, five actual-component browser scenarios
+(390/1280px), TypeScript and Vite build; all 308 production frontend hashes and exact
+release marker; live mobile sign-in, directory/assistant and engagement regression
+checks. Tests use synthetic account/plan fixtures, not real customer accounts.
+Initial candidate replay-default failure and next candidate filter-label failure
+were fixed before final-source checks. Existing build/Caddy formatting warnings
+remain. GitHub CI/PR not run under inherited Oracle-only delivery. Public /healthz
+returned expected protected 401, not an authenticated health observation.
+
+Oracle backend remains `omnyid-homeserver:wed463-e3410e3f`, source
+`e3410e3fe315de010bdbf301fc5c72d7f462dc44`; Caddy unchanged; no service restart or
+migration. Rollback `/home/ubuntu/omnyid-candidates/wed465-7aa7be23/rollback` holds
+prior UI archive, Caddy copy, image reference and checksums. Restore
+`workspace-assets-before.tgz` into `/var/lib/docker/volumes/omnyid_workspace-assets/_data`
+with sudo to return frontend to WED-464; backend needs no change. Disk observed 88%
+before rollout; no additional pruning performed.
+
+Next decision work: intake-informed applicability, evidence-linked AI gap suggestions,
+and document/vendor-event reconciliation, always scoped and explicitly accepted.
+No claim these are finished. Updated spec/task copies are beside the original brief
+in the requested primary-checkout folder. No unrelated worktree changes integrated.
+
 ## WED-464 release record — 14 December 2026
 
 Implementation worktree `C:/temp/wt/omnyid-wed464`, branch `agent/codex/WED-464`.

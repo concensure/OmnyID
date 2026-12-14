@@ -1,3 +1,18 @@
+# 2026-12-15: Curated coverage remains an opt-in projection of existing decisions
+
+WED-465 adds persistent coverage-topic IDs and discovery aliases. Only exact IDs or
+explicit coverage_topic_id metadata establish identity; matching title words cannot
+exclude or merge decisions. No topic becomes active just by browsing a bundle.
+Music and playback are independent of vendor categories. Existing direct causal
+exclusion confirmation and scoped custom-decision/applicability AFP remain authority.
+
+Already sorted records couple-supplied outcome evidence in additive completion_note
+and completed_at fields on custom decisions. Reopen retains those fields and the
+original notes/choices; AFP retains prior events. This is not verified booking,
+payment or legal completion. Generated task approval contracts are not bypassed.
+Manual planning-area review is shipped; intake inference and AI/document-triggered
+suggestions remain unimplemented and must require review before activation.
+
 # 2026-12-14: Vendor assistants are public-fact selectors with explicit enquiry consent
 
 A vendor-page assistant may classify a question against that exact vendor's

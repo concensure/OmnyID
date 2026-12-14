@@ -1,0 +1,93 @@
+{
+  "task": "WED-465",
+  "source_sha": "7aa7be234c372d7aff2ac79055f22e1a362fd33a",
+  "local": {
+    "source_sha": "7aa7be234c372d7aff2ac79055f22e1a362fd33a",
+    "release_worktree": "C:\\temp\\wt\\wed465-release-7aa7be23",
+    "observed_at": "2026-12-14T20:26:38.836480+00:00",
+    "checks": {
+      "typescript": {
+        "command": "node --no-opt node_modules/typescript/bin/tsc --noEmit",
+        "exit_code": 0
+      },
+      "build": {
+        "command": "node --no-opt node_modules/vite/bin/vite.js build",
+        "exit_code": 0,
+        "warnings": [
+          "existing Tailwind screens warning",
+          "existing large chunks"
+        ]
+      },
+      "focused_tests": {
+        "passed": 11,
+        "failed": 0
+      },
+      "browser_tests": {
+        "passed": 5,
+        "failed": 0,
+        "coverage": [
+          "scoped completion replay and retained notes",
+          "explicit topic identity and exclusion boundaries",
+          "390 and 1280 px completion/reload/reopen/exclude/restore without duplicates",
+          "required completion notes and keyboard reopen",
+          "existing diary calendar and category regression checks"
+        ]
+      },
+      "visual_review": [
+        "phone coverage screenshot"
+      ]
+    },
+    "artifact_sha256": "5336f78d07ee39994f2d0aef713ebda21989fd550f45fddfaa16efabd5409604"
+  },
+  "runtime": {
+    "source_sha": "7aa7be234c372d7aff2ac79055f22e1a362fd33a",
+    "backend_source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+    "image_tag": "omnyid-homeserver:wed463-e3410e3f",
+    "running": true,
+    "restart_count": 0,
+    "verified_frontend_files": 308,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-14T20:27:08.913798+00:00"
+  },
+  "live_browser": {
+    "source_sha": "7aa7be234c372d7aff2ac79055f22e1a362fd33a",
+    "observed_at": "2026-12-14T20:27:17.345Z",
+    "routes": {
+      "/wedding/": 200,
+      "/wedding/vendors.html": 200,
+      "/wedding/engagement/": 200,
+      "/wedding/blog/ask-sprout-for-wedding-vendors.html": 200,
+      "/workspace/": 200,
+      "/workspace/engagement.html": 200,
+      "/workspace/vendor-conversations.html": 200,
+      "/docs/": 200,
+      "/healthz": 401
+    },
+    "checks": [
+      "exact source marker and new frontend entry points",
+      "mobile sign-in form remains reachable",
+      "anonymous mobile engagement draft persists without login",
+      "announcement requires account",
+      "public vendor directory and inline vendor assistant available"
+    ],
+    "vendor_page": "https://omnyid.com/wedding/directory/omnyid-demo-venue",
+    "page_errors": []
+  },
+  "rollback": "/home/ubuntu/omnyid-candidates/wed465-7aa7be23/rollback",
+  "limitations": [
+    "Authenticated new interactions verified in actual-component synthetic fixtures; no real customer account used.",
+    "GitHub CI and PR not run under inherited Oracle-only delivery.",
+    "Existing Tailwind screens, large chunks and Caddy formatting warnings remain.",
+    "Intake-informed applicability and AI/document suggestions remain separate unimplemented tasks."
+  ],
+  "rejected_candidates": [
+    {
+      "sha": "082860be9535bd66dd380a16486933b8f189e7bc",
+      "reason": "New optional completion fields lacked consistent initial defaults; local replay equality test caught this."
+    },
+    {
+      "sha": "b6bda3bd524f63774c9b220576fa1bbaa24e545f",
+      "reason": "Browser tests found status filter label included option text; explicit accessible labels added."
+    }
+  ]
+}
