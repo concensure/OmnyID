@@ -117,7 +117,8 @@ for (const width of [390, 1280]) test(`source-backed suggestions require review 
   await expect(page.getByTestId("custom-count")).toHaveText("0");
   await suggestions.getByRole("button", { name: "Review this topic" }).first().click();
   const row = page.locator('[data-coverage-id="coverage-topic:weather-backup"]');
-  await expect(row).toContainText("Source reference: intake-fixture");
+  await expect(row).toContainText("Suggested from Latest wedding intake");
+  await expect(row.locator("summary")).toBeFocused();
   await expect(page.getByTestId("custom-count")).toHaveText("0");
   await row.getByRole("button", { name: "Include in our plan" }).click();
   await expect(page.getByTestId("custom-count")).toHaveText("1");
