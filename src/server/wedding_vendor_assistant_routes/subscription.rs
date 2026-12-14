@@ -11,6 +11,24 @@ fn key() -> Result<String, Error> {
             "Vendor subscription checkout is not configured.".into(),
         ))
 }
+fn configured() -> bool {
+    key().is_ok()
+        && crate::secret_manager::read_process_secret_trimmed("OMNYID_STRIPE_WEBHOOK_SECRET")
+            .is_some()
+}
+async fn stripe_get(path: &str) -> Result<Value, Error> {
+    let r = reqwest::Client::new()
+        .get(format!("https://api.stripe.com/v1/{path}"))
+        .basic_auth(key()?, None::<String>)
+        .timeout(Duration::from_secs(25))
+        .send()
+        .await
+        .map_err(|_| bad("Payment status is unavailable."))?;
+    if !r.status().is_success() {
+        return Err(bad("Payment status is unavailable."));
+    }
+    r.json().await.map_err(|_| bad("Invalid payment status."))
+}
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new()
         .route("/api/wedding/vendor/assistant/subscription", get(status))
@@ -24,7 +42,7 @@ async fn status(
 ) -> Result<Json<Value>, Error> {
     let (_, v) = require_vendor_access(&s, &h, &q.vendor_slug, VendorPermission::View).await?;
     Ok(Json(
-        json!({"active":management::paid(&s,&v.vendor_id).await.is_ok(),"amount_cents":1900,"currency":"AUD","interval":"month","quota_bytes":5000000,"checkout_available":key().is_ok()}),
+        json!({"active":management::paid(&s,&v.vendor_id).await.is_ok(),"amount_cents":1900,"currency":"AUD","interval":"month","quota_bytes":5000000,"checkout_available":configured()}),
     ))
 }
 async fn stripe(
@@ -75,6 +93,47 @@ async fn checkout(
             "This listing already has an active subscription. Use Manage subscription.",
         ));
     }
+    if !configured() {
+        return Err((
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Subscription checkout is not available yet.".into(),
+        ));
+    }
+    // Existing unpaid subscriptions must be resolved in the portal, not duplicated.
+    let existing:Option<String>=sqlx::query_scalar("SELECT stripe_subscription_id FROM vendor_subscriptions WHERE vendor_id=$1 AND status<>'canceled'").bind(&v.vendor_id).fetch_optional(&s.db.pool).await.map_err(db_error)?.flatten();
+    if existing.is_some() {
+        return Err(bad(
+            "Use Manage subscription to resolve the existing subscription.",
+        ));
+    }
+    let mut tx = s.db.pool.begin().await.map_err(db_error)?;
+    sqlx::query("SELECT vendor_id FROM wedding_vendors WHERE vendor_id=$1 FOR UPDATE")
+        .bind(&v.vendor_id)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(db_error)?;
+    let old=sqlx::query("SELECT request_id,stripe_session_id,owner_user_id FROM wedding_vendor_checkout_intents WHERE vendor_id=$1").bind(&v.vendor_id).fetch_optional(&mut *tx).await.map_err(db_error)?;
+    let mut nonce = ulid::Ulid::new().to_string();
+    if let Some(old) = old {
+        if old.get::<String, _>("owner_user_id") != u.id {
+            return Err(bad("Billing ownership needs administrator review."));
+        }
+        nonce = old.get("request_id");
+        if let Some(id) = old.get::<Option<String>, _>("stripe_session_id") {
+            let current = stripe_get(&format!("checkout/sessions/{id}")).await?;
+            match current["status"].as_str() {
+                Some("open") => return Ok(Json(json!({"url":current["url"]}))),
+                Some("expired") => nonce = ulid::Ulid::new().to_string(),
+                _ => {
+                    return Err(bad(
+                        "Payment is being confirmed. Refresh subscription status shortly.",
+                    ));
+                }
+            }
+        }
+    }
+    sqlx::query("INSERT INTO wedding_vendor_checkout_intents(vendor_id,owner_user_id,request_id) VALUES($1,$2,$3) ON CONFLICT(vendor_id) DO UPDATE SET request_id=EXCLUDED.request_id,stripe_session_id=CASE WHEN wedding_vendor_checkout_intents.request_id=EXCLUDED.request_id THEN wedding_vendor_checkout_intents.stripe_session_id ELSE NULL END").bind(&v.vendor_id).bind(&u.id).bind(&nonce).execute(&mut *tx).await.map_err(db_error)?;
+    tx.commit().await.map_err(db_error)?;
     let return_url = format!(
         "https://omnyid.com/workspace/vendor.html?vendor_slug={}&section=enquiries",
         urlencoding::encode(&b.vendor_slug)
@@ -111,9 +170,9 @@ async fn checkout(
         ),
         ("metadata[omnyid_vendor_id]".into(), v.vendor_id.clone()),
     ];
-    let bucket = chrono::Utc::now().timestamp() / 1800;
-    let id = format!("vendor-19-{}-{bucket}", v.vendor_id);
+    let id = format!("vendor-19-{}-{nonce}", v.vendor_id);
     let out = stripe("checkout/sessions", &p, Some(&id)).await?;
+    sqlx::query("UPDATE wedding_vendor_checkout_intents SET stripe_session_id=$2 WHERE vendor_id=$1 AND request_id=$3").bind(&v.vendor_id).bind(out["id"].as_str()).bind(&nonce).execute(&s.db.pool).await.map_err(db_error)?;
     Ok(Json(json!({"url":out["url"]})))
 }
 async fn portal(
@@ -163,6 +222,9 @@ pub(in crate::server) async fn webhook(s: &AppState, p: &Value) -> Result<bool, 
     else {
         return Ok(false);
     };
+    if p["livemode"] != true {
+        return Ok(true);
+    }
     let event = p["type"].as_str().unwrap_or("");
     if !event.starts_with("customer.subscription.") {
         return Ok(true);
@@ -217,7 +279,8 @@ async fn apply_subscription(
     }
     let item = &c["items"]["data"][0];
     let price = &item["price"];
-    let valid = price["unit_amount"] == 1900
+    let valid = c["items"]["data"].as_array().is_some_and(|v| v.len() == 1)
+        && price["unit_amount"] == 1900
         && price["currency"] == "aud"
         && price["recurring"]["interval"] == "month"
         && price["recurring"]["interval_count"] == 1

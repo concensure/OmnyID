@@ -25,3 +25,13 @@ ALTER TABLE vendor_subscriptions ADD COLUMN IF NOT EXISTS last_stripe_event_at B
 
 ALTER TABLE wedding_vendor_sales_journeys DROP CONSTRAINT IF EXISTS wedding_vendor_sales_journeys_current_stage_check;
 ALTER TABLE wedding_vendor_sales_journeys ADD CONSTRAINT wedding_vendor_sales_journeys_current_stage_check CHECK(current_stage IN ('enquiry_received','qualification','availability_check','tailored_quote','tour_booking','tour_completed','follow_up','hold','contract','deposit','booked','declined','lost','awaiting_reply','call_booked'));
+
+CREATE TABLE IF NOT EXISTS wedding_vendor_checkout_intents (
+ vendor_id TEXT PRIMARY KEY REFERENCES wedding_vendors(vendor_id),
+ owner_user_id TEXT NOT NULL REFERENCES users(id),
+ request_id TEXT NOT NULL,
+ stripe_session_id TEXT,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS wvas_expiry ON wedding_vendor_assistant_sessions(expires_at);

@@ -77,6 +77,18 @@ async fn save(
     {
         return Err((StatusCode::BAD_REQUEST, "Unknown planning section.".into()));
     }
+    if draft.as_object().unwrap().values().any(|v| {
+        !v.is_object()
+            || v.as_object()
+                .unwrap()
+                .values()
+                .any(|value| !value.is_string())
+    }) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Planning sections must contain text fields.".into(),
+        ));
+    }
     let plan = format!("engagement-{}", u.id);
     let workspace = format!("engagement-workspace-{}", u.id);
     s.db.upsert_wedding_user_onboarding_state(

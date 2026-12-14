@@ -28,6 +28,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
             get(history),
         )
         .route("/api/wedding/vendors/{slug}/assistant/share", post(share))
+        .route("/wedding/vendor-conversations", get(couple_conversations))
         .merge(management::routes())
         .merge(subscription::routes())
         .layer(DefaultBodyLimit::max(7_000_000))
@@ -46,7 +47,7 @@ fn hash(s: &str) -> String {
 }
 fn token() -> String {
     let mut b = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut b);
+    rand::rng().fill_bytes(&mut b);
     hex::encode(b)
 }
 pub(super) fn validate_service_details(value: Value) -> Result<Value, Error> {
@@ -101,6 +102,10 @@ async fn session(
     secret: &str,
     h: &HeaderMap,
 ) -> Result<sqlx::postgres::PgRow, Error> {
+    if secret.is_empty() {
+        let user = authenticated_user(&state.db, h).await?;
+        return sqlx::query("SELECT s.*,v.claimed_by_user_id,v.vendor_name FROM wedding_vendor_assistant_sessions s JOIN wedding_vendors v ON v.vendor_id=s.vendor_id WHERE s.session_id=$1 AND v.vendor_slug=$2 AND s.owner_user_id=$3 AND s.shared_at IS NOT NULL AND s.expires_at>NOW() AND v.status='active'").bind(id).bind(slug).bind(&user.id).fetch_optional(&state.db.pool).await.map_err(db_error)?.ok_or((StatusCode::NOT_FOUND,"Conversation unavailable.".into()));
+    }
     if secret.len() != 64 {
         return Err((StatusCode::NOT_FOUND, "Conversation unavailable.".into()));
     }
@@ -210,23 +215,15 @@ async fn answer(
         Err(_) => {
             // No uncapped provider fallback. Public fact retrieval remains available.
             let q = q.to_lowercase();
-            let terms = [
-                ("price", "pricing"),
-                ("cost", "pricing"),
-                ("package", "packages"),
-                ("language", "languages"),
-                ("travel", "travel"),
-                ("area", "area"),
-                ("available", "availability"),
-                ("availability", "availability"),
-                ("offer", "about"),
-                ("service", "about"),
-            ];
-            let keys = terms
-                .iter()
-                .filter(|(k, _)| q.contains(k))
-                .map(|(_, v)| *v)
-                .collect::<Vec<_>>();
+            let keys: Vec<&str> = match q.trim_end_matches('?').trim() {
+                "what packages do you offer" | "what are your prices" => {
+                    vec!["packages", "pricing"]
+                }
+                "what languages do you speak" | "what languages do you offer" => vec!["languages"],
+                "where do you travel" => vec!["travel", "area"],
+                "what availability is published" => vec!["availability"],
+                _ => vec![],
+            };
             if keys.is_empty() {
                 return Ok(("Ask about packages, prices, languages, travel or availability for this vendor. Free-form matching is temporarily unavailable.".into(),false));
             }
@@ -246,7 +243,7 @@ async fn answer(
         Ok((
             format!(
                 "{}\n\nThese are this listing’s published details. Confirm current prices, dates and inclusions with the vendor before booking.",
-                selected.join("\n\n")
+                selected.join("\n\n").chars().take(3500).collect::<String>()
             ),
             true,
         ))
@@ -267,6 +264,7 @@ async fn ask(
         },
     )
     .await?;
+    sqlx::query("DELETE FROM wedding_vendor_assistant_sessions WHERE session_id IN (SELECT session_id FROM wedding_vendor_assistant_sessions WHERE expires_at<NOW() LIMIT 100)").execute(&state.db.pool).await.map_err(db_error)?;
     let q = b.question.trim();
     if q.is_empty() || q.chars().count() > 1000 {
         return Err(bad("Ask a question of up to 1,000 characters."));
@@ -372,4 +370,18 @@ mod tests {
         assert!(validate_service_details(json!({"faqs":"<script>"})).is_err());
         assert!(validate_service_details(json!({"languages":"English, Mandarin"})).is_ok());
     }
+}
+
+async fn couple_conversations(
+    State(s): State<Arc<AppState>>,
+    h: HeaderMap,
+) -> Result<Json<Value>, Error> {
+    let user = authenticated_user(&s.db, &h).await?;
+    let rows=sqlx::query("SELECT a.session_id,v.vendor_name,v.vendor_slug FROM wedding_vendor_assistant_sessions a JOIN wedding_vendors v ON v.vendor_id=a.vendor_id WHERE a.owner_user_id=$1 AND a.shared_at IS NOT NULL AND a.expires_at>NOW() AND v.status='active' ORDER BY a.created_at DESC LIMIT 100").bind(&user.id).fetch_all(&s.db.pool).await.map_err(db_error)?;
+    let mut items = vec![];
+    for row in rows {
+        let id: String = row.get("session_id");
+        items.push(json!({"session_id":id,"vendor_name":row.get::<String,_>("vendor_name"),"vendor_slug":row.get::<String,_>("vendor_slug"),"messages":messages(&s,&id).await?}));
+    }
+    Ok(Json(json!({"items":items})))
 }
