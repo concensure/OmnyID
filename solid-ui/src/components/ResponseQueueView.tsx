@@ -2081,6 +2081,7 @@ export function ResponseQueueView(props: {
 
   return (
     <div class={RESPONSE_QUEUE_VIEW_CLASS}>
+      <Show when={visibleWeddingWorkspace() && weddingWorkspaceMenu() === "response_queue"}><a class="inline-flex min-h-11 items-center gap-2 text-sm underline" href="/workspace/vendor-conversations.html">Your Ask Sprout vendor enquiries <span class="rounded-full border px-2 text-xs">Experimental</span></a></Show>
       <WeddingSponsoredPlacement kind="favour" enabled={favourRequested() && favourCreativeEligible(weddingFollowUpCoupleNames(), parseWeddingDateInput(weddingFollowUpDate()) ?? "")} />
       <Show when={visibleWeddingWorkspace()}>
         <div class="relative z-[200] -mx-1 flex flex-wrap items-start gap-2 overflow-visible px-1 pb-1 phone:hidden sm:pb-0">

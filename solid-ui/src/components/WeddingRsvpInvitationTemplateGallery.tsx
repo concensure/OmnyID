@@ -5,15 +5,16 @@ import { WeddingRsvpInvitationPreview } from "./WeddingRsvpInvitationPreview";
 
 export function WeddingRsvpInvitationTemplateGallery(props: {
   facts?: WeddingRsvpInvitationSiteFacts;
+  purpose?: "announcement";
   selectedId?: WeddingRsvpInvitationTemplateId;
   onChoose?: (id: WeddingRsvpInvitationTemplateId) => void;
 }) {
   const [previewId, setPreviewId] = createSignal<WeddingRsvpInvitationTemplateId | null>(null);
   const label = () => WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG.find(item => item.id === previewId())?.label;
-  const sample = createMemo(() => createWeddingRsvpInvitationSiteDraft(previewId() ?? "eucalyptus", undefined, {
+  const sample = createMemo(() => {const draft=createWeddingRsvpInvitationSiteDraft(previewId() ?? "eucalyptus", undefined, {
     coupleNames: "Alex & Sam", eventDate: "2027-03-20", eventTime: "15:00", venueName: "The Garden House", venueAddress: "Your celebration venue", rsvpDeadline: "2027-02-20",
     ...props.facts, introduction: "Join us for a day of good food, happy tears and our favourite people.",
-  }));
+  });if(props.purpose==="announcement"){draft.rsvpCollectionEnabled=false;draft.blocks=draft.blocks.filter(b=>["hero","text","photo","gallery"].includes(b.type));for(const b of draft.blocks)if(b.type==="hero")b.content.introduction="We’re engaged! A new chapter, and we wanted you to be part of it.";}return draft;});
   return <div class="min-w-0">
     <WeddingExperimentalBadge />
     <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Invitation website starters"><For each={WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG}>{item => <button type="button" aria-expanded={previewId() === item.id} class="min-h-28 rounded-2xl border border-teal-200 bg-white p-3 text-left shadow-sm hover:border-teal-600 aria-expanded:bg-teal-50" onClick={() => setPreviewId(item.id)}>

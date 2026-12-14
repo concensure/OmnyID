@@ -692,5 +692,5 @@ mod tests {
 pub(super) async fn assistant_facts(state: &AppState, slug: &str) -> Result<serde_json::Value,(StatusCode,String)> {
     let r=vendor_row(state,slug).await?;
     let details: Option<serde_json::Value> = sqlx::query_scalar("SELECT published_service_details FROM wedding_vendor_owner_profile WHERE vendor_id=$1").bind(&r.vendor_id).fetch_optional(&state.db.pool).await.map_err(database_failure)?;
-    Ok(json!({"vendor_id":r.vendor_id,"slug":r.slug,"name":r.name,"category":r.category,"area":r.service_area,"description":r.description,"pricing":r.price_tier,"website":r.website_url,"services":details.unwrap_or_else(||json!({}))}))
+    Ok(json!({"vendor_id":r.vendor_id,"slug":r.slug,"name":r.name,"category":r.category,"area":r.service_area,"description":r.description,"pricing":r.price_tier,"capacity":if r.capacity_max>0 {format!("{}–{} guests",r.capacity_min,r.capacity_max)} else {String::new()},"ceremonies":r.ceremony_types.join(", "),"website":r.website_url,"services":details.unwrap_or_else(||json!({}))}))
 }

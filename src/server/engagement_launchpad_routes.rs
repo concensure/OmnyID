@@ -26,6 +26,9 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new()
         .route("/wedding/engagement/plan", get(load).post(save))
         .layer(DefaultBodyLimit::max(40000))
+        .layer(axum::middleware::map_response(
+            super::wedding_vendor_assistant_routes::private_response,
+        ))
 }
 async fn load(State(s): State<Arc<AppState>>, h: HeaderMap) -> Result<Json<Value>, Error> {
     let u = authenticated_user(&s.db, &h).await?;
@@ -123,15 +126,9 @@ async fn save(
     }
     let plan = format!("engagement-{}", u.id);
     let workspace = format!("engagement-workspace-{}", u.id);
-    s.db.upsert_wedding_user_onboarding_state(
-        &u.id,
-        &plan,
-        "wedding_site",
-        "engagement_launchpad",
-        None,
-    )
-    .await
-    .map_err(failure)?;
+    s.db.upsert_wedding_user_onboarding_state(&u.id, &plan, "wedding_site", "wedding_site", None)
+        .await
+        .map_err(failure)?;
     super::wedding_scope::resolve_wedding_scope(&s.db, &u.id, &plan, &workspace).await?;
     s.db.ensure_user_private_schema(&u.id)
         .await

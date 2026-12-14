@@ -9,7 +9,6 @@ use chrono::{Duration, Utc};
 use http_body_util::BodyExt;
 use omnyid_homeserver::db::{AuthSessionRecord, Db, UserRecord};
 use serde_json::{Value, json};
-use sqlx::Row;
 use tower::ServiceExt;
 use ulid::Ulid;
 

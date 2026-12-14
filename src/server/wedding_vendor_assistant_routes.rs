@@ -32,6 +32,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
         .merge(management::routes())
         .merge(subscription::routes())
         .layer(DefaultBodyLimit::max(7_000_000))
+        .layer(axum::middleware::map_response(private_response))
 }
 fn db_error(_: sqlx::Error) -> Error {
     (
@@ -164,6 +165,8 @@ fn facts(v: &Value) -> Vec<String> {
         ("area", "Service area"),
         ("description", "About"),
         ("pricing", "Pricing"),
+        ("capacity", "Capacity"),
+        ("ceremonies", "Ceremony types"),
     ] {
         if let Some(t) = v[k].as_str().filter(|s| !s.trim().is_empty()) {
             out.push(format!(
@@ -393,4 +396,14 @@ async fn couple_conversations(
         items.push(json!({"session_id":id,"vendor_name":row.get::<String,_>("vendor_name"),"vendor_slug":row.get::<String,_>("vendor_slug"),"messages":messages(&s,&id).await?}));
     }
     Ok(Json(json!({"items":items})))
+}
+
+pub(super) async fn private_response(
+    mut response: axum::response::Response,
+) -> axum::response::Response {
+    response.headers_mut().insert(
+        axum::http::header::CACHE_CONTROL,
+        axum::http::HeaderValue::from_static("private, no-store"),
+    );
+    response
 }
