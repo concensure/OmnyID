@@ -10,6 +10,14 @@ export function categoryMatches(item: { id: string; actionMetadata?: Record<stri
   return decisionCategory(item) === categoryId;
 }
 
-export function categoryDecisionFollowUps<T extends { id: string; actionMetadata?: Record<string, unknown> | null }>(items: readonly T[], id: string): T[] {
-  return id.startsWith("coverage-category:") ? items.filter(item => item.id !== id && categoryMatches(item, id.slice("coverage-category:".length))) : [];
+export function categoryDecisionFollowUps<T extends { id: string; parentDecisionId?: string | null; actionMetadata?: Record<string, unknown> | null }>(items: readonly T[], id: string): T[] {
+  if (!id.startsWith("coverage-category:")) return [];
+  const matches = items.filter(item => item.id !== id && categoryMatches(item, id.slice("coverage-category:".length)));
+  const ids = new Set(matches.map(item => item.id));
+  return items.filter(item => {
+    const metadata = item.actionMetadata ?? {};
+    return ids.has(item.id) || (item.parentDecisionId && ids.has(item.parentDecisionId))
+      || ["parent_decision_id", "causal_parent_id", "source_decision_id", "depends_on_decision_id"].some(key => typeof metadata[key] === "string" && ids.has(metadata[key] as string))
+      || (Array.isArray(metadata.depends_on_decision_ids) && metadata.depends_on_decision_ids.some(value => typeof value === "string" && ids.has(value)));
+  });
 }

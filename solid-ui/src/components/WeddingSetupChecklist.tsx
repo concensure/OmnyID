@@ -4,7 +4,6 @@ import { WeddingDateCalendar } from "@/components/WeddingDateCalendar";
 // @primary-capability: wedding-first-details-setup
 // @stability: beta
 import { For, Show, createSignal } from "solid-js";
-
 export type WeddingSetupChecklistItem = {
   id: string;
   label: string;

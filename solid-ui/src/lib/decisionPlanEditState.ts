@@ -187,7 +187,10 @@ export function notApplicableDecisionIds(state: DecisionPlanEditState, currentIt
     result.add(item.decisionId);
     if (item.decisionId.startsWith("coverage-category:")) {
       const categoryId = item.decisionId.slice("coverage-category:".length);
-      currentItems?.filter(candidate => categoryMatches(candidate, categoryId)).forEach(candidate => result.add(candidate.id));
+      currentItems?.filter(candidate => categoryMatches(candidate, categoryId)).forEach(candidate => {
+        result.add(candidate.id);
+        directCausalDecisionFollowUps(currentItems, candidate.id).forEach(child => result.add(child.id));
+      });
     }
     const causalIds = currentItems
       ? directCausalDecisionFollowUps(currentItems, item.decisionId).map((candidate) => candidate.id)

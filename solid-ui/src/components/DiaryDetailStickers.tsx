@@ -5,7 +5,7 @@ export function DiarySticker(props: { name: DiaryDetailKey }) {
   const detail = () => diaryDetails.find(item => item.key === props.name)!;
   return <span class="inline-flex items-center gap-2 rounded-full border border-white/80 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm" style={{ "background-color": detail().color }}>
     <svg aria-hidden="true" viewBox="0 0 40 40" class="h-8 w-8 shrink-0"><circle cx="20" cy="20" r="18" fill="white" fill-opacity=".55" stroke="currentColor" stroke-width="1.2" /><Show when={detail().group === "Mood"} fallback={<text x="20" y="27" text-anchor="middle" font-size="23">{detail().icon}</text>}><circle cx="14" cy="16" r="1.8" fill="currentColor" /><circle cx="26" cy="16" r="1.8" fill="currentColor" /><Show when={props.name === "surprised"} fallback={<path d={props.name === "sad" ? "M13 28 Q20 19 27 28" : props.name === "overwhelmed" ? "M12 25 Q16 21 20 25 T28 25" : "M12 23 Q20 33 28 23"} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />}><ellipse cx="20" cy="26" rx="4" ry="5" fill="none" stroke="currentColor" stroke-width="2" /></Show><Show when={props.name === "ecstatic"}><path d="M5 6L7 2L9 6L13 8L9 10L7 14L5 10L1 8Z" fill="#b45309" /></Show></Show></svg>
-    {detail().label}
+    <span>{detail().label}</span>
   </span>;
 }
 export function DiaryDetailStickers(props: { selected: readonly DiaryDetailKey[]; onChange: (keys: DiaryDetailKey[]) => void }) {

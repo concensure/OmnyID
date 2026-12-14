@@ -21,6 +21,8 @@ tasks:
     owner: codex
     branch: agent/codex/WED-464
     worktree: C:/temp/wt/omnyid-wed464
+    frozen_sha: 015c24e0a2b539a5a9b06663ff34af8211b3e9ad
+    release_worktree: C:/temp/wt/wed464-release-015c24e0
     base_sha: e2de0dbf65708e988f7c5f6e8a38dabcf2655f94
     depends_on: [WED-463]
     files: [solid-ui/src/**, solid-ui/tests/**, scripts/**, Documents/design/**, Documents/wedding research/**, Documents/verification/WED-464*, .agent/**]

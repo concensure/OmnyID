@@ -112,7 +112,7 @@ export function WeddingDecisionFocusCard(props: {
   const [finalCountApprovalBusyId, setFinalCountApprovalBusyId] = createSignal<string | null>(null);
   const [reviewObservations, setReviewObservations] = createSignal<Record<string, WeddingReviewDecisionObservation | null>>({});
   const planEditor = createWeddingDecisionPlanEditController({ scope: planScope, messages: props.state.afpMessages,
-    getItems: () => planRelief().focusItems, saveProjection: props.saveProjection, refresh: props.onRefreshWorkspace });
+    getItems: () => coverageItems(), saveProjection: props.saveProjection, refresh: props.onRefreshWorkspace });
   const {
     state: planEditState,
     setNotApplicableCandidate,
@@ -181,11 +181,17 @@ export function WeddingDecisionFocusCard(props: {
       .filter((task) => loadWeddingTaskCompletion({ taskId: task.id, weddingPlanId: props.state.workspace.metadata.weddingPlanId, responseWorkspaceId: props.state.workspace.metadata.responseWorkspaceId })?.completed)
       .map((task) => `task:${task.id}`));
   });
+  const coverageItems = createMemo(() => {
+    const ranked = props.state.personalOsProjection.rankedItems;
+    const ids = new Set(ranked.map(item => item.id));
+    return [...ranked, ...planEditState().customDecisions.filter(item => item.status === "open" && !ids.has(item.id) && (!item.id.startsWith("coverage-category:") || !ranked.some(existing => existing.actionMetadata?.vendor_lead_time_category_id === item.id.slice("coverage-category:".length)))).map(weddingCustomDecisionItem)];
+  });
   const planRelief = createMemo(() => {
     const relief = props.state.personalOsProjection.decisionLoadRelief;
     const existingIds = new Set(relief.focusItems.map((item) => item.id));
     const custom = planEditState().customDecisions
       .filter((item) => item.status === "open" && !existingIds.has(item.id))
+      .filter((item) => !item.id.startsWith("coverage-category:") || !relief.focusItems.some(existing => existing.actionMetadata?.vendor_lead_time_category_id === item.id.slice("coverage-category:".length)))
       .map(weddingCustomDecisionItem);
     const focusItems = [...relief.focusItems, ...custom].sort((left, right) => right.rankWeight - left.rankWeight);
     return { ...relief, focusItems, backlogCount: relief.backlogCount + custom.length };
@@ -612,7 +618,7 @@ export function WeddingDecisionFocusCard(props: {
             {display().remainingCount > 0 ? `${display().remainingCount} next` : "Last one"}
           </span>
         </div>
-        <WeddingDecisionPlanControls editor={planEditor} items={planRelief().focusItems} />
+        <WeddingDecisionPlanControls editor={planEditor} items={coverageItems()} />
         <Show when={display().savedForLaterLabel}>
           {(label) => (
           <p class="mt-3 rounded-2xl border border-pink-100 bg-white/75 px-3 py-2 text-sm leading-6 text-pink-950/75">

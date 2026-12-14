@@ -27,6 +27,13 @@ for (const width of [390, 1280]) test(`diary stickers persist readable private A
   expect(data.leap).not.toBeNull(); expect(data.fifth.fallback).toBe(true);
   await calendar.getByText("What do these colours mean?", { exact: false }).click();
   await expect(calendar).toContainText("fourth Saturday");
+  const intake = page.getByRole("region", { name: "Existing onboarding" });
+  await intake.getByRole("button", { name: "Pick date", exact: true }).click();
+  await intake.getByText("ⓘ Date popularity", { exact: true }).click();
+  await expect(intake).toContainText("fourth Saturday");
+  const day = intake.getByRole("button", { name: /^2027-11-27,/ });
+  await day.focus(); await page.keyboard.press("Enter");
+  await expect(intake.getByRole("button", { name: /^2027-11-27,/ })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
