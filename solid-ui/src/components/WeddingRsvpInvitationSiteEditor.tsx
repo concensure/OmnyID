@@ -64,16 +64,26 @@ function freshBlock(type: "text" | "photo" | "gallery" | "schedule" | "map"): We
 }
 
 export function WeddingRsvpInvitationSiteEditor(props: {
+  purpose?: "announcement";
   setup: WeddingRsvpSetupState;
   weddingPlanId: string;
   responseWorkspaceId: string;
   saveProjection?: ((input: SendAfpMessageInput) => Promise<unknown>) | null;
   onUseEncryptionKey: (key: WeddingRsvpCoupleKey) => Promise<void>;
 }) {
+  function initialDraft(id: WeddingRsvpInvitationTemplateId) {
+    const draft = createWeddingRsvpInvitationSiteDraft(id, { weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId }, facts(props.setup));
+    if (props.purpose === "announcement") {
+      draft.rsvpCollectionEnabled = false;
+      draft.blocks = draft.blocks.filter(b => ["hero", "text", "photo", "gallery"].includes(b.type));
+      for (const b of draft.blocks) if (b.type === "hero") { b.content.introduction = "We’re engaged! A new chapter, and we wanted you to be part of it."; }
+    }
+    return draft;
+  }
   const [enabled, setEnabled] = createSignal(false);
   const [loaded, setLoaded] = createSignal(false);
   const [persistedRevision, setPersistedRevision] = createSignal(0);
-  const [site, setSite] = createSignal<WeddingRsvpInvitationSiteState>(createWeddingRsvpInvitationSiteDraft("eucalyptus", { weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId }, facts(props.setup)));
+  const [site, setSite] = createSignal<WeddingRsvpInvitationSiteState>(initialDraft("eucalyptus"));
   const [savedSite, setSavedSite] = createSignal<WeddingRsvpInvitationSiteState | null>(null);
   const [publicationStatus, setPublicationStatus] = createSignal<"draft" | "published" | "unpublished">("draft");
   const [busy, setBusy] = createSignal(false);
@@ -107,7 +117,7 @@ export function WeddingRsvpInvitationSiteEditor(props: {
 
   function template(id: WeddingRsvpInvitationTemplateId) {
     if (!window.confirm("Use this starter? It replaces the current section layout, including gift notes and custom sections. Your published website stays unchanged until you save and publish.")) return;
-    const next = createWeddingRsvpInvitationSiteDraft(id, { weddingPlanId: props.weddingPlanId, responseWorkspaceId: props.responseWorkspaceId }, facts(props.setup));
+    const next = initialDraft(id);
     next.revision = site().revision; next.publicId = site().publicId; next.publishedRevision = site().publishedRevision;
     setSite(next); setNotice(`${WEDDING_RSVP_INVITATION_TEMPLATE_CATALOG.find((item) => item.id === id)?.label} starter applied. Review and save it before publishing.`);
   }

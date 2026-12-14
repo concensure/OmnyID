@@ -15,6 +15,26 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-463
+    title: Weekly reports, scoped vendor assistants and paid enquiries, engagement launchpad
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-463
+    worktree: C:/temp/wt/omnyid-wed463
+    base_sha: ae9e256401f6afaea273a6be175659a318aab821
+    depends_on: [WED-462]
+    files: [src/**, postgres/migrations/**, solid-ui/**, wedding/**, scripts/**, Documents/marketing/**, Documents/verification/WED-463*, .agent/**]
+    acceptance:
+      - diagnose weekly reporting using runtime receipts and restore reliable delivery
+      - extend claimed vendor publication and subscriptions with a public vendor-scoped assistant and isolated consented enquiries
+      - AUD19 monthly paid vendor access enforces entitlement, category stages and 5MB package storage with safe attachments
+      - free shareable assistant links and sourced tagged vendor article with explanatory images
+      - four-stage engagement launchpad with local proposal and microwedding drafts, explicit account import and authenticated announcements
+      - mobile accessibility, privacy and billing checks, exact-source staging and Oracle release evidence
+    progress:
+      - latest deployed WED-462 lineage consumed; unrelated edits preserved
+      - historical WED-456 no-public-Sprout requirement superseded only for the requested vendor-scoped assistant
+
   - id: WED-462
     title: Sponsored placements, favour campaigns, budget slider and branded partner portals
     status: done

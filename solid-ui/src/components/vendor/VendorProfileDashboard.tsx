@@ -3,6 +3,7 @@
 // @locs-version: 1.0
 import { createMemo, createResource, createSignal, For, Show } from "solid-js";
 
+import { VendorAssistantInbox } from "./VendorAssistantInbox";
 import { VendorPhotoUploadPanel } from "@/components/vendor/VendorPhotoUploadPanel";
 import { VendorPortalSettingsPanel } from "@/components/vendor/VendorPortalSettingsPanel";
 import { VendorPublicationPanel } from "@/components/vendor/VendorPublicationPanel";
@@ -25,6 +26,7 @@ type EditableProfile = Pick<VendorOwnerProfile,
 export function VendorProfileDashboard(props: { vendorSlug: string }) {
   const [profile, { mutate, refetch }] = createResource(() => props.vendorSlug, getVendorOwnerProfile);
   const [draft, setDraft] = createSignal<EditableProfile | null>(null);
+  const [detailsDraft, setDetailsDraft] = createSignal<Record<string,string> | null>(null);
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   const [saved, setSaved] = createSignal(false);
@@ -58,14 +60,15 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
   };
 
   async function save() {
-    const changes = draft();
+    const changes = draft() ?? profile();
     if (!changes || busy()) return;
     setBusy(true);
     setError(null);
     try {
-      const updated = await updateVendorOwnerProfile(props.vendorSlug, changes);
+      const updated = await updateVendorOwnerProfile(props.vendorSlug, { ...changes, service_details: detailsDraft() ?? profile()?.service_details ?? {} });
       mutate(updated);
       setDraft(null);
+      setDetailsDraft(null);
       setSaved(true);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Profile changes could not be saved.");
@@ -141,6 +144,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
           <label class="mt-4 block text-sm font-medium">Business description
             <textarea class="mt-1 w-full rounded-lg border border-wedding-muted p-3" rows={4} maxLength={4000} value={value("description")} onInput={(event) => edit("description", event.currentTarget.value)} />
           </label>
+          <details class="mt-4 rounded-lg border border-wedding-muted p-4"><summary class="cursor-pointer font-semibold">Packages, prices and service information</summary><p class="mt-2 text-sm">Only the fields you publish become visible to couples and Ask Sprout. Enter prices with currency and inclusions. Public availability is indicative; do not include private calendar entries.</p><For each={[["packages","Packages and prices"],["languages","Languages"],["travel_areas","Travel areas and fees"],["faqs","Frequently asked questions and answers"],["availability","Availability approved for public sharing"]]}>{([key,label])=><label class="mt-3 block text-sm font-medium">{label}<textarea rows={3} maxlength={4000} class="mt-1 w-full rounded-lg border border-wedding-muted p-3" value={detailsDraft()?.[key] ?? profile()?.service_details?.[key] ?? ""} onInput={e=>{setDetailsDraft({...profile()?.service_details,...detailsDraft(),[key]:e.currentTarget.value});setSaved(false);}} /></label>}</For></details>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <label class="text-sm font-medium">Public email<input class="mt-1 min-h-11 w-full rounded-lg border border-wedding-muted px-3" type="email" value={value("contact_email")} onInput={(event) => edit("contact_email", event.currentTarget.value)} /></label>
             <label class="text-sm font-medium">Public phone<input class="mt-1 min-h-11 w-full rounded-lg border border-wedding-muted px-3" value={value("contact_phone")} onInput={(event) => edit("contact_phone", event.currentTarget.value)} /></label>
@@ -148,7 +152,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
             <label class="text-sm font-medium">Instagram<input class="mt-1 min-h-11 w-full rounded-lg border border-wedding-muted px-3" type="url" value={value("instagram_url")} onInput={(event) => edit("instagram_url", event.currentTarget.value)} /></label>
             <label class="text-sm font-medium sm:col-span-2">Facebook Page<input class="mt-1 min-h-11 w-full rounded-lg border border-wedding-muted px-3" type="url" value={value("facebook_url")} onInput={(event) => edit("facebook_url", event.currentTarget.value)} /></label>
           </div>
-          <button type="button" class="mt-4 min-h-11 rounded-lg bg-wedding-accent px-5 font-bold text-white disabled:opacity-50" disabled={!draft() || busy()} onClick={() => void save()}>{busy() ? "Saving…" : "Save profile"}</button>
+          <button type="button" class="mt-4 min-h-11 rounded-lg bg-wedding-accent px-5 font-bold text-white disabled:opacity-50" disabled={(!draft() && !detailsDraft()) || busy()} onClick={() => void save()}>{busy() ? "Saving…" : "Save profile"}</button>
           <Show when={saved()}><p class="mt-3 text-sm text-emerald-800" role="status">Draft saved. Review the preview, then publish the fields you want couples to see.</p></Show>
           <Show when={error()}>{(message) => <p class="mt-3 text-sm text-red-800" role="alert">{message()}</p>}</Show>
         </section></Show>
@@ -164,7 +168,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
         <VendorPublicationPanel vendorSlug={props.vendorSlug} />
         <section><h2 class="mb-3 text-lg font-semibold">Gallery photos</h2><VendorPhotoUploadPanel vendorSlug={props.vendorSlug} onPublished={() => void refetch()} /></section></Show>
         <Show when={section() === "availability"}><section class="rounded-xl border border-wedding-muted bg-wedding-surface p-4"><h2 class="text-xl font-semibold">Availability</h2><p class="mt-1 text-sm leading-6 text-wedding-muted">Manage indicative dates here or create a scoped staff link. Calendar-open, vendor-confirmed, temporary hold and confirmed booking remain different evidence states.</p></section><VendorResourcesPanel vendorSlug={props.vendorSlug} /><VendorSpecialOffersPanel vendorSlug={props.vendorSlug} /><Show when={current().category.toLowerCase().includes("celebrant")}><VendorCelebrantConsultationsPanel vendorSlug={props.vendorSlug} /></Show></Show>
-        <Show when={section() === "enquiries"}><section class="rounded-xl border border-wedding-muted bg-wedding-surface p-4"><h2 class="text-xl font-semibold">Enquiries and quotes</h2><p class="mt-1 text-sm leading-6 text-wedding-muted">Review authorised couple context, respond in the existing conversation and prepare an itemised quote. A draft is never sent without your approval.</p></section><VendorProposalOpportunitiesPanel vendorSlug={props.vendorSlug} /><VendorQuotationResponsePanel /></Show>
+        <Show when={section() === "enquiries"}><VendorAssistantInbox vendorSlug={props.vendorSlug} /><section class="rounded-xl border border-wedding-muted bg-wedding-surface p-4"><h2 class="text-xl font-semibold">Enquiries and quotes</h2><p class="mt-1 text-sm leading-6 text-wedding-muted">Review authorised couple context, respond in the existing conversation and prepare an itemised quote. A draft is never sent without your approval.</p></section><VendorProposalOpportunitiesPanel vendorSlug={props.vendorSlug} /><VendorQuotationResponsePanel /></Show>
         <Show when={section() === "settings"}><VendorPortalSettingsPanel vendorSlug={props.vendorSlug} /></Show>
       </>}</Show>
     </div>

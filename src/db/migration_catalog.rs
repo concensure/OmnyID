@@ -956,4 +956,9 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
         "Operator creative, aggregate click receipts and branded portal settings",
         include_str!("../../postgres/migrations/0188_wedding_partner_campaigns.sql"),
     ),
+    (
+        "0189_wedding_vendor_assistant",
+        "Scoped vendor assistant sessions, public service facts and paid package storage",
+        include_str!("../../postgres/migrations/0189_wedding_vendor_assistant.sql"),
+    ),
 ];

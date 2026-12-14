@@ -3965,6 +3965,7 @@ pub(super) fn cors_layer() -> CorsLayer {
         .allow_headers([
             axum::http::header::CONTENT_TYPE,
             axum::http::header::AUTHORIZATION,
+            axum::http::HeaderName::from_static("x-vendor-session"),
         ])
         // The frontend sends `credentials: "include"` so the omnyid_session
         // cookie (see json_response_with_session_cookie) rides along on

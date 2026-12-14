@@ -1,7 +1,7 @@
 import { createResource, createSignal, For, Show } from "solid-js";
 import { getVendorPublication, submitVendorPublication, type PublicationVisibility } from "@/lib/vendorPortalApi";
 
-const labels: Record<keyof PublicationVisibility, string> = { description: "Description", email: "Email", phone: "Phone", website_url: "Website", instagram_url: "Instagram", facebook_url: "Facebook", photos: "Licensed photos" };
+const labels: Record<keyof PublicationVisibility, string> = { service_details: "Packages, prices, languages, travel, FAQs and public availability", description: "Description", email: "Email", phone: "Phone", website_url: "Website", instagram_url: "Instagram", facebook_url: "Facebook", photos: "Licensed photos" };
 
 export function VendorPublicationPanel(props: { vendorSlug: string }) {
   const [publication, { refetch }] = createResource(() => props.vendorSlug, getVendorPublication);
@@ -19,7 +19,7 @@ export function VendorPublicationPanel(props: { vendorSlug: string }) {
   };
   return <section class="rounded-xl border border-wedding-muted bg-white p-5 shadow-sm" aria-labelledby="vendor-publication-title">
     <h2 id="vendor-publication-title" class="text-lg font-semibold">Publish your listing</h2>
-    <p class="mt-1 text-sm leading-6 text-wedding-muted">Choose what couples can see. Contact changes can publish immediately; changed descriptions keep the current version live during review.</p>
+    <p class="mt-1 text-sm leading-6 text-wedding-muted">Choose what couples can see. Contact changes can publish immediately; changed descriptions and service information keep the current version live during review.</p>
     <Show when={publication.loading}><p class="mt-3 text-sm" role="status">Loading publication state…</p></Show>
     <Show when={publication()}>{(current) => <>
       <fieldset class="mt-4 grid gap-2 sm:grid-cols-2"><legend class="mb-2 font-semibold">Visible fields</legend>

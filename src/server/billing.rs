@@ -762,6 +762,10 @@ pub(super) async fn billing_webhook_http(
         .unwrap_or("")
         .to_string();
 
+    if super::wedding_vendor_assistant_routes::subscription::webhook(&state, &payload).await? {
+        return Ok(Json(serde_json::json!({"received":true,"vendor_subscription":true})));
+    }
+
     // Extract customer and subscription info from known event shapes.
     let (account_id, customer_id, subscription_id, plan, status, period_end) =
         extract_billing_event_fields(&payload);

@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 
-export type PublicationVisibility = Record<"description" | "email" | "phone" | "website_url" | "instagram_url" | "facebook_url" | "photos", boolean>;
+export type PublicationVisibility = Record<"service_details" | "description" | "email" | "phone" | "website_url" | "instagram_url" | "facebook_url" | "photos", boolean>;
 export interface VendorPublication {
   draft: { revision: number; description?: string | null; public_contact: Record<string, string | null> };
   published: { revision?: number | null; description?: string | null; public_contact: Record<string, string | null>; visibility: PublicationVisibility; published_at?: string | null };
@@ -10,7 +10,7 @@ export interface VendorResource { resource_id: string; name: string; description
 export interface VendorMember { membership_id: string; email: string; role: string; status: string; revision: number; accepted_at?: string | null; created_at: string }
 export interface VendorNotifications { new_enquiry: boolean; follow_up_reminders: boolean; calendar_freshness: boolean; expiring_holds: boolean; publication_updates: boolean; product_updates: boolean; revision: number; security_notifications: "always_on" }
 export interface VendorEntitlements { tier: string; status: string; current_period_end?: string | null; features: Record<string, boolean>; data_retained_on_downgrade: boolean }
-export interface PendingVendorPublication { revision_id: string; profile_revision: number; vendor_slug: string; vendor_name: string; category: string; submitted_at: string; snapshot: { description?: string | null; public_contact?: Record<string, string | null> }; visibility: PublicationVisibility }
+export interface PendingVendorPublication { revision_id: string; profile_revision: number; vendor_slug: string; vendor_name: string; category: string; submitted_at: string; snapshot: { service_details?: Record<string,string>; description?: string | null; public_contact?: Record<string, string | null> }; visibility: PublicationVisibility }
 export type VendorSalesStage = "enquiry_received" | "qualification" | "availability_check" | "tailored_quote" | "tour_booking" | "tour_completed" | "follow_up" | "hold" | "contract" | "deposit" | "booked" | "declined" | "lost";
 export interface VendorJourneyHistoryItem { event_id: string; kind: string; stage?: VendorSalesStage; direction?: string; afp_type?: string; occurred_at: string; next_action_at?: string | null; delivered?: boolean; acknowledged?: boolean }
 export interface VendorSalesJourney { journey_id?: string | null; thread_ref: string; customer_label: string; current_stage: VendorSalesStage; next_action_at?: string | null; revision: number; first_activity_at: string; last_activity_at: string; enquiry_count: number; response_count: number; history: VendorJourneyHistoryItem[] }

@@ -73,6 +73,8 @@ struct OwnershipRequest {
 
 #[derive(Deserialize)]
 struct VendorProfileUpdate {
+    #[serde(default)]
+    service_details: Option<Value>,
     description: Option<String>,
     contact_email: Option<String>,
     contact_phone: Option<String>,
@@ -428,6 +430,7 @@ async fn vendor_profile_update_http(
         Some(&["facebook.com", "www.facebook.com"]),
         "Facebook",
     )?;
+    let service_details = super::wedding_vendor_assistant_routes::validate_service_details(body.service_details.unwrap_or_else(|| row.get::<Value,_>("service_details")))?;
     let public_contact = json!({
         "email": contact_email,
         "phone": contact_phone,
@@ -436,14 +439,15 @@ async fn vendor_profile_update_http(
         "facebook_url": facebook_url,
     });
     sqlx::query(
-        r#"INSERT INTO wedding_vendor_owner_profile (vendor_id, description, public_contact, updated_at)
-           VALUES ($1, $2, $3, NOW())
+        r#"INSERT INTO wedding_vendor_owner_profile (vendor_id, description, public_contact, service_details, updated_at)
+           VALUES ($1, $2, $3, $4, NOW())
            ON CONFLICT (vendor_id) DO UPDATE SET description = EXCLUDED.description,
              public_contact = EXCLUDED.public_contact,
+             service_details = EXCLUDED.service_details,
              draft_revision = wedding_vendor_owner_profile.draft_revision + 1,
              updated_at = NOW()"#,
     )
-    .bind(&vendor_id).bind(description).bind(public_contact)
+    .bind(&vendor_id).bind(description).bind(public_contact).bind(service_details)
     .execute(&state.db.pool).await.map_err(database_failure)?;
     let refreshed = profile_row_by_vendor_id(&state, &vendor_id).await?;
     Ok(Json(profile_json(&refreshed)))
@@ -839,7 +843,7 @@ async fn verified_profile_row(
         r#"SELECT v.vendor_id, v.vendor_slug, v.vendor_name, v.category, v.service_area, v.address,
                   v.website_url AS source_website_url, v.contact_email AS source_contact_email,
                   v.contact_phone AS source_contact_phone, v.claim_status,
-                  COALESCE(p.description, '') AS description, COALESCE(p.public_contact, '{}'::jsonb) AS public_contact,
+                  COALESCE(p.service_details, '{}'::jsonb) AS service_details, COALESCE(p.description, '') AS description, COALESCE(p.public_contact, '{}'::jsonb) AS public_contact,
                   (SELECT COUNT(*) FROM wedding_vendor_owner_assets a WHERE a.vendor_id = v.vendor_id AND a.status = 'live') AS photo_count
            FROM wedding_vendors v LEFT JOIN wedding_vendor_owner_profile p ON p.vendor_id = v.vendor_id
            WHERE v.vendor_slug = $1 AND v.status = 'active' AND v.claim_status = 'verified' AND v.claimed_by_user_id = $2"#,
@@ -856,7 +860,7 @@ async fn profile_row_by_vendor_id(
         r#"SELECT v.vendor_id, v.vendor_slug, v.vendor_name, v.category, v.service_area, v.address,
                   v.website_url AS source_website_url, v.contact_email AS source_contact_email,
                   v.contact_phone AS source_contact_phone, v.claim_status,
-                  COALESCE(p.description, '') AS description, COALESCE(p.public_contact, '{}'::jsonb) AS public_contact,
+                  COALESCE(p.service_details, '{}'::jsonb) AS service_details, COALESCE(p.description, '') AS description, COALESCE(p.public_contact, '{}'::jsonb) AS public_contact,
                   COALESCE(p.draft_revision, 1) AS draft_revision,p.published_revision,
                   (SELECT COUNT(*) FROM wedding_vendor_owner_assets a WHERE a.vendor_id = v.vendor_id AND a.status = 'live') AS photo_count
            FROM wedding_vendors v LEFT JOIN wedding_vendor_owner_profile p ON p.vendor_id = v.vendor_id
@@ -893,6 +897,7 @@ fn profile_json(row: &sqlx::postgres::PgRow) -> Value {
     .filter(|value| *value)
     .count();
     json!({
+        "service_details": row.get::<Value,_>("service_details"),
         "vendor_slug": row.get::<String, _>("vendor_slug"), "vendor_name": row.get::<String, _>("vendor_name"),
         "category": row.get::<String, _>("category"), "service_area": row.get::<String, _>("service_area"),
         "address": row.try_get::<Option<String>, _>("address").ok().flatten(), "description": description,

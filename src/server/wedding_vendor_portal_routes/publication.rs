@@ -16,7 +16,8 @@ use super::{
     record_portal_event, require_vendor_access,
 };
 
-const VISIBILITY_FIELDS: [&str; 7] = [
+const VISIBILITY_FIELDS: [&str; 8] = [
+    "service_details",
     "description",
     "email",
     "phone",
@@ -103,7 +104,7 @@ async fn publication_http(
         require_vendor_access(&state, &headers, &query.vendor_slug, VendorPermission::View).await?;
     ensure_profile(&state, &access.vendor_id).await?;
     let profile = sqlx::query(
-        r#"SELECT description,public_contact,draft_revision,published_revision,
+        r#"SELECT service_details,published_service_details,description,public_contact,draft_revision,published_revision,
                   published_description,published_public_contact,publication_visibility,
                   published_at::text AS published_at
            FROM wedding_vendor_owner_profile WHERE vendor_id=$1"#,
@@ -142,11 +143,13 @@ async fn publication_http(
         "draft": {
             "revision": profile.get::<i64,_>("draft_revision"),
             "description": profile.get::<Option<String>,_>("description"),
+            "service_details": profile.get::<Value,_>("service_details"),
             "public_contact": profile.get::<Value,_>("public_contact"),
         },
         "published": {
             "revision": profile.get::<Option<i64>,_>("published_revision"),
             "description": profile.get::<Option<String>,_>("published_description"),
+            "service_details": profile.get::<Value,_>("published_service_details"),
             "public_contact": profile.get::<Value,_>("published_public_contact"),
             "visibility": profile.get::<Value,_>("publication_visibility"),
             "published_at": profile.get::<Option<String>,_>("published_at"),
@@ -184,7 +187,7 @@ async fn submit_publication_http(
         return Ok(Json(json!({"revision_id":row.get::<Option<String>,_>("subject_ref"),"replayed":true})));
     }
     let row = sqlx::query(
-        r#"SELECT description,public_contact,draft_revision,published_description
+        r#"SELECT service_details,published_service_details,description,public_contact,draft_revision,published_description
            FROM wedding_vendor_owner_profile WHERE vendor_id=$1 FOR UPDATE"#,
     )
     .bind(&access.vendor_id)
@@ -200,9 +203,11 @@ async fn submit_publication_http(
     }
     let description = row.get::<Option<String>, _>("description");
     let contact = row.get::<Value, _>("public_contact");
-    let snapshot = json!({"description":description,"public_contact":contact});
+    let details = row.get::<Value,_>("service_details");
+    let previous_details = row.get::<Value,_>("published_service_details");
+    let snapshot = json!({"description":description,"public_contact":contact,"service_details":details});
     let previous_description = row.get::<Option<String>, _>("published_description");
-    let moderation_required = description.as_deref().unwrap_or_default().trim()
+    let moderation_required = details != previous_details || description.as_deref().unwrap_or_default().trim()
         != previous_description.as_deref().unwrap_or_default().trim();
     let status = if moderation_required {
         "pending_review"
@@ -456,6 +461,7 @@ async fn apply_publication(
     sqlx::query(
         r#"UPDATE wedding_vendor_owner_profile SET published_revision=$1,
              published_description=$2,published_public_contact=$3,
+             published_service_details=$7,
              publication_visibility=$4,published_at=NOW(),published_by_user_id=$5
            WHERE vendor_id=$6 AND draft_revision >= $1"#,
     )
@@ -465,6 +471,7 @@ async fn apply_publication(
     .bind(visibility)
     .bind(actor_user_id)
     .bind(vendor_id)
+    .bind(if visible("service_details") { snapshot.get("service_details").cloned().unwrap_or_else(||json!({})) } else { json!({}) })
     .execute(&mut **tx)
     .await
     .map_err(database_failure)?;

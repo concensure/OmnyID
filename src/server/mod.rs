@@ -184,7 +184,9 @@ mod wedding_llm_ladder;
 mod wedding_boundary_routes;
 mod wedding_budget_projection_routes;
 mod wedding_seating_projection_routes;
-mod wedding_preference_routes; mod wedding_quote_decoder_routes; mod wedding_quote_study_routes; mod wedding_rsvp_capability_routes; mod wedding_rsvp_invitation_site_routes; mod wedding_rsvp_reminder_routes; mod wedding_rsvp_response_routes; mod wedding_rsvp_whatsapp; mod wedding_rsvp_whatsapp_routes; mod wedding_partner_content_routes; mod wedding_runsheet_projection_routes; mod wedding_runsheet_share_routes;
+mod wedding_preference_routes; mod wedding_quote_decoder_routes; mod wedding_quote_study_routes; mod wedding_rsvp_capability_routes; mod wedding_rsvp_invitation_site_routes; mod wedding_rsvp_reminder_routes; mod wedding_rsvp_response_routes; mod wedding_rsvp_whatsapp; mod wedding_rsvp_whatsapp_routes; mod wedding_partner_content_routes;
+mod wedding_vendor_assistant_routes;
+mod engagement_launchpad_routes; mod wedding_runsheet_projection_routes; mod wedding_runsheet_share_routes;
 mod wedding_review_routes;
 mod wedding_partner_sharing_routes;
 mod wedding_photo_wall_features;
@@ -1495,6 +1497,8 @@ pub async fn run() {
         .merge(wedding_rsvp_response_routes::routes())
         .merge(wedding_rsvp_whatsapp_routes::routes())
         .merge(wedding_partner_content_routes::routes())
+        .merge(wedding_vendor_assistant_routes::routes())
+        .merge(engagement_launchpad_routes::routes())
         .merge(wedding_boundary_routes::routes())
         .merge(wedding_budget_projection_routes::routes())
         .merge(wedding_seating_projection_routes::routes())
@@ -1664,6 +1668,8 @@ pub async fn build_test_router(database_url: &str) -> Router {
         .merge(wedding_rsvp_response_routes::routes())
         .merge(wedding_rsvp_whatsapp_routes::routes())
         .merge(wedding_partner_content_routes::routes())
+        .merge(wedding_vendor_assistant_routes::routes())
+        .merge(engagement_launchpad_routes::routes())
         .merge(wedding_boundary_routes::routes())
         .merge(wedding_budget_projection_routes::routes())
         .merge(wedding_seating_projection_routes::routes())

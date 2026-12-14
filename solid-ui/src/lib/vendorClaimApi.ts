@@ -65,6 +65,7 @@ export interface VendorWebsiteChallenge {
 }
 
 export interface VendorOwnerProfile {
+  service_details?: Record<string, string>;
   vendor_slug: string;
   vendor_name: string;
   category: string;
