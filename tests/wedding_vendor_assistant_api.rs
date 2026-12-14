@@ -304,6 +304,10 @@ async fn conversations_entitlements_and_engagement_imports_are_isolated() {
     assert_eq!(status, StatusCode::OK, "{saved}");
     let (_, mine) = request(&app, "GET", endpoint, &couple_auth, json!(null), "").await;
     assert_eq!(mine["draft"]["proposal"]["notes"], "private surprise");
+    assert_eq!(mine["wedding_plan_id"], format!("wedding_plan:engagement-{couple}"));
+    assert_eq!(mine["response_workspace_id"], format!("response_workspace:engagement-{couple}"));
+    assert_eq!(saved["wedding_plan_id"], mine["wedding_plan_id"]);
+    assert_eq!(saved["response_workspace_id"], mine["response_workspace_id"]);
     let (_, other) = request(&app, "GET", endpoint, &other_auth, json!(null), "").await;
     assert!(other["draft"].is_null());
 }

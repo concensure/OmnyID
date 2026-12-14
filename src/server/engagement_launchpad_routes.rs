@@ -32,8 +32,8 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
 }
 async fn load(State(s): State<Arc<AppState>>, h: HeaderMap) -> Result<Json<Value>, Error> {
     let u = authenticated_user(&s.db, &h).await?;
-    let plan = format!("engagement-{}", u.id);
-    let workspace = format!("engagement-workspace-{}", u.id);
+    let plan = format!("wedding_plan:engagement-{}", u.id);
+    let workspace = format!("response_workspace:engagement-{}", u.id);
     s.db.ensure_user_private_schema(&u.id)
         .await
         .map_err(failure)?;
@@ -124,8 +124,8 @@ async fn save(
             "This plan changed. Reload and review your import again.".into(),
         ));
     }
-    let plan = format!("engagement-{}", u.id);
-    let workspace = format!("engagement-workspace-{}", u.id);
+    let plan = format!("wedding_plan:engagement-{}", u.id);
+    let workspace = format!("response_workspace:engagement-{}", u.id);
     s.db.upsert_wedding_user_onboarding_state(&u.id, &plan, "wedding_site", "wedding_site", None)
         .await
         .map_err(failure)?;
