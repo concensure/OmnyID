@@ -4,6 +4,7 @@
 // logic as the generic in-app intake form in ResponseQueueView.tsx — this
 // component only changes how those fields are presented, never what they do.
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { weddingDatePopularity, popularityBands } from "@/lib/weddingDatePopularity";
 
 import { WeddingDashboardIcon } from "@/components/WeddingDashboardIcons";
 import { WeddingConfirmDialog } from "@/components/WeddingConfirmDialog";
@@ -370,11 +371,11 @@ export function WeddingSiteIntakeWizard(props: {
                 <WeddingDashboardIcon id="calendar-days" class="h-4 w-4" />
               </button>
               <Show when={dateCalendarOpen()}>
-                <div class="absolute left-0 right-0 top-full z-30 mt-2 w-auto max-w-[calc(100vw-0.5rem)] rounded-2xl border border-rose-100 bg-white p-3 shadow-card sm:right-auto sm:w-72">
+                <div class="absolute left-0 right-0 top-full z-30 mt-2 max-h-[70vh] w-auto max-w-[calc(100vw-0.5rem)] overflow-y-auto rounded-2xl border border-rose-100 bg-white p-3 shadow-card sm:right-auto sm:w-72">
                   <div class="flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      class="rounded-full border border-rose-100 px-2 py-1 text-xs font-semibold text-rose-950"
+                      class="min-h-11 min-w-11 rounded-full border border-rose-100 px-2 py-1 text-xs font-semibold text-rose-950"
                       onClick={() => shiftCalendarMonth(-1)}
                       aria-label="Previous month"
                     >
@@ -385,7 +386,7 @@ export function WeddingSiteIntakeWizard(props: {
                     </p>
                     <button
                       type="button"
-                      class="rounded-full border border-rose-100 px-2 py-1 text-xs font-semibold text-rose-950"
+                      class="min-h-11 min-w-11 rounded-full border border-rose-100 px-2 py-1 text-xs font-semibold text-rose-950"
                       onClick={() => shiftCalendarMonth(1)}
                       aria-label="Next month"
                     >
@@ -405,11 +406,10 @@ export function WeddingSiteIntakeWizard(props: {
                           {(iso) => (
                             <button
                               type="button"
-                              class={`h-8 rounded-lg text-xs font-semibold transition ${
-                                props.weddingFollowUpDate() === iso()
-                                  ? "bg-rose-900 text-white"
-                                  : "bg-rose-50 text-rose-950 hover:bg-rose-100"
-                              }`}
+                              class="min-h-11 rounded-lg text-xs font-semibold outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-800"
+                              style={{ "background-color": weddingDatePopularity(iso())?.band.color, color: weddingDatePopularity(iso())?.band.ink, "box-shadow": props.weddingFollowUpDate() === iso() ? "inset 0 0 0 3px #0f766e" : "none" }}
+                              aria-pressed={props.weddingFollowUpDate() === iso()}
+                              aria-label={`${iso()}, ${weddingDatePopularity(iso())?.band.label}`}
                               onClick={() => selectCalendarDate(iso())}
                             >
                               {cell.day}
@@ -419,6 +419,7 @@ export function WeddingSiteIntakeWizard(props: {
                       )}
                     </For>
                   </div>
+                  <details class="mt-2 text-xs leading-5"><summary class="min-h-11 cursor-pointer py-3 font-semibold">ⓘ Date popularity</summary><p>Based on Australian 2025 marriage counts, ranked by percentile. Future dates use the same month and weekday occurrence (22 November 2025 was the fourth Saturday). An unmatched fifth weekday uses the last matching weekday. Historical patterns, not availability or price forecasts; holidays can move.</p><ul class="mt-2 space-y-1"><For each={popularityBands}>{band => <li class="flex items-center gap-2"><span aria-hidden="true" class="h-3 w-3 rounded-full" style={{ "background-color": band.color }} />{band.label}</li>}</For></ul></details>
                 </div>
               </Show>
             </div>

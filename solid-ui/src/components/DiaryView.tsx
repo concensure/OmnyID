@@ -1,3 +1,5 @@
+import { DiaryDetailStickers, DiarySticker } from "@/components/DiaryDetailStickers";
+import { diaryDetailsText, diaryDetailsFromContent, readDiaryDetails, type DiaryDetailKey } from "@/lib/diaryDetails";
 ﻿// @locs-version: 1.0
 /**
  * DiaryView — Daily personal diary
@@ -157,6 +159,7 @@ function EntryCard(props: { entry: DiaryEntry }) {
             innerHTML={renderMarkdown(e.note || e.detail || "")}
           />
         </Show>
+        <Show when={e.detailKeys?.length}><div class="mt-3 flex flex-wrap gap-2"><For each={readDiaryDetails(e.detailKeys)}>{key => <DiarySticker name={key} />}</For></div></Show>
         <Show when={e.meta}>
           <span class="mt-1 inline-block rounded-full bg-black/[0.04] px-2 py-0.5 text-[9px] font-medium text-on-surface-variant/70">
             {e.meta}
@@ -191,6 +194,7 @@ function diaryEntriesFromMessages(messages: readonly AfpMessage[]): DiaryEntry[]
       title: title || "Diary note",
       note: markdown || title,
       meta: "Synced privately",
+      detailKeys: diaryDetailsFromContent(content),
     }];
   });
 }
@@ -205,6 +209,8 @@ export function DiaryView(props: {
   const [entries, setEntries] = createSignal<DiaryEntry[]>(loadDecisionOsDiaryEntriesForDate(todayKey, sessionUserId));
   const [newNote, setNewNote] = createSignal("");
   const [savingNote, setSavingNote] = createSignal(false);
+  const [detailKeys, setDetailKeys] = createSignal<DiaryDetailKey[]>([]);
+  const [saveNotice, setSaveNotice] = createSignal("");
 
   // Reload entries when date changes
   const loadDate = (key: string) => {
@@ -234,7 +240,9 @@ export function DiaryView(props: {
   });
 
   async function addNote() {
-    const text = newNote().trim();
+    if (savingNote()) return;
+    const selectedDetails = [...detailKeys()];
+    const text = [newNote().trim(), diaryDetailsText(selectedDetails)].filter(Boolean).join("\n\n");
     if (!text) return;
     const entry: DiaryEntry = {
       ts: new Date().toISOString(),
@@ -242,6 +250,7 @@ export function DiaryView(props: {
       icon: "📝",
       title: text.replace(/[#*_>`~\[\]]/g, "").slice(0, 90) || "Diary note",
       note: text,
+      detailKeys: selectedDetails,
     };
     appendDecisionOsDiaryEntry(entry, sessionUserId, {
       maxEntriesPerDay: MAX_DIARY_ENTRIES_PER_DAY,
@@ -249,6 +258,8 @@ export function DiaryView(props: {
     });
     if (dateKey() === todayKey) setEntries(prev => [...prev, entry]);
     setNewNote("");
+    setDetailKeys([]);
+    setSaveNotice("Saved on this device.");
     if (props.saveProjection) {
       setSavingNote(true);
       try {
@@ -264,12 +275,16 @@ export function DiaryView(props: {
             title: entry.title,
             markdown: text,
             recorded_at: entry.ts,
+            diary_detail_keys: selectedDetails,
+            diary_details: diaryDetailsText(selectedDetails),
           },
           supertags: ["diary:entry", "privacy:private"],
           metadata: { surface: "diary", account_scoped: true },
           memory_scope: { memory_space: "personal", author_mask: "private", author_type: "human", human_only: true },
         });
+        setSaveNotice("Saved privately to your account.");
       } catch {
+        setSaveNotice("Saved on this device only. Account sync failed; keep this device copy.");
         // The account-scoped local mirror remains available and will not leak
         // into another account. The next saved entry may be retried normally.
       } finally {
@@ -370,6 +385,9 @@ export function DiaryView(props: {
           <p class="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant/50">
             Add to today's diary
           </p>
+          <DiaryDetailStickers selected={detailKeys()} onChange={setDetailKeys} />
+          <Show when={detailKeys().length}><div class="mb-3 flex flex-wrap items-center gap-2"><For each={detailKeys()}>{key => <DiarySticker name={key} />}</For><button type="button" disabled={savingNote()} class="min-h-11 rounded-full bg-violet-800 px-4 text-xs font-semibold text-white disabled:opacity-50" onClick={() => void addNote()}>Save this moment</button></div></Show>
+          <Show when={saveNotice()}><p role="status" class="mb-2 text-xs text-slate-600">{saveNotice()}</p></Show>
           <TiptapEditor
             mode="full"
             initialContent={newNote()}

@@ -1,0 +1,52 @@
+import { test, expect } from "@playwright/test";
+
+for (const width of [390, 1280]) test(`diary stickers persist readable private AFP and calendar works at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/workspace/e2e/wedding-diary-coverage-fixture.html");
+  await expect(page.getByRole("button", { name: "Ecstatic", exact: true })).not.toBeVisible();
+  await page.getByText("Make this moment yours", { exact: false }).click();
+  await page.getByRole("button", { name: "Ecstatic", exact: true }).click();
+  await page.getByText("Period · optional personal notes", { exact: true }).click();
+  await page.getByRole("button", { name: "Period started", exact: true }).click();
+  await page.getByRole("button", { name: "Save this moment", exact: true }).click();
+  await expect(page.getByRole("status").first()).toContainText("Saved privately");
+  const records = JSON.parse(await page.getByTestId("afp").textContent() || "[]");
+  expect(records[0].content.diary_details).toBe("Mood: Ecstatic · Period: Period started");
+  expect(records[0].content.markdown).toContain("Period: Period started");
+  expect(records[0].memory_scope.author_mask).toBe("private");
+  expect(records[0].to).toEqual(["agent://diary"]);
+  await page.reload();
+  await expect(page.getByText("Period started", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Explore date popularity" }).click();
+  const calendar = page.getByRole("region", { name: "Wedding date popularity calendar" });
+  await calendar.getByRole("button", { name: /^2027-11-27,/ }).click();
+  await expect(page.getByLabel("Wedding date", { exact: true })).toHaveValue("2027-11-27");
+  const data = JSON.parse(await page.getByTestId("popularity").textContent() || "{}");
+  expect(data.fourth.date).toBe("2025-11-22"); expect(data.fourth.count).toBe(1527);
+  expect(data.third.date).toBe("2025-11-15"); expect(data.invalid).toBeNull();
+  expect(data.leap).not.toBeNull(); expect(data.fifth.fallback).toBe(true);
+  await calendar.getByText("What do these colours mean?", { exact: false }).click();
+  await expect(calendar).toContainText("fourth Saturday");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("coverage exclusions are reversible, category-specific and survive reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/workspace/e2e/wedding-diary-coverage-fixture.html");
+  await page.getByText("All decisions & categories", { exact: false }).click();
+  await page.getByLabel("Find a topic").fill("Floral Designer");
+  const row = page.locator("details").filter({ has: page.locator("summary", { hasText: /^Floral Designer/ }) }).last();
+  await row.locator("summary").click(); await row.getByRole("button", { name: "Not needed", exact: true }).click();
+  const dialog = page.getByRole("dialog"); await expect(dialog).toContainText("Find a florist");
+  await dialog.getByRole("button", { name: "Doesn't apply", exact: true }).click();
+  await expect(page.getByTestId("hidden")).toContainText("florist-real");
+  await expect(page.getByTestId("hidden")).not.toContainText("decor-real");
+  await page.reload(); await expect(page.getByTestId("hidden")).toContainText("florist-real");
+  await page.getByText("All decisions & categories", { exact: false }).click(); await page.getByLabel("Find a topic").fill("Floral Designer");
+  await row.locator("summary").click(); await row.getByRole("button", { name: "Add back to our plan" }).click();
+  await expect(page.getByTestId("hidden")).toHaveText("[]"); await expect(page.getByTestId("custom-count")).toHaveText("0");
+  await page.getByLabel("Find a topic").fill("Ceremony family song");
+  await page.getByRole("button", { name: "Create this decision" }).click();
+  await expect(page.getByLabel(/What do you need to decide/)).toHaveValue("Ceremony family song");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

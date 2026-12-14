@@ -1,4 +1,6 @@
 import { For, Show } from "solid-js";
+import { WeddingDecisionCoverage } from "./WeddingDecisionCoverage";
+import { categoryDecisionFollowUps } from "@/lib/weddingDecisionCoverage";
 import type { WeddingPersonalOsRankedItem } from "@/lib/weddingPersonalOsProjectionState";
 import { directCausalDecisionFollowUps, notApplicableDecisions } from "@/lib/decisionPlanEditState";
 import { createWeddingDecisionPlanEditController, weddingCustomDecisionItem } from "@/lib/weddingDecisionPlanEditController";
@@ -16,9 +18,10 @@ export function WeddingDecisionPlanControls(props: {
         const source = () => props.items.find((item) => item.id === removed.decisionId) ?? weddingCustomDecisionItem({ id: removed.decisionId, title: removed.title, choices: [], dueAt: null, note: null, parentDecisionId: null, parentDecisionTitle: null, status: "open", createdAt: removed.changedAt, changedAt: removed.changedAt });
         return <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pink-100 bg-white px-3 py-2"><div><p class="text-xs font-semibold text-pink-950">{removed.title}</p><p class="text-[11px] text-pink-950/65">Still out of Today; saved work is retained. Restore if new plan details make it relevant.</p></div><div class="flex gap-2"><button type="button" class="text-xs font-bold text-pink-800 underline" onClick={() => editor.saveApplicability(source(), "restored")}>Restore now?</button><button type="button" class="text-xs font-bold text-pink-800 underline" onClick={() => editor.openEditor(source())}>Add follow-up</button></div></div>;
       }}</For></div></Show>
+      <WeddingDecisionCoverage editor={editor} items={props.items} />
     </section>
     <Show when={editor.notApplicableCandidate()}>{(candidate) => {
-      const affected = () => directCausalDecisionFollowUps(props.items, candidate().id);
+      const affected = () => [...directCausalDecisionFollowUps(props.items, candidate().id), ...categoryDecisionFollowUps(props.items, candidate().id)];
       return <div class="fixed inset-0 z-[90] flex items-end bg-black/35 p-3 sm:items-center sm:justify-center" onClick={() => editor.setNotApplicableCandidate(null)}><section class="wedding-mobile-dialog w-full max-w-lg rounded-2xl bg-white p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="wedding-not-applicable-title" onClick={(event) => event.stopPropagation()}>
         <h3 id="wedding-not-applicable-title" class="text-base font-semibold text-wedding-ink">Doesn't apply to your wedding?</h3><p class="mt-1 text-sm leading-6 text-wedding-ink/70">“{candidate().title}” will leave Today and will not be brought back automatically. Use Decide later instead if you still intend to make it.</p>
         <Show when={affected().length > 0} fallback={<p class="mt-3 rounded-xl bg-wedding-slate px-3 py-2 text-xs leading-5 text-wedding-ink/75">No independent decisions will be removed. Notes, quotes, bookings and completed work stay saved.</p>}><div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-950"><p class="font-semibold">You also won't see these causal follow-ups:</p><ul class="mt-1 list-disc pl-4"><For each={affected()}>{(item) => <li>{item.title}</li>}</For></ul><p class="mt-2">Independent timing and coordination decisions remain.</p></div></Show>

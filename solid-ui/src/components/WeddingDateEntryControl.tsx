@@ -1,3 +1,4 @@
+import { WeddingDateCalendar } from "@/components/WeddingDateCalendar";
 // @locs-version: 1.0
 import { createSignal, Show } from "solid-js";
 
@@ -57,15 +58,7 @@ export function WeddingDateEntryControl(props: {
       </button></Show>
       <Show when={open()}>
         <div class={`mt-3 w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-wedding-border bg-wedding-card p-3 shadow-wedding-card ${props.compact ? "sm:max-w-md" : "sm:max-w-xl"}`}>
-          <label class="block w-full min-w-0 max-w-full text-xs font-semibold text-wedding-ink/75">
-            Pick from calendar
-            <input
-              type="date"
-              value={calendarDate()}
-              onInput={(event) => setCalendarDate(event.currentTarget.value)}
-              class="mt-1 block min-h-11 w-full min-w-0 max-w-full box-border rounded-lg border border-wedding-border bg-white px-3 text-sm text-wedding-ink outline-none transition focus:border-wedding-primary focus:ring-2 focus:ring-wedding-primary/15"
-            />
-          </label>
+          <WeddingDateCalendar value={calendarDate()} onChange={setCalendarDate} />
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"

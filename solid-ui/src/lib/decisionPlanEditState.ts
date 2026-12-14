@@ -1,4 +1,5 @@
 import type { AfpMessage, SendAfpMessageInput } from "@/lib/api";
+import { categoryMatches } from "./weddingDecisionCoverage";
 
 export type DecisionPlanScope = {
   kind: "personal" | "wedding";
@@ -184,6 +185,10 @@ export function notApplicableDecisionIds(state: DecisionPlanEditState, currentIt
   for (const item of state.applicability) {
     if (item.state !== "not_applicable") continue;
     result.add(item.decisionId);
+    if (item.decisionId.startsWith("coverage-category:")) {
+      const categoryId = item.decisionId.slice("coverage-category:".length);
+      currentItems?.filter(candidate => categoryMatches(candidate, categoryId)).forEach(candidate => result.add(candidate.id));
+    }
     const causalIds = currentItems
       ? directCausalDecisionFollowUps(currentItems, item.decisionId).map((candidate) => candidate.id)
       : item.affectedDecisionIds;

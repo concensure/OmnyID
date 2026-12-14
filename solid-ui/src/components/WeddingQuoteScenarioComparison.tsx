@@ -1,3 +1,4 @@
+import { WeddingDateCalendar } from "@/components/WeddingDateCalendar";
 import { For, Show, createMemo, createSignal } from "solid-js";
 
 import type { WeddingArtifactQuotePreview, WeddingArtifactQuoteScenarioItem } from "@/lib/weddingArtifactPreviewState";
@@ -159,7 +160,7 @@ export function WeddingQuoteScenarioComparison(props: {
         <p class="mt-1 text-sm leading-6 text-wedding-ink/65">The original vendor quotes remain unchanged. Edits below are labelled Scenario estimate until the vendor confirms them.</p>
       </div>
       <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="text-sm font-semibold text-wedding-ink">Wedding date<input type="date" class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3" value={eventDate()} onInput={(event) => setEventDate(event.currentTarget.value)} /></label>
+        <WeddingDateCalendar value={eventDate()} onChange={setEventDate} />
         <label class="text-sm font-semibold text-wedding-ink">Guests<input type="number" min="1" step="1" class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3" value={guestCount()} onInput={(event) => setGuestCount(Math.max(1, Number(event.currentTarget.value) || 1))} /></label>
         <label class="text-sm font-semibold text-wedding-ink">Event hours<input type="number" min="1" step="1" class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3" value={durationHours()} onInput={(event) => setDurationHours(Math.max(1, Number(event.currentTarget.value) || 1))} /></label>
         <label class="text-sm font-semibold text-wedding-ink">Wedding budget (AUD)<input type="number" min="0" step="1" class="mt-1 min-h-11 w-full rounded-lg border border-wedding-border bg-white px-3" value={weddingBudget() ?? ""} placeholder="Optional" onInput={(event) => setWeddingBudget(event.currentTarget.value ? Math.max(0, Number(event.currentTarget.value)) : null)} /></label>

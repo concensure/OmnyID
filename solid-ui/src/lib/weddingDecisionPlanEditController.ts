@@ -1,4 +1,5 @@
 import { createSignal, untrack } from "solid-js";
+import { categoryDecisionFollowUps } from "./weddingDecisionCoverage";
 import type { AfpMessage, SendAfpMessageInput } from "@/lib/api";
 import type { WeddingPersonalOsRankedItem } from "@/lib/weddingPersonalOsProjectionState";
 import {
@@ -69,7 +70,7 @@ export function createWeddingDecisionPlanEditController(input: {
     persist(next);
   };
   const saveApplicability = (item: WeddingPersonalOsRankedItem, requestedState: "not_applicable" | "restored") => {
-    const affected = requestedState === "not_applicable" ? directCausalDecisionFollowUps(input.getItems(), item.id) : [];
+    const affected = requestedState === "not_applicable" ? [...directCausalDecisionFollowUps(input.getItems(), item.id), ...categoryDecisionFollowUps(input.getItems(), item.id)] : [];
     const change = {
       decisionId: item.id,
       title: item.title,
@@ -113,10 +114,22 @@ export function createWeddingDecisionPlanEditController(input: {
     sync(customPlanDecisionToAfpSendInput(input.scope, completed), "Completed on this device. OmnyID will sync when the connection returns.");
   };
 
+  const includeCoverageTopic = (id: string, topicTitle: string) => {
+    const existing = input.getItems().find(item => item.id === id);
+    const prior = state().customDecisions.find(item => item.id === id);
+    if (!existing && !prior && !categoryDecisionFollowUps(input.getItems(), id).length) {
+      const decision = { ...newCustomPlanDecision({ title: `Plan ${topicTitle.toLowerCase()}`, note: "Included from your known-topic coverage review. Nothing is booked or sent." }), id };
+      persist(applyCustomPlanDecision(state(), decision));
+      sync(customPlanDecisionToAfpSendInput(input.scope, decision), "Added on this device. Account sync did not complete.", false);
+    }
+    const item = existing ?? weddingCustomDecisionItem(prior ?? { ...newCustomPlanDecision({ title: topicTitle }), id });
+    saveApplicability(item, "restored");
+  };
+
   return {
     state, projectMessages, notApplicableCandidate, setNotApplicableCandidate,
     showEditor, setShowEditor, editorParent, title, setTitle, choices, setChoices,
     dueAt, setDueAt, note, setNote, notice, undoItem,
-    saveApplicability, openEditor, saveDecision, completeDecision,
+    saveApplicability, openEditor, saveDecision, completeDecision, includeCoverageTopic,
   };
 }

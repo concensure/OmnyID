@@ -1,3 +1,4 @@
+import type { DiaryDetailKey } from "./diaryDetails";
 ﻿// @locs-version: 1.0
 import { customEventDetail, isRecord, optionalStringProperty } from "@/lib/eventDetail";
 
@@ -13,6 +14,7 @@ export type DiaryEntry = {
   decisionId?: string;
   outcomeCheckAt?: string;
   note?: string;
+  detailKeys?: DiaryDetailKey[];
 };
 
 export type DiaryEntryEventDetail = DiaryEntry;

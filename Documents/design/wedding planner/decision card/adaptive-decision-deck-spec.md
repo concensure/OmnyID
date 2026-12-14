@@ -1,0 +1,76 @@
+# Adaptive decision coverage — extension specification
+
+Task WED-464. Reference: `adaptive and complete decision deck.md`. The reference is a
+direction, not a mandate for a parallel planning system or replacement onboarding.
+
+## Outcome and boundary
+
+Keep the active decision deck and its primary action. Add a collapsed **All decisions
+& categories** review inside the existing Plan controls. Couples can search current
+cards, existing vendor categories and saved exclusions, filter Included / To review /
+Not needed, and explicitly add categories back after changing their minds. An empty
+search offers the existing custom decision composer with the search text prefilled.
+
+The first release covers known vendor categories and current/custom cards. It does
+not claim a complete wedding ontology. Songs, unusual traditions and other missing
+topics can be registered through the existing custom decision mechanism. Explainable
+AI gap reconciliation and richer library bundles are later phases, not silently
+implied by a percentage or a completion badge.
+
+## Existing authorities
+
+Extend `WeddingDecisionPlanControls`, `createWeddingDecisionPlanEditController` and
+`decisionPlanEditState`; reuse `WEDDING_VENDOR_CHECKLIST` as the category vocabulary.
+Category IDs are stable `coverage-category:<existing-category-id>` identifiers.
+Existing generated card IDs and the `vendor_lead_time_category_id` metadata remain
+authoritative; never fuzzy-match titles to infer exclusions.
+
+Reuse scoped append-only `decision_plan_applicability` and
+`decision_plan_custom_decision` AFP records, existing plan/account storage, and the
+current shared-plan authorization. No extra database, permissions or publication
+path. A category inclusion uses an existing matching card when present, or one
+deterministically identified custom card. Repeat inclusion must not duplicate it.
+
+## Reversibility and commitments
+
+Not needed opens the existing confirmation with an explicit affected-card list.
+Category exclusions suppress only matching vendor-category cards and their explicit
+causal follow-ups; no guessed cascade from florist to candles/decor or DJ to songs.
+Exclusions remain searchable. Add back appends a restored event; individually
+excluded decisions retain their own preferences. Bookings, quotes, answers and
+completed decisions are never deleted or silently reopened. Tell couples to review
+existing commitments before changing plans; this release does not infer contractual
+cancellation or automatically cancel vendors.
+
+Decide later remains the existing reminder/deferral path on active cards. Completed
+work remains in Past decisions. These are not represented as Not needed. A future
+Already sorted workflow must capture an outcome through the existing decision
+closure authority, not merely hide an unresolved task.
+
+## Interaction
+
+Retain the existing primary card CTA and do not add buttons to its action row.
+Coverage opens progressively: review → search/filter → expand one topic → at most
+three actions. Native details/summary controls support keyboard use; buttons and
+inputs have labels and at least 44 px heights. Lists scroll within phone-sized
+containers and wrap without horizontal page overflow. New coverage controls carry
+an Experimental tag. Onboarding questions and ordering stay unchanged.
+
+## Verification
+
+Test exclude/add-back across reload, scoped AFP replay, duplicate prevention,
+independent-category preservation, existing commitments retained, empty-search
+creation, and mobile action reachability. Verify that category-level choices and
+individual choices can coexist. Use actual existing controller/components in browser
+fixtures and state tests; do not substitute a separate demonstration system.
+
+## Later extensions
+
+1. Curated ceremony/music/weather/accessibility topic bundles, with reviewed aliases
+   and explicit dependency edges. Add no legal requirements without source evidence.
+2. Progressive coverage review from existing intake answers; preserve the questionnaire.
+3. Explainable gaps classified as applicability, execution or contradiction. Show the
+   evidence and uncertainty; user approval precedes activating inferred tasks.
+4. Document/vendor-event reconciliation through current AFP scope and approval gates.
+
+These phases require their own acceptance tests and task claims before implementation.

@@ -1,3 +1,4 @@
+import { WeddingDateCalendar } from "@/components/WeddingDateCalendar";
 // @locs-version: 1.0
 // @module-id: ui.wedding-setup-checklist
 // @primary-capability: wedding-first-details-setup
@@ -89,10 +90,10 @@ export function WeddingSetupChecklist(props: {
       </div>
       <Show when={dateOpen()}>
         <div class="mt-3 rounded-2xl border border-rose-200 bg-white p-4" role="group" aria-label="Set wedding date">
-          <label for="wedding-setup-date" class="block text-base font-semibold text-rose-950">Wedding date</label>
+          
           <p class="mt-1 text-sm leading-6 text-rose-900/70">Choose the date here; you can change it later from Plan.</p>
           <div class="mt-3 flex flex-wrap items-end gap-3">
-            <input id="wedding-setup-date" type="date" min={isoToday()} value={dateDraft()} onInput={(event) => { setDateDraft(event.currentTarget.value); setNotice(""); }} class="min-h-12 rounded-xl border border-rose-200 bg-white px-3 text-base text-rose-950 outline-none focus:border-rose-400" />
+            <WeddingDateCalendar id="wedding-setup-date" min={isoToday()} value={dateDraft()} onChange={(date) => { setDateDraft(date); setNotice(""); }} />
             <button type="button" onClick={() => void saveDate()} class="min-h-12 rounded-xl bg-rose-800 px-5 text-base font-semibold text-white hover:bg-rose-900">Save date</button>
             <button type="button" onClick={() => setDateOpen(false)} class="min-h-12 rounded-xl border border-rose-200 px-5 text-base font-semibold text-rose-900 hover:bg-rose-50">Cancel</button>
           </div>
