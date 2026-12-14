@@ -237,6 +237,8 @@ export function newCustomPlanDecision(input: {
     parentDecisionId: clean(input.parentDecisionId) || null,
     parentDecisionTitle: clean(input.parentDecisionTitle) || null,
     status: "open",
+    completionNote: null,
+    completedAt: null,
     createdAt: now,
     changedAt: now,
   };
