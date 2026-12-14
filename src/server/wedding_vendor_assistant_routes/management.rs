@@ -40,7 +40,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
         )
 }
 pub(super) async fn paid(state: &AppState, id: &str) -> Result<(), Error> {
-    let yes:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM vendor_subscriptions WHERE vendor_id=$1 AND tier IN ('pro','founding') AND status='active' AND current_period_end>NOW() AND stripe_subscription_id IS NOT NULL)").bind(id).fetch_one(&state.db.pool).await.map_err(db_error)?;
+    let yes:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM vendor_subscriptions s JOIN wedding_vendors v ON v.vendor_id=s.vendor_id AND v.claimed_by_user_id=s.user_id AND v.claim_status='verified' WHERE s.vendor_id=$1 AND s.tier IN ('pro','founding') AND s.status='active' AND s.current_period_end>NOW() AND s.stripe_subscription_id IS NOT NULL)").bind(id).fetch_one(&state.db.pool).await.map_err(db_error)?;
     if yes {
         Ok(())
     } else {

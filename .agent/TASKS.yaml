@@ -23,7 +23,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed463
     base_sha: ae9e256401f6afaea273a6be175659a318aab821
     depends_on: [WED-462]
-    files: [src/**, postgres/migrations/**, solid-ui/**, wedding/**, scripts/**, Documents/marketing/**, Documents/verification/WED-463*, .agent/**]
+    files: [src/**, postgres/migrations/**, solid-ui/**, wedding/**, scripts/**, docker-compose.oracle.minimal.yml, .env.example, Documents/marketing/**, Documents/verification/WED-463*, .agent/**]
     acceptance:
       - diagnose weekly reporting using runtime receipts and restore reliable delivery
       - extend claimed vendor publication and subscriptions with a public vendor-scoped assistant and isolated consented enquiries

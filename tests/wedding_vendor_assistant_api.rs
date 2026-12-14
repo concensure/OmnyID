@@ -224,6 +224,19 @@ async fn conversations_entitlements_and_engagement_imports_are_isolated() {
         .0,
         StatusCode::FORBIDDEN
     );
+    assert_eq!(
+        request(
+            &app,
+            "POST",
+            "/api/wedding/vendor/assistant/billing-portal",
+            &owner_auth,
+            json!({"vendor_slug":slug}),
+            ""
+        )
+        .await
+        .0,
+        StatusCode::BAD_REQUEST
+    );
     let payload = json!({"vendor_slug":slug,"session_id":sid,"body":"Hello from your vendor","request_id":"scoped-request-00001"});
     let (status, sent) = request(
         &app,

@@ -11,8 +11,16 @@ fn key() -> Result<String, Error> {
             "Vendor subscription checkout is not configured.".into(),
         ))
 }
+fn portal_configuration() -> Option<String> {
+    std::env::var("OMNYID_STRIPE_VENDOR_PORTAL_CONFIGURATION_ID")
+        .ok()
+        .filter(|v| {
+            v.starts_with("bpc_") && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        })
+}
 fn configured() -> bool {
     key().is_ok()
+        && portal_configuration().is_some()
         && crate::secret_manager::read_process_secret_trimmed("OMNYID_STRIPE_WEBHOOK_SECRET")
             .is_some()
 }
@@ -185,15 +193,16 @@ async fn portal(
     h: HeaderMap,
     Json(b): Json<Input>,
 ) -> Result<Json<Value>, Error> {
-    let (_, v) =
+    let (user, v) =
         require_vendor_access(&s, &h, &b.vendor_slug, VendorPermission::ManageTeam).await?;
     if !v.owner {
         return Err((StatusCode::FORBIDDEN, "Owner access required.".into()));
     }
     let customer: Option<String> = sqlx::query_scalar(
-        "SELECT stripe_customer_id FROM vendor_subscriptions WHERE vendor_id=$1",
+        "SELECT stripe_customer_id FROM vendor_subscriptions WHERE vendor_id=$1 AND user_id=$2",
     )
     .bind(&v.vendor_id)
+    .bind(&user.id)
     .fetch_optional(&s.db.pool)
     .await
     .map_err(db_error)?
@@ -204,6 +213,11 @@ async fn portal(
         "billing_portal/sessions",
         &[
             ("customer".into(), customer),
+            (
+                "configuration".into(),
+                portal_configuration()
+                    .ok_or_else(|| bad("Vendor billing portal is not configured."))?,
+            ),
             (
                 "return_url".into(),
                 format!(
