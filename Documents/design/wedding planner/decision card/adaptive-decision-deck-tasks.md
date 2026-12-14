@@ -31,3 +31,13 @@ Release evidence: `Documents/verification/WED-464-release.json`; source `cdd7e93
 - [ ] Document/vendor-event suggestions using existing scoped approval contracts.
 
 WED-465 release evidence: `Documents/verification/WED-465-release.json`; source `7aa7be234c372d7aff2ac79055f22e1a362fd33a`.
+
+## WED-466 continuation
+
+- [x] Latest scoped intake produces contextual prompts using existing profile fields.
+- [x] Scoped document titles/timelines contribute source-backed optional checks.
+- [x] Reveal reason, source, date and uncertainty before existing Include action.
+- [x] Excluded, completed and included topics remain suppressed; retain accepted source in AFP.
+- [ ] Verify scope, stale-source, adversarial-title and mobile acceptance/reload behaviour.
+- [ ] Build and release frozen source with rollback evidence.
+- [ ] Semantic AI/document-body extraction and vendor-event reconciliation (not title rules).

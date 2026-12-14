@@ -1,3 +1,4 @@
+import type { DecisionCoverageSuggestion } from "@/lib/weddingDecisionSuggestions";
 import { For, Show } from "solid-js";
 import { WeddingDecisionCoverage } from "./WeddingDecisionCoverage";
 import { categoryDecisionFollowUps } from "@/lib/weddingDecisionCoverage";
@@ -8,6 +9,7 @@ import { createWeddingDecisionPlanEditController, weddingCustomDecisionItem } fr
 export function WeddingDecisionPlanControls(props: {
   editor: ReturnType<typeof createWeddingDecisionPlanEditController>;
   items: readonly WeddingPersonalOsRankedItem[];
+  suggestions?: readonly DecisionCoverageSuggestion[];
 }) {
   const editor = props.editor;
   return <>
@@ -18,7 +20,7 @@ export function WeddingDecisionPlanControls(props: {
         const source = () => props.items.find((item) => item.id === removed.decisionId) ?? weddingCustomDecisionItem({ id: removed.decisionId, title: removed.title, choices: [], dueAt: null, note: null, parentDecisionId: null, parentDecisionTitle: null, status: "open", createdAt: removed.changedAt, changedAt: removed.changedAt });
         return <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pink-100 bg-white px-3 py-2"><div><p class="text-xs font-semibold text-pink-950">{removed.title}</p><p class="text-[11px] text-pink-950/65">Still out of Today; saved work is retained. Restore if new plan details make it relevant.</p></div><div class="flex gap-2"><button type="button" class="text-xs font-bold text-pink-800 underline" onClick={() => editor.saveApplicability(source(), "restored")}>Restore now?</button><button type="button" class="text-xs font-bold text-pink-800 underline" onClick={() => editor.openEditor(source())}>Add follow-up</button></div></div>;
       }}</For></div></Show>
-      <WeddingDecisionCoverage editor={editor} items={props.items} />
+      <WeddingDecisionCoverage editor={editor} items={props.items} suggestions={props.suggestions} />
     </section>
     <Show when={editor.notApplicableCandidate()}>{(candidate) => {
       const affected = () => [...directCausalDecisionFollowUps(props.items, candidate().id), ...categoryDecisionFollowUps(props.items, candidate().id)];

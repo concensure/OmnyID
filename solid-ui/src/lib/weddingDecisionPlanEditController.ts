@@ -115,12 +115,12 @@ export function createWeddingDecisionPlanEditController(input: {
     sync(customPlanDecisionToAfpSendInput(input.scope, completed), "Completed on this device. OmnyID will sync when the connection returns.");
   };
 
-  const includeCoverageTopic = (id: string, topicTitle: string) => {
+  const includeCoverageTopic = (id: string, topicTitle: string, reviewedSource?: string) => {
     const existing = input.getItems().find(item => item.id === id);
     const prior = state().customDecisions.find(item => item.id === id);
     const topic = findDecisionTopic(id);
     if (!existing && !prior && !input.getItems().some(item => topicMatches(item, id)) && !categoryDecisionFollowUps(input.getItems(), id).length) {
-      const decision = { ...newCustomPlanDecision({ title: topic?.title ?? `Plan ${topicTitle.toLowerCase()}`, choices: topic?.choices, note: topic?.prompt ?? "Included from your known-topic coverage review. Nothing is booked or sent." }), id };
+      const decision = { ...newCustomPlanDecision({ title: topic?.title ?? `Plan ${topicTitle.toLowerCase()}`, choices: topic?.choices, note: [topic?.prompt ?? "Included from your known-topic coverage review. Nothing is booked or sent.", reviewedSource?.slice(0, 1000)].filter(Boolean).join("\n\n") }), id };
       persist(applyCustomPlanDecision(state(), decision));
       sync(customPlanDecisionToAfpSendInput(input.scope, decision), "Added on this device. Account sync did not complete.", false);
     }

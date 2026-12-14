@@ -106,3 +106,30 @@ for (const width of [390, 1280]) test(`curated decisions complete with evidence 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `C:/temp/wed465-coverage-${width}.png`, fullPage: true });
 });
+
+for (const width of [390, 1280]) test(`source-backed suggestions require review and preserve exclusions at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/workspace/e2e/wedding-diary-coverage-fixture.html");
+  await page.getByText("All decisions & categories", { exact: false }).click();
+  const suggestions = page.locator("details").filter({ has: page.locator("summary", { hasText: /^Suggested checks from your plan/ }) }).last();
+  await suggestions.locator("summary").click();
+  await expect(suggestions).toContainText("Latest wedding intake");
+  await expect(page.getByTestId("custom-count")).toHaveText("0");
+  await suggestions.getByRole("button", { name: "Review this topic" }).first().click();
+  const row = page.locator('[data-coverage-id="coverage-topic:weather-backup"]');
+  await expect(row).toContainText("Source reference: intake-fixture");
+  await expect(page.getByTestId("custom-count")).toHaveText("0");
+  await row.getByRole("button", { name: "Include in our plan" }).click();
+  await expect(page.getByTestId("custom-count")).toHaveText("1");
+  const records = JSON.parse(await page.getByTestId("afp").textContent() || "[]");
+  expect(records.find((record: any) => record.content.decision_id === "coverage-topic:weather-backup" && record.content.status === "open").content.note).toContain("intake-fixture");
+  await expect(suggestions).not.toContainText("Wet weather & heat backup");
+  await row.getByRole("button", { name: "Not needed", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Doesn't apply", exact: true }).click();
+  await page.reload();
+  await page.getByText("All decisions & categories", { exact: false }).click();
+  await suggestions.locator("summary").click();
+  await expect(suggestions).not.toContainText("Wet weather & heat backup");
+  await expect(page.getByTestId("custom-count")).toHaveText("1");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

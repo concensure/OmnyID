@@ -105,3 +105,23 @@ Remaining work: intake-informed applicability suggestions; AI-assisted gap sugge
 with source evidence and uncertainty; document/vendor-event reconciliation. These
 require explicit review before activation and must consume existing approval/AFP
 contracts. No automatic inference is shipped in this phase.
+
+## WED-466: source-backed suggested checks
+
+Use existing authorised AFP intake profiles and document summaries, additionally
+requiring exact wedding-plan and response-workspace IDs. Use only the latest dated
+intake profile; older answers must not keep stale suggestions alive. Curated rules
+recognise outdoor atmosphere, music/access priorities and vow preferences. Document
+title mentions of weather, music/sound or access, and timeline documents, suggest
+specific reviewed library topics. Do not scan raw guest details or document bodies.
+Archived documents and mismatched/missing scope are excluded. Limit to eight unique
+topics and show only those still To review. Explicit exclusions, completed and already
+included topics suppress suggestions without changing their saved state.
+
+Suggested checks is collapsed within coverage, and each prompt reveals its source,
+date and uncertain interpretation. Review this topic filters/opens the existing row;
+only the existing Include action activates it. Accepted prompts append source identity
+and reason to the existing custom-decision note in AFP. No auto-restore, completion,
+external request or replacement questionnaire. These are deterministic suggestions,
+not AI analysis or independently verified document gaps. Future semantic AI extraction
+and vendor-event reconciliation still require their own evidence and approval gates.

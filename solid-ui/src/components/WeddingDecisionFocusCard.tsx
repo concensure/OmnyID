@@ -1,3 +1,4 @@
+import { weddingDecisionSuggestions } from "@/lib/weddingDecisionSuggestions";
 import { topicMatches } from "@/lib/weddingDecisionTopics";
 import {requestFavourCreative,partnerFeatureAllowed} from "@/lib/weddingPartnerContent";
 // @locs-version: 1.0
@@ -619,7 +620,7 @@ export function WeddingDecisionFocusCard(props: {
             {display().remainingCount > 0 ? `${display().remainingCount} next` : "Last one"}
           </span>
         </div>
-        <WeddingDecisionPlanControls editor={planEditor} items={coverageItems()} />
+        <WeddingDecisionPlanControls editor={planEditor} items={coverageItems()} suggestions={weddingDecisionSuggestions({ scope: planScope, messages: props.state.afpMessages, artifacts: props.state.workspace.artifacts })} />
         <Show when={display().savedForLaterLabel}>
           {(label) => (
           <p class="mt-3 rounded-2xl border border-pink-100 bg-white/75 px-3 py-2 text-sm leading-6 text-pink-950/75">
