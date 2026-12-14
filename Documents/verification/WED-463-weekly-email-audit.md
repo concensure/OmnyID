@@ -6,3 +6,5 @@ Worker enabled; recipient concensure@gmail.com. Database receipts show accepted 
 This confirms delivery to Gmail's mail server, not placement in Inbox or that the recipient opened it. No resend, suppression change, credential rotation or recipient change was performed. Gmail search: in:anywhere subject:"OmnyID weekly growth".
 
 Reference: https://developers.cloudflare.com/email-service/observability/logs/ and https://developers.cloudflare.com/email-service/observability/metrics-analytics/ . No credentials or unrelated recipient records retained.
+
+Connected Gmail verification later in the same session confirmed both messages are present in concensure@gmail.com, labelled INBOX and UNREAD (also CATEGORY_PERSONAL). Latest message: https://mail.google.com/mail/u/?authuser=concensure%40gmail.com#all/1a27146cfd8631fd . Previous message: https://mail.google.com/mail/u/?authuser=concensure%40gmail.com#all/1a24d5ef06b3cca2 . No labels or read status were changed. This resolves the earlier inbox-placement uncertainty.
