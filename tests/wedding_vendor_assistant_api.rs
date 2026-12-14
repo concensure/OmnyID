@@ -112,6 +112,11 @@ async fn conversations_entitlements_and_engagement_imports_are_isolated() {
     sqlx::query("UPDATE wedding_vendors SET claim_status='verified',claimed_by_user_id=$2 WHERE vendor_id=$1").bind(&vid).bind(&owner).execute(&db.pool).await.unwrap();
     sqlx::query("INSERT INTO wedding_vendor_owner_profile(vendor_id,service_details,published_service_details) VALUES($1,$2,$3)").bind(&vid).bind(json!({"packages":"PRIVATE DRAFT NEVER DISPLAY"})).bind(json!({"languages":"English and Mandarin","packages":"Ceremony AUD 900"})).execute(&db.pool).await.unwrap();
     let app = omnyid_homeserver::server::build_test_router(&url).await;
+    let (page_status, page) = request(&app, "GET", &format!("/wedding/directory/{slug}"), "", json!(null), "").await;
+    assert_eq!(page_status, StatusCode::OK);
+    let html = page["text"].as_str().unwrap();
+    assert!(html.contains("vendor-assistant.js"));
+    assert!(!html.contains("wedding-agent.js"), "Retired widget must not compete with the vendor assistant");
     let base = format!("/api/wedding/vendors/{slug}/assistant");
     let (status, answer) = request(
         &app,
