@@ -1,3 +1,25 @@
+# 2026-12-14: Vendor assistants are public-fact selectors with explicit enquiry consent
+
+A vendor-page assistant may classify a question against that exact vendor's
+published facts. It cannot return model-generated prose, query other vendors,
+read private profile drafts or access account data. Only allowlisted fact text
+is displayed. Visitor capabilities are vendor-bound; linking a shared enquiry
+to an account additionally enforces account ownership. No transcript becomes a
+vendor enquiry without explicit consent. Linked replies reuse private AFP.
+
+Verified listing ownership remains the publication authority. Enquiry access,
+replies and the aggregate 5,000,000-byte scanned PDF library require the current
+verified owner's active vendor subscription. Vendor Stripe metadata is handled
+separately from couple billing. Checkout stays unavailable until the dedicated
+customer portal, live key and webhook secret are configured. A missing provider
+permission must not be replaced by an administrative paid entitlement.
+
+The Engagement Launchpad extends the existing proposal page and RSVP publication
+system. Proposal and microwedding drafts stay in the browser until reviewed,
+explicit account import. Import uses account and revision guards and a separate
+private AFP engagement projection, preserving existing Wedding records. Public
+announcement publication is a separate action and never includes proposal notes.
+
 # 2026-12-14: Restricted seating projections and disabled WhatsApp transport
 
 Seating-only collaborators receive an explicit geometry/assignment allowlist, not

@@ -1,3 +1,60 @@
+## WED-463 candidate pending release — 14 December 2026
+
+Implementation committed on `agent/codex/WED-463`, worktree
+`C:/temp/wt/omnyid-wed463`. Frozen source
+`e3410e3fe315de010bdbf301fc5c72d7f462dc44`; clean release worktree
+`C:/temp/wt/wed463-release-e3410e3f`. This record commit changes documentation only.
+Evidence: `Documents/verification/WED-463-candidate.json`.
+
+Implemented vendor-specific public fact answers, published packages/prices/languages/
+travel/FAQs/public availability, free assistant links, consented vendor enquiries,
+subscription-gated stages/private AFP replies/scanned 5 MB PDF library, illustrated
+vendor-tagged guide, browser-local proposal/celebration/microwedding tools, reviewed
+private account import and announcement studio reusing three RSVP designs.
+Weekly reporting needs no repair: the 7 and 14 December messages were found in Inbox,
+unread at inspection. No messages were resent or marked read.
+
+Changed backend publication/assistant/billing/import routes, additive migration 0189,
+existing RSVP editor, vendor/couple inbox entries, public scripts/styles/blog/SVGs,
+Dockerfile fresh application build option, regression tests and requested documents.
+No unrelated worktree changes were integrated. Spec/tasks were copied to the requested
+primary-checkout engagement proposal folder; unrelated edits there were preserved.
+
+Final-source observations include TypeScript/Vite success, three PostgreSQL integration
+tests, four browser tests, public browser/blog smoke checks, a fresh Oracle image,
+18 isolated staging API checks and real browser save/recovery/publish/unpublish checks.
+Existing frontend chunk warnings remain; GitHub CI/PR was not run under inherited
+Oracle-only delivery. SEO/blog skills were searched for but unavailable; repository
+conventions and primary references were used instead.
+
+Candidate 316d135d was rejected in staging for noncanonical RSVP scope identifiers;
+fixed and regression-tested. Candidate 36750743 reached production but was rolled back
+when live browser checks found an older generic Sprout widget still served from the
+origin. Final source removes its vendor-page references and packages the disabled asset.
+Rollback restored `omnyid-homeserver:wed462-eba731bc`, source
+`eba731bc9590e48d0d3c044491f74ab426ec94e4`. Read-only observations are recorded in the
+candidate JSON. Additive migration 0189 remains installed. No Caddy changes were made.
+The prior backup is `/home/ubuntu/omnyid-candidates/wed463-36750743/rollback`, including
+database/UI/Caddy backups; Caddy hash is
+`51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0`.
+
+Final image `omnyid-homeserver:wed463-e3410e3f` is built and staged. Promotion stopped
+before runtime mutation because root disk is 96%. The skill explicitly prohibits
+pruning without approval. User confirmation for unused build-cache-only cleanup is
+pending; preserve all application images, databases, volumes and rollback artifacts.
+Stripe portal creation returned 403 `more_permissions_required` for
+`customer_portal_write`; checkout remains disabled. See billing-readiness document.
+No customer, charge or subscription was created. Do not enable paid checkout until
+portal configuration, full strict startup configuration and lifecycle checks pass.
+
+Next: obtain cache cleanup approval, free sufficient space for the new database/UI
+backup, rerun `/home/ubuntu/omnyid-candidates/wed463-e3410e3f/promote.sh`, then execute
+`C:/temp/wed463-live-check.cjs` and remote `runtime-check.py`; rollback on failure.
+Download final staging/runtime observations and run `C:/temp/wed463-record-release.py`
+only after all required observations match the final source. Adjust that finalizer for
+the interim blocked task/candidate evidence path before use. Do not reuse old 367 live
+observations. Stripe activation is separately pending operator permission.
+
 ## WED-462 release record — 14 December 2026
 
 Task worktree `C:/temp/wt/omnyid-wed462`, branch `agent/codex/WED-462`.

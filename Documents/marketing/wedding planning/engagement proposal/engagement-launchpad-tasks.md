@@ -2,12 +2,12 @@
 
 Task: WED-463; branch agent/codex/WED-463.
 
-- [ ] Guided local Proposal Studio, curated moment choices, checklist/timeline/backup, export and clear.
-- [ ] Authenticated Announcement Hub extending existing RSVP templates, preview and publication.
-- [ ] Optional Intimate Celebration planning and contextual existing invitation/photo tools.
-- [ ] Local Microwedding Starter Kit with guest/budget scenarios and vendor discovery.
-- [ ] Explicit idempotent account import with account isolation and existing-data protection.
-- [ ] Public metadata, navigation, mobile/accessibility and browser persistence checks.
+- [x] Guided local Proposal Studio, curated moment choices, checklist, proposal window and weather backup, export and clear.
+- [x] Authenticated Announcement Hub extending existing RSVP templates, preview and publication.
+- [x] Optional Intimate Celebration planning and contextual existing invitation/photo tools.
+- [x] Local Microwedding Starter Kit with guest/budget scenarios and vendor discovery.
+- [x] Explicit idempotent account import with account isolation and existing-data protection.
+- [x] Public metadata, navigation, mobile/accessibility and browser persistence checks.
 - [ ] Frozen-source verification, Oracle staging, deployment and evidence.
 
 Research is a reference, not evidence for unverified pricing, market statistics or vendor availability. Paid roadmap ideas outside the requested functions are not implied by this task.

@@ -1,0 +1,167 @@
+{
+  "task": "WED-463",
+  "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+  "recorded_at": "2026-12-14T10:01:43.818936+00:00",
+  "release_worktree": "C:/temp/wt/wed463-release-e3410e3f",
+  "deployment_status": "blocked_before_promotion",
+  "observations": {
+    "local": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "worktree": "C:/temp/wt/wed463-release-e3410e3f",
+      "observed_at": "2026-12-14T09:36:26.021458+00:00",
+      "checks": {
+        "typescript": {
+          "command": "node --jitless node_modules/typescript/bin/tsc --noEmit",
+          "exit_code": 0
+        },
+        "frontend_build": {
+          "command": "node --no-opt node_modules/vite/bin/vite.js build",
+          "exit_code": 0,
+          "warnings": [
+            "existing Tailwind screens warning",
+            "existing large chunk warning"
+          ]
+        },
+        "postgres_integration": {
+          "tests": [
+            "wedding_vendor_assistant_api",
+            "wedding_vendor_ownership_api"
+          ],
+          "passed": 3,
+          "failed": 0,
+          "regression": "canonical engagement identifiers and public vendor HTML excludes the retired generic widget"
+        },
+        "playwright": {
+          "file": "solid-ui/tests/e2e/wedding-engagement-assistant.spec.ts",
+          "passed": 4,
+          "failed": 0,
+          "regression": "announcement draft scope remains identical to the canonical API scope"
+        },
+        "static_browser": {
+          "file": "wedding/tests/vendor-launchpad-browser-smoke.mjs",
+          "exit_code": 0
+        },
+        "blog_catalogue": {
+          "file": "wedding/tests/blog-catalogue-smoke.mjs",
+          "exit_code": 0
+        }
+      }
+    },
+    "staging": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "checks": [
+        "crawlable public vendor page contains published services and inline assistant only",
+        "anonymous answer uses exact public vendor facts; responses are not cached",
+        "vendor path and capability isolation",
+        "explicit consent required before vendor sharing",
+        "unconfigured billing rejects webhook delivery without granting access",
+        "paid owner sees consented enquiry; another vendor cannot read it",
+        "account linking required for replies and cross-account session read denied",
+        "sensitive, non-wedding and cross-vendor requests refused",
+        "venue visit stage allowed; celebrant visit stage denied",
+        "PDF is scanned and inaccessible to uninvited accounts",
+        "linked couple receives the attached package; replay is idempotent and mutation denied",
+        "vendor cannot reply to another vendor session",
+        "aggregate five-million-byte quota enforced after scanning",
+        "signed-in couple inbox excludes other accounts",
+        "expired subscription revokes enquiries and package access",
+        "engagement import requires authentication, exact account, explicit consent and current revision; identical replay is safe",
+        "unconfirmed import denied",
+        "announcement studio reuses canonical RSVP scope and rejects other accounts"
+      ],
+      "completed_at": "2026-12-14T09:55:48.339678+00:00"
+    },
+    "staging_browser": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "observed_at": "2026-12-14T09:56:44.859Z",
+      "checks": [
+        "mobile announcement editor saves to real staging API",
+        "browser creates encrypted recovery and canonical RSVP setup",
+        "public announcement publishes without private proposal data",
+        "unpublish revokes public projection"
+      ],
+      "calls": [
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/status",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/key-recovery",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/send",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/send",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/publish",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/unpublish",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "blockers": [
+    "Oracle root disk 96%; deployment gate requires below 95% before and after backups. Unused build-cache pruning awaits explicit approval.",
+    "Stripe key lacks customer_portal_write; paid checkout remains disabled pending configuration and provider lifecycle validation."
+  ],
+  "production_observation": {
+    "image": "omnyid-homeserver:wed462-eba731bc",
+    "running": true,
+    "restart_count": 0,
+    "wedding_http": 200,
+    "docs_http": 200,
+    "protected_health_http": 401,
+    "source": "Read-only Oracle docker inspect and curl observations on 2026-12-14; not an authenticated health check."
+  },
+  "artifacts": {
+    "backend": {
+      "file": "wed463-backend-e3410e3f.tgz",
+      "sha256": "6e2f30c07104ee8713e862acdd38da55d307372706a0cec32637f13aa7a0e61c"
+    },
+    "frontend": {
+      "file": "wed463-ui.tgz",
+      "sha256": "ea6609203a13a4d35bf14d38026fd3ba54ad775d0879ccf07a42ca1dc7fe23ec"
+    },
+    "public": {
+      "file": "wed463-public.tgz",
+      "sha256": "15e9a8f4f564106397a0ab6dcc2c8cbfc3b2565a9beaacc9321f15f973ad36f8"
+    }
+  },
+  "rolled_back_candidate": {
+    "source_sha": "3675074394a70cb6f775dcab7e21090acbaad095",
+    "reason": "Live browser detected retired generic Sprout widget from old static asset. Restored WED-462; final source removes script references and includes the no-op asset."
+  },
+  "limitations": [
+    "GitHub CI and PR not run under inherited Oracle-only workflow.",
+    "Final candidate has not reached production; no final live browser verification.",
+    "No real charge or subscription created."
+  ]
+}
