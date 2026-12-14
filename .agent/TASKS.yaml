@@ -17,10 +17,13 @@ lifecycle:
 tasks:
   - id: WED-462
     title: Sponsored placements, favour campaigns, budget slider and branded partner portals
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-462
     worktree: C:/temp/wt/omnyid-wed462
+    frozen_sha: eba731bc9590e48d0d3c044491f74ab426ec94e4
+    release_worktree: C:/temp/wt/wed462-release-eba731bc
+    evidence: Documents/verification/WED-462-release.json
     base_sha: f18ecaa2a94d106f6c47f296665469cdcd4090a0
     depends_on: [WED-461]
     files: [src/server/**, postgres/migrations/**, solid-ui/src/**, solid-ui/tests/**, tests/wedding*, wedding/**, Documents/verification/WED-462*, Documents/marketing/wedding planning/**, .agent/**]
@@ -32,7 +35,9 @@ tasks:
       - both named administrator accounts can manage campaigns and portals through existing server-authorized admin navigation
       - clean frozen-source tests and staged Oracle release with rollback evidence
     progress:
-      - starts from latest deployed lineage; primary checkout and unrelated active work preserved
+      - final-source local checks and isolated staging checks recorded in release evidence
+      - Oracle runtime and public browser observations recorded; rollback retained
+      - no real campaigns seeded; operator activation required
 
   - id: WED-461
     title: Offline-ready WhatsApp RSVP adapter and coworking privacy verification

@@ -1,8 +1,8 @@
 # Current Project State
 
-Latest bounded release: WED-461, source `63b0287cc4e9095fd74f081b1f0f451bfae7b98e`.
-Machine-observed release/runtime/browser evidence: `Documents/verification/WED-461-release.json`.
-Task branch: `agent/codex/WED-461`; release worktree: `C:/temp/wt/wed461-release-63b0287c`.
+Latest bounded release: WED-462, source `eba731bc9590e48d0d3c044491f74ab426ec94e4`.
+Machine-observed release/runtime/browser evidence: `Documents/verification/WED-462-release.json`.
+Task branch: `agent/codex/WED-462`; release worktree: `C:/temp/wt/wed462-release-eba731bc`.
 WhatsApp provider activation and sending remain disabled and externally gated.
 The older implementation/release notes below are historical context.
 

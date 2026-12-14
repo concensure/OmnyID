@@ -1,0 +1,139 @@
+{
+  "task": "WED-462",
+  "source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+  "recorded_at": "2026-12-14T00:10:40.588985+00:00",
+  "task_worktree": "C:\\temp\\wt\\omnyid-wed462",
+  "release_worktree": "C:/temp/wt/wed462-release-eba731bc",
+  "previous_source_sha": "63b0287cc4e9095fd74f081b1f0f451bfae7b98e",
+  "previous_image": "omnyid-homeserver:wed461-63b0287c",
+  "rollback_directory": "/home/ubuntu/omnyid-candidates/wed462-eba731bc/rollback",
+  "local_verification": {
+    "api": {
+      "log": "C:\\temp\\wed462-eba731bc-api-tests.log",
+      "sha256": "2d1ed626634ee29bd21125b8ec41deecbea2da3de1fdb65af86e7238089969dc",
+      "passed": 9,
+      "observation": "completed"
+    },
+    "budget": {
+      "log": "C:\\temp\\wed462-eba731bc-budget-tests.log",
+      "sha256": "d2afcb82542d64de0d73d6cca407cc73be719ac52606274b728663bb6c8a8601",
+      "passed": 28,
+      "observation": "completed"
+    },
+    "browser": {
+      "log": "C:\\temp\\wed462-eba731bc-browser.log",
+      "sha256": "ebfddb238f8654a36fc475f26672886665c493d9b98d816d20c74d77cb91385a",
+      "passed": 8,
+      "observation": "completed"
+    },
+    "typescript": {
+      "log": "C:\\temp\\wed462-eba731bc-tsc.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": null,
+      "observation": "completed"
+    },
+    "frontend_build": {
+      "log": "C:\\temp\\wed462-eba731bc-ui-build.log",
+      "sha256": "69d3c0bba2cb97c7bc1ddbf11dfbe303d4575fff2b6360ea2013876d15f753ca",
+      "passed": null,
+      "observation": "completed"
+    },
+    "rust_units": {
+      "passed": 2,
+      "log": "C:\\temp\\wed462-eba731bc-unit-tests-retry.log",
+      "sha256": "3b7be0befb02c23781645b7e4821431ba4af521156939e623f912e52df00e8be"
+    }
+  },
+  "backend_archive_sha256": "5c27b34495b3976d230f8d53f42a19970fb230247548332bd53115abf4928bfb",
+  "frontend_archive_sha256": "c2b9c697c5991441a088495b34a5fc8f70d83aef9543b4ec88f91c3e384ccff6",
+  "staging": {
+    "source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "checks": [
+      "viewer/editor/outsider cannot publish",
+      "restricted seating roles see plan without private notes; couple endpoints and viewer writes denied",
+      "additive confirmation migration present; WhatsApp inbound/outbound disabled and unsigned webhook denied",
+      "publication optimistic revision conflict",
+      "anonymous metadata excludes guest names and disables caching",
+      "accent typo alias lookup; no prefix directory or private notes",
+      "lookup follows latest saved canonical seating revision",
+      "optional meals and first names require publication opt-in",
+      "revocation and server-side expiry both close existing links",
+      "authenticated staging health and import scope protection",
+      "revoked seating member denied on subsequent read",
+      "operator-only creative edits; private admin fields excluded; exact-category placement",
+      "confirmed UTC click receipt deduplicated; aggregate dashboard and recent timestamps",
+      "paused creative blocks click-through; stale operator revision denied",
+      "public branded entry; account-isolated portal binding; disabled seating and experimental RSVP rejected"
+    ],
+    "completed_at": "2026-12-14T00:05:10.765238+00:00"
+  },
+  "live_browser": {
+    "source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "observed_at": "2026-12-14T00:10:12.331Z",
+    "routes": {
+      "/wedding/": 200,
+      "/workspace/": 200,
+      "/docs/": 200,
+      "/workspace/seating-lookup.html": 200,
+      "/healthz": 401
+    },
+    "partner_api_routes": {
+      "/admin/wedding/partner-content": 401,
+      "/wedding/partner-profile": 401,
+      "/wedding/partner-portal/wed462-not-configured": 404
+    },
+    "index.html_sha256": "0136772a3b3b93bcc9c2eb46d2043deb47fb98374805708760841170dad40a15",
+    "seating-lookup.html_sha256": "b2698aefbae14614f5cbf15efebb05055b3fa2457e280a17e0328e6b4af9a15a",
+    "mobile_signin_form": true,
+    "unpublished_lookup_unavailable": true,
+    "mobile_lookup_no_horizontal_overflow": true,
+    "public_asset_hashes": {
+      "user-guide.html": "c68866b5a659027a8647362948337d174196e87d1077e624f569b3125384019e",
+      "invite/index.html": "a9c3df1ff83b30da48d91f9310e7c5876d3f408b619fc33a5c28164fd4c645fa",
+      "assets/js/invitation-page.js": "730de68ea98d55bfe4f514c2361e2b391504d93deeeec9da6e9fd70b1b3ff4d4",
+      "assets/js/invitation-render-core.js": "d4e773d275e371ebfef4198cf83d0c98976381d4968b14d3ce2d375ce99c4702",
+      "assets/css/invitation.css": "e5609afda92f3dc30e875eda9e3591da99104a19d6fc576c8e84ce9c3f4c0b89"
+    },
+    "guide_cloudflare_email_obfuscation_normalized": true,
+    "coworking_guide_visible": true,
+    "guide_mobile_no_horizontal_overflow": true,
+    "unavailable_public_invitation_rendered": true,
+    "public_templates_with_browser_local_fixture": [
+      "eucalyptus",
+      "editorial",
+      "intimate"
+    ],
+    "public_page_errors": []
+  },
+  "runtime": {
+    "source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "image_tag": "omnyid-homeserver:wed462-eba731bc",
+    "image_id": "sha256:2377f1988bbde2aeb4674e7c55cbf14d4812b382a36d6c9b4dc9a24b211c2d3d",
+    "running": true,
+    "restart_count": 0,
+    "whatsapp_inbound_enabled": false,
+    "whatsapp_outbound_enabled": false,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-14T00:10:25.158940+00:00",
+    "guide_origin_sha256": "1022ccefe6c82e7ef2f0a47a90810b78c9635bcd29c039450e9646a76335b28d",
+    "named_admin_accounts_configured": true
+  },
+  "limitations": [
+    "GitHub CI and PR not run under inherited Oracle-only workflow.",
+    "No real advertising creatives or partner portals seeded; admin activation required.",
+    "Portal pilot supports hosted branding and feature selection, not custom domains, billing, commissions or vendor access to couple data.",
+    "WhatsApp inbound and outbound remain disabled.",
+    "Local Rust unit-test compilation initially failed with SIGSEGV; retry result recorded separately."
+  ],
+  "superseded_candidates": "Earlier candidates were not promoted; final backend build uses no-cache and isolated fresh BuildKit namespace.",
+  "oracle_build": {
+    "candidate_directory": "/home/ubuntu/omnyid-candidates/wed462-eba731bc",
+    "build_complete_source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "production_source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "no_cache": true,
+    "buildkit_namespace": "wed462-eba731bc-fresh",
+    "build_log_sha256": "b44a4a6985ec7fb30140d6b86b3fbd4c72d1903ad78fc4e0f1a82983b85a0aac",
+    "promotion_log_sha256": "d18757affe181f12117e279728d5e487b6112443bd1cc53a05c6a322723fd4ff",
+    "rollback_manifest_sha256": "dac93670b39bd964e5949dd4a7bbe8e0196370bad1cc2cf3d7233f19531fbe87"
+  }
+}

@@ -1,3 +1,45 @@
+## WED-462 release record — 14 December 2026
+
+Task worktree `C:/temp/wt/omnyid-wed462`, branch `agent/codex/WED-462`.
+Frozen source `eba731bc9590e48d0d3c044491f74ab426ec94e4`; clean release worktree
+`C:/temp/wt/wed462-release-eba731bc`. This follow-up commit records evidence only.
+Authority: `Documents/verification/WED-462-release.json` contains machine-observed
+checks, runtime identity, artifact hashes and timestamps.
+
+Changes: operator-managed category-specific sponsored images, contextual favour
+campaigns, consented timestamped click metrics, branded venue/celebrant entry with
+account-bound feature selection, and accessible brand-aligned budget sliders.
+Images use authenticated fetch and revocable blob URLs to satisfy existing CSP.
+Both requested administrators use the existing server-authorized admin controls.
+No vendor receives access to couple data; no campaigns or real portals were seeded.
+
+Files: partner content routes and middleware, additive migration 0188, production
+and test router registration, partner/admin/placement UI, vendor comparison and
+research entry points, planner navigation, budget controls, focused API/browser
+checks, and marketing partner portal documentation. No Caddy configuration change.
+
+Verification: 9 PostgreSQL/scope integration tests, 2 focused Rust unit tests,
+28 budget state tests, 8 browser scenarios, TypeScript, Vite production build,
+fresh no-cache Oracle image, 15 isolated staging checks, public live browser and
+runtime checks. The initial local unit compilation crashed with SIGSEGV; retry
+completed. Earlier candidate builds were superseded and never promoted. GitHub
+CI/PR was not run under the inherited Oracle-only workflow. Frontend build emits
+existing large-chunk warnings. WhatsApp inbound/outbound flags remain disabled.
+
+Rollback: `/home/ubuntu/omnyid-candidates/wed462-eba731bc/rollback` contains previous
+image reference/compose override, database dump, UI archive, guide, Caddyfile and
+hash manifest. Previous backend `omnyid-homeserver:wed461-63b0287c`, previous frontend
+source `63b0287cc4e9095fd74f081b1f0f451bfae7b98e`. Restore previous UI/guide and use
+candidate compose-production.yml plus rollback/production-image.yml with
+`up -d --no-deps --no-build homeserver`; retain additive migration 0188. Never build
+from the live server tree.
+
+Next action: admins may create and activate approved campaign images and partner
+portals in the Admin workspace. This release covers hosted branding and feature
+selection; custom domains, billing, commissions and vendor data-access workflows
+remain outside this bounded pilot. Primary-checkout unrelated work was preserved;
+partner-portals-and-placements.md was copied to its requested marketing folder.
+
 ## WED-461 release record — 14 December 2026
 
 Task worktree `C:/temp/wt/omnyid-wed461`, branch `agent/codex/WED-461`.
