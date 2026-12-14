@@ -15,6 +15,25 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-465
+    title: Curated decision topics and evidence-backed reversible completion
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-465
+    worktree: C:/temp/wt/omnyid-wed465
+    base_sha: 656cd7d8f1160b95443eac01024048a9f790c589
+    depends_on: [WED-464]
+    files: [solid-ui/src/lib/*Decision*, solid-ui/src/lib/decisionPlanEditState.ts, solid-ui/src/components/WeddingDecisionCoverage.tsx, solid-ui/tests/**, Documents/design/wedding planner/decision card/**, Documents/verification/WED-465*, .agent/**]
+    acceptance:
+      - curated ceremony music weather and access topics are discoverable without automatically adding tasks
+      - stable IDs and exact metadata matching avoid duplicate topic cards and unrelated exclusion cascades
+      - explicit completion notes and reopening use existing scoped custom-decision AFP and retain history
+      - contextual group review preserves onboarding and no more than four visible row actions
+      - clean frozen-source tests build and Oracle frontend release with rollback evidence
+    progress:
+      - live frontend marker cdd7e93accd3be7189b8386701d7422ff22c4063 matches consumed WED-464 release
+      - no active implementation overlap; WED-463 billing blocker and historical WED-456 worktree untouched
+
   - id: WED-464
     title: Contextual diary details, seasonal wedding date calendar and reversible decision coverage
     status: done
