@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-466
+    title: Source-backed contextual decision coverage suggestions
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-466
+    worktree: C:/temp/wt/omnyid-wed466
+    base_sha: 507f4e968e96e2ed634604c5e2a2e352a62d490f
+    depends_on: [WED-465]
+    files: [solid-ui/src/components/WeddingDecision*, solid-ui/src/lib/weddingDecision*, solid-ui/tests/**, Documents/design/wedding planner/decision card/**, Documents/verification/WED-466*, .agent/**]
+    acceptance:
+      - latest exact-plan intake and scoped document summaries produce explainable optional topic checks
+      - existing included completed and excluded topics are not automatically reopened or duplicated
+      - review reveals source and uncertainty before existing include action; no onboarding replacement
+      - privacy state and mobile browser tests plus clean frozen build precede Oracle release
+    progress:
+      - consumed WED-465 live marker and release; no overlap with blocked vendor billing work
+
   - id: WED-465
     title: Curated decision topics and evidence-backed reversible completion
     status: done
