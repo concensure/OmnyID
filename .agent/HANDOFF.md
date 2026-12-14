@@ -1,3 +1,42 @@
+## WED-466 contextual decision release — 15 December 2026
+
+Implementation worktree `C:/temp/wt/omnyid-wed466`, branch `agent/codex/WED-466`.
+Frozen source `17f264f4b4dd44f54965959263f200f009ea046d`; clean release worktree
+`C:/temp/wt/wed466-release-17f264f4`. This follow-up commit records docs only.
+Authority: `Documents/verification/WED-466-release.json`.
+
+Added collapsed source-backed suggested checks to existing decision coverage. Latest
+scoped intake and document titles/timelines suggest known topics; source/reason/date
+are shown and uncertain interpretation is explicit. Review opens and focuses the
+existing topic, then Include remains required. Accepted source provenance goes into
+existing custom-decision AFP notes. Excluded, sorted and included topics stay intact.
+No new onboarding, backend, model call or publishing path. No raw document/guest data
+is scanned. This is deterministic contextual review, not semantic AI gap analysis.
+
+Files: decision Coverage/PlanControls/FocusCard, controller and new suggestions helper;
+state and actual-component browser tests; requested decision spec/tasks and ledger.
+Observed final checks: 14 focused tests, seven mobile/desktop browser scenarios,
+TypeScript and production Vite build. Exact plan/workspace rejection, latest intake,
+invalid dates/adversarial titles, no implicit activation, accepted source notes,
+keyboard focus and reload/exclusion preservation verified. New authenticated flows
+used synthetic fixtures. All 308 production frontend hashes match; exact marker,
+mobile sign-in and public engagement/vendor regression checks observed. /healthz
+returns expected protected 401, not authenticated health. Existing build/Caddy
+format warnings remain; GitHub CI/PR not run under inherited Oracle-only workflow.
+
+Backend `omnyid-homeserver:wed463-e3410e3f`, source
+`e3410e3fe315de010bdbf301fc5c72d7f462dc44`, and Caddy remain unchanged. No restart,
+migration or pruning. Disk observed 88% before rollout. Rollback directory
+`/home/ubuntu/omnyid-candidates/wed466-17f264f4/rollback` contains prior UI archive,
+Caddy copy, image reference and checksums. Restore `workspace-assets-before.tgz`
+to `/var/lib/docker/volumes/omnyid_workspace-assets/_data` with sudo to return to
+WED-465 frontend; backend needs no change.
+
+Remaining: semantic AI/document-body gap analysis and vendor-event reconciliation,
+with scoped source evidence and explicit acceptance. Current title rules are not a
+completion claim for those tasks. Spec/task copies updated beside original brief in
+primary checkout after checking prior contents; unrelated worktrees untouched.
+
 ## WED-465 decision coverage release — 15 December 2026
 
 Task worktree `C:/temp/wt/omnyid-wed465`, branch `agent/codex/WED-465`.

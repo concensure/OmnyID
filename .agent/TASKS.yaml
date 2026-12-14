@@ -17,10 +17,13 @@ lifecycle:
 tasks:
   - id: WED-466
     title: Source-backed contextual decision coverage suggestions
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-466
     worktree: C:/temp/wt/omnyid-wed466
+    frozen_sha: 17f264f4b4dd44f54965959263f200f009ea046d
+    release_worktree: C:/temp/wt/wed466-release-17f264f4
+    evidence: Documents/verification/WED-466-release.json
     base_sha: 507f4e968e96e2ed634604c5e2a2e352a62d490f
     depends_on: [WED-465]
     files: [solid-ui/src/components/WeddingDecision*, solid-ui/src/lib/weddingDecision*, solid-ui/tests/**, Documents/design/wedding planner/decision card/**, Documents/verification/WED-466*, .agent/**]

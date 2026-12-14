@@ -26,7 +26,7 @@ Release evidence: `Documents/verification/WED-464-release.json`; source `cdd7e93
 - [x] Include completed custom decisions in coverage without reactivating them.
 - [x] Verify scoped replay, mobile/desktop interaction, required notes and deduplication.
 - [x] Freeze, build and release with rollback and observed evidence.
-- [ ] Intake-informed applicability review (beyond manual area filtering).
+- [x] Intake-informed applicability review (curated scoped rules; WED-466).
 - [ ] Evidence-linked AI gap reconciliation with explicit acceptance.
 - [ ] Document/vendor-event suggestions using existing scoped approval contracts.
 
@@ -38,6 +38,8 @@ WED-465 release evidence: `Documents/verification/WED-465-release.json`; source 
 - [x] Scoped document titles/timelines contribute source-backed optional checks.
 - [x] Reveal reason, source, date and uncertainty before existing Include action.
 - [x] Excluded, completed and included topics remain suppressed; retain accepted source in AFP.
-- [ ] Verify scope, stale-source, adversarial-title and mobile acceptance/reload behaviour.
-- [ ] Build and release frozen source with rollback evidence.
+- [x] Verify scope, stale-source, adversarial-title and mobile acceptance/reload behaviour.
+- [x] Build and release frozen source with rollback evidence.
 - [ ] Semantic AI/document-body extraction and vendor-event reconciliation (not title rules).
+
+WED-466 release: `Documents/verification/WED-466-release.json`; source `17f264f4b4dd44f54965959263f200f009ea046d`.

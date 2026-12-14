@@ -1,3 +1,14 @@
+# 2026-12-15: Contextual checks require review and exact source scope
+
+WED-466 derives optional coverage prompts from the latest dated AFP intake profile
+and already-authorised document summaries, requiring exact plan and workspace IDs.
+Title mentions indicate a possible review, never proof of applicability or completion.
+No raw document bodies, guest health details, other accounts or external model calls
+are introduced. Archived documents are ignored. Existing included, completed and
+excluded topics suppress prompts. Review opens/focuses the existing topic; Include
+is still required and saves source identity/reason in its existing custom AFP note.
+Semantic AI extraction and vendor-event reconciliation are not implemented here.
+
 # 2026-12-15: Curated coverage remains an opt-in projection of existing decisions
 
 WED-465 adds persistent coverage-topic IDs and discovery aliases. Only exact IDs or

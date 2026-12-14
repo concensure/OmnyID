@@ -1,0 +1,85 @@
+{
+  "task": "WED-466",
+  "source_sha": "17f264f4b4dd44f54965959263f200f009ea046d",
+  "local": {
+    "source_sha": "17f264f4b4dd44f54965959263f200f009ea046d",
+    "release_worktree": "C:\\temp\\wt\\wed466-release-17f264f4",
+    "observed_at": "2026-12-14T20:45:04.469009+00:00",
+    "checks": {
+      "typescript": {
+        "command": "node --no-opt node_modules/typescript/bin/tsc --noEmit",
+        "exit_code": 0
+      },
+      "build": {
+        "command": "node --no-opt node_modules/vite/bin/vite.js build",
+        "exit_code": 0,
+        "warnings": [
+          "existing Tailwind screens warning",
+          "existing large chunks"
+        ]
+      },
+      "focused_tests": {
+        "passed": 14,
+        "failed": 0
+      },
+      "browser_tests": {
+        "passed": 7,
+        "failed": 0,
+        "coverage": [
+          "exact scope rejection, latest intake and adversarial document titles",
+          "source review without activation, acceptance provenance and excluded-topic suppression",
+          "scoped completion replay and retained notes",
+          "explicit topic identity and exclusion boundaries",
+          "390 and 1280 px completion/reload/reopen/exclude/restore without duplicates",
+          "required completion notes and keyboard reopen",
+          "existing diary calendar and category regression checks"
+        ]
+      },
+      "visual_review": [
+        "phone source-backed suggestions screenshot"
+      ]
+    },
+    "artifact_sha256": "0765384e1e759759ff647b9e13f2199e3e31635881718f9328ef71a031e162c6"
+  },
+  "runtime": {
+    "source_sha": "17f264f4b4dd44f54965959263f200f009ea046d",
+    "backend_source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+    "image_tag": "omnyid-homeserver:wed463-e3410e3f",
+    "running": true,
+    "restart_count": 0,
+    "verified_frontend_files": 308,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-14T20:45:32.401119+00:00"
+  },
+  "live_browser": {
+    "source_sha": "17f264f4b4dd44f54965959263f200f009ea046d",
+    "observed_at": "2026-12-14T20:45:41.026Z",
+    "routes": {
+      "/wedding/": 200,
+      "/wedding/vendors.html": 200,
+      "/wedding/engagement/": 200,
+      "/wedding/blog/ask-sprout-for-wedding-vendors.html": 200,
+      "/workspace/": 200,
+      "/workspace/engagement.html": 200,
+      "/workspace/vendor-conversations.html": 200,
+      "/docs/": 200,
+      "/healthz": 401
+    },
+    "checks": [
+      "exact source marker and new frontend entry points",
+      "mobile sign-in form remains reachable",
+      "anonymous mobile engagement draft persists without login",
+      "announcement requires account",
+      "public vendor directory and inline vendor assistant available"
+    ],
+    "vendor_page": "https://omnyid.com/wedding/directory/omnyid-demo-venue",
+    "page_errors": []
+  },
+  "rollback": "/home/ubuntu/omnyid-candidates/wed466-17f264f4/rollback",
+  "limitations": [
+    "New authenticated interactions verified through actual-component synthetic fixtures, not real customer accounts.",
+    "GitHub CI/PR not run under inherited Oracle-only delivery.",
+    "Existing Tailwind/chunk and Caddy formatting warnings remain.",
+    "Suggestions use deterministic intake fields and document titles; semantic AI/document-body and vendor-event reconciliation remain unimplemented."
+  ]
+}
