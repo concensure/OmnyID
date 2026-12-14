@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-464
+    title: Contextual diary details, seasonal wedding date calendar and reversible decision coverage
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-464
+    worktree: C:/temp/wt/omnyid-wed464
+    base_sha: e2de0dbf65708e988f7c5f6e8a38dabcf2655f94
+    depends_on: [WED-463]
+    files: [solid-ui/src/**, solid-ui/tests/**, scripts/**, Documents/design/**, Documents/wedding research/**, Documents/verification/WED-464*, .agent/**]
+    acceptance:
+      - optional mood, period and energy details preserve human-readable private diary AFP and existing editor
+      - shared accessible date calendar projects supplied 2025 weekday occurrence percentiles into future years
+      - research-based decision spec and tasks extend existing controls with searchable reversible coverage
+      - no replacement onboarding or parallel planning authority; mobile primary card actions remain clear
+      - clean frozen-source checks and Oracle frontend release with rollback
+    progress:
+      - WED-456 active marker is historical; consume released WED-462/463 implementations without changing its checkout
+
   - id: WED-463
     title: Weekly reports, scoped vendor assistants and paid enquiries, engagement launchpad
     status: blocked
