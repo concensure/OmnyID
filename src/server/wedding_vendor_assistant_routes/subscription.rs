@@ -125,9 +125,14 @@ async fn checkout(
                 Some("open") => return Ok(Json(json!({"url":current["url"]}))),
                 Some("expired") => nonce = ulid::Ulid::new().to_string(),
                 _ => {
-                    return Err(bad(
-                        "Payment is being confirmed. Refresh subscription status shortly.",
-                    ));
+                    let canceled:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM vendor_subscriptions WHERE vendor_id=$1 AND status='canceled' AND stripe_subscription_id=$2)").bind(&v.vendor_id).bind(current["subscription"].as_str()).fetch_one(&mut *tx).await.map_err(db_error)?;
+                    if canceled {
+                        nonce = ulid::Ulid::new().to_string();
+                    } else {
+                        return Err(bad(
+                            "Payment is being confirmed. Refresh subscription status shortly.",
+                        ));
+                    }
                 }
             }
         }

@@ -127,6 +127,30 @@ async fn reply(
             v.vendor_id, b.session_id, b.request_id
         ))
     );
+    let mut reply_tx = s.db.pool.begin().await.map_err(db_error)?;
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+        .bind(&mid)
+        .execute(&mut *reply_tx)
+        .await
+        .map_err(db_error)?;
+    if let Some(old) = sqlx::query(
+        "SELECT body,attachment_id FROM wedding_vendor_assistant_messages WHERE message_id=$1",
+    )
+    .bind(&mid)
+    .fetch_optional(&mut *reply_tx)
+    .await
+    .map_err(db_error)?
+    {
+        if old.get::<String, _>("body") != b.body.trim()
+            || old.get::<Option<String>, _>("attachment_id") != b.attachment_id
+        {
+            return Err((
+                StatusCode::CONFLICT,
+                "This reply ID was already used. Review the conversation before retrying.".into(),
+            ));
+        }
+        return Ok(Json(json!({"message_id":mid})));
+    }
     // Replay-safe canonical AFP messages in each participant's private account store.
     let content = json!({"text":b.body.trim(),"vendor_id":v.vendor_id,"vendor_name":v.vendor_name,"session_id":b.session_id,"attachment_id":b.attachment_id});
     let m=crate::afp::Message{protocol:"afp/1.0".into(),id:mid.clone(),thread_id:b.session_id.clone(),from:format!("vendor:{}",v.vendor_id),to:vec![owner.clone()],timestamp:chrono::Utc::now().to_rfc3339(),r#type:"wedding_enquiry_response".into(),kind:Some("message".into()),content:content.to_string(),metadata:json!({"store":true,"source":"vendor_assistant","actor_user_id":user.id,"vendor_id":v.vendor_id}).to_string(),store_in_relational:true,..Default::default()};
@@ -142,7 +166,8 @@ async fn reply(
     s.db.store_private_message(&user.id, &m, content)
         .await
         .map_err(db_error)?;
-    sqlx::query("INSERT INTO wedding_vendor_assistant_messages(message_id,session_id,role,body,attachment_id) VALUES($1,$2,'vendor',$3,$4) ON CONFLICT(message_id) DO NOTHING").bind(&mid).bind(&b.session_id).bind(b.body.trim()).bind(&b.attachment_id).execute(&s.db.pool).await.map_err(db_error)?;
+    sqlx::query("INSERT INTO wedding_vendor_assistant_messages(message_id,session_id,role,body,attachment_id) VALUES($1,$2,'vendor',$3,$4) ON CONFLICT(message_id) DO NOTHING").bind(&mid).bind(&b.session_id).bind(b.body.trim()).bind(&b.attachment_id).execute(&mut *reply_tx).await.map_err(db_error)?;
+    reply_tx.commit().await.map_err(db_error)?;
     Ok(Json(json!({"message_id":mid})))
 }
 async fn files(

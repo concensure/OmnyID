@@ -64,6 +64,9 @@ pub(super) fn validate_service_details(value: Value) -> Result<Value, Error> {
     if obj.keys().any(|k| !allowed.contains(&k.as_str())) {
         return Err(bad("Unknown service field."));
     }
+    if obj.values().any(|v| !v.is_string()) {
+        return Err(bad("Service fields must be plain text."));
+    }
     let mut out = serde_json::Map::new();
     for key in allowed {
         let text = obj.get(key).and_then(Value::as_str).unwrap_or("").trim();
@@ -346,7 +349,13 @@ async fn share(
             ));
         }
     }
-    sqlx::query("UPDATE wedding_vendor_assistant_sessions SET shared_at=COALESCE(shared_at,NOW()),owner_user_id=COALESCE(owner_user_id,$2) WHERE session_id=$1 AND (owner_user_id IS NULL OR owner_user_id=$2)").bind(&b.session_id).bind(user.as_ref().map(|u|&u.id)).execute(&state.db.pool).await.map_err(db_error)?;
+    let updated=sqlx::query("UPDATE wedding_vendor_assistant_sessions SET shared_at=COALESCE(shared_at,NOW()),owner_user_id=COALESCE(owner_user_id,$2) WHERE session_id=$1 AND (owner_user_id IS NULL OR owner_user_id=$2)").bind(&b.session_id).bind(user.as_ref().map(|u|&u.id)).execute(&state.db.pool).await.map_err(db_error)?;
+    if updated.rows_affected() != 1 {
+        return Err((
+            StatusCode::CONFLICT,
+            "This conversation was linked elsewhere. Reload before sharing.".into(),
+        ));
+    }
     sqlx::query("INSERT INTO wedding_vendor_sales_journeys(journey_id,vendor_id,enquiry_thread_id,current_stage) VALUES($1,$2,$3,'enquiry_received') ON CONFLICT(vendor_id,enquiry_thread_id) DO NOTHING").bind(ulid::Ulid::new().to_string()).bind(row.get::<String,_>("vendor_id")).bind(&b.session_id).execute(&state.db.pool).await.map_err(db_error)?;
     Ok(Json(json!({"shared":true,"linked":user.is_some()})))
 }
