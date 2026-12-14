@@ -1,3 +1,56 @@
+## WED-464 release record — 14 December 2026
+
+Implementation worktree `C:/temp/wt/omnyid-wed464`, branch `agent/codex/WED-464`.
+Frozen source `cdd7e93accd3be7189b8386701d7422ff22c4063`; clean release worktree
+`C:/temp/wt/wed464-release-cdd7e93a`. This follow-up commit records documentation
+and observations only. Authority: `Documents/verification/WED-464-release.json`.
+
+Changes: contextual custom vector mood/energy/period stickers with equivalent text
+in existing private diary AFP; historical percentile wedding-date colours in the
+existing onboarding mini calendar and shared overview/decision/setup/date controls;
+searchable decision/category coverage with explicit reversible category exclusions.
+The full ranked plan feeds coverage; the primary active card actions are unchanged.
+Onboarding was enriched, not replaced. Existing records, commitments and completed
+work are preserved. Custom coverage cards use stable IDs and defer to generated
+category cards when present. No new backend schema, publication or privacy path.
+
+Files: DiaryView and sticker/detail helpers; date calendar and popularity helper plus
+supplied CSV; existing onboarding/setup/date controls; decision controls/controller/
+state and coverage component; actual-component browser fixture and state tests;
+decision-deck spec/tasks and design notes. Spec/tasks are copied beside the supplied
+research in the primary checkout. Unrelated worktrees and files were preserved.
+
+Observed checks: TypeScript, Vite production build, 23 focused state/privacy tests,
+three mobile/desktop browser scenarios, visual inspection of phone diary/calendar,
+all 308 deployed frontend hashes, exact source marker and live public/sign-in browser
+checks. Candidate 015c24e0 passed TypeScript but two browser assertions exposed label
+markup that included SVG glyph text; explicit label spans fixed it. Coverage was also
+expanded from the limited focus list to the full ranked plan before the final build.
+New authenticated diary/coverage interactions used synthetic browser fixtures, not real
+customer accounts. Existing Tailwind/chunk warnings remain; GitHub CI/PR was not run
+under inherited Oracle-only delivery.
+
+The first final-source promotion automatically rolled back after a read-only hash
+verifier lacked permission to read Docker's asset volume. The operational verifier
+was corrected to run with sudo, then the same source was promoted and verified.
+Backend `omnyid-homeserver:wed463-e3410e3f`, its source
+`e3410e3fe315de010bdbf301fc5c72d7f462dc44`, and Caddy remained unchanged. No services
+were restarted for this frontend release. Protected health returns 401, as expected;
+this is not an authenticated health observation.
+
+Rollback: `/home/ubuntu/omnyid-candidates/wed464-cdd7e93a/rollback` holds previous
+UI archive, Caddy copy, image reference and SHA256SUMS. Restore
+`workspace-assets-before.tgz` to `/var/lib/docker/volumes/omnyid_workspace-assets/_data`
+with sudo to return the UI to WED-463. Backend requires no change. Prior WED-463
+backend/database rollback artifacts remain in its candidate directory.
+
+Engagement release WED-463 is complete (record commit `4e1f498b`, consumed here).
+User-approved unused build-cache pruning reclaimed 4.75 GB; no images, volumes or
+rollback backups were pruned. Stripe customer_portal_write permission and provider
+lifecycle validation still block paid vendor activation; checkout remains disabled.
+Advanced AI coverage reconciliation and curated non-vendor library bundles are future
+separately scoped tasks in the new spec; no universal completeness claim is made.
+
 ## WED-463 release record — 14 December 2026
 
 User explicitly approved safe pruning. `docker builder prune --force --min-free-space

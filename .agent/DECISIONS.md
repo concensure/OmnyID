@@ -5749,3 +5749,22 @@ also respect the portal's enabled sections. Experimental sections require both
 section inclusion and the experimental switch. All initial content is absent until
 an operator creates and activates it. Both named admins already pass the existing
 production allowlist; no new email-based client authority is introduced.
+
+## 2026-12-14: Diary details and wedding coverage reuse existing authorities
+
+WED-464 saves allowlisted diary detail keys and readable equivalents through the
+existing private diary AFP path. Custom SVG stickers are presentation, never the
+sole persisted meaning. Period notes are opt-in observations without medical or
+fertility inference. Local data remains account-scoped.
+
+Wedding-date colours use empirical percentile bands from the supplied 2025 CSV,
+not a normal-distribution fit or demand forecast. Future dates match month, weekday
+and ordinal occurrence; an absent fifth occurrence uses the last matching source
+weekday and is labelled. 22 November 2025 is the fourth Saturday.
+
+Decision coverage reuses the vendor checklist vocabulary and scoped applicability/
+custom-decision AFP. Stable category IDs avoid duplicate custom cards, and generated
+category cards take precedence. Exclusion matches explicit category/causal metadata,
+never fuzzy title guesses; restoration preserves independent exclusions and all
+commitments. Onboarding and existing primary card actions remain the interaction
+authorities. Advanced inference remains outside this bounded extension.
