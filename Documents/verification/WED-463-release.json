@@ -1,0 +1,223 @@
+{
+  "task": "WED-463",
+  "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+  "implementation_worktree": "C:\\temp\\wt\\omnyid-wed463",
+  "release_worktree": "C:/temp/wt/wed463-release-e3410e3f",
+  "recorded_at": "2026-12-14T12:27:02.218037+00:00",
+  "observations": {
+    "local": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "worktree": "C:/temp/wt/wed463-release-e3410e3f",
+      "observed_at": "2026-12-14T09:36:26.021458+00:00",
+      "checks": {
+        "typescript": {
+          "command": "node --jitless node_modules/typescript/bin/tsc --noEmit",
+          "exit_code": 0
+        },
+        "frontend_build": {
+          "command": "node --no-opt node_modules/vite/bin/vite.js build",
+          "exit_code": 0,
+          "warnings": [
+            "existing Tailwind screens warning",
+            "existing large chunk warning"
+          ]
+        },
+        "postgres_integration": {
+          "tests": [
+            "wedding_vendor_assistant_api",
+            "wedding_vendor_ownership_api"
+          ],
+          "passed": 3,
+          "failed": 0,
+          "regression": "canonical engagement identifiers and public vendor HTML excludes the retired generic widget"
+        },
+        "playwright": {
+          "file": "solid-ui/tests/e2e/wedding-engagement-assistant.spec.ts",
+          "passed": 4,
+          "failed": 0,
+          "regression": "announcement draft scope remains identical to the canonical API scope"
+        },
+        "static_browser": {
+          "file": "wedding/tests/vendor-launchpad-browser-smoke.mjs",
+          "exit_code": 0
+        },
+        "blog_catalogue": {
+          "file": "wedding/tests/blog-catalogue-smoke.mjs",
+          "exit_code": 0
+        }
+      }
+    },
+    "staging": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "checks": [
+        "crawlable public vendor page contains published services and inline assistant only",
+        "anonymous answer uses exact public vendor facts; responses are not cached",
+        "vendor path and capability isolation",
+        "explicit consent required before vendor sharing",
+        "unconfigured billing rejects webhook delivery without granting access",
+        "paid owner sees consented enquiry; another vendor cannot read it",
+        "account linking required for replies and cross-account session read denied",
+        "sensitive, non-wedding and cross-vendor requests refused",
+        "venue visit stage allowed; celebrant visit stage denied",
+        "PDF is scanned and inaccessible to uninvited accounts",
+        "linked couple receives the attached package; replay is idempotent and mutation denied",
+        "vendor cannot reply to another vendor session",
+        "aggregate five-million-byte quota enforced after scanning",
+        "signed-in couple inbox excludes other accounts",
+        "expired subscription revokes enquiries and package access",
+        "engagement import requires authentication, exact account, explicit consent and current revision; identical replay is safe",
+        "unconfirmed import denied",
+        "announcement studio reuses canonical RSVP scope and rejects other accounts"
+      ],
+      "completed_at": "2026-12-14T09:55:48.339678+00:00"
+    },
+    "staging_browser": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "observed_at": "2026-12-14T09:56:44.859Z",
+      "checks": [
+        "mobile announcement editor saves to real staging API",
+        "browser creates encrypted recovery and canonical RSVP setup",
+        "public announcement publishes without private proposal data",
+        "unpublish revokes public projection"
+      ],
+      "calls": [
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/engagement/plan",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/status",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/key-recovery",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/send",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/send",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/publish",
+          "status": 200
+        },
+        {
+          "path": "/stage-api/wedding/rsvp/sites/unpublish",
+          "status": 200
+        }
+      ]
+    },
+    "live_browser": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "observed_at": "2026-12-14T12:26:25.944Z",
+      "routes": {
+        "/wedding/": 200,
+        "/wedding/vendors.html": 200,
+        "/wedding/engagement/": 200,
+        "/wedding/blog/ask-sprout-for-wedding-vendors.html": 200,
+        "/workspace/": 200,
+        "/workspace/engagement.html": 200,
+        "/workspace/vendor-conversations.html": 200,
+        "/docs/": 200,
+        "/healthz": 401
+      },
+      "checks": [
+        "exact source marker and new frontend entry points",
+        "mobile sign-in form remains reachable",
+        "anonymous mobile engagement draft persists without login",
+        "announcement requires account",
+        "public vendor directory and inline vendor assistant available"
+      ],
+      "vendor_page": "https://omnyid.com/wedding/directory/omnyid-demo-venue",
+      "page_errors": []
+    },
+    "runtime": {
+      "source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+      "image_tag": "omnyid-homeserver:wed463-e3410e3f",
+      "image_id": "sha256:61a1968f88c6854c5d4e81072a9376ec4a7b22153ddc5a1a86841bad0612e8ef",
+      "running": true,
+      "restart_count": 0,
+      "whatsapp_inbound_enabled": false,
+      "whatsapp_outbound_enabled": false,
+      "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+      "observed_at": "2026-12-14T12:26:35.342927+00:00",
+      "public_asset_hashes": {
+        "docs/sitemap.xml": "a312d06afe2bb5fc1cbc019443a38ab0833a93a76d5234c9635b875567c6d140",
+        "wedding/assets/css/engagement-launchpad.css": "57ebadd24c683138867bb2bfb24b3aad6040cc6c2bc047b38f30e0fbddb9a9b6",
+        "wedding/assets/css/vendor-assistant.css": "b38ed90db807cc96bc7818c5b790b28e5878a6c91d8a45df3f8fa99d184296b8",
+        "wedding/assets/images/vendor-assistant-plans.svg": "46358ee752894757a70f475a5e1c7ffc3c90cb0e96dcef2a2e024f3a96cab82f",
+        "wedding/assets/images/vendor-assistant-workflow.svg": "3872e28e98d109d1aacaf812bb135b68394e13309db720032945782246d5b992",
+        "wedding/assets/js/engagement-launchpad.js": "bf8a64fa55d2d043d6c69f4ad8e2270d35d13a9a953ac3877b318e9df73d4ea8",
+        "wedding/assets/js/vendor-assistant.js": "df135cfb16678c22a8d19784922eea83ded11d3d24bf85e126de7d951a097475",
+        "wedding/assets/js/wedding-agent.js": "d6b60b61f5ab669ce7f813b49cf0af4affaaac6970e0fbc1bc368d5e2807f053",
+        "wedding/blog-taxonomy.json": "bf9224afc0aabecd5bdb840fa44b8ad9d2296a02bd6158c5b33604a220256de3",
+        "wedding/blog.html": "9bd200d6bdedcce609282831f34888006ccb9e37890604e1f5c60c206c904a5c",
+        "wedding/blog/ask-sprout-for-wedding-vendors.html": "1bf5399a5b957e9e4b43240d646af63d710120e055025ab5935eac0f583cff1d",
+        "wedding/engagement/index.html": "fe20ae06e72a644859d14205bed9b4d84c34d5c289200fed3983e7ffaf774bd9",
+        "wedding/vendors.html": "07c47a24b4486dd0d6b2e8f160e62c437da1c0cdd4ce542a53bd26628c0d7bc6"
+      },
+      "vendor_checkout_configured": false,
+      "weekly_report_enabled": true,
+      "announcement_publishing_enabled": true
+    }
+  },
+  "artifacts": {
+    "backend": {
+      "file": "wed463-backend-e3410e3f.tgz",
+      "sha256": "6e2f30c07104ee8713e862acdd38da55d307372706a0cec32637f13aa7a0e61c",
+      "build": "docker build --no-cache; OMNYID_FRESH_APPLICATION_BUILD=true; cargo clean --release -p omnyid-homeserver; cargo build --release --locked; Cargo.lock byte-compared with verified dependency-cache input"
+    },
+    "frontend": {
+      "file": "wed463-ui.tgz",
+      "sha256": "ea6609203a13a4d35bf14d38026fd3ba54ad775d0879ccf07a42ca1dc7fe23ec"
+    },
+    "public": {
+      "file": "wed463-public.tgz",
+      "sha256": "15e9a8f4f564106397a0ab6dcc2c8cbfc3b2565a9beaacc9321f15f973ad36f8"
+    }
+  },
+  "rollback": {
+    "directory": "/home/ubuntu/omnyid-candidates/wed463-e3410e3f/rollback",
+    "script": "/home/ubuntu/omnyid-candidates/wed463-e3410e3f/rollback.sh",
+    "previous_backend": "omnyid-homeserver:wed462-eba731bc",
+    "previous_source_sha": "eba731bc9590e48d0d3c044491f74ab426ec94e4",
+    "caddy_changed": false,
+    "migration": "0189 additive; retain on rollback"
+  },
+  "limitations": [
+    "Paid activation blocked by Stripe restricted-key customer_portal_write permission; checkout remains unavailable.",
+    "No real charge, subscription, renewal or cancellation was performed.",
+    "GitHub CI and PR were not run under the inherited Oracle-only release workflow."
+  ],
+  "superseded_candidate": {
+    "source_sha": "316d135d8ceff73d405b08bb24e6bdc0c8abb281",
+    "deployed_to_production": false,
+    "reason": "Real browser publication found noncanonical engagement scope identifiers; fixed and regression-tested in the final source."
+  },
+  "rolled_back_candidate": {
+    "source_sha": "3675074394a70cb6f775dcab7e21090acbaad095",
+    "reason": "Live browser found the retired generic widget still served from an older static asset. Restored WED-462 before correcting the script references and deployment manifest.",
+    "restored_image": "omnyid-homeserver:wed462-eba731bc",
+    "old_origin_widget_sha256": "eca99e9bf5a1a5656582bee9b5fd31453bc9fdf79324a860b4aad6d6653f8334"
+  }
+}

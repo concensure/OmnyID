@@ -1,3 +1,66 @@
+## WED-463 release record — 14 December 2026
+
+User explicitly approved safe pruning. `docker builder prune --force --min-free-space
+6gb` reclaimed 4.75 GB of unused build cache; root usage fell from 96% to 86% before
+the new backup. Images, containers, volumes and rollback backups were retained.
+
+Task worktree `C:/temp/wt/omnyid-wed463`, branch `agent/codex/WED-463`.
+Frozen source `e3410e3fe315de010bdbf301fc5c72d7f462dc44`; clean release worktree
+`C:/temp/wt/wed463-release-e3410e3f`. This follow-up commit records evidence and
+documentation only. Authority: `Documents/verification/WED-463-release.json`.
+
+Changes: published vendor packages, prices, languages, travel, FAQs and public
+availability; vendor-specific public fact selection and shareable assistant links;
+explicit-consent enquiries, current-owner subscription gates, vendor stages,
+private AFP replies and a scanned five-million-byte PDF library; vendor-tagged
+illustrated guide; local proposal/celebration/microwedding tools, reviewed private
+account import and an announcement studio using the existing three RSVP templates.
+Weekly reports were found in Gmail Inbox and unread on 7 and 14 December; see
+`WED-463-weekly-email-audit.md`. No report was resent or marked read.
+
+Files: vendor assistant routes and management/subscription modules, publication
+and directory rendering, additive migration 0189, auth CORS header allowlist,
+engagement import route, existing RSVP editor integration, vendor and couple inbox
+entries, public scripts/styles/illustrations/blog, focused tests and documentation.
+The release Dockerfile supports an explicit application-artifact clean and uses
+locked dependencies. No Caddy route or unrelated worktree was integrated.
+
+Verification: final-source TypeScript and Vite build, three PostgreSQL integration
+tests, four browser scenarios, public browser and blog smoke checks, fresh no-cache
+Oracle image, eighteen staging API checks and actual browser save/recovery/publish/
+unpublish checks. Live browser/runtime observations and artifact hashes are in the
+release JSON. Candidate 316d135d was rejected before production because the real
+browser found an RSVP scope-prefix mismatch; the final source fixes it. Candidate 36750743 was then
+rolled back after live testing found an older generic widget asset on the server.
+The final source removes that retired reference from vendor pages and the directory,
+and the public package includes the disabled legacy asset. Staging fixtures
+were corrected to use hashed sessions, and a partial synthetic billing setup was
+removed after strict startup validation rejected it. Production was not changed
+during those staging experiments. Existing frontend chunk warnings remain. GitHub
+CI/PR was not run under the inherited Oracle-only workflow.
+
+Outstanding: Stripe denied customer portal creation with HTTP 403
+`more_permissions_required` / `customer_portal_write`. The user was asked to enable
+Customer Portal Write on the existing restricted key. No charge, customer or
+subscription was created. Checkout remains unavailable. Once enabled, configure a
+dedicated cancellation-at-period-end portal, existing valid Wedding product/price,
+live key and webhook signing secret through secret files, then verify provider
+lifecycle behavior in isolation before opening paid subscriptions. See billing
+readiness notes. WED-463 remains blocked only for this paid activation work.
+
+Rollback: `/home/ubuntu/omnyid-candidates/wed463-e3410e3f/rollback` retains the prior
+image reference, compose override, database dump, UI archive, changed public files,
+absent-file manifest and Caddyfile. Previous image is
+`omnyid-homeserver:wed462-eba731bc`, source
+`eba731bc9590e48d0d3c044491f74ab426ec94e4`. Run the candidate's `rollback.sh` to
+restore frontend/public files and swap the previous image without rebuilding;
+retain additive migration 0189. Never build from the live source tree.
+
+The engagement spec/task documents were saved beside the user's original research
+in the primary checkout. Unrelated primary-checkout edits were preserved. SEO and
+blog-writing skills were searched for but unavailable; the article uses repository
+conventions and primary-source links instead.
+
 ## WED-463 candidate pending release — 14 December 2026
 
 Implementation committed on `agent/codex/WED-463`, worktree

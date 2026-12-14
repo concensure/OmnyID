@@ -41,7 +41,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed463
     frozen_sha: e3410e3fe315de010bdbf301fc5c72d7f462dc44
     release_worktree: C:/temp/wt/wed463-release-e3410e3f
-    evidence: Documents/verification/WED-463-candidate.json
+    evidence: Documents/verification/WED-463-release.json
     base_sha: ae9e256401f6afaea273a6be175659a318aab821
     depends_on: [WED-462]
     files: [Dockerfile, src/**, postgres/migrations/**, solid-ui/**, wedding/**, scripts/**, docker-compose.oracle.minimal.yml, .env.example, Documents/marketing/**, Documents/verification/WED-463*, .agent/**]
@@ -52,14 +52,18 @@ tasks:
       - free shareable assistant links and sourced tagged vendor article with explanatory images
       - four-stage engagement launchpad with local proposal and microwedding drafts, explicit account import and authenticated announcements
       - mobile accessibility, privacy and billing checks, exact-source staging and Oracle release evidence
-    blocker: Oracle disk at 96 percent requires approved build-cache cleanup; Stripe customer_portal_write permission and provider lifecycle validation pending.
+    blocker: Stripe restricted key lacks customer_portal_write; paid checkout activation and provider lifecycle verification remain pending.
     progress:
       - latest deployed WED-462 lineage consumed; unrelated edits preserved
       - historical WED-456 no-public-Sprout requirement superseded only for the requested vendor-scoped assistant
 
       - final source compiled and passed local and isolated staging checks; candidate evidence recorded
-      - earlier production candidate rolled back; WED-462 remains deployed
+      - earlier production candidate rolled back; corrected final candidate subsequently released
       - weekly reports found in Gmail Inbox for 7 and 14 December; no resend required
+
+      - source and Oracle observations recorded in Documents/verification/WED-463-release.json
+      - free vendor assistant, publication fields, vendor guide and engagement launchpad released
+      - weekly reports verified in Gmail Inbox, unread; no resend required
 
   - id: WED-462
     title: Sponsored placements, favour campaigns, budget slider and branded partner portals

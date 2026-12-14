@@ -1,8 +1,9 @@
 # Current Project State
 
-Latest bounded release: WED-462, source `eba731bc9590e48d0d3c044491f74ab426ec94e4`.
-Machine-observed release/runtime/browser evidence: `Documents/verification/WED-462-release.json`.
-Task branch: `agent/codex/WED-462`; release worktree: `C:/temp/wt/wed462-release-eba731bc`.
+Latest bounded release: WED-463, source `e3410e3fe315de010bdbf301fc5c72d7f462dc44`.
+Machine-observed release/runtime/browser evidence: `Documents/verification/WED-463-release.json`.
+Task branch: `agent/codex/WED-463`; release worktree: `C:/temp/wt/wed463-release-e3410e3f`.
+Vendor paid activation remains blocked by Stripe portal permissions; checkout is disabled.
 WhatsApp provider activation and sending remain disabled and externally gated.
 The older implementation/release notes below are historical context.
 
