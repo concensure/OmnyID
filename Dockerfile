@@ -6,6 +6,7 @@ FROM rust:1.94-slim AS builder
 # AWS/storage and Wedding routes together. Keep this builder-only so the
 # runtime container receives no unnecessary process setting.
 ARG RUST_MIN_STACK=134217728
+ARG OMNYID_FRESH_APPLICATION_BUILD=false
 ENV RUST_MIN_STACK=${RUST_MIN_STACK}
 
 RUN apt-get update && apt-get install -y \
@@ -35,7 +36,8 @@ COPY solid-ui/src/lib/weddingFacetVocabulary.json ./solid-ui/src/lib/weddingFace
 # binary is copied out to a normal (non-cached) path before the mount is torn down.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
-    cargo build --release && \
+    if [ "$OMNYID_FRESH_APPLICATION_BUILD" = "true" ]; then cargo clean --release -p omnyid-homeserver; fi && \
+    cargo build --release --locked && \
     cp target/release/omnyid-homeserver /app/omnyid-homeserver
 
 # Runtime stage
