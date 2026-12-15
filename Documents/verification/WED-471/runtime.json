@@ -1,0 +1,24 @@
+{
+  "observed_at": "2026-12-15T13:26:29.824712+00:00",
+  "backend_source_sha": "6b25f44c1eff4eb88dd3b6dc9edd550913381bfc",
+  "backend_image": "omnyid-homeserver:wed471-6b25f44c",
+  "backend_image_id": "sha256:2a449bf8c55be0fce6890371c2ecbf82d868c8704f14dfecfa9facc5a61d1032",
+  "frontend_source_sha": "d427429c2523e721d8f0c96c37148292167d42ae",
+  "static_source_sha": "bde595630fccbfa1800d3d908f306893c762ee53",
+  "routes": {
+    "/wedding/": 200,
+    "/docs/": 200,
+    "/workspace/": 200,
+    "/wedding/blog.html": 200,
+    "/wedding/blog/private-wedding-website-rsvp-allergies.html": 200,
+    "/healthz": 401,
+    "/readyz": 401
+  },
+  "origin_public_files_checksum_verified": 13,
+  "frontend_files_checksum_verified": 311,
+  "edge_html_note": "Cloudflare transforms email links; HTML checked by live browser and origin checksum, other public files also match edge checksum",
+  "homeserver_restart_count": 0,
+  "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+  "rollback_directory": "/home/ubuntu/omnyid-candidates/wed471-6b25f44c/rollback",
+  "previous_backend_image": "omnyid-homeserver:wed470-aa387963"
+}

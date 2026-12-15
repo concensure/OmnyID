@@ -1,0 +1,9 @@
+{
+  "source_sha": "bde595630fccbfa1800d3d908f306893c762ee53",
+  "observed_at": "2026-12-15T13:14:10.649Z",
+  "checks": [
+    "RSVP guide: images, FAQs, topic tags, local links and contained layout at 390px",
+    "RSVP guide: images, FAQs, topic tags, local links and contained layout at 1280px"
+  ],
+  "page_errors": []
+}

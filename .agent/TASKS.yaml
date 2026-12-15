@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-12-15
+updated: 2026-12-16
 
 lifecycle:
   allowed_statuses:
@@ -17,14 +17,17 @@ lifecycle:
 tasks:
   - id: WED-471
     title: Private RSVP invitations illustrated guide and optional vendor consent tools
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-471
     worktree: C:/temp/wt/omnyid-wed471
     backend_frozen_sha: 6b25f44c1eff4eb88dd3b6dc9edd550913381bfc
-    frontend_frozen_sha: b80eb19a444d123fc5784ec6e4eeb2959d56c4d6
+    frontend_frozen_sha: d427429c2523e721d8f0c96c37148292167d42ae
     backend_release_worktree: C:/temp/wt/wed471-backend-6b25f44c
-    frontend_release_worktree: C:/temp/wt/wed471-ui-private
+    frontend_release_worktree: C:/temp/wt/wed471-ui-livefix
+    static_frozen_sha: bde595630fccbfa1800d3d908f306893c762ee53
+    static_release_worktree: C:/temp/wt/wed471-static-final
+    evidence: Documents/verification/WED-471/runtime.json
     base_sha: 058c36bfb816234b7fe1bde6aa471d65c423cca2
     depends_on: [WED-470]
     files: [src/server/wedding_rsvp*, src/server/wedding_vendor_portal_routes/feedback.rs, src/db/**, postgres/migrations/**, solid-ui/**, wedding/**, docs/sitemap.xml, scripts/**, Documents/**, .agent/**]

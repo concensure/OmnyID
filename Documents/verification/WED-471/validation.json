@@ -1,0 +1,14 @@
+{
+  "frontend_source_sha": "d427429c2523e721d8f0c96c37148292167d42ae",
+  "backend_source_sha": "6b25f44c1eff4eb88dd3b6dc9edd550913381bfc",
+  "static_source_sha": "bde595630fccbfa1800d3d908f306893c762ee53",
+  "observed_at": "2026-12-15T13:29:20.618705+00:00",
+  "frontend_typecheck_exit": 0,
+  "frontend_build_exit": 0,
+  "browser_tests": 10,
+  "staging_rsvp_checks": 14,
+  "staging_feedback_checks": 17,
+  "metadata_sitemap_pages": 143,
+  "legacy_whole_site_smoke": "failed on pre-existing pages and binder-version assumptions; no findings for the new RSVP guide",
+  "windows_rust_repeat": "compiler STATUS_ACCESS_VIOLATION; final Linux release compiled and passed staged HTTP checks"
+}

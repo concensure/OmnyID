@@ -10,4 +10,4 @@ Private feedback never controls access to public reviews. Google prohibits selec
 - [x] Check each switch on/off, account isolation, existing-consent withdrawal and export rejection.
 - [x] Check neutral public-review access and automatic invitation opt-in/delay guards.
 - [x] Check mobile and desktop contextual sections and build clean frozen candidate.
-- [ ] Record staging evidence and Oracle rollout with rollback.
+- [x] Record staging evidence and Oracle rollout with rollback.
