@@ -262,10 +262,10 @@ export function WeddingCollaborationAccessCard(props: {
           </WeddingInfoTip>
         </div>
         <span class="max-w-full break-words rounded-full bg-white/80 px-2 py-1 text-xs font-semibold text-sky-900">
-          {props.state.statusLabel}
+          {members().some(member => member.role === "co_owner") ? "Partner connected" : "Partner invitation"}
         </span>
       </div>
-      <p class="mt-2 text-sm leading-6 text-sky-900/75">{props.state.summaryLabel}</p>
+      <p class="mt-2 text-sm leading-6 text-sky-900/75">Invite one partner to work on this Wedding plan. Planner, contributor and viewer selections here are private drafts and do not grant access.</p>
       <p class="mt-2 rounded-2xl border border-sky-100 bg-white/75 px-3 py-2 text-xs leading-5 text-sky-950/75">
         A partner gets equal access to this Wedding plan only. Your personal contacts, diary, chats, files, databases and AI memory stay in your own account unless you explicitly share an item.
       </p>
@@ -588,7 +588,7 @@ export function WeddingCollaborationAccessCard(props: {
       </div>
       <details class="mt-3 rounded-2xl border border-sky-100 bg-white/70 p-3">
         <summary class="cursor-pointer text-xs font-semibold text-sky-950/70 outline-none focus-visible:ring-2 focus-visible:ring-sky-300">
-          What people can do
+          Planned helper roles (not active)
         </summary>
         <div class="mt-2 space-y-2">
           <For each={props.state.roleAssignmentOptions}>
@@ -644,97 +644,7 @@ export function WeddingCollaborationAccessCard(props: {
           </For>
         </div>
       </details>
-      <div class="mt-3 space-y-2">
-        <For each={props.state.editingSurfaces.slice(0, 3)}>
-          {(surface) => (
-            <article class="rounded-2xl border border-sky-100 bg-white/75 p-3">
-              <p class="break-words text-xs font-semibold text-sky-950">{surface.title}</p>
-              <p class="mt-1 text-xs leading-5 text-sky-900/70">{surface.summaryLabel}</p>
-              <p class="mt-2 text-xs leading-5 text-sky-950/65">
-                Can edit: {surface.editorRoleLabels.join(", ")}
-              </p>
-            </article>
-          )}
-        </For>
-      </div>
-      <div class="mt-3 rounded-2xl border border-sky-100 bg-white/70 p-3">
-        <p class="text-xs font-semibold text-sky-950/70">Access check</p>
-        <div class="mt-2 flex flex-wrap gap-1.5">
-          <For each={props.state.permissionProofCards}>
-            {(permission) => (
-              <span class={`max-w-full break-words rounded-full border px-2 py-1 text-xs font-semibold ${
-                permission.allowed
-                  ? "border-emerald-100 bg-emerald-50 text-emerald-900"
-                  : "border-sky-100 bg-sky-50 text-sky-950/70"
-              }`}>
-                {permission.statusLabel}: {permission.requiredRoleLabels.join("/")}
-              </span>
-            )}
-          </For>
-        </div>
-      </div>
-      <Show when={props.state.invites.length > 0} fallback={
-        <p class="mt-3 rounded-2xl border border-sky-100 bg-white/70 px-3 py-2 text-sm leading-6 text-sky-950/75">
-          Invite partner as co-owner, planner with planning access, contributors for assigned tasks, or viewers for approved read-only files.
-        </p>
-      }>
-        <div class="mt-3 space-y-2">
-          <For each={props.state.invites.slice(0, 4)}>
-            {(invite) => (
-              <article class="rounded-2xl border border-sky-100 bg-white/75 p-3">
-                <div class="flex items-start justify-between gap-2">
-                  <p class="break-words text-xs font-semibold text-sky-950">{invite.displayName}</p>
-                  <span class="max-w-full break-words rounded-full bg-sky-50 px-2 py-1 text-xs text-sky-900">
-                    {invite.readyForInvite ? "Ready" : "Add details"}
-                  </span>
-                </div>
-                <p class="mt-1 text-xs leading-5 text-sky-900/75">
-                  {invite.roleLabel} - {invite.email || "email needed"}
-                </p>
-                <details class="mt-2 rounded-2xl border border-sky-100 bg-sky-50/70 px-2.5 py-2">
-                  <summary
-                    class="cursor-pointer text-xs font-semibold text-sky-950 outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                    title={`${invite.roleLabel}: ${invite.roleSummaryLabel}`}
-                  >
-                    What this role can do
-                  </summary>
-                  <p class="mt-1 text-xs leading-5 text-sky-950/70">{invite.roleSummaryLabel}</p>
-                  <ul class="mt-2 space-y-1">
-                    <For each={invite.roleCapabilityLabels.slice(0, 3)}>
-                      {(label) => <li class="text-xs leading-5 text-sky-950/65">{label}</li>}
-                    </For>
-                  </ul>
-                  <Show when={invite.roleRestrictionLabels.length > 0}>
-                    <p class="mt-2 text-xs font-semibold text-sky-950/70">Limits</p>
-                    <ul class="mt-1 space-y-1">
-                      <For each={invite.roleRestrictionLabels.slice(0, 2)}>
-                        {(label) => <li class="text-xs leading-5 text-sky-950/65">{label}</li>}
-                      </For>
-                    </ul>
-                  </Show>
-                </details>
-                <p class="mt-1 text-xs leading-5 text-sky-950/65">
-                  {invite.lifecycleLabel} - {invite.nextActionLabel}
-                </p>
-                <Show when={invite.riskLabels.length > 0}>
-                  <ul class="mt-2 space-y-1">
-                    <For each={invite.riskLabels}>
-                      {(label) => <li class="text-xs leading-5 text-sky-950/65">{label}</li>}
-                    </For>
-                  </ul>
-                </Show>
-              </article>
-            )}
-          </For>
-        </div>
-      </Show>
-      <Show when={props.state.blockerLabels.length > 0}>
-        <ul class="mt-3 space-y-1">
-          <For each={props.state.blockerLabels.slice(0, 4)}>
-            {(label) => <li class="text-xs leading-5 text-sky-950/65">{label}</li>}
-          </For>
-        </ul>
-      </Show>
+      <p class="mt-3 text-xs leading-5 text-sky-950/70">Only an accepted partner invitation grants access here. For limited seating-only access, use the sharing controls in Seating.</p>
     </div>
   );
 }
