@@ -20,6 +20,7 @@ export function renderInvitation(root, site, options = {}) {
   };
   const assetHref = (content) => {
     if (typeof content.assetRef !== "string") return "";
+    if (options.assetUrls) return options.assetUrls[content.assetRef] || "";
     const match = content.assetRef.match(/^public_wedding_asset:([0-9A-HJKMNP-TV-Z]{26})$/i);
     return match ? `/wedding/rsvp/sites/assets/public/${match[1]}` : "";
   };

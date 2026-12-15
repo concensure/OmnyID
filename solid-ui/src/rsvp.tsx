@@ -1,5 +1,6 @@
 import { For, Match, Show, Switch, createMemo, createSignal, onMount } from "solid-js";
 import { render } from "solid-js/web";
+import { apiUrlForPath } from "@/lib/api";
 import { WeddingRsvpExperienceHeader } from "@/components/WeddingRsvpExperienceHeader";
 import {
   weddingRsvpTestEnvelopeFromHash,
@@ -134,7 +135,7 @@ function WeddingRsvpPage() {
     const siteId = rsvpInvitationSiteId();
     if (siteId) {
       try {
-        const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(siteId)}`, { credentials: "include", headers: { Accept: "application/json" } });
+        const response = await fetch(apiUrlForPath(`/wedding/rsvp/sites/public/${encodeURIComponent(siteId)}`), { credentials: "include", headers: { Accept: "application/json" } });
         if (response.ok) { const site = await response.json(); setInvitationTheme({ ...(site.theme ?? {}), templateId: site.templateId }); }
       } catch { /* The protected RSVP still works without optional visual continuity. */ }
     }
