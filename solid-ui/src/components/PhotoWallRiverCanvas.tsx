@@ -35,7 +35,7 @@ function fitCover(image: HTMLImageElement, rect: Rect): [number, number, number,
   return [rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height];
 }
 
-export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPhoto[] }) {
+export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPhoto[]; paused?: boolean; speed?: number }) {
   let canvas: HTMLCanvasElement | undefined;
   let frame = 0;
   let resizeObserver: ResizeObserver | undefined;
@@ -157,7 +157,7 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
     if (hoveredId && pointer && now - hoveredAt >= 300 && now - pointerMovedAt >= 250 && !focusedId) dwellId = hoveredId;
     if (!hoveredId || focusedId) dwellId = null;
     const activeDwell = dwellId && !focusedId ? dwellId : null;
-    const motionScale = reducedMotion() ? 0 : 1;
+    const motionScale = props.paused || reducedMotion() ? 0 : Math.max(0, Math.min(1, props.speed ?? 0.5));
     // The dwell preview deliberately paints after every river tile. Otherwise
     // the next tile in reading order can cover its enlarged lower/right edge.
     let dwellPreview: { photo: PhotoWallRiverPhoto; rect: Rect; brightness: number } | null = null;

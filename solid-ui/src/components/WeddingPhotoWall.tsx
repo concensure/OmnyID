@@ -37,6 +37,7 @@ function randomId(prefix: string): string {
 }
 
 function readableBytes(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
   return bytes < 1_000 ? `${bytes} B` : `${(bytes / 1_000).toFixed(bytes < 10_000 ? 1 : 0)} kB`;
 }
 
@@ -124,6 +125,29 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [accountRemainingBytes, setAccountRemainingBytes] = createSignal<number | null>(null);
   const [photoWallCheckoutAvailable, setPhotoWallCheckoutAvailable] = createSignal(false);
   const [photoWallCheckoutStarting, setPhotoWallCheckoutStarting] = createSignal(false);
+  const [paused, setPaused] = createSignal(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  const [motionSpeed, setMotionSpeed] = createSignal(0.5);
+  const [activePhotoId, setActivePhotoId] = createSignal<string | null>(null);
+  const [selectedPhotoIds, setSelectedPhotoIds] = createSignal<string[]>([]);
+  const [pendingRemovalIds, setPendingRemovalIds] = createSignal<string[]>([]);
+  const [savingRemovals, setSavingRemovals] = createSignal(false);
+  const visiblePhotos = () => (wall()?.photos ?? []).filter(photo => !pendingRemovalIds().includes(photo.photo_id));
+  function stageRemoval(ids: string[]) {
+    setPendingRemovalIds(current => [...new Set([...current, ...ids])]); setSelectedPhotoIds([]); setRemovalPhotoId(null);
+    setNotice("Photos hidden from this edit. Undo restores them; Done permanently removes them from the wall.");
+  }
+  async function finishEditing() {
+    setSavingRemovals(true);
+    try {
+      for (const id of [...pendingRemovalIds()]) {
+        const current = wall(); if (!current) break;
+        setResponse(await appendPhotoWallEvent(scope(), { expectedRevision: current.revision, idempotencyKey: randomId("photo-remove"), kind: { kind: "photo_removed", photo_id: id } }));
+        setPendingRemovalIds(ids => ids.filter(value => value !== id));
+      }
+      setEditing(false); setActivePhotoId(null); setSelectedPhotoIds([]);
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Some photos could not be removed. Refresh and retry."); }
+    finally { setSavingRemovals(false); }
+  }
   const [editing, setEditing] = createSignal(false);
   const [newChapterTitle, setNewChapterTitle] = createSignal("");
   const [detailsPhotoId, setDetailsPhotoId] = createSignal<string | null>(null);
@@ -181,7 +205,15 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
   }
 
-  onMount(() => { void refresh(); });
+  onMount(() => {
+    void refresh();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && !editing() && !jobs().some(job => ["preparing", "uploading", "saving"].includes(job.status))) {
+        void getPhotoWall(scope()).then(setResponse).catch(() => {});
+      }
+    }, 15000);
+    onCleanup(() => window.clearInterval(timer));
+  });
   onCleanup(() => { importEpoch += 1; });
 
   createEffect(() => {
@@ -257,7 +289,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       let attachmentId = job.attachmentId;
       if (!attachmentId) {
         updateJob(id, { status: "uploading", error: undefined });
-        const uploaded = await uploadPhotoWallPreview(job.preview);
+        const uploaded = await uploadPhotoWallPreview(job.preview, scope());
         attachmentId = uploaded.attachmentId;
         setAccountRemainingBytes(uploaded.accountRemainingBytes);
         updateJob(id, { attachmentId, status: "saving" });
@@ -392,7 +424,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     try {
       const prepared = await workerPreview(file, Math.min(PREVIEW_BYTES, remainingBytes() + photo.active_variant.charged_bytes));
       if (epoch !== importEpoch) return;
-      const uploaded = await uploadPhotoWallPreview(prepared.preview);
+      const uploaded = await uploadPhotoWallPreview(prepared.preview, scope());
       if (epoch !== importEpoch) return;
       setAccountRemainingBytes(uploaded.accountRemainingBytes);
       setResponse(await appendPhotoWallEvent(scope(), {
@@ -445,7 +477,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     try {
       const prepared = await workerZoom(file, targetBytes);
       if (epoch !== importEpoch) return;
-      const uploaded = await uploadPhotoWallRendition(prepared.zoom, "zoom");
+      const uploaded = await uploadPhotoWallRendition(prepared.zoom, "zoom", scope());
       if (epoch !== importEpoch) return;
       setAccountRemainingBytes(uploaded.accountRemainingBytes);
       setResponse(await appendPhotoWallEvent(scope(), {
@@ -575,18 +607,18 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   }
 
   return (
-    <section class="rounded-[24px] border border-rose-100 bg-rose-50/60 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none" aria-labelledby="photo-wall-title">
+    <section onClick={(event) => { if (!(event.target as Element).closest("[data-wall-photo]")) { setActivePhotoId(null); setDetailsPhotoId(null); setRemovalPhotoId(null); } }} class="rounded-[24px] border border-rose-100 bg-rose-50/60 p-4 shadow-card phone:rounded-none phone:border-x-0 phone:bg-transparent phone:px-0 phone:shadow-none" aria-labelledby="photo-wall-title">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-rose-900/65">Memories</p>
           <h3 id="photo-wall-title" class="mt-1 text-lg font-semibold text-rose-950">Photo Wall</h3>
-          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Up to 100 private memories. Previews stay intentionally soft; the Photo Wall upgrade can add a bounded zoom rendition when you re-select the source photo.</p><p class="mt-1 max-w-2xl text-xs leading-5 text-rose-950/65">{PHOTO_WALL_SOURCE_SUPPORT_TEXT}</p>
+          <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Keep up to 100 private memories. A preview is a small copy for browsing. Your original stays on your phone or computer unchanged. With the Photo Wall upgrade, choose that original again to add a sharper copy for zooming. Keep your originals backed up; this wall does not store the original files.</p><p class="mt-1 max-w-2xl text-xs leading-5 text-rose-950/65">{PHOTO_WALL_SOURCE_SUPPORT_TEXT}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add previews</button>
-          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={!hasPhotos()} title={hasPhotos() ? "Rearrange and edit saved memories" : "Add a photo before editing the wall"} onClick={() => setEditing((value) => !value)}>{editing() ? "Finish editing" : "Edit wall"}</button>
+          <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add photos</button>
+          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={!hasPhotos() || savingRemovals()} title={hasPhotos() ? "Rearrange and edit saved memories" : "Add a photo before editing the wall"} onClick={() => { if (editing()) void finishEditing(); else setEditing(true); }}>{editing() ? "Done" : "Edit wall"}</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 disabled:cursor-not-allowed disabled:opacity-50" disabled aria-describedby="photo-wall-sharing-status">Share Photo Wall (unavailable)</button>
-          <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button>
+          <Show when={jobs().some(job => job.status === "preparing")}><button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button></Show>
         </div>
       </div>
       <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept={sourceImageAccept()} multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
@@ -594,18 +626,18 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept={sourceImageAccept()} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
-        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{remainingSlots()}</span> photo slots remain</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{wall()?.photos.length ?? 0} / {MAX_PHOTOS}</span> photos used</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
       </div>
       <aside id="photo-wall-sharing-status" class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status" aria-label="Photo Wall sharing status">
         <p class="font-semibold">Sharing is unavailable in this private Photo Wall.</p>
         <p>{sharingDisclosure()} No public or encrypted share link can be created in this stage.</p>
       </aside>
-      <Show when={linkImportAvailable()}><form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
+      <Show when={linkImportAvailable()}><details class="mt-3"><summary class="min-h-11 cursor-pointer text-sm font-semibold">More import options</summary><form class="mt-3 flex flex-wrap gap-2 rounded-xl border border-rose-100 bg-white/80 p-3" onSubmit={(event) => { event.preventDefault(); void importDirectImageLink(); }}>
         <div class="min-w-0 flex-1"><label class="block text-xs font-semibold text-rose-950" for="photo-wall-direct-image-link">Add from a direct HTTPS image link</label><p class="mt-1 text-xs leading-5 text-rose-950/70">{PHOTO_WALL_SOURCE_SUPPORT_TEXT} Maximum source size: 50 MB. Public Dropbox individual-image links are converted to Dropbox&apos;s raw-image address first. The browser downloads only CORS-authorised images directly; album, folder, sign-in and redirect links stay local and are not sent to OmnyID.</p><input id="photo-wall-direct-image-link" class="mt-2 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-sm" type="url" inputMode="url" autocomplete="url" placeholder="https://images.example/photo.jpg" value={directImageLink()} onInput={(event) => setDirectImageLink(event.currentTarget.value)} /></div>
         <button type="submit" class={`min-h-11 self-end rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60 ${directLinkImporting() ? "cursor-wait" : ""}`} disabled={loading() || directLinkImporting() || remainingSlots() === 0 || remainingBytes() < 1_500} title={directLinkImporting() ? "Downloading image…" : remainingSlots() === 0 ? "This wall already has 100 photos. Replace or remove one before importing another." : remainingBytes() < 1_500 ? "There is not enough private Photo Wall storage for another preview." : "Download this direct image in your browser and import it privately."}>{directLinkImporting() ? "Downloading image…" : "Import link"}</button>
         <Show when={remainingSlots() === 0}><p class="w-full text-xs leading-5 text-rose-950/70" role="status">This wall already has 100 photos. Open <span class="font-semibold">Edit wall</span> to replace or remove a saved photo before importing another.</p></Show>
-      </form></Show>
+      </form></details></Show>
       <Show when={hasDowngradedZoom()}><aside class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status" aria-label="Photo Wall recovery">
         <p class="font-semibold">Photo Wall upgrade inactive — recovery mode</p>
         <p>Your existing zoom renditions stay private, viewable and downloadable. Nothing will be deleted or recompressed automatically. Imports and zoom changes stay blocked until you restore the upgrade or remove enough media.</p>
@@ -626,17 +658,18 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
         <button type="submit" class="min-h-11 rounded-xl border border-rose-200 px-3 text-sm font-semibold hover:bg-rose-50">Add chapter</button>
       </form></Show>
       <Show when={!loading() && !hasPhotos()}><div class="mt-4 rounded-2xl border border-dashed border-rose-200 bg-white/70 p-5 text-sm leading-6 text-rose-950/75">Your Photo Wall is private and empty. Add a few favourite moments before editing; the edit controls will become available once a memory is saved.</div></Show>
-      <Show when={hasPhotos() && !editing()}><PhotoWallRiverCanvas photos={(wall()?.photos ?? []).flatMap((photo) => {
+      <Show when={hasPhotos() && !editing()}><div class="mt-3 flex flex-wrap items-center gap-3"><button type="button" class="min-h-11 rounded-xl border bg-white px-4 text-sm font-semibold" aria-pressed={paused()} onClick={() => setPaused(value => !value)}>{paused() ? "Play" : "Pause"}</button><label class="text-sm">Motion speed<select class="ml-2 min-h-11 rounded border bg-white px-2" value={motionSpeed()} onChange={event => setMotionSpeed(Number(event.currentTarget.value))}><option value="0.25">Gentle</option><option value="0.5">Slow</option><option value="1">Standard</option></select></label></div><PhotoWallRiverCanvas paused={paused()} speed={motionSpeed()} photos={(wall()?.photos ?? []).flatMap((photo) => {
         const media = response()?.media[photo.photo_id];
         return media?.url ? [{ id: photo.photo_id, url: media.url, alt: photo.alt_text || "Wedding memory preview" }] : [];
       })} /></Show>
+      <Show when={editing()}><div class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border bg-white p-3"><button type="button" class="min-h-11 rounded border px-3 text-sm" onClick={() => setSelectedPhotoIds(visiblePhotos().map(photo => photo.photo_id))}>Select all</button><button type="button" disabled={!selectedPhotoIds().length || savingRemovals()} class="min-h-11 rounded border px-3 text-sm disabled:opacity-50" onClick={() => stageRemoval(selectedPhotoIds())}>Remove selected ({selectedPhotoIds().length})</button><Show when={pendingRemovalIds().length}><button type="button" disabled={savingRemovals()} class="min-h-11 rounded border px-3 text-sm" onClick={() => setPendingRemovalIds([])}>Undo removal ({pendingRemovalIds().length})</button><p class="text-xs">Done permanently removes these photos. Undo is available until then.</p></Show><button type="button" disabled={savingRemovals()} class="min-h-11 rounded border px-3 text-sm" onClick={() => { setPendingRemovalIds([]); setSelectedPhotoIds([]); setEditing(false); }}>Cancel removals</button></div></Show>
       <Show when={hasPhotos() && editing()}><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list" aria-label="Photo Wall previews">
-        <For each={wall()?.photos}>{(photo) => <figure class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
+        <For each={visiblePhotos()}>{(photo) => <figure data-wall-photo onClick={() => setActivePhotoId(photo.photo_id)} class="min-w-0 overflow-hidden rounded-2xl border border-rose-100 bg-white" role="listitem">
           <Show when={response()?.media[photo.photo_id]?.url} fallback={<div class="aspect-square bg-rose-100 p-3 text-xs text-rose-950/70">Preview is still syncing. Refresh before trying again.</div>}>
-            <button type="button" class="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500" aria-label={`Open ${photo.alt_text || "Wedding memory"}`} onClick={() => openViewer(photo.photo_id)}><img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" decoding="async" /></button>
+            <button type="button" class="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500" aria-label={`Open ${photo.alt_text || "Wedding memory"}`} onClick={() => { if (activePhotoId() === photo.photo_id) openViewer(photo.photo_id); else setActivePhotoId(photo.photo_id); }}><img class="aspect-square w-full object-cover" src={response()?.media[photo.photo_id]?.url} alt={photo.alt_text || "Wedding memory preview"} loading="lazy" decoding="async" /></button>
           </Show>
-          <figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">{photo.active_variant.quality === "zoom" ? "Zoom quality" : "Preview quality"}{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
-          <Show when={editing()}><div class="flex flex-wrap gap-1 border-t border-rose-100 p-2">
+          <label class="flex min-h-11 items-center gap-2 px-2 text-xs"><input type="checkbox" aria-label={`Select ${photo.caption || photo.alt_text || "photo"}`} checked={selectedPhotoIds().includes(photo.photo_id)} onChange={event => setSelectedPhotoIds(ids => event.currentTarget.checked ? [...ids, photo.photo_id] : ids.filter(id => id !== photo.photo_id))} />Select photo</label><figcaption class="px-2 py-1.5 text-xs font-medium text-rose-950">{photo.active_variant.quality === "zoom" ? "Zoom quality" : "Preview quality"}{wall()?.cover_photo_id === photo.photo_id ? " · Cover" : ""}</figcaption>
+          <Show when={editing() && activePhotoId() === photo.photo_id}><div class="flex flex-wrap gap-1 border-t border-rose-100 p-2">
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} earlier`} onClick={() => void movePhoto(photo.photo_id, -1)}>Earlier</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" aria-label={`Move ${photo.alt_text || photo.photo_id} later`} onClick={() => void movePhoto(photo.photo_id, 1)}>Later</button>
             <button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => void saveArrangement([], photo.photo_id)}>Set cover</button>
@@ -646,7 +679,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
             <button type="button" class="min-h-9 rounded-lg border border-rose-300 px-2 text-xs font-semibold text-rose-900" onClick={() => setRemovalPhotoId(photo.photo_id)}>Remove</button>
             <Show when={(wall()?.chapters.length ?? 0) > 1}><label class="sr-only" for={`photo-wall-chapter-${photo.photo_id}`}>Move {photo.alt_text || photo.photo_id} to chapter</label><select id={`photo-wall-chapter-${photo.photo_id}`} class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs" value={photo.chapter_id} onChange={(event) => void moveToChapter(photo.photo_id, event.currentTarget.value)}><For each={wall()?.chapters}>{(chapter) => <option value={chapter.chapter_id}>{chapter.title}</option>}</For></select></Show>
           </div></Show>
-          <Show when={removalPhotoId() === photo.photo_id}><div class="space-y-2 border-t border-rose-100 p-2 text-xs text-rose-950"><p>Remove this {photo.active_variant.quality === "zoom" ? "zoom rendition" : "preview"} from your private Photo Wall? It cannot be restored after removal.</p><div class="flex gap-2"><button type="button" class="min-h-9 rounded-lg bg-rose-800 px-2 text-xs font-semibold text-white" onClick={() => void removePhoto(photo.photo_id)}>Remove rendition</button><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => setRemovalPhotoId(null)}>Cancel</button></div></div></Show>
+          <Show when={removalPhotoId() === photo.photo_id}><div class="space-y-2 border-t border-rose-100 p-2 text-xs text-rose-950"><p>Remove this {photo.active_variant.quality === "zoom" ? "zoom rendition" : "preview"} from your private Photo Wall? You can undo this until you choose Done.</p><div class="flex gap-2"><button type="button" class="min-h-9 rounded-lg bg-rose-800 px-2 text-xs font-semibold text-white" onClick={() => stageRemoval([photo.photo_id])}>Remove photo</button><button type="button" class="min-h-9 rounded-lg border border-rose-200 px-2 text-xs font-semibold" onClick={() => setRemovalPhotoId(null)}>Cancel</button></div></div></Show>
           <Show when={detailsPhotoId() === photo.photo_id}><form class="space-y-2 border-t border-rose-100 p-2" onSubmit={(event) => { event.preventDefault(); void saveDetails(photo.photo_id); }}>
             <label class="block text-xs font-semibold" for={`photo-wall-caption-${photo.photo_id}`}>Caption</label><input id={`photo-wall-caption-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftCaption()} onInput={(event) => setDraftCaption(event.currentTarget.value)} />
             <label class="block text-xs font-semibold" for={`photo-wall-alt-${photo.photo_id}`}>Alt text</label><input id={`photo-wall-alt-${photo.photo_id}`} class="min-h-9 w-full rounded-lg border border-rose-200 px-2 text-xs" value={draftAltText()} onInput={(event) => setDraftAltText(event.currentTarget.value)} />

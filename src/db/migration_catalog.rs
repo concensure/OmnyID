@@ -963,4 +963,5 @@ pub const MIGRATIONS: &[(&str, &str, &str)] = &[
     ),
     ("0190_wedding_vendor_feedback", "Scoped vendor feedback consent and review requests", include_str!("../../postgres/migrations/0190_wedding_vendor_feedback.sql")),
     ("0191_wedding_private_invitations", "Recipient restricted invitations and optional vendor feedback tools", include_str!("../../postgres/migrations/0191_wedding_private_invitations.sql")),
+    ("0192_places_allowance", "Durable fail-closed Places allowance", include_str!("../../postgres/migrations/0192_places_allowance.sql")),
 ];

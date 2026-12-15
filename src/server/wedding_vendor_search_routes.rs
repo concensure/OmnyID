@@ -697,7 +697,7 @@ async fn wedding_vendor_search_http(
         match query.provider_kind.as_str() {
             "google_places" if admin_shared_tool_policy_enabled("google-places-api") => {
                 external_search_performed = true;
-                match search_google_places(&client, query, limit, &mut closed_places_filtered).await
+                match search_google_places(&state.db, &client, query, limit, &mut closed_places_filtered).await
                 {
                     Ok(items) => {
                         provider_labels.insert("Google Places API".to_string());

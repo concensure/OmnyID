@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/api";
 import { For, Show, createMemo, createResource, createSignal } from "solid-js";
 import {
   fetchGrowthBenchmarks,
@@ -108,6 +109,7 @@ function WeeklyGrowthChart(props: { title: string; detail: string; points: Growt
 
 export function GrowthAnalyticsPanel() {
   const initial = growthDateRange();
+  const [placesAllowance] = createResource(() => apiFetch<{month: string; used: number; limit: number; alert: boolean; email_sent: boolean}>("/admin/places-allowance"));
   const [activeTab, setActiveTab] = createSignal<GrowthTab>("executive");
   const [draftFrom, setDraftFrom] = createSignal(initial.from);
   const [draftThrough, setDraftThrough] = createSignal(initial.through);

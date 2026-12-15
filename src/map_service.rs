@@ -275,6 +275,9 @@ impl MapProvider for GoogleMapsProvider {
         radius_m: f64,
         place_type: &str,
     ) -> Result<Vec<PlaceResult>, String> {
+        // Legacy Places cannot bypass the server allowance ledger.
+        return Err("Legacy Places lookup is disabled; use the budgeted vendor search.".into());
+        #[allow(unreachable_code)]
         let url = format!(
             "https://maps.googleapis.com/maps/api/place/nearbysearch/json\
              ?location={},{}&radius={}&type={}&key={}",

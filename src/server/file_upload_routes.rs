@@ -186,7 +186,55 @@ async fn upload_file_http(
     headers: HeaderMap,
     mut multipart: Multipart,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    let user = authenticated_user(&state.db, &headers).await?;
+    let mut user = authenticated_user(&state.db, &headers).await?;
+    let mut wedding_plan_id = None;
+    let mut response_workspace_id = None;
+    let mut uploaded_name = None;
+    let mut uploaded_mime = None;
+    let mut uploaded_bytes = None;
+    let mut upload_purpose = None;
+
+    while let Some(field) = multipart.next_field().await.map_err(|err| {
+        tracing::error!(error = %err, "invalid multipart form");
+        (
+            StatusCode::BAD_REQUEST,
+            "invalid multipart form".to_string(),
+        )
+    })? {
+        if field.name() == Some("wedding_plan_id") {
+            wedding_plan_id = Some(field.text().await.map_err(|_| (StatusCode::BAD_REQUEST, "Invalid wedding scope".into()))?); continue;
+        }
+        if field.name() == Some("response_workspace_id") {
+            response_workspace_id = Some(field.text().await.map_err(|_| (StatusCode::BAD_REQUEST, "Invalid wedding scope".into()))?); continue;
+        }
+        if field.name() == Some("purpose") {
+            upload_purpose = Some(field.text().await.map_err(|_| {
+                (StatusCode::BAD_REQUEST, "invalid upload purpose".to_string())
+            })?);
+            continue;
+        }
+        if field.name() != Some("file") {
+            continue;
+        }
+        uploaded_name = field.file_name().map(|name| name.to_string());
+        uploaded_mime = field.content_type().map(|mime| mime.to_string());
+        let bytes = field.bytes().await.map_err(|err| {
+            tracing::error!(error = %err, "could not read upload body");
+            (
+                StatusCode::BAD_REQUEST,
+                "could not read upload body".to_string(),
+            )
+        })?;
+        uploaded_bytes = Some(bytes.to_vec());
+    }
+
+    if wedding_plan_id.is_some() || response_workspace_id.is_some() {
+        if !matches!(upload_purpose.as_deref(), Some(PHOTO_WALL_PREVIEW_PURPOSE | PHOTO_WALL_ZOOM_PURPOSE)) {
+            return Err((StatusCode::BAD_REQUEST, "Wedding scope is only supported for Photo Wall uploads".into()));
+        }
+        let scope = super::wedding_scope::resolve_wedding_scope(&state.db, &user.id, wedding_plan_id.as_deref().unwrap_or(""), response_workspace_id.as_deref().unwrap_or("")).await?;
+        user = state.db.find_user_by_id(&scope.owner_user_id).await.map_err(internal_error).map_err(status_to_http)?.ok_or((StatusCode::FORBIDDEN, "Wedding owner is unavailable".into()))?;
+    }
     let billing = state
         .db
         .get_billing_status(&user.id)
@@ -208,39 +256,6 @@ async fn upload_file_http(
         .await
         .map_err(internal_error)
         .map_err(status_to_http)?;
-
-    let mut uploaded_name = None;
-    let mut uploaded_mime = None;
-    let mut uploaded_bytes = None;
-    let mut upload_purpose = None;
-
-    while let Some(field) = multipart.next_field().await.map_err(|err| {
-        tracing::error!(error = %err, "invalid multipart form");
-        (
-            StatusCode::BAD_REQUEST,
-            "invalid multipart form".to_string(),
-        )
-    })? {
-        if field.name() == Some("purpose") {
-            upload_purpose = Some(field.text().await.map_err(|_| {
-                (StatusCode::BAD_REQUEST, "invalid upload purpose".to_string())
-            })?);
-            continue;
-        }
-        if field.name() != Some("file") {
-            continue;
-        }
-        uploaded_name = field.file_name().map(|name| name.to_string());
-        uploaded_mime = field.content_type().map(|mime| mime.to_string());
-        let bytes = field.bytes().await.map_err(|err| {
-            tracing::error!(error = %err, "could not read upload body");
-            (
-                StatusCode::BAD_REQUEST,
-                "could not read upload body".to_string(),
-            )
-        })?;
-        uploaded_bytes = Some(bytes.to_vec());
-    }
 
     let file_name = sanitize_upload_file_name(uploaded_name.as_deref().unwrap_or("upload.bin"));
     let mime_type = normalize_upload_mime_type(uploaded_mime.as_deref(), &file_name);

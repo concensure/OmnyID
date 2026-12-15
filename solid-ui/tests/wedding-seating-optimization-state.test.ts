@@ -92,9 +92,9 @@ test("buildWeddingSeatingOptimizationResult respects capacity before soft fit", 
     ],
   });
 
-  assert.equal(result.assignments.length, 2);
-  assert.ok(result.hardViolations.some((violation) => violation.type === "table_capacity"));
-  assert.equal(result.applyLabel, "Review before applying");
+  assert.equal(result.assignments.length, 1);
+  assert.equal(result.hardViolations.some((violation) => violation.type === "table_capacity"), false);
+  assert.ok(result.proactiveIssueLabels.some(label => label.includes("available capacity")));
 });
 
 test("buildWeddingSeatingOptimizationResult seats children with guardians when possible", () => {

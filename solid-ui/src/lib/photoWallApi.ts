@@ -70,12 +70,13 @@ export function appendPhotoWallEvent(scope: WallScope, input: {
 
 export type PhotoWallRenditionQuality = "preview" | "zoom";
 
-export async function uploadPhotoWallRendition(file: File, quality: PhotoWallRenditionQuality): Promise<{
+export async function uploadPhotoWallRendition(file: File, quality: PhotoWallRenditionQuality, scope?: WallScope): Promise<{
   attachmentId: string;
   sizeBytes: number;
   accountRemainingBytes: number | null;
 }> {
   const form = new FormData();
+  if (scope) { form.append("wedding_plan_id", scope.weddingPlanId); form.append("response_workspace_id", scope.responseWorkspaceId); }
   form.append("purpose", `wedding_photo_wall_${quality}`);
   form.append("file", file, file.name);
   const headers = new Headers();
@@ -102,6 +103,6 @@ export async function uploadPhotoWallRendition(file: File, quality: PhotoWallRen
   };
 }
 
-export function uploadPhotoWallPreview(file: File) {
-  return uploadPhotoWallRendition(file, "preview");
+export function uploadPhotoWallPreview(file: File, scope?: WallScope) {
+  return uploadPhotoWallRendition(file, "preview", scope);
 }

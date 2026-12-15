@@ -252,6 +252,7 @@ pub(super) struct PlacesParse {
 }
 
 pub(super) async fn search_google_places(
+    db: &crate::db::Db,
     client: &reqwest::Client,
     query: &WeddingVendorSearchQueryRequest,
     limit: usize,
@@ -260,6 +261,7 @@ pub(super) async fn search_google_places(
     let key = resolve_admin_tool_secret(GOOGLE_PLACES_SPEC)
         .map(|secret| secret.secret)
         .ok_or_else(|| "Google Places API key is not configured.".to_string())?;
+    super::super::places_allowance::reserve(db).await?;
     let atmosphere =
         env_flag_value_local("OMNYID_WEDDING_PLACES_ATMOSPHERE_FIELDS").unwrap_or(true);
     let response = client

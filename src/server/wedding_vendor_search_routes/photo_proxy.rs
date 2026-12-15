@@ -20,11 +20,13 @@ fn google_place_id_from_photo_name(photo_name: &str) -> Option<&str> {
 }
 
 async fn fetch_photo_media(
+    db: &crate::db::Db,
     client: &reqwest::Client,
     key: &str,
     photo_name: &str,
     max_width: u16,
 ) -> Result<reqwest::Response, (StatusCode, String)> {
+    super::super::places_allowance::reserve(db).await.map_err(|message| (StatusCode::TOO_MANY_REQUESTS, message))?;
     client
         .get(format!(
             "https://places.googleapis.com/v1/{photo_name}/media"
@@ -41,6 +43,7 @@ async fn fetch_photo_media(
 }
 
 async fn refreshed_photo_name(
+    db: &crate::db::Db,
     client: &reqwest::Client,
     key: &str,
     stale_photo_name: &str,
@@ -48,6 +51,7 @@ async fn refreshed_photo_name(
     let Some(place_id) = google_place_id_from_photo_name(stale_photo_name) else {
         return Ok(None);
     };
+    super::super::places_allowance::reserve(db).await.map_err(|message| (StatusCode::TOO_MANY_REQUESTS, message))?;
     let response = client
         .get(format!(
             "https://places.googleapis.com/v1/places/{place_id}"
@@ -180,9 +184,9 @@ pub(super) async fn wedding_google_place_photo_http(
             )
         })?;
     let client = reqwest::Client::new();
-    let mut response = fetch_photo_media(&client, &key, &photo_name, max_width).await?;
+    let mut response = fetch_photo_media(&state.db, &client, &key, &photo_name, max_width).await?;
     if response.status() == StatusCode::BAD_REQUEST {
-        if let Some(current_name) = refreshed_photo_name(&client, &key, &photo_name).await? {
+        if let Some(current_name) = refreshed_photo_name(&state.db, &client, &key, &photo_name).await? {
             let current_url = google_place_photo_proxy_url_at_width(&current_name, max_width)
                 .ok_or_else(|| {
                     (
@@ -191,7 +195,7 @@ pub(super) async fn wedding_google_place_photo_http(
                     )
                 })?;
             let current_response =
-                fetch_photo_media(&client, &key, &current_name, max_width).await?;
+                fetch_photo_media(&state.db, &client, &key, &current_name, max_width).await?;
             if current_response.status().is_success() {
                 replace_catalogued_photo_url(&state, &proxy_url, &current_url).await?;
             }
