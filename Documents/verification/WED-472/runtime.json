@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-15T14:27:47.555248+00:00",
+  "backend_source_sha": "b019fa50173972839caba9ab88544179e3f622a5",
+  "backend_image": "omnyid-homeserver:wed472-b019fa50",
+  "backend_image_id": "sha256:cef8e3bf4dc29dcdbea6ad6dc9c61dc0ab59a730ffb42369a558785b6ab237da",
+  "frontend_source_sha": "19d3237c32722b061a2d2f8924245832f76ede27",
+  "routes": {
+    "/wedding/": 200,
+    "/docs/": 200,
+    "/workspace/": 200,
+    "/wedding/blog.html": 200,
+    "/wedding/blog/private-wedding-website-rsvp-allergies.html": 200,
+    "/healthz": 401,
+    "/readyz": 401
+  },
+  "frontend_files_checksum_verified": 317,
+  "edge_html_note": "Frontend origin files match the manifest; entry and application flows are checked in the live browser. Public wedding files were unchanged.",
+  "homeserver_restart_count": 0,
+  "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+  "rollback_directory": "/home/ubuntu/omnyid-candidates/wed472-b019fa50/rollback",
+  "previous_backend_image": "omnyid-homeserver:wed471-6b25f44c",
+  "places_current_allocation": 0,
+  "places_alert_email_enabled": true,
+  "photo_wall_link_sharing_available": true
+}

@@ -1,0 +1,11 @@
+{
+  "frontend_source_sha": "19d3237c32722b061a2d2f8924245832f76ede27",
+  "observed_at": "2026-12-15T14:28:04.650Z",
+  "checks": [
+    "Wedding sign-in opens login and guest option at 390px",
+    "Wedding sign-in opens login and guest option at 1280px",
+    "/healthz HTTP 401",
+    "/readyz HTTP 401",
+    "/docs/ HTTP 200"
+  ]
+}

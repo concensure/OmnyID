@@ -1,0 +1,13 @@
+{
+  "frontend_sha": "19d3237c32722b061a2d2f8924245832f76ede27",
+  "checks": [
+    "live signed-in seating renders auto-seat control",
+    "auto-seat setup opens without mutating saved layout",
+    "decor catalogue contains chandeliers",
+    "photo wall motion can be paused",
+    "contextual wall editing opens",
+    "memories fits mobile viewport",
+    "anonymous private link loads actual photo on mobile",
+    "revoked live link cannot reopen wall"
+  ]
+}

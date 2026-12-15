@@ -1,3 +1,25 @@
+## WED-472 release record - 16 December 2026
+
+Worktree `C:/temp/wt/omnyid-wed472`, branch `agent/codex/WED-472`, based on released WED-471 `e408c19943866cfdd08533948a5954276dc23384`.
+
+Backend: `b019fa50173972839caba9ab88544179e3f622a5`, clean `C:/temp/wt/wed472-release-b019`, image `omnyid-homeserver:wed472-b019fa50`. Frontend: `19d3237c32722b061a2d2f8924245832f76ede27`, clean `C:/temp/wt/wed472-ui-19d3`. Later commits record evidence only; component provenance is in `Documents/verification/WED-472/runtime.json`.
+
+Seating now avoids optimizer overfill/repeated capacity notices, supports selected household placement on the table body, highlights household selection, creates required tables when drafting everyone, arranges an empty room, and retains one-step Undo. Table controls follow selection; names and selected chairs layer above neighbouring seats; the history toolbar is below zoom controls. The existing decor catalogue is exposed, including chandeliers. Existing server limits remain eight floor/decor areas and 80 tables.
+
+Photo Wall adds contextual selection, checkboxes, staged bulk removal and Undo until Done, clearer photos/storage/preview/zoom wording, local HEIC/HEIF decoding, captions that can include dates/notes, motion controls, and secondary link import. Existing canonical wedding owner/co-owner sharing now owns partner uploads correctly; helpers and unrelated users are denied. Optional 30-day viewing links are off by default and support replacement/revocation, with truthful forwarding/download limitations. Async operations retain their original wedding scope and late responses do not replace another wall.
+
+Places requests reserve atomically before outbound HTTP, stop at the configured allowance, and expose an operator alert plus near-limit SMTP notification. Every month starts at zero: billing usage has not been reconciled, so Places remains paused. Existing saved vendor information remains available. Asked whether billing is exclusive/shared; no answer received. Do not allocate up to the 900 ceiling without reconciling all applicable billing-account usage. External API traffic and live alert delivery were not used as tests.
+
+Evidence: 46 focused unit tests, 34 browser checks, TypeScript, production Vite build, Windows cargo check, isolated Linux image build, 13 staging security/concurrency checks, and live entry/runtime checks. Runtime observations identify the image, all 317 frontend file hashes, unchanged Caddy configuration and zero restarts; health/readiness are intentionally authenticated (401). Vite retains existing large-chunk/Tailwind warnings. GitHub query returned no task-branch Actions runs; no remote CI pass is claimed.
+
+Rollback: `/home/ubuntu/omnyid-candidates/wed472-b019fa50/rollback` contains the prior WED-471 image record, database dump, env backup, Caddyfile and workspace-assets-before-30e4.tgz. Rollback override clears all Places key aliases so older code cannot bypass the new cap. Production Caddy hash remains `51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0`. Never run a build from the live source tree.
+
+Approved safe pruning removed verified-unused superseded WED-468/WED-469 and older images plus regular builder cache, preserving active services, current WED-471 and immediate WED-470 rollback images, data volumes and all worktrees. The first isolated build was stopped when disk exceeded the gate; no production image changed then. The first promotion script attempt stopped before any mutation because of CRLF and was corrected. Static wedding files are unchanged by this task.
+
+Live revocation testing found that a rejected resource left the viewer loading; the final frontend returns an explicit unavailable result and adds a browser regression test. Initial frontend 30e41691 was superseded by the final 19d3237c source; backend was unchanged. The second UI rollback archive is workspace-assets-before-19d3.tgz, while the original WED-471 archive remains workspace-assets-before-30e4.tgz.
+
+Next operator action: reconcile Google billing usage and allocate a conservative remaining allowance for the current Los Angeles billing month; verify the first real near-limit email. Further work must branch from this release lineage, not a stale worktree.
+
 ## WED-472 started — 16 December 2026
 
 Worktree C:/temp/wt/omnyid-wed472; branch agent/codex/WED-472; base e408c19943866cfdd08533948a5954276dc23384. Continues released WED-471. Older WED-456 seating ownership records belong to the superseded WED-429 lineage; consume its descendants here, without editing that worktree or unrelated primary changes. No newer task worktree was found. PR 2 is open with no configured checks. Seating, photo wall and Places guards are pending implementation and verification; no deployment yet.

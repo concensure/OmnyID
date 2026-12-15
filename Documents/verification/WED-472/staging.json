@@ -1,0 +1,18 @@
+{
+  "source_sha": "b019fa50173972839caba9ab88544179e3f622a5",
+  "checks": [
+    "unrelated account cannot read wall",
+    "accepted partner reads canonical owner wall",
+    "outsider cannot upload into the shared wall",
+    "partner uploads and commits into owner scope",
+    "owner sees partner photo and caption",
+    "unrelated account cannot enable sharing",
+    "capability viewer gets only photos with no-store",
+    "partner can rotate links and old capability is invalid",
+    "off revokes capability",
+    "expired and malformed capabilities are denied",
+    "viewing capability grants no anonymous mutation",
+    "ordinary accounts cannot read operator allowance",
+    "30 concurrent SQL reservations stop exactly at five"
+  ]
+}

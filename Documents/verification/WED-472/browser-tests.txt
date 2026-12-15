@@ -1,0 +1,49 @@
+[WebServer] (node:16288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 34 tests using 3 workers
+
+(node:42856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] warn - The `min-*` and `max-*` variants are not supported with a `screens` configuration containing objects.
+  ok  1 tests\e2e\wedding-wed472.spec.ts:3:2 › photo removal undo and contextual controls 390 (10.9s)
+  ok  2 tests\e2e\wedding-seating-living-canvas.spec.ts:10:3 › living seating canvas keeps chair edits recoverable at 320px (11.5s)
+  ok  3 tests\e2e\wedding-photo-wall.spec.ts:6:3 › a full Photo Wall remains accessible and bounded at 320px (11.8s)
+  ok  4 tests\e2e\wedding-wed472.spec.ts:3:2 › photo removal undo and contextual controls 1280 (1.9s)
+  ok  7 tests\e2e\wedding-wed472.spec.ts:27:1 › household seats on the table body, controls hide when selecting guests (1.2s)
+  ok  5 tests\e2e\wedding-seating-living-canvas.spec.ts:10:3 › living seating canvas keeps chair edits recoverable at 375px (2.7s)
+  ok  6 tests\e2e\wedding-photo-wall.spec.ts:6:3 › a full Photo Wall remains accessible and bounded at 375px (2.6s)
+  ok  8 tests\e2e\wedding-wed472.spec.ts:38:1 › auto-seat creates required tables from an empty room (1.4s)
+  ok 11 tests\e2e\wedding-wed472.spec.ts:47:1 › phone HEIC converts locally before upload (1.6s)
+  ok  9 tests\e2e\wedding-seating-living-canvas.spec.ts:10:3 › living seating canvas keeps chair edits recoverable at 390px (2.7s)
+  ok 10 tests\e2e\wedding-photo-wall.spec.ts:6:3 › a full Photo Wall remains accessible and bounded at 390px (2.7s)
+  ok 12 tests\e2e\wedding-wed472.spec.ts:54:1 › revoked memory links show an accessible unavailable state (869ms)
+  ok 13 tests\e2e\wedding-seating-living-canvas.spec.ts:10:3 › living seating canvas keeps chair edits recoverable at 1280px (2.4s)
+  ok 15 tests\e2e\wedding-seating-living-canvas.spec.ts:42:1 › an explicit saved household can be selected and capacity-checked as one move (906ms)
+  ok 16 tests\e2e\wedding-seating-living-canvas.spec.ts:57:1 › canvas tools visibly support discovery, safe table controls and touch-safe palettes (1.0s)
+  ok 17 tests\e2e\wedding-seating-living-canvas.spec.ts:81:1 › a mappable optimiser draft visibly fills the existing room but remains unsaved (846ms)
+  ok 14 tests\e2e\wedding-photo-wall.spec.ts:6:3 › a full Photo Wall remains accessible and bounded at 1280px (5.4s)
+  ok 18 tests\e2e\wedding-seating-living-canvas.spec.ts:92:1 › an evaluated keep-apart conflict has a visible room-level dotted connector (712ms)
+  ok 20 tests\e2e\wedding-seating-living-canvas.spec.ts:98:1 › manual placement keeps the choice visible and offers the rule co-pilot undo (923ms)
+  ok 19 tests\e2e\wedding-photo-wall.spec.ts:53:3 › Photo Wall preference accessibility › keeps 200% text, keyboard editing, reduced motion and touch controls usable (1.8s)
+  ok 21 tests\e2e\wedding-seating-living-canvas.spec.ts:109:1 › the local 2D room can deliberately reveal its current private miniature (1.5s)
+  ok 22 tests\e2e\wedding-photo-wall.spec.ts:76:1 › a downgraded Photo Wall preserves zoom media for recovery (1.8s)
+  ok 23 tests\e2e\wedding-seating-living-canvas.spec.ts:131:3 › continuous mouse table drag keeps its DOM node and records one undo (2.0s)
+  ok 24 tests\e2e\wedding-photo-wall.spec.ts:92:1 › a conventional TIFF becomes a private prepared preview through the worker (1.7s)
+  ok 25 tests\e2e\wedding-seating-living-canvas.spec.ts:131:3 › continuous mouse stage drag keeps its DOM node and records one undo (1.8s)
+  ok 26 tests\e2e\wedding-photo-wall.spec.ts:108:1 › a direct HTTPS image uses the local private preparation path (1.8s)
+  ok 27 tests\e2e\wedding-seating-living-canvas.spec.ts:131:3 › continuous touch table drag keeps its DOM node and records one undo (2.2s)
+  ok 28 tests\e2e\wedding-photo-wall.spec.ts:120:1 › a Dropbox individual-image share is normalised before the local private preparation path (1.6s)
+  ok 30 tests\e2e\wedding-photo-wall.spec.ts:131:1 › disabled conversion and link import stay unavailable in the client (1.4s)
+  ok 29 tests\e2e\wedding-seating-living-canvas.spec.ts:131:3 › continuous touch stage drag keeps its DOM node and records one undo (2.0s)
+  ok 32 tests\e2e\wedding-seating-living-canvas.spec.ts:162:1 › RSVP filters retain every status and keep-apart colours accompany labels (1.2s)
+  ok 31 tests\e2e\wedding-photo-wall.spec.ts:141:1 › a malformed TIFF is rejected by the worker before private upload (1.8s)
+  ok 33 tests\e2e\wedding-seating-living-canvas.spec.ts:177:1 › auto-seat uses current room chairs and can be undone as one edit (1.3s)
+  ok 34 tests\e2e\wedding-photo-wall.spec.ts:159:1 › a DNG renamed as TIFF is rejected by the worker before private upload (1.5s)
+
+  34 passed (44.9s)

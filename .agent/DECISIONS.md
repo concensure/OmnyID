@@ -1,3 +1,13 @@
+## WED-472: shared memories and conservative Places allowance
+
+Photo Wall retains existing scoped AFP projections and attachment storage. Only accepted owner/co-owner grants can upload or edit canonical shared memories. Browser operations retain their starting wedding scope and ignore late responses after a scope change. Removal is staged with Undo until Done commits existing removal events.
+
+Optional viewing links use a hashed random capability, exact wedding scope, 30-day expiry, rotation and revocation. Anonymous responses contain only photos/captions/alt text. Links are forwardable, and downloaded or loaded copies cannot be recalled. The UI states these limits; this is not a new end-to-end encryption scheme.
+
+Places reserves each outbound attempt atomically and fails closed. The combined allocation is capped at 900, below the smallest applicable free SKU allowance used by these calls. Each month starts at zero pending billing-account reconciliation. Other applications' usage cannot be inferred. Near-limit alerts use an SMTP retry lease and operator dashboard status.
+
+HEIC/HEIF conversion uses the pinned local decoder with source limits and a synthetic fixture. Dates and notes use the existing caption AFP field. Existing eight-area and 80-table server limits remain.
+
 # WED-471: recipient restriction and optional consent tools
 
 Recipient-only invitation sites reuse existing household capabilities and verified account email. Site, image, capability-open and submit routes check the restriction server-side; another account holding the URL cannot acquire authority. Rotation preserves the recipient. Old unrestricted capabilities stay blocked for a private site, including after unpublishing. This does not prevent screenshots or voluntary credential sharing. Public/bearer mode remains an explicit alternative. Privacy applies before first publication; already public/downloaded copies cannot be recalled.

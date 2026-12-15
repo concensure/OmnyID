@@ -1,0 +1,185 @@
+
+> omnyid-solid-ui@0.1.0 build
+> vite build --config vite.config.mjs --configLoader runner
+
+vite v7.3.6 building client environment for production...
+transforming...
+
+warn - The `min-*` and `max-*` variants are not supported with a `screens` configuration containing objects.
+✓ 1978 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/photo-wall-share.html                                            0.87 kB │ gzip:     0.42 kB
+dist/seating-lookup.html                                              0.88 kB │ gzip:     0.42 kB
+dist/vendor-conversations.html                                        0.93 kB │ gzip:     0.42 kB
+dist/vendor-feedback.html                                             0.97 kB │ gzip:     0.43 kB
+dist/runsheet-share.html                                              1.06 kB │ gzip:     0.46 kB
+dist/engagement.html                                                  1.12 kB │ gzip:     0.46 kB
+dist/rsvp.html                                                        1.14 kB │ gzip:     0.48 kB
+dist/vendor.html                                                      1.35 kB │ gzip:     0.52 kB
+dist/practice.html                                                    1.39 kB │ gzip:     0.50 kB
+dist/quotation-response.html                                          2.01 kB │ gzip:     0.74 kB
+dist/dashboard.html                                                   2.69 kB │ gzip:     0.86 kB
+dist/index.html                                                       3.54 kB │ gzip:     1.24 kB
+dist/assets/photoWallZoomWorker-Cv52swt0.js                          91.46 kB
+dist/assets/photoWallPreviewWorker-CrwGDPje.js                       91.72 kB
+dist/assets/libheif-bundle-B3RxsmXd.js                            2,031.95 kB
+dist/assets/postgres-CkP7QCDB.data                                5,401.75 kB
+dist/assets/postgres-CyuUVpXN.wasm                                8,090.73 kB │ gzip: 2,782.95 kB
+dist/assets/DatabaseView-Be5lb6Yw.css                                 1.66 kB │ gzip:     0.40 kB
+dist/assets/quotationResponse-BJoXe9yT.css                            4.90 kB │ gzip:     1.67 kB
+dist/assets/alternate-views-surface-D3zDWZrv.css                      5.23 kB │ gzip:     1.49 kB
+dist/assets/leaflet-Dgihpmma.css                                     15.04 kB │ gzip:     6.38 kB
+dist/assets/index-CTyKxxqO.css                                      276.75 kB │ gzip:    44.02 kB
+dist/assets/practice-DcCkIO1R.css                                   281.48 kB │ gzip:    45.01 kB
+dist/assets/pglite-BIHI7g3E.js                                        0.03 kB │ gzip:     0.05 kB
+dist/assets/FloatingFormatBar-D3tm0jcS.js                             0.06 kB │ gzip:     0.08 kB
+dist/assets/reasonFallbackText-yu2axcRO.js                            0.07 kB │ gzip:     0.09 kB
+dist/assets/asyncRequestState-DK0T_kke.js                             0.08 kB │ gzip:     0.08 kB
+dist/assets/empty-CET3q14H.js                                         0.18 kB │ gzip:     0.14 kB
+dist/assets/authFailureState-BE7YQc18.js                              0.25 kB │ gzip:     0.19 kB
+dist/assets/phoneTelHref-DjJ9HDQ5.js                                  0.28 kB │ gzip:     0.23 kB
+dist/assets/workflowGraphCopy-D6S-AKfu.js                             0.49 kB │ gzip:     0.31 kB
+dist/assets/weddingLeadMagnetImportRunnerState-3tNVkyzc.js            0.51 kB │ gzip:     0.28 kB
+dist/assets/jszip.min-Cl5J29XW.js                                     0.52 kB │ gzip:     0.37 kB
+dist/assets/magicActionEvent-Ee4ui4Tb.js                              0.56 kB │ gzip:     0.35 kB
+dist/assets/vimNavigationPreference-CeHCTGRc.js                       0.62 kB │ gzip:     0.38 kB
+dist/assets/modulepreload-polyfill-B5Qt9EMX.js                        0.71 kB │ gzip:     0.40 kB
+dist/assets/workflowFamilyContext-DgCT5Fdq.js                         0.75 kB │ gzip:     0.38 kB
+dist/assets/_commonjsHelpers-CE1G-McA.js                              0.76 kB │ gzip:     0.40 kB
+dist/assets/queueDensityLocalState-YnHu0Rzb.js                        0.83 kB │ gzip:     0.46 kB
+dist/assets/weddingProductionLabelState-FxQAWzAu.js                   0.86 kB │ gzip:     0.52 kB
+dist/assets/vendorFeedback-sdvsGY4z.js                                0.88 kB │ gzip:     0.55 kB
+dist/assets/toolConnectionRegistry-DGrbdDuJ.js                        0.93 kB │ gzip:     0.44 kB
+dist/assets/Tip-CvA1f7w6.js                                           1.10 kB │ gzip:     0.58 kB
+dist/assets/approvalCardFailureState-CM1zeaDK.js                      1.11 kB │ gzip:     0.59 kB
+dist/assets/imageCardCompression-CSFoSHXv.js                          1.13 kB │ gzip:     0.62 kB
+dist/assets/PARAOverviewStrip-BjGxb4ro.js                             1.16 kB │ gzip:     0.60 kB
+dist/assets/InfoHint-CVmeA8Nl.js                                      1.21 kB │ gzip:     0.67 kB
+dist/assets/decrypt-B48HcKkp.js                                       1.29 kB │ gzip:     0.73 kB
+dist/assets/weddingHomeUiCopyState-BrKGljH7.js                        1.53 kB │ gzip:     0.77 kB
+dist/assets/weddingRunSheetShareApi-CgN1hjTX.js                       1.68 kB │ gzip:     0.77 kB
+dist/assets/decisionOsHomeState-BFWXq8U4.js                           1.71 kB │ gzip:     0.77 kB
+dist/assets/structuredTextInputState-WTb3MWqv.js                      1.78 kB │ gzip:     0.72 kB
+dist/assets/WeddingConfirmDialog-DF4B3Uws.js                          1.82 kB │ gzip:     0.92 kB
+dist/assets/photoWallShare-DFm7DVR6.js                                1.83 kB │ gzip:     1.06 kB
+dist/assets/ProcessingGlyph-1HC9YgN4.js                               2.10 kB │ gzip:     1.15 kB
+dist/assets/weddingPlanningTemplateState-xjNEHXPd.js                  2.27 kB │ gzip:     1.05 kB
+dist/assets/responseQueuePolicy-CQxn_QU3.js                           2.33 kB │ gzip:     0.95 kB
+dist/assets/threadOrchestrationFailureState-CJ2P0Ezn.js               2.33 kB │ gzip:     0.74 kB
+dist/assets/weddingTaskDateProjectionState-kKaTPqij.js                2.48 kB │ gzip:     1.08 kB
+dist/assets/WorkspaceAssistPanel-B-luWI8V.js                          2.54 kB │ gzip:     1.11 kB
+dist/assets/billingUpgradeState-DEiQ5lH9.js                           2.82 kB │ gzip:     1.09 kB
+dist/assets/storageMode-B1Cmr3n0.js                                   2.90 kB │ gzip:     1.30 kB
+dist/assets/vendorPortalApi-CRAUWk0S.js                               2.95 kB │ gzip:     0.96 kB
+dist/assets/QueueDensityToggle-BL0Yxxjy.js                            3.07 kB │ gzip:     1.28 kB
+dist/assets/SupertagGridRendererLite-BR0mBZR8.js                      3.11 kB │ gzip:     1.37 kB
+dist/assets/AfpInspector-Cs0OE-KS.js                                  3.12 kB │ gzip:     1.35 kB
+dist/assets/simulatorRuntimeState-cvyhA_mE.js                         3.37 kB │ gzip:     1.10 kB
+dist/assets/sync-rGNph9LU.js                                          3.52 kB │ gzip:     1.51 kB
+dist/assets/weddingPracticeApi-PRKKIQIN.js                            3.53 kB │ gzip:     1.48 kB
+dist/assets/ProfilingConsentModal-BKvJUltF.js                         4.14 kB │ gzip:     1.92 kB
+dist/assets/TranscriptRenderer-nw_pjsOU.js                            4.20 kB │ gzip:     1.75 kB
+dist/assets/vendorConversations-B5FTJqJJ.js                           4.20 kB │ gzip:     2.07 kB
+dist/assets/seatingLookup-XsOviz6j.js                                 4.44 kB │ gzip:     2.17 kB
+dist/assets/vendorAgentKeys-BR2ZcEh1.js                               4.52 kB │ gzip:     1.89 kB
+dist/assets/WeddingRichResponseView-CjwqlkBd.js                       5.55 kB │ gzip:     1.93 kB
+dist/assets/contactManagementState-A5VQXQlC.js                        5.64 kB │ gzip:     2.28 kB
+dist/assets/GuidedTour-BVdAroLW.js                                    5.69 kB │ gzip:     2.45 kB
+dist/assets/WorkflowsInspector-tSCdGFxN.js                            5.77 kB │ gzip:     2.29 kB
+dist/assets/TemplatesView-KCcYJsPc.js                                 6.03 kB │ gzip:     2.30 kB
+dist/assets/runsheetShare-C1lgM9qA.js                                 6.04 kB │ gzip:     2.47 kB
+dist/assets/WorkflowRailCard-BqU6ixmi.js                              6.72 kB │ gzip:     2.29 kB
+dist/assets/knowledgeAttachmentExtract-COw6p79o.js                    6.90 kB │ gzip:     2.48 kB
+dist/assets/databaseMessageCommands-BrKa1sW5.js                       7.38 kB │ gzip:     2.11 kB
+dist/assets/ParsedDocumentRenderer-CsDawiLx.js                        7.62 kB │ gzip:     3.02 kB
+dist/assets/engagement-CbfoEocY.js                                    7.92 kB │ gzip:     3.25 kB
+dist/assets/weddingRsvpCapabilityApi-1Xr62xCd.js                      8.06 kB │ gzip:     3.13 kB
+dist/assets/A2UICard-COEuKe2S.js                                      8.32 kB │ gzip:     3.21 kB
+dist/assets/EditProfileModal-BlLvQlZh.js                              9.31 kB │ gzip:     3.72 kB
+dist/assets/PythonRunnerView-Be4TM3iN.js                              9.55 kB │ gzip:     3.07 kB
+dist/assets/MultiEditRenderer-MdHwWv_A.js                             9.76 kB │ gzip:     3.61 kB
+dist/assets/VendorFeedbackForm-6DHbOB4W.js                           10.14 kB │ gzip:     3.62 kB
+dist/assets/PlanningCardRenderer-BnKRRYn1.js                         10.31 kB │ gzip:     3.29 kB
+dist/assets/PublicFeedView-RbM7YdlL.js                               11.24 kB │ gzip:     4.12 kB
+dist/assets/ViewCustomizer-Ud8oGFRU.js                               11.24 kB │ gzip:     4.27 kB
+dist/assets/decisionQueuePresentationState-C3YEKOFy.js               11.37 kB │ gzip:     2.97 kB
+dist/assets/ExportRenderer-DwmK3Rxj.js                               11.95 kB │ gzip:     3.58 kB
+dist/assets/ShellResultRenderer-BnwOcJdA.js                          12.01 kB │ gzip:     3.81 kB
+dist/assets/FileAttachmentStrip-rOCdjD7o.js                          12.34 kB │ gzip:     4.91 kB
+dist/assets/WorkflowsComposerPanel-hzE9lzne.js                       13.21 kB │ gzip:     4.14 kB
+dist/assets/ThreadDashboardRenderer-CQUTJjWz.js                      14.66 kB │ gzip:     4.70 kB
+dist/assets/ConnectedAppsView-UEDSC4jt.js                            14.74 kB │ gzip:     5.23 kB
+dist/assets/ResponseQueueSurface-BiNQ60vf.js                         15.20 kB │ gzip:     5.09 kB
+dist/assets/DecisionQueueView-Ctdmxkb_.js                            15.41 kB │ gzip:     5.01 kB
+dist/assets/WorkflowStoredSharedReviewControls-B0ZviXue.js           16.39 kB │ gzip:     3.79 kB
+dist/assets/practice-cgepxqkE.js                                     16.50 kB │ gzip:     5.40 kB
+dist/assets/SpacesView-BbLvYvuz.js                                   16.80 kB │ gzip:     5.56 kB
+dist/assets/dashboard-Belk-qba.js                                    18.14 kB │ gzip:     6.16 kB
+dist/assets/studyArtifactSearchResultState-CLw0OBv8.js               18.38 kB │ gzip:     5.75 kB
+dist/assets/DiaryView-LklQ4PxK.js                                    18.55 kB │ gzip:     6.90 kB
+dist/assets/WeddingSeating3DPreview-DzVKWj_I.js                      19.17 kB │ gzip:     6.96 kB
+dist/assets/CofounderStudioView-BMZjP7J3.js                          19.65 kB │ gzip:     6.80 kB
+dist/assets/australianWeddingLocationSuggestionState-Bl2jY7ZM.js     21.75 kB │ gzip:     6.14 kB
+dist/assets/PulseFeed-DER6mDCx.js                                    22.06 kB │ gzip:     6.87 kB
+dist/assets/StudyLensDashboard-DpHy2pAH.js                           23.33 kB │ gzip:     5.23 kB
+dist/assets/DiscoverView-CofXb9AS.js                                 23.74 kB │ gzip:     7.70 kB
+dist/assets/weddingTaskCompletionProjectionState-BQuMtrEz.js         24.78 kB │ gzip:     8.07 kB
+dist/assets/quotationResponse-RYLG-DhN.js                            24.83 kB │ gzip:     8.41 kB
+dist/assets/browser-BLtkJsCN.js                                      25.40 kB │ gzip:     9.97 kB
+dist/assets/decisionCardState-BRSGVlz0.js                            25.96 kB │ gzip:     7.72 kB
+dist/assets/solid-core-Beu_UosN.js                                   26.97 kB │ gzip:    10.51 kB
+dist/assets/rsvp-BUPpul4r.js                                         28.18 kB │ gzip:     8.62 kB
+dist/assets/OnboardingWizard-CouNVKRC.js                             34.50 kB │ gzip:     9.92 kB
+dist/assets/studyWorkspaceArrivalState-DbOQBFQG.js                   38.20 kB │ gzip:     9.81 kB
+dist/assets/markdown-BaswSlok.js                                     38.74 kB │ gzip:    11.90 kB
+dist/assets/search-surfaces-CGABUMUE.js                              39.56 kB │ gzip:    10.04 kB
+dist/assets/LedgerBoardRenderer-drhBmoQz.js                          50.85 kB │ gzip:    15.13 kB
+dist/assets/ReportsView-aHXc9w7U.js                                  52.50 kB │ gzip:    14.76 kB
+dist/assets/EmailView-CCm00fmw.js                                    53.68 kB │ gzip:    15.80 kB
+dist/assets/WeddingSiteIntakeWizard-DItJPna9.js                      54.65 kB │ gzip:    15.51 kB
+dist/assets/CostDashboardView-aRI7Dr3t.js                            59.41 kB │ gzip:    16.85 kB
+dist/assets/MonthlyCalendarView-B4ER_7w9.js                          61.32 kB │ gzip:    18.50 kB
+dist/assets/ThreadView-DICWGhsM.js                                   65.86 kB │ gzip:    19.69 kB
+dist/assets/ContactsView-Brjc7jAR.js                                 67.73 kB │ gzip:    18.45 kB
+dist/assets/PARAView-BUdlyqe8.js                                     76.26 kB │ gzip:    17.20 kB
+dist/assets/fleet-surface-4K6BHAYV.js                                76.38 kB │ gzip:    21.37 kB
+dist/assets/ToolsView-BTE6ndUy.js                                    79.13 kB │ gzip:    20.29 kB
+dist/assets/dashboard-feed-surface-BYSEXdfz.js                       79.65 kB │ gzip:    22.58 kB
+dist/assets/weddingRsvpSetupState-D_GF8NKV.js                        81.96 kB │ gzip:    25.27 kB
+dist/assets/ThreadsListView-186qcl7S.js                              82.76 kB │ gzip:    22.64 kB
+dist/assets/gridstack-CCs85SCX.js                                    83.92 kB │ gzip:    23.33 kB
+dist/assets/NoteView-DyeOMpT9.js                                     88.71 kB │ gzip:    23.04 kB
+dist/assets/jszip.min-B89JsGaB.js                                    96.88 kB │ gzip:    29.92 kB
+dist/assets/FilesView-CEHz1fHe.js                                    99.93 kB │ gzip:    21.50 kB
+dist/assets/HomeQueuesSection-CXth0a7H.js                           105.53 kB │ gzip:    27.60 kB
+dist/assets/BentoGrid-YgOaudqb.js                                   116.92 kB │ gzip:    30.70 kB
+dist/assets/WorkflowsCanvas-Ypt8gTst.js                             127.79 kB │ gzip:    31.75 kB
+dist/assets/KnowledgeGraphView-CrDhgIKs.js                          127.87 kB │ gzip:    27.89 kB
+dist/assets/weddingPersistedWorkspaceState-EN0L7Xuk.js              141.20 kB │ gzip:    40.67 kB
+dist/assets/leaflet-src-BECAZcDL.js                                 149.91 kB │ gzip:    43.49 kB
+dist/assets/DatabaseView-BmvjO7nX.js                                159.00 kB │ gzip:    47.04 kB
+dist/assets/afp-sdk-VTLldPGp.js                                     175.96 kB │ gzip:    44.62 kB
+dist/assets/WorkflowsView-iIUR27vb.js                               179.37 kB │ gzip:    50.88 kB
+dist/assets/vendor-CPt8y0N8.js                                      231.33 kB │ gzip:    60.22 kB
+dist/assets/AgentSettingsView-DpnlHlDf.js                           272.49 kB │ gzip:    69.71 kB
+dist/assets/pptxgen.es-C9fwprRn.js                                  275.10 kB │ gzip:    96.39 kB
+dist/assets/UsageView-C-ZM7ZfY.js                                   316.44 kB │ gzip:    79.13 kB
+dist/assets/codemirror-D30m0swA.js                                  324.28 kB │ gzip:   110.83 kB
+dist/assets/index-C1c-ulMi.js                                       345.54 kB │ gzip:   100.04 kB
+dist/assets/workspace-intelligence-YbGzmCxw.js                      359.44 kB │ gzip:    92.40 kB
+dist/assets/tiptap-DI6o-o8v.js                                      377.48 kB │ gzip:   119.77 kB
+dist/assets/index-6LYdkzgD.js                                       406.30 kB │ gzip:   102.29 kB
+dist/assets/pdf-CUWRgxuq.js                                         436.58 kB │ gzip:   130.94 kB
+dist/assets/alternate-views-surface-C1mWfFWw.js                     628.99 kB │ gzip:   165.98 kB
+dist/assets/three.module-B9pq46CF.js                                719.41 kB │ gzip:   188.42 kB
+dist/assets/ResponseQueueView-BDq8B1E8.js                           810.62 kB │ gzip:   234.84 kB
+dist/assets/main-DFEgT3lq.js                                        867.95 kB │ gzip:   236.87 kB
+dist/assets/crypto-CrdORME5.js                                      939.19 kB │ gzip:   298.90 kB
+dist/assets/WeddingResponseWorkspaceView-BfrIQC_s.js              1,422.16 kB │ gzip:   388.06 kB
+
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 37.10s
