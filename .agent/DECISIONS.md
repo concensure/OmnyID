@@ -1,3 +1,9 @@
+# WED-470: exact-scope task responsibilities
+
+The shared screenshot exercise exposed an assignment refresh gap. A new read-only projection exposes only task ID, title and assignee label from active owner/co-owner ledgers with both the exact wedding plan and response workspace. It reuses membership resolution, rejects seating-only roles and strips contact fields, private notes and attachments. The existing private-notes endpoint remains account-local.
+
+The frontend merges this projection into its existing refresh state, filters scope again, and chooses the newest saved record when partner ledgers contain the same deterministic ID. It does not grant a task assignee access. A maximum of 1,000 recent responsibility records per active couple participant is returned; the response marks truncation explicitly. Broader arbitrary helper access is not implemented by this change.
+
 # 2026-12-15: Contextual checks require review and exact source scope
 
 WED-466 derives optional coverage prompts from the latest dated AFP intake profile

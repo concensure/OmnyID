@@ -1,0 +1,13 @@
+{
+  "source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+  "observed_at": "2026-12-15T10:39:49.709083+00:00",
+  "checks": [
+    "anonymous, seating-only and unrelated accounts denied",
+    "both partners read minimal exact-plan task fields; other plans, private kind, contacts and attachments excluded",
+    "workspace substitution denied",
+    "private notes endpoint remains account-local",
+    "revocation immediately removes access and revoked contributor records"
+  ],
+  "synthetic_sessions_revoked": true,
+  "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096"
+}

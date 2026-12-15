@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "claimed vendor opt-outs hide phone and Instagram even with imported evidence",
+    "only explicitly published contacts reappear after opt-in"
+  ],
+  "fixture_inactivated": true,
+  "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096"
+}
