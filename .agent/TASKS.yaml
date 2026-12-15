@@ -15,6 +15,25 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-468
+    title: Decision evidence review and vendor consent feedback tools
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-468
+    worktree: C:/temp/wt/omnyid-wed468
+    base_sha: 234d531232c56e6fcfb80fea5c9108e773b5ebd9
+    depends_on: [WED-467]
+    files: [solid-ui/**, src/server/wedding_vendor_portal_routes/**, postgres/migrations/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-468*, .agent/**]
+    acceptance:
+      - pricing-source brand and link are absent from couple UI while internal provenance remains
+      - remaining decision evidence review extends scoped suggestions with explicit acceptance
+      - vendor consent feedback requests and testimonials reuse verified vendor and conversation authorities with isolation and revocation
+      - neutral public review invitations are available independently of private feedback sentiment with no incentives
+      - monitoring and publishing clearly distinguish available integrations from unavailable provider capabilities
+      - clean frozen verification and authorised Oracle promotion preserve rollback
+    progress:
+      - inherited WED-467 release and old task lineage; active historical tasks remain untouched
+
   - id: WED-467
     title: Reconciled venue pricing baselines and date-aware comparison estimates
     status: done
