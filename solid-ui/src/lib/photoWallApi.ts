@@ -46,7 +46,7 @@ function scopeQuery(scope: WallScope): string {
 }
 
 export function getPhotoWall(scope: WallScope): Promise<PhotoWallResponse> {
-  return apiFetch<PhotoWallResponse>(`/wedding/photo-wall?${scopeQuery(scope)}`);
+  return apiFetch<PhotoWallResponse>(`/wedding/photo-wall?${scopeQuery(scope)}`, {cache: "no-store"});
 }
 
 export async function getAccountStorageRemaining(): Promise<number | null> {

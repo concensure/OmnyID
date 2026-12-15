@@ -273,6 +273,7 @@ export function WeddingSeatingCanvas(props: {
       if (draftFlightFrame !== undefined) window.cancelAnimationFrame(draftFlightFrame);
     });
   });
+  createEffect(() => { if (selectedPersonIds().length) { setSelectedTableId(null); setSelectedFloorId(null); } });
   createEffect(() => { if (fullscreen()) requestAnimationFrame(fitCanvas); });
   function addTable(shape: WeddingSeatingTableLayout["shape"]): void {
     recordCanvasEdit();
@@ -662,7 +663,7 @@ export function WeddingSeatingCanvas(props: {
       requestAnimationFrame(() => previewTrigger?.focus());
     }} />
   </Suspense>}><section
-    onPointerDown={(event) => { if (!(event.target as Element).closest("[data-seating-table-id]")) setSelectedTableId(null); }}
+    onPointerDown={(event) => { if (!(event.target as Element).closest("[data-seating-table-id], [data-seating-table-controls]")) setSelectedTableId(null); if (!(event.target as Element).closest("[data-seating-floor-id]")) setSelectedFloorId(null); }}
     data-wedding-spatial-canvas
     class={`${fullscreen() ? "fixed inset-0 z-[6000] overflow-auto bg-white p-4" : "mt-3 rounded-xl border border-wedding-border bg-wedding-card p-3"}`}
     aria-labelledby="seating-canvas-title"
@@ -884,7 +885,7 @@ export function WeddingSeatingCanvas(props: {
                   <input
                     aria-label={`Table name for ${table().label}`}
                     style={{ "pointer-events": selectedPersonIds().length ? "none" : "auto" }}
-                    onFocus={() => setSelectedTableId(table().id)}
+                    onFocus={() => { setSelectedTableId(table().id); setSelectedFloorId(null); }}
                     value={table().label}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => event.stopPropagation()}
@@ -928,7 +929,7 @@ export function WeddingSeatingCanvas(props: {
                       ? `${person()!.label}, ${table().label} chair ${chair.ordinal}. Drag to move, or select.`
                       : `${table().label} empty chair ${chair.ordinal}. Drop or select a guest here.`}
                     aria-pressed={selected()}
-                    class={`absolute left-1/2 top-1/2 z-30 flex min-h-10 min-w-10 ${table().capacity > 10 ? "max-w-14 px-1 text-[9px]" : "max-w-28 px-2 text-[10px]"} -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-semibold shadow-sm transition-[transform,opacity,box-shadow] ${arrivingPersonIds().includes(person()?.id ?? "") ? "animate-bounce ring-4 ring-sky-200 motion-reduce:animate-none" : ""} ${violationPersonIds().has(person()?.id ?? "") ? "border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-200" : seatDropTarget()?.seatId === chair.id ? seatDropTarget()!.valid ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : "border-rose-700 bg-rose-100 ring-4 ring-rose-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/80"}`}
+                    class={`absolute left-1/2 top-1/2 z-30 flex min-h-10 min-w-10 ${table().capacity > 10 && !selected() ? "max-w-14 px-1 text-[9px]" : "max-w-28 px-2 text-[10px]"} -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-semibold shadow-sm transition-[transform,opacity,box-shadow] ${arrivingPersonIds().includes(person()?.id ?? "") ? "animate-bounce ring-4 ring-sky-200 motion-reduce:animate-none" : ""} ${violationPersonIds().has(person()?.id ?? "") ? "border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-200" : seatDropTarget()?.seatId === chair.id ? seatDropTarget()!.valid ? "border-emerald-700 bg-emerald-100 ring-4 ring-emerald-200" : "border-rose-700 bg-rose-100 ring-4 ring-rose-200" : selected() ? "border-wedding-primary bg-wedding-primary text-white" : person() ? "border-wedding-primary/50 bg-white text-wedding-ink" : "border-dashed border-wedding-primary/40 bg-white/90 text-wedding-ink/80"}`}
                     style={{ "z-index": selected() ? 50 : 30, transform: `translate(calc(-50% + ${chair.x}px), calc(-50% + ${chair.y}px))`, color: person() && !selected() ? seatingGuestAppearance(person()!, props.people).color : undefined, "border-color": person() ? seatingGuestAppearance(person()!, props.people).color : undefined }}
                     onPointerDown={(event) => event.stopPropagation()}
                     onDragStart={(event) => { const value = person(); if (value) startGuestDrag(event, value, selected()); }}
@@ -947,7 +948,7 @@ export function WeddingSeatingCanvas(props: {
                       else if (person()) setSelectedPersonIds([person()!.id]);
                     }}
                    title={person() ? `${seatingGuestAppearance(person()!, props.people).label} · ${person()!.mealPreference || "Meal not recorded"}` : undefined}
-                  ><Show when={person()}>{(guest) => <span aria-label={guest().rsvpStatus || "Pending"} class="absolute -right-1 -top-1 h-3 w-3 rounded-full border border-white" style={{ "background-color": SEATING_RSVP_COLORS[guest().rsvpStatus || "Pending"] }} />}</Show>{person() ? table().capacity > 10 ? person()!.label.split(/\s+/).map((part) => part[0]).join("").slice(0, 3) : person()!.label : chair.ordinal}</button>;
+                  ><Show when={person()}>{(guest) => <span aria-label={guest().rsvpStatus || "Pending"} class="absolute -right-1 -top-1 h-3 w-3 rounded-full border border-white" style={{ "background-color": SEATING_RSVP_COLORS[guest().rsvpStatus || "Pending"] }} />}</Show>{person() ? table().capacity > 10 && !selected() ? person()!.label.split(/\s+/).map((part) => part[0]).join("").slice(0, 3) : person()!.label : chair.ordinal}</button>;
                 }}</For>
                 <Show when={seated().some((assignment) => !weddingSeatingAssignmentHasResolvedSeat(assignment, assignments(), tables()))}>
                   <div class="absolute bottom-10 left-1/2 z-30 flex w-64 -translate-x-1/2 flex-wrap justify-center gap-1" aria-label={`${table().label} guests whose chair is not assigned`}>

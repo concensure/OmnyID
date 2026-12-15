@@ -11,7 +11,7 @@ export function WeddingSeatingLayoutTools(props: { selectedId: string | null; on
     if (!Number.isFinite(metres) || metres < 0.3 || metres > 30 || table()?.layoutLocked) return;
     props.onChange(props.tables.map(t => t.id === selected() ? { ...t, [dimension]: Math.round(metres * 1000) / 1000, ...(t.shape === "round" || t.shape === "square" ? { widthMeters: metres, depthMeters: metres } : {}) } : t));
   };
-  return <details class="my-2 rounded-lg border border-wedding-border bg-white p-3 text-xs">
+  return <details data-seating-table-controls class="my-2 rounded-lg border border-wedding-border bg-white p-3 text-xs">
     <summary class="min-h-11 cursor-pointer font-semibold">Room layout and furniture dimensions</summary>
     <p class="mb-2">Dimensions describe the furniture; chairs and clearance are shown separately. Confirm measurements and access with your venue.</p>
     <div class="flex flex-wrap gap-2">

@@ -13,6 +13,7 @@ export function WeddingSeatingFloorObjects(props: {
   return <For each={props.features.map((item) => item.id)}>{(floorId) => {
               const floor = () => props.features.find((item) => item.id === floorId)!;
               return <div
+              data-seating-floor-id={floorId}
               role="group"
               aria-label={`${floor().label}, ${Math.round(floor().width)} by ${Math.round(floor().height)}, rotated ${floor().rotation} degrees`}
               class="absolute z-0 flex touch-none items-center justify-center rounded-xl border-2 border-dashed border-violet-400 bg-violet-100/75 text-center text-xs font-bold text-violet-950 shadow-inner"

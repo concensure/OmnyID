@@ -36,7 +36,7 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
       await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
       await page.getByRole("button", { name: "Close viewer" }).click();
       await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
-      await page.getByRole("button", { name: "Remove" }).first().click();
+      await page.getByRole("button", { name: "Remove", exact: true }).first().click();
       await expect(page.getByText("Remove this preview from your private Photo Wall? You can undo this until you choose Done.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
     }
@@ -85,7 +85,7 @@ test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page 
   await expect(page.getByRole("dialog", { name: "Photo Wall viewer" }).getByRole("link", { name: "Download rendition" })).toBeVisible();
   await page.getByRole("button", { name: "Close viewer" }).click();
       await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
-  await page.getByRole("button", { name: "Remove" }).first().click();
+  await page.getByRole("button", { name: "Remove", exact: true }).first().click();
   await expect(page.getByText("Remove this zoom rendition from your private Photo Wall? You can undo this until you choose Done.")).toBeVisible();
 });
 
