@@ -68,7 +68,7 @@ window.fetch = async (input, init) => {
   if (url.href === "https://images.example.test/wedding-memory.tiff") return new Response(directImageTiff, { headers: { "content-type": "image/tiff", "content-length": String(directImageTiff.byteLength) } });
   if (url.hostname === "dl.dropboxusercontent.com" && url.searchParams.get("raw") === "1") return new Response(directImageTiff, { headers: { "content-type": "image/tiff", "content-length": String(directImageTiff.byteLength) } });
   if (url.pathname === "/wedding/photo-wall" && method === "POST") {
-    const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo?: Omit<typeof photos[number], "active_variant" | "position"> & { variant: typeof photos[number]["active_variant"] } } } : {};
+    const payload = typeof init?.body === "string" ? JSON.parse(init.body) as { kind?: { kind?: string; photo_id?: string; photo?: Omit<typeof photos[number], "active_variant" | "position"> & { variant: typeof photos[number]["active_variant"] } } } : {};
     if (payload.kind?.kind === "photo_committed" && payload.kind.photo && activePhotoWall.wall) {
       const photo = payload.kind.photo;
       activePhotoWall = {
@@ -81,6 +81,7 @@ window.fetch = async (input, init) => {
         media: { ...activePhotoWall.media, [photo.photo_id]: { url: preview, mime_type: "image/webp" } },
       };
     }
+    if (payload.kind?.kind === "photo_removed") activePhotoWall = { ...activePhotoWall, wall: { ...activePhotoWall.wall, revision: activePhotoWall.wall.revision + 1, photos: activePhotoWall.wall.photos.filter(photo => photo.photo_id !== payload.kind?.photo_id) } };
     return Response.json(activePhotoWall);
   }
   if (url.pathname === "/wedding/photo-wall") return Response.json(new URLSearchParams(window.location.search).get("recovery") === "1" ? recoveryPhotoWall : activePhotoWall);

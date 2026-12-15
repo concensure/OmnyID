@@ -271,51 +271,11 @@ impl MapProvider for GoogleMapsProvider {
 
     async fn places_nearby(
         &self,
-        center: &LatLng,
-        radius_m: f64,
-        place_type: &str,
+        _center: &LatLng,
+        _radius_m: f64,
+        _place_type: &str,
     ) -> Result<Vec<PlaceResult>, String> {
-        // Legacy Places cannot bypass the server allowance ledger.
-        return Err("Legacy Places lookup is disabled; use the budgeted vendor search.".into());
-        #[allow(unreachable_code)]
-        let url = format!(
-            "https://maps.googleapis.com/maps/api/place/nearbysearch/json\
-             ?location={},{}&radius={}&type={}&key={}",
-            center.lat, center.lng, radius_m as u32, place_type, self.api_key
-        );
-        let resp: serde_json::Value = self
-            .client
-            .get(&url)
-            .timeout(std::time::Duration::from_secs(10))
-            .send()
-            .await
-            .map_err(|e| format!("Google places request failed: {e}"))?
-            .json()
-            .await
-            .map_err(|e| format!("Google places parse failed: {e}"))?;
-
-        let results = resp["results"]
-            .as_array()
-            .cloned()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|r| PlaceResult {
-                name: r["name"].as_str().unwrap_or("").to_string(),
-                lat: r["geometry"]["location"]["lat"].as_f64().unwrap_or(0.0),
-                lng: r["geometry"]["location"]["lng"].as_f64().unwrap_or(0.0),
-                place_id: r["place_id"].as_str().map(|s| s.to_string()),
-                types: r["types"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default()
-                    .into_iter()
-                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                    .collect(),
-                distance_m: None,
-                vicinity: r["vicinity"].as_str().map(|s| s.to_string()),
-            })
-            .collect();
-        Ok(results)
+        Err("Legacy Places lookup is disabled; use the budgeted vendor search.".into())
     }
 }
 

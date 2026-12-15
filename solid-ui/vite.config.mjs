@@ -35,6 +35,7 @@ const apiProxy = {
 };
 
 export default defineConfig({
+  worker: { format: "es" },
   root: import.meta.dirname,
   plugins: [solid()],
   resolve: {
@@ -80,6 +81,7 @@ export default defineConfig({
         quotationResponse: resolve(import.meta.dirname, "quotation-response.html"),
         runsheetShare: resolve(import.meta.dirname, "runsheet-share.html"),
         rsvp: resolve(import.meta.dirname, "rsvp.html"),
+        photoWallShare: resolve(import.meta.dirname, "photo-wall-share.html"),
         seatingLookup: resolve(import.meta.dirname, "seating-lookup.html"),
       },
       onwarn(warning, warn) {

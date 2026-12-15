@@ -56,7 +56,7 @@ export type WeddingSeatingTableLayout = {
 };
 
 export type WeddingSeatingFloorFeature = {
-  iconId?: "light_chandelier" | "floral_chandelier";
+  iconId?: (typeof import("./weddingSeatingDecorCatalog").seatingDecorCatalog)[number]["id"];
   id: string;
   label: string;
   kind: "venue_room" | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "cake_table" | "gift_table" | "photo_booth" | "lounge" | "entrance" | "custom";

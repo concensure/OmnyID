@@ -34,6 +34,9 @@ function signatureMatches(mimeType: string, bytes: Uint8Array): boolean {
       return bytesMatch(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && fourCc(bytes, 8) === "WEBP";
     case "image/avif":
       return isAvif(bytes);
+    case "image/heic":
+    case "image/heif":
+      return bytes.length >= 16 && fourCc(bytes, 4) === "ftyp" && ["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(fourCc(bytes, 8));
     case "image/tiff":
       return bytesMatch(bytes, 0, [0x49, 0x49, 0x2a, 0x00]) || bytesMatch(bytes, 0, [0x4d, 0x4d, 0x00, 0x2a]);
     default:

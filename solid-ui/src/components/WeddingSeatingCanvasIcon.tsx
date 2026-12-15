@@ -1,3 +1,4 @@
+import { seatingDecorCatalog } from "@/lib/weddingSeatingDecorCatalog";
 import type { JSX } from "solid-js";
 
 /**
@@ -5,19 +6,8 @@ import type { JSX } from "solid-js";
  * floor-feature vocabulary.  This map is the visual bridge to the reviewed
  * seating-icon library; it must not be used to infer or expand saved kinds.
  */
-export type WeddingSeatingCanvasIconId =
-  | "light_chandelier" | "floral_chandelier"
-  | "table_round" | "table_square" | "table_banquet" | "table_head" | "table_sweetheart"
-  | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "table_cake"
-  | "table_gift" | "photo_booth" | "lounge_setting" | "entrance" | "custom_area";
-
-const ICON_CATEGORY: Record<WeddingSeatingCanvasIconId, string> = {
-  light_chandelier: "lighting", floral_chandelier: "florals_feature",
-  table_round: "tables", table_square: "tables", table_banquet: "tables", table_head: "tables", table_sweetheart: "tables",
-  dance_floor: "entertainment", dj_booth: "entertainment", band_stage: "entertainment", bar: "food_drink", buffet: "food_drink",
-  table_cake: "tables", table_gift: "tables", photo_booth: "signage_extras", lounge_setting: "seating",
-  entrance: "venue_access", custom_area: "structures",
-};
+export type WeddingSeatingCanvasIconId = typeof seatingDecorCatalog[number]["id"];
+const ICON_CATEGORY: Record<string, string> = Object.fromEntries(seatingDecorCatalog.map(item => [item.id, item.category]));
 
 export const WEDDING_SEATING_TABLE_ICON: Record<"round" | "square" | "rectangle" | "head" | "sweetheart" | "oval" | "ceremony_row", WeddingSeatingCanvasIconId> = {
   oval: "table_round", ceremony_row: "lounge_setting", round: "table_round", square: "table_square", rectangle: "table_banquet", head: "table_head", sweetheart: "table_sweetheart",

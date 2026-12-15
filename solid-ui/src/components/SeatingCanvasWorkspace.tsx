@@ -1,3 +1,4 @@
+import { seatingDecorCatalog } from "@/lib/weddingSeatingDecorCatalog";
 import { startSeatingGuestTouchDrag } from "@/lib/weddingSeatingGuestTouchDrag";
 import { WeddingSeatingRecoveryControls } from "@/components/WeddingSeatingRecoveryControls";
 import { WeddingSeatingLayoutTools } from "@/components/WeddingSeatingLayoutTools";
@@ -369,7 +370,7 @@ export function WeddingSeatingCanvas(props: {
       setCanvasNotice("Choose one guest for a particular chair. Drop multiple selected guests on the table instead.");
     } else if (result.acceptedPersonIds.length > 0) {
       const chairLabel = seatId ? "the chosen chair" : "available chairs";
-      setCanvasNotice(`${result.acceptedPersonIds.length} guest${result.acceptedPersonIds.length === 1 ? "" : "s"} placed in ${chairLabel} at ${table.label}.`);
+      setCanvasNotice(`${result.acceptedPersonIds.length} guest${result.acceptedPersonIds.length === 1 ? "" : "s"} placed in ${chairLabel} at ${table.label}.${personIds.length > result.acceptedPersonIds.length ? ` ${personIds.length - result.acceptedPersonIds.length} selected guests did not fit and remain in their previous location.` : ""}`);
     } else {
       setCanvasNotice(`${table.label} is full. Increase its seats, move a guest, or choose another table.`);
     }
@@ -745,8 +746,8 @@ export function WeddingSeatingCanvas(props: {
         ]} items={[
           { label: "Dance floor", icon: "dance_floor", action: () => addFloorFeature("dance_floor", "Dance floor", 25, 20) }, { label: "DJ booth", icon: "dj_booth", action: () => addFloorFeature("dj_booth", "DJ booth", 12, 8) }, { label: "Band stage", icon: "band_stage", action: () => addFloorFeature("band_stage", "Band stage", 20, 10) }, { label: "Bar", icon: "bar", action: () => addFloorFeature("bar", "Bar", 16, 8) }, { label: "Buffet / food station", icon: "buffet", action: () => addFloorFeature("buffet", "Buffet / food station", 18, 8) }, { label: "Cake table", icon: "table_cake", action: () => addFloorFeature("cake_table", "Cake table", 10, 7) }, { label: "Cards and gifts", icon: "table_gift", action: () => addFloorFeature("gift_table", "Cards and gifts", 10, 7) }, { label: "Photo booth", icon: "photo_booth", action: () => addFloorFeature("photo_booth", "Photo booth", 14, 14) }, { label: "Lounge", icon: "lounge_setting", action: () => addFloorFeature("lounge", "Lounge", 18, 12) }, { label: "Entrance", icon: "entrance", action: () => addFloorFeature("entrance", "Entrance", 14, 7) }, { label: "Draw custom area…", icon: "custom_area", action: beginCustomArea, secondary: true },
         ]} />
-        <details class="relative"><summary class="min-h-10 cursor-pointer rounded-lg border bg-white px-3 py-2 text-xs font-semibold">+ Add decor icons</summary><div class="absolute left-0 top-full z-[70] grid w-64 gap-2 rounded-xl border bg-white p-3 shadow-lg">
-          <For each={[{ id: "light_chandelier" as const, label: "Chandelier" }, { id: "floral_chandelier" as const, label: "Floral chandelier" }]}>{item => <button type="button" class="flex min-h-11 items-center gap-2 rounded border px-3 text-sm" onClick={() => {
+        <details class="relative"><summary class="min-h-10 cursor-pointer rounded-lg border bg-white px-3 py-2 text-xs font-semibold">+ Add decor icons</summary><div class="absolute left-0 top-full z-[70] grid max-h-80 w-64 gap-2 overflow-auto rounded-xl border bg-white p-3 shadow-lg">
+          <For each={seatingDecorCatalog.filter(item => item.category !== "tables")}>{item => <button type="button" class="flex min-h-11 items-center gap-2 rounded border px-3 text-sm" onClick={() => {
             recordCanvasEdit();
             setFloorFeatures(current => [...current, { id: canvasEntityId("decor"), kind: "custom", iconId: item.id, label: item.label, width: 14, height: 14, widthMeters: 1.5, depthMeters: 1.5, rotation: 0, ...findWeddingSeatingCanvasOpenPosition(tables()) }]);
             setCanvasNotice(`${item.label} added. Position it in your room before saving.`);

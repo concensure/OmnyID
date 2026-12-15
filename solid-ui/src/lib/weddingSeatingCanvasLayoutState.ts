@@ -1,3 +1,4 @@
+import { seatingDecorCatalog } from "./weddingSeatingDecorCatalog";
 import type {
   WeddingSeatingFloorFeature,
   WeddingSeatingOptimizationResult,
@@ -72,6 +73,7 @@ export function normalizeWeddingSeatingFloorFeatures(features: readonly WeddingS
       ...feature,
       ...metricFields(feature),
       id,
+      iconId: seatingDecorCatalog.some(item => item.id === feature.iconId) ? feature.iconId : undefined,
       label: cleanLabel(feature.label, "Area"),
       x: bounded(feature.x, 0, 88, 45),
       y: bounded(feature.y, 0, 84, 45),

@@ -6,7 +6,7 @@ use axum::{
     Json, Router,
     extract::{Query, State},
     http::{HeaderMap, StatusCode},
-    routing::get,
+    routing::{get, post},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -327,6 +327,8 @@ async fn finalise_replayed_wall_operation(
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new().route("/wedding/photo-wall", get(get_wall).post(append_event))
+        .route("/wedding/photo-wall/sharing", post(set_sharing))
+        .route("/wedding/photo-wall/shared", post(shared_wall))
 }
 
 #[derive(Deserialize)]
@@ -413,6 +415,8 @@ async fn response(
             json!({"wall": Value::Null, "media": {}, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": public_sharing_available(features), "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
         );
     };
+    let link_sharing_enabled: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM wedding_photo_wall_links WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND enabled AND expires_at>NOW())")
+        .bind(&scope.owner_user_id).bind(&scope.wedding_plan_id).bind(&scope.response_workspace_id).fetch_one(&state.db.pool).await.map_err(database_error)?;
     let mut media = serde_json::Map::new();
     for photo in &wall.photos {
         let variant = &photo.active_variant;
@@ -446,7 +450,7 @@ async fn response(
         );
     }
     Ok(
-        json!({"wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": public_sharing_available(features), "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
+        json!({"link_sharing_enabled": link_sharing_enabled, "link_sharing_available": features.public_sharing, "wall": wall, "media": media, "wall_allowance_bytes": allowance_bytes, "zoom_available": zoom_available, "conversion_available": features.conversion, "link_import_available": features.link_import, "sharing_available": public_sharing_available(features), "storage_disclosure": "Private storage — encrypted sharing is not available yet."}),
     )
 }
 
@@ -867,4 +871,52 @@ mod tests {
         assert!(zoom_allowed(upgraded, all_enabled));
         assert!(!zoom_allowed(upgraded, zoom_disabled));
     }
+}
+
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SharingCommand { wedding_plan_id: String, response_workspace_id: String, enabled: bool }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SharedWallRequest { token: String }
+
+async fn set_sharing(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(command): Json<SharingCommand>) -> Result<Json<Value>, (StatusCode, String)> {
+    let features = photo_wall_features(); require_wall_enabled(features)?;
+    let actor = authenticated_user(&state.db, &headers).await?;
+    let scope = resolve_wedding_scope(&state.db, &actor.id, &command.wedding_plan_id, &command.response_workspace_id).await?;
+    if !command.enabled {
+        sqlx::query("UPDATE wedding_photo_wall_links SET enabled=false WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3")
+            .bind(&scope.owner_user_id).bind(&scope.wedding_plan_id).bind(&scope.response_workspace_id).execute(&state.db.pool).await.map_err(database_error)?;
+        return Ok(Json(json!({"enabled":false})));
+    }
+    if !features.public_sharing { return Err((StatusCode::NOT_FOUND, "Photo Wall link sharing is not enabled".into())); }
+    let token = format!("{}{}", Ulid::new(), Ulid::new());
+    let hash = format!("{:x}", Sha256::digest(token.as_bytes()));
+    sqlx::query("INSERT INTO wedding_photo_wall_links(owner_user_id,wedding_plan_id,response_workspace_id,token_hash,expires_at,enabled) VALUES($1,$2,$3,$4,NOW()+INTERVAL '30 days',true) ON CONFLICT(owner_user_id,wedding_plan_id,response_workspace_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,expires_at=EXCLUDED.expires_at,enabled=true")
+        .bind(&scope.owner_user_id).bind(&scope.wedding_plan_id).bind(&scope.response_workspace_id).bind(hash).execute(&state.db.pool).await.map_err(database_error)?;
+    Ok(Json(json!({"enabled":true,"token":token})))
+}
+async fn shared_wall(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(request): Json<SharedWallRequest>) -> Result<(HeaderMap, Json<Value>), (StatusCode, String)> {
+    use sqlx::Row;
+    super::auth::enforce_rate_limit(&state, super::auth::public_rate_limit_key("photo_wall_shared", &headers), super::auth::RateLimitPolicy { max_requests: 30, window: std::time::Duration::from_secs(60) }).await?;
+    let features = photo_wall_features();
+    if !features.wall || !features.public_sharing || request.token.len()!=52 || !request.token.bytes().all(|c| c.is_ascii_alphanumeric()) {
+        return Err((StatusCode::NOT_FOUND, "This Photo Wall link is unavailable".into()));
+    }
+    let hash = format!("{:x}", Sha256::digest(request.token.as_bytes()));
+    let row = sqlx::query("SELECT owner_user_id,wedding_plan_id,response_workspace_id FROM wedding_photo_wall_links WHERE token_hash=$1 AND enabled AND expires_at>NOW()")
+        .bind(hash).fetch_optional(&state.db.pool).await.map_err(database_error)?.ok_or((StatusCode::NOT_FOUND, "This Photo Wall link is unavailable".into()))?;
+    let scope = super::wedding_scope::WeddingScope { owner_user_id:row.get("owner_user_id"), wedding_plan_id:row.get("wedding_plan_id"), response_workspace_id:row.get("response_workspace_id"), member_user_id:String::new(), role:"photo_viewer".into(), membership_revision:0 };
+    let events = scoped_events(&state, &scope).await?;
+    let payload = response(&state, &scope, &events, DB_PREVIEW_WALL_BYTES, false, features).await?;
+    // No ledger, ownership identifiers, storage/account metadata or write rights.
+    let photos: Vec<Value> = payload["wall"]["photos"].as_array().into_iter().flatten().filter_map(|photo| {
+        let id=photo["photo_id"].as_str()?;
+        let url=payload["media"][id]["url"].as_str()?;
+        Some(json!({"url":url,"caption":photo["caption"],"alt":photo["alt_text"]}))
+    }).collect();
+    let mut headers = HeaderMap::new();
+    headers.insert(axum::http::header::CACHE_CONTROL, axum::http::HeaderValue::from_static("no-store, private"));
+    Ok((headers, Json(json!({"photos":photos}))))
 }

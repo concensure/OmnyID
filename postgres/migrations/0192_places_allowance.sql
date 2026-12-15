@@ -7,3 +7,13 @@ CREATE TABLE IF NOT EXISTS google_places_allowance (
 );
 -- Initial allowance stays zero until prior billing-account usage is reconciled.
 -- A combined cap <=900 is deliberately below the smallest applicable SKU cap.
+
+CREATE TABLE IF NOT EXISTS wedding_photo_wall_links (
+ owner_user_id text NOT NULL,
+ wedding_plan_id text NOT NULL,
+ response_workspace_id text NOT NULL,
+ token_hash text NOT NULL UNIQUE,
+ expires_at timestamptz NOT NULL,
+ enabled boolean NOT NULL DEFAULT false,
+ PRIMARY KEY(owner_user_id,wedding_plan_id,response_workspace_id)
+);

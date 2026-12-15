@@ -33,6 +33,8 @@ export type PhotoWallResponse = {
   conversion_available: boolean;
   link_import_available: boolean;
   sharing_available: boolean;
+  link_sharing_available?: boolean;
+  link_sharing_enabled?: boolean;
   storage_disclosure: string;
 };
 
