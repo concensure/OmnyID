@@ -1,0 +1,17 @@
+
+Running 10 tests using 1 worker
+
+(node:40864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback-tools.spec.ts:2:32 › vendor chooses independent tools at 390 (7.0s)
+  ok  2 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback-tools.spec.ts:2:32 › vendor chooses independent tools at 1280 (821ms)
+  ok  3 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback-tools.spec.ts:8:1 › existing permission can be withdrawn with all tools off (695ms)
+  ok  4 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:2:31 › client permissions and neutral review access at 390 (858ms)
+  ok  5 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:2:31 › client permissions and neutral review access at 1280 (891ms)
+  ok  6 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:7:1 › AI review requires selection and acceptance before creating an existing decision (957ms)
+  ok  7 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:8:1 › vendor switch clears private feedback and exported content (713ms)
+  ok  8 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:10:1 › client feedback clears when an account changes in another tab (563ms)
+  ok  9 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-feedback.spec.ts:12:1 › unavailable private links show a handled error without a browser exception (513ms)
+  ok 10 ..\..\..\..\..\temp\wt\wed471-ui-livefix\solid-ui\tests\e2e\wedding-rsvp-private-decryption.spec.ts:3:1 › private RSVP decrypts only in its workspace and invitation, including recovered keys (7.6s)
+
+  10 passed (21.6s)

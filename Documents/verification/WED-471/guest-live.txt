@@ -1,0 +1,3 @@
+Verified invited demo account opens private website
+Verified encrypted guest submission and mobile layout
+LIVE end-to-end RSVP round trip passed. No invitations sent.

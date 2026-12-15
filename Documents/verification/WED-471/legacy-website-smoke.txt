@@ -1,0 +1,240 @@
+Wedding website smoke test failed:
+- blog/ask-sprout-for-wedding-vendors.html: missing mobile menu toggle/nav pair
+- blog/ask-sprout-for-wedding-vendors.html: missing sign-in/register bridge modal
+- blog/ask-sprout-for-wedding-vendors.html: sign-in modal panel is not an accessible labelled dialog
+- blog/ask-sprout-for-wedding-vendors.html: sign-in modal title target is missing
+- blog/ask-sprout-for-wedding-vendors.html: sign-in modal overlay is not wired to close
+- blog/ask-sprout-for-wedding-vendors.html: sign-in modal has no close control
+- blog/ask-sprout-for-wedding-vendors.html: missing wedding interaction script
+- blog/ask-sprout-for-wedding-vendors.html: no account CTA opens the sign-in bridge
+- blog/celebrant-portal-profile-guide.html: missing mobile menu toggle/nav pair
+- blog/celebrant-portal-profile-guide.html: missing sign-in/register bridge modal
+- blog/celebrant-portal-profile-guide.html: sign-in modal panel is not an accessible labelled dialog
+- blog/celebrant-portal-profile-guide.html: sign-in modal title target is missing
+- blog/celebrant-portal-profile-guide.html: sign-in modal overlay is not wired to close
+- blog/celebrant-portal-profile-guide.html: sign-in modal has no close control
+- blog/celebrant-portal-profile-guide.html: missing wedding interaction script
+- blog/celebrant-portal-profile-guide.html: no account CTA opens the sign-in bridge
+- blog/celebrant-portal-profile-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/celebrant-portal-profile-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/import-wedding-guest-list-joy-canva.html: missing mobile menu toggle/nav pair
+- blog/import-wedding-guest-list-joy-canva.html: missing sign-in/register bridge modal
+- blog/import-wedding-guest-list-joy-canva.html: sign-in modal panel is not an accessible labelled dialog
+- blog/import-wedding-guest-list-joy-canva.html: sign-in modal title target is missing
+- blog/import-wedding-guest-list-joy-canva.html: sign-in modal overlay is not wired to close
+- blog/import-wedding-guest-list-joy-canva.html: sign-in modal has no close control
+- blog/import-wedding-guest-list-joy-canva.html: missing wedding interaction script
+- blog/import-wedding-guest-list-joy-canva.html: no account CTA opens the sign-in bridge
+- blog/import-wedding-guest-list-joy-canva.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/import-wedding-guest-list-joy-canva.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/negotiate-wedding-quote-change-scope.html: missing mobile menu toggle/nav pair
+- blog/negotiate-wedding-quote-change-scope.html: missing sign-in/register bridge modal
+- blog/negotiate-wedding-quote-change-scope.html: sign-in modal panel is not an accessible labelled dialog
+- blog/negotiate-wedding-quote-change-scope.html: sign-in modal title target is missing
+- blog/negotiate-wedding-quote-change-scope.html: sign-in modal overlay is not wired to close
+- blog/negotiate-wedding-quote-change-scope.html: sign-in modal has no close control
+- blog/negotiate-wedding-quote-change-scope.html: missing wedding interaction script
+- blog/negotiate-wedding-quote-change-scope.html: no account CTA opens the sign-in bridge
+- blog/negotiate-wedding-quote-change-scope.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/plan-together-wedding-workspace.html: missing mobile menu toggle/nav pair
+- blog/plan-together-wedding-workspace.html: missing sign-in/register bridge modal
+- blog/plan-together-wedding-workspace.html: sign-in modal panel is not an accessible labelled dialog
+- blog/plan-together-wedding-workspace.html: sign-in modal title target is missing
+- blog/plan-together-wedding-workspace.html: sign-in modal overlay is not wired to close
+- blog/plan-together-wedding-workspace.html: sign-in modal has no close control
+- blog/plan-together-wedding-workspace.html: missing wedding interaction script
+- blog/plan-together-wedding-workspace.html: no account CTA opens the sign-in bridge
+- blog/plan-together-wedding-workspace.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/plan-together-wedding-workspace.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/private-wedding-planning-diary.html: missing mobile menu toggle/nav pair
+- blog/private-wedding-planning-diary.html: missing sign-in/register bridge modal
+- blog/private-wedding-planning-diary.html: sign-in modal panel is not an accessible labelled dialog
+- blog/private-wedding-planning-diary.html: sign-in modal title target is missing
+- blog/private-wedding-planning-diary.html: sign-in modal overlay is not wired to close
+- blog/private-wedding-planning-diary.html: sign-in modal has no close control
+- blog/private-wedding-planning-diary.html: missing wedding interaction script
+- blog/private-wedding-planning-diary.html: no account CTA opens the sign-in bridge
+- blog/private-wedding-planning-diary.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/private-wedding-planning-diary.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/sydney-wedding-budget-50-guests-worked-example.html: missing mobile menu toggle/nav pair
+- blog/sydney-wedding-budget-50-guests-worked-example.html: missing sign-in/register bridge modal
+- blog/sydney-wedding-budget-50-guests-worked-example.html: sign-in modal panel is not an accessible labelled dialog
+- blog/sydney-wedding-budget-50-guests-worked-example.html: sign-in modal title target is missing
+- blog/sydney-wedding-budget-50-guests-worked-example.html: sign-in modal overlay is not wired to close
+- blog/sydney-wedding-budget-50-guests-worked-example.html: sign-in modal has no close control
+- blog/sydney-wedding-budget-50-guests-worked-example.html: missing wedding interaction script
+- blog/sydney-wedding-budget-50-guests-worked-example.html: no account CTA opens the sign-in bridge
+- blog/sydney-wedding-budget-50-guests-worked-example.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/venue-hire-vs-package-break-even.html: missing mobile menu toggle/nav pair
+- blog/venue-hire-vs-package-break-even.html: missing sign-in/register bridge modal
+- blog/venue-hire-vs-package-break-even.html: sign-in modal panel is not an accessible labelled dialog
+- blog/venue-hire-vs-package-break-even.html: sign-in modal title target is missing
+- blog/venue-hire-vs-package-break-even.html: sign-in modal overlay is not wired to close
+- blog/venue-hire-vs-package-break-even.html: sign-in modal has no close control
+- blog/venue-hire-vs-package-break-even.html: missing wedding interaction script
+- blog/venue-hire-vs-package-break-even.html: no account CTA opens the sign-in bridge
+- blog/venue-hire-vs-package-break-even.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/visual-wedding-seating-plan-guide.html: missing mobile menu toggle/nav pair
+- blog/visual-wedding-seating-plan-guide.html: missing sign-in/register bridge modal
+- blog/visual-wedding-seating-plan-guide.html: sign-in modal panel is not an accessible labelled dialog
+- blog/visual-wedding-seating-plan-guide.html: sign-in modal title target is missing
+- blog/visual-wedding-seating-plan-guide.html: sign-in modal overlay is not wired to close
+- blog/visual-wedding-seating-plan-guide.html: sign-in modal has no close control
+- blog/visual-wedding-seating-plan-guide.html: missing wedding interaction script
+- blog/visual-wedding-seating-plan-guide.html: no account CTA opens the sign-in bridge
+- blog/visual-wedding-seating-plan-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/visual-wedding-seating-plan-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-budget-slider-guide.html: missing mobile menu toggle/nav pair
+- blog/wedding-budget-slider-guide.html: missing sign-in/register bridge modal
+- blog/wedding-budget-slider-guide.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-budget-slider-guide.html: sign-in modal title target is missing
+- blog/wedding-budget-slider-guide.html: sign-in modal overlay is not wired to close
+- blog/wedding-budget-slider-guide.html: sign-in modal has no close control
+- blog/wedding-budget-slider-guide.html: missing wedding interaction script
+- blog/wedding-budget-slider-guide.html: no account CTA opens the sign-in bridge
+- blog/wedding-budget-slider-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-budget-slider-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-day-run-sheet-handover.html: missing mobile menu toggle/nav pair
+- blog/wedding-day-run-sheet-handover.html: missing sign-in/register bridge modal
+- blog/wedding-day-run-sheet-handover.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-day-run-sheet-handover.html: sign-in modal title target is missing
+- blog/wedding-day-run-sheet-handover.html: sign-in modal overlay is not wired to close
+- blog/wedding-day-run-sheet-handover.html: sign-in modal has no close control
+- blog/wedding-day-run-sheet-handover.html: missing wedding interaction script
+- blog/wedding-day-run-sheet-handover.html: no account CTA opens the sign-in bridge
+- blog/wedding-day-run-sheet-handover.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-decision-cards-without-overwhelm.html: missing mobile menu toggle/nav pair
+- blog/wedding-decision-cards-without-overwhelm.html: missing sign-in/register bridge modal
+- blog/wedding-decision-cards-without-overwhelm.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-decision-cards-without-overwhelm.html: sign-in modal title target is missing
+- blog/wedding-decision-cards-without-overwhelm.html: sign-in modal overlay is not wired to close
+- blog/wedding-decision-cards-without-overwhelm.html: sign-in modal has no close control
+- blog/wedding-decision-cards-without-overwhelm.html: missing wedding interaction script
+- blog/wedding-decision-cards-without-overwhelm.html: no account CTA opens the sign-in bridge
+- blog/wedding-decision-cards-without-overwhelm.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-decision-cards-without-overwhelm.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-deposit-payment-calendar.html: missing mobile menu toggle/nav pair
+- blog/wedding-deposit-payment-calendar.html: missing sign-in/register bridge modal
+- blog/wedding-deposit-payment-calendar.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-deposit-payment-calendar.html: sign-in modal title target is missing
+- blog/wedding-deposit-payment-calendar.html: sign-in modal overlay is not wired to close
+- blog/wedding-deposit-payment-calendar.html: sign-in modal has no close control
+- blog/wedding-deposit-payment-calendar.html: missing wedding interaction script
+- blog/wedding-deposit-payment-calendar.html: no account CTA opens the sign-in bridge
+- blog/wedding-deposit-payment-calendar.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-rsvp-dietary-handover-workflow.html: missing mobile menu toggle/nav pair
+- blog/wedding-rsvp-dietary-handover-workflow.html: missing sign-in/register bridge modal
+- blog/wedding-rsvp-dietary-handover-workflow.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-rsvp-dietary-handover-workflow.html: sign-in modal title target is missing
+- blog/wedding-rsvp-dietary-handover-workflow.html: sign-in modal overlay is not wired to close
+- blog/wedding-rsvp-dietary-handover-workflow.html: sign-in modal has no close control
+- blog/wedding-rsvp-dietary-handover-workflow.html: missing wedding interaction script
+- blog/wedding-rsvp-dietary-handover-workflow.html: no account CTA opens the sign-in bridge
+- blog/wedding-rsvp-dietary-handover-workflow.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-seating-room-size-working-layout.html: missing mobile menu toggle/nav pair
+- blog/wedding-seating-room-size-working-layout.html: missing sign-in/register bridge modal
+- blog/wedding-seating-room-size-working-layout.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-seating-room-size-working-layout.html: sign-in modal title target is missing
+- blog/wedding-seating-room-size-working-layout.html: sign-in modal overlay is not wired to close
+- blog/wedding-seating-room-size-working-layout.html: sign-in modal has no close control
+- blog/wedding-seating-room-size-working-layout.html: missing wedding interaction script
+- blog/wedding-seating-room-size-working-layout.html: no account CTA opens the sign-in bridge
+- blog/wedding-seating-room-size-working-layout.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-under-20000-guest-count-ceiling.html: missing mobile menu toggle/nav pair
+- blog/wedding-under-20000-guest-count-ceiling.html: missing sign-in/register bridge modal
+- blog/wedding-under-20000-guest-count-ceiling.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-under-20000-guest-count-ceiling.html: sign-in modal title target is missing
+- blog/wedding-under-20000-guest-count-ceiling.html: sign-in modal overlay is not wired to close
+- blog/wedding-under-20000-guest-count-ceiling.html: sign-in modal has no close control
+- blog/wedding-under-20000-guest-count-ceiling.html: missing wedding interaction script
+- blog/wedding-under-20000-guest-count-ceiling.html: no account CTA opens the sign-in bridge
+- blog/wedding-under-20000-guest-count-ceiling.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-vendor-booking-order-dependencies.html: missing mobile menu toggle/nav pair
+- blog/wedding-vendor-booking-order-dependencies.html: missing sign-in/register bridge modal
+- blog/wedding-vendor-booking-order-dependencies.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-vendor-booking-order-dependencies.html: sign-in modal title target is missing
+- blog/wedding-vendor-booking-order-dependencies.html: sign-in modal overlay is not wired to close
+- blog/wedding-vendor-booking-order-dependencies.html: sign-in modal has no close control
+- blog/wedding-vendor-booking-order-dependencies.html: missing wedding interaction script
+- blog/wedding-vendor-booking-order-dependencies.html: no account CTA opens the sign-in bridge
+- blog/wedding-vendor-booking-order-dependencies.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-vendor-portal-guide.html: missing mobile menu toggle/nav pair
+- blog/wedding-vendor-portal-guide.html: missing sign-in/register bridge modal
+- blog/wedding-vendor-portal-guide.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-vendor-portal-guide.html: sign-in modal title target is missing
+- blog/wedding-vendor-portal-guide.html: sign-in modal overlay is not wired to close
+- blog/wedding-vendor-portal-guide.html: sign-in modal has no close control
+- blog/wedding-vendor-portal-guide.html: missing wedding interaction script
+- blog/wedding-vendor-portal-guide.html: no account CTA opens the sign-in bridge
+- blog/wedding-vendor-portal-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-vendor-portal-guide.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- blog/wedding-venue-minimum-spend-calculator.html: missing mobile menu toggle/nav pair
+- blog/wedding-venue-minimum-spend-calculator.html: missing sign-in/register bridge modal
+- blog/wedding-venue-minimum-spend-calculator.html: sign-in modal panel is not an accessible labelled dialog
+- blog/wedding-venue-minimum-spend-calculator.html: sign-in modal title target is missing
+- blog/wedding-venue-minimum-spend-calculator.html: sign-in modal overlay is not wired to close
+- blog/wedding-venue-minimum-spend-calculator.html: sign-in modal has no close control
+- blog/wedding-venue-minimum-spend-calculator.html: missing wedding interaction script
+- blog/wedding-venue-minimum-spend-calculator.html: no account CTA opens the sign-in bridge
+- blog/wedding-venue-minimum-spend-calculator.html: /workspace/?auth=signin&source=wedding points to missing local file ..\..\..\workspace\index.html
+- engagement/index.html: /workspace/engagement.html points to missing local file ..\..\..\workspace\engagement.html
+- engagement/index.html: /workspace/engagement.html points to missing local file ..\..\..\workspace\engagement.html
+- engagement/index.html: /workspace/engagement.html points to missing local file ..\..\..\workspace\engagement.html
+- blog/ask-sprout-for-wedding-vendors.html: header Sign in must use the primary button style
+- blog/ask-sprout-for-wedding-vendors.html: footer must link Vendor login to the vendor-claim flow
+- blog/ask-sprout-for-wedding-vendors.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/celebrant-portal-profile-guide.html: header Sign in must use the primary button style
+- blog/celebrant-portal-profile-guide.html: footer must link Vendor login to the vendor-claim flow
+- blog/celebrant-portal-profile-guide.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/import-wedding-guest-list-joy-canva.html: header Sign in must use the primary button style
+- blog/import-wedding-guest-list-joy-canva.html: footer must link Vendor login to the vendor-claim flow
+- blog/import-wedding-guest-list-joy-canva.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/negotiate-wedding-quote-change-scope.html: header Sign in must use the primary button style
+- blog/negotiate-wedding-quote-change-scope.html: footer must link Vendor login to the vendor-claim flow
+- blog/negotiate-wedding-quote-change-scope.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/plan-together-wedding-workspace.html: header Sign in must use the primary button style
+- blog/plan-together-wedding-workspace.html: footer must link Vendor login to the vendor-claim flow
+- blog/plan-together-wedding-workspace.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/private-wedding-planning-diary.html: header Sign in must use the primary button style
+- blog/private-wedding-planning-diary.html: footer must link Vendor login to the vendor-claim flow
+- blog/private-wedding-planning-diary.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/sydney-wedding-budget-50-guests-worked-example.html: header Sign in must use the primary button style
+- blog/sydney-wedding-budget-50-guests-worked-example.html: footer must link Vendor login to the vendor-claim flow
+- blog/sydney-wedding-budget-50-guests-worked-example.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/venue-hire-vs-package-break-even.html: header Sign in must use the primary button style
+- blog/venue-hire-vs-package-break-even.html: footer must link Vendor login to the vendor-claim flow
+- blog/venue-hire-vs-package-break-even.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/visual-wedding-seating-plan-guide.html: header Sign in must use the primary button style
+- blog/visual-wedding-seating-plan-guide.html: footer must link Vendor login to the vendor-claim flow
+- blog/visual-wedding-seating-plan-guide.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-budget-slider-guide.html: header Sign in must use the primary button style
+- blog/wedding-budget-slider-guide.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-budget-slider-guide.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-day-run-sheet-handover.html: header Sign in must use the primary button style
+- blog/wedding-day-run-sheet-handover.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-day-run-sheet-handover.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-decision-cards-without-overwhelm.html: header Sign in must use the primary button style
+- blog/wedding-decision-cards-without-overwhelm.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-decision-cards-without-overwhelm.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-deposit-payment-calendar.html: header Sign in must use the primary button style
+- blog/wedding-deposit-payment-calendar.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-deposit-payment-calendar.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-rsvp-dietary-handover-workflow.html: header Sign in must use the primary button style
+- blog/wedding-rsvp-dietary-handover-workflow.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-rsvp-dietary-handover-workflow.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-seating-room-size-working-layout.html: header Sign in must use the primary button style
+- blog/wedding-seating-room-size-working-layout.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-seating-room-size-working-layout.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-under-20000-guest-count-ceiling.html: header Sign in must use the primary button style
+- blog/wedding-under-20000-guest-count-ceiling.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-under-20000-guest-count-ceiling.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-vendor-booking-order-dependencies.html: header Sign in must use the primary button style
+- blog/wedding-vendor-booking-order-dependencies.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-vendor-booking-order-dependencies.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-vendor-portal-guide.html: header Sign in must use the primary button style
+- blog/wedding-vendor-portal-guide.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-vendor-portal-guide.html: header must use the supplied OmnyID logo, not the retired heart mark
+- blog/wedding-venue-minimum-spend-calculator.html: header Sign in must use the primary button style
+- blog/wedding-venue-minimum-spend-calculator.html: footer must link Vendor login to the vendor-claim flow
+- blog/wedding-venue-minimum-spend-calculator.html: header must use the supplied OmnyID logo, not the retired heart mark
+- index.html: Binder download fallback must use its cache-busted release asset
