@@ -220,6 +220,7 @@ mod wedding_vendor_special_offer_routes;
 mod wedding_vendor_outreach_generation;
 mod wedding_vendor_ownership_routes;
 mod wedding_vendor_portal_routes;
+mod wedding_decision_review_routes;
 mod wedding_vendor_photo_routes;
 mod wedding_vendor_production;
 mod wedding_vendor_search_routes;
@@ -1477,6 +1478,7 @@ pub async fn run() {
         .merge(wedding_celebrant_management_link_routes::routes())
         .merge(wedding_celebrant_management_ops_routes::routes())
         .merge(wedding_vendor_portal_routes::routes())
+        .merge(wedding_decision_review_routes::routes())
         .merge(wedding_invite_proposal_routes::routes()).merge(wedding_invite_proposal_opportunity_routes::routes())
         .merge(wedding_preference_routes::routes())
         .merge(wedding_review_routes::routes())
@@ -1683,6 +1685,7 @@ pub async fn build_test_router(database_url: &str) -> Router {
         .merge(wedding_celebrant_management_link_routes::routes())
         .merge(wedding_celebrant_management_ops_routes::routes())
         .merge(wedding_vendor_portal_routes::routes())
+        .merge(wedding_decision_review_routes::routes())
         .merge(wedding_review_routes::routes())
         .merge(wedding_partner_sharing_routes::routes())
         .merge(wedding_photo_wall_routes::routes())

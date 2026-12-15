@@ -1,3 +1,5 @@
+import { WeddingDecisionAiReview } from "./WeddingDecisionAiReview";
+import type { DecisionReviewSource } from "@/lib/weddingDecisionAiReview";
 import type { DecisionCoverageSuggestion } from "@/lib/weddingDecisionSuggestions";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { coverageCategories, categoryMatches } from "@/lib/weddingDecisionCoverage";
@@ -10,7 +12,8 @@ type CoverageRow = { id: string; title: string; terms: string; group: string; de
 const labels: Record<string, string> = { "not-needed": "Not needed", review: "To review", included: "Included", sorted: "Already sorted" };
 const button = "min-h-11 rounded-lg border px-3 text-xs font-semibold";
 
-export function WeddingDecisionCoverage(props: { editor: ReturnType<typeof createWeddingDecisionPlanEditController>; items: readonly WeddingPersonalOsRankedItem[]; suggestions?: readonly DecisionCoverageSuggestion[] }) {
+export function WeddingDecisionCoverage(props: { editor: ReturnType<typeof createWeddingDecisionPlanEditController>; items: readonly WeddingPersonalOsRankedItem[]; suggestions?: readonly DecisionCoverageSuggestion[]; reviewSources?: readonly DecisionReviewSource[] }) {
+  const [aiSuggestions,setAiSuggestions]=createSignal<DecisionCoverageSuggestion[]>([]);
   let coverageElement: HTMLDetailsElement | undefined;
   const [reviewed, setReviewed] = createSignal<DecisionCoverageSuggestion | null>(null);
   const [query, setQuery] = createSignal("");
@@ -41,15 +44,16 @@ export function WeddingDecisionCoverage(props: { editor: ReturnType<typeof creat
     const historic: CoverageRow[] = props.editor.state().applicability.filter(item => item.state === "not_applicable" && ![...categories, ...topics, ...decisions].some(row => row.id === item.decisionId)).map(item => ({ id: item.decisionId, title: item.title, terms: "", category: false, group: "Your decisions", description: "Saved work is retained.", status: "not-needed", canComplete: false }));
     return [...topics, ...categories, ...decisions, ...historic];
   });
-  const suggestions = () => (props.suggestions ?? []).filter(suggestion => rows().some(row => row.id === suggestion.topicId && row.status === "review"));
+  const suggestions = () => [...(props.suggestions ?? []),...aiSuggestions()].filter(suggestion => rows().some(row => row.id === suggestion.topicId && row.status === "review"));
   const visible = () => rows().filter(row => (group() === "all" || row.group === group()) && (filter() === "all" || row.status === filter()) && `${row.title} ${row.terms}`.toLowerCase().includes(query().trim().toLowerCase()));
   const asItem = (row: CoverageRow) => row.category || row.id.startsWith("coverage-topic:") || !row.item ? weddingCustomDecisionItem({ id: row.id, title: row.title, choices: [], dueAt: null, note: null, parentDecisionId: null, parentDecisionTitle: null, status: "open", createdAt: new Date().toISOString(), changedAt: new Date().toISOString() }) : row.item;
   return <details ref={coverageElement} class="mt-3 rounded-xl border border-pink-100 bg-white p-3">
     <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-pink-950">All decisions & categories <span class="float-right text-[10px] font-normal uppercase">Experimental</span></summary>
     <p class="text-xs leading-5 text-slate-600">Review one area at a time. Topics are optional prompts until you include them; “Not needed” can be reversed. This is not a promise that every possible decision is listed.</p>
+    <WeddingDecisionAiReview sources={props.reviewSources ?? []} onResult={setAiSuggestions}/>
     <Show when={suggestions().length > 0}><details class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
       <summary class="min-h-11 cursor-pointer text-sm font-semibold">Suggested checks from your plan ({suggestions().length})</summary>
-      <p class="mb-3 text-xs leading-5 text-slate-600">These checks come from your saved intake and document titles and may already be handled elsewhere. Nothing is added automatically. Excluded and sorted topics stay as you left them.</p>
+      <p class="mb-3 text-xs leading-5 text-slate-600">These checks come from your saved intake, quote terms or selected planning excerpts and may already be handled elsewhere. Nothing is added automatically. Excluded and sorted topics stay as you left them.</p>
       <For each={suggestions()}>{suggestion => <div class="mb-2 rounded-lg bg-white p-3">
         <p class="text-sm font-semibold">{rows().find(row => row.id === suggestion.topicId)?.title}</p>
         <p class="mt-1 text-xs leading-5 text-slate-600">{suggestion.reason}</p>

@@ -167,7 +167,7 @@ export function WeddingVendorChoiceCard(props: {
       <Show when={card.venuePriceLabel}><div class="border-b border-wedding-border bg-amber-50 p-3">
         <div class="flex items-start justify-between gap-2 text-[10px] font-semibold text-amber-900"><span>Estimated package price</span><span class="rounded-full border border-amber-200 px-2 py-0.5">Experimental</span></div>
         <p class="mt-1 text-sm font-semibold text-wedding-ink">{card.venuePriceLabel}</p>
-        <details class="mt-2 text-xs leading-5 text-wedding-ink/75"><summary class="min-h-10 cursor-pointer">Price assumptions & source</summary><p>{card.seasonalNote}</p><Show when={card.venuePriceSource}><a class="mt-2 inline-block min-h-10 underline" href={card.venuePriceSource!} target="_blank" rel="noopener noreferrer">Published pricing reference</a></Show></details>
+        <details class="mt-2 text-xs leading-5 text-wedding-ink/75"><summary class="min-h-10 cursor-pointer">Price assumptions</summary><p>{card.seasonalNote}</p></details>
       </div></Show>
       <div class="relative">
         <Show
