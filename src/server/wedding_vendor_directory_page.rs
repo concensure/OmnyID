@@ -55,6 +55,8 @@ struct PublicVendorPageRow {
     capacity_max: i32,
     contact_phone: Option<String>,
     contact_email: Option<String>,
+    instagram_url: Option<String>,
+    encourages_calls: bool,
     strengths: Vec<String>,
     ceremony_types: Vec<String>,
     photo_url: Option<String>,
@@ -154,6 +156,11 @@ async fn directory_rows(
                     THEN CASE WHEN COALESCE((p.publication_visibility->>'email')::boolean,FALSE)
                               THEN NULLIF(p.published_public_contact->>'email','') END
                     ELSE COALESCE(NULLIF(p.published_public_contact->>'email',''),v.contact_email) END AS contact_email,
+               CASE WHEN v.claim_status IN ('claimed','verified')
+                    THEN CASE WHEN COALESCE((p.publication_visibility->>'instagram_url')::boolean,FALSE)
+                              THEN NULLIF(p.published_public_contact->>'instagram_url','') END
+                    ELSE COALESCE(NULLIF(p.published_public_contact->>'instagram_url',''),v.evidence->>'instagram_url') END AS instagram_url,
+               COALESCE(v.evidence->>'encourages_direct_calls','false') = 'true' AS encourages_calls,
                ARRAY(SELECT jsonb_array_elements_text(COALESCE(v.evidence #> '{celebrant_profile,strengths}','[]'::jsonb))) AS strengths,
                ARRAY(SELECT jsonb_array_elements_text(COALESCE(v.evidence #> '{celebrant_profile,ceremony_types}','[]'::jsonb))) AS ceremony_types,
                photo.photo_url,photo.alt_text AS photo_alt,
@@ -219,6 +226,11 @@ async fn vendor_row(
                     THEN CASE WHEN COALESCE((p.publication_visibility->>'email')::boolean,FALSE)
                               THEN NULLIF(p.published_public_contact->>'email','') END
                     ELSE COALESCE(NULLIF(p.published_public_contact->>'email',''),v.contact_email) END AS contact_email,
+               CASE WHEN v.claim_status IN ('claimed','verified')
+                    THEN CASE WHEN COALESCE((p.publication_visibility->>'instagram_url')::boolean,FALSE)
+                              THEN NULLIF(p.published_public_contact->>'instagram_url','') END
+                    ELSE COALESCE(NULLIF(p.published_public_contact->>'instagram_url',''),v.evidence->>'instagram_url') END AS instagram_url,
+               COALESCE(v.evidence->>'encourages_direct_calls','false') = 'true' AS encourages_calls,
                ARRAY(SELECT jsonb_array_elements_text(COALESCE(v.evidence #> '{celebrant_profile,strengths}','[]'::jsonb))) AS strengths,
                ARRAY(SELECT jsonb_array_elements_text(COALESCE(v.evidence #> '{celebrant_profile,ceremony_types}','[]'::jsonb))) AS ceremony_types,
                photo.photo_url,photo.alt_text AS photo_alt,
@@ -270,6 +282,8 @@ fn page_row(row: sqlx::postgres::PgRow) -> PublicVendorPageRow {
         capacity_max: row.get("capacity_max"),
         contact_phone: row.try_get("contact_phone").ok().flatten(),
         contact_email: row.try_get("contact_email").ok().flatten(),
+        instagram_url: row.try_get("instagram_url").ok().flatten(),
+        encourages_calls: row.get("encourages_calls"),
         strengths: row.get("strengths"),
         ceremony_types: row.get("ceremony_types"),
         photo_url: row.try_get("photo_url").ok().flatten(),
@@ -467,6 +481,9 @@ fn render_vendor_page(vendor: &PublicVendorPageRow) -> String {
 
 fn direct_contact_actions(vendor: &PublicVendorPageRow) -> String {
     let mut actions = Vec::new();
+    if let Some(url) = vendor.instagram_url.as_deref().filter(|value| safe_instagram_url(value)) {
+        actions.push(format!(r#"<a class="btn btn-outline vendor-instagram-link" href="{}" rel="nofollow noopener" aria-label="Visit {} on Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Instagram</a>"#, escape_html(url), escape_html(&vendor.name)));
+    }
     if let Some(email) = vendor
         .contact_email
         .as_deref()
@@ -483,9 +500,10 @@ fn direct_contact_actions(vendor: &PublicVendorPageRow) -> String {
         .and_then(crate::wedding_celebrant_consultation::phone_tel_href)
     {
         actions.push(format!(
-            "<a class=\"btn btn-outline\" href=\"{}\" aria-label=\"Call {}\">Call directly</a>",
+            "<a class=\"btn btn-outline\" href=\"{}\" aria-label=\"Call {}\">{}</a>",
             escape_html(&href),
-            escape_html(&vendor.name)
+            escape_html(&vendor.name),
+            if vendor.encourages_calls && vendor.category.eq_ignore_ascii_case("celebrant") { "Call for a consultation" } else { "Call directly" }
         ));
     }
     if actions.is_empty() {
@@ -495,6 +513,19 @@ fn direct_contact_actions(vendor: &PublicVendorPageRow) -> String {
         "<p class=\"vendor-directory-note\">OmnyID enquiries are not open yet. Contact this vendor directly using their published details.</p>{}",
         actions.join("")
     )
+}
+
+fn safe_instagram_url(value: &str) -> bool {
+    reqwest::Url::parse(value).is_ok_and(|url| {
+        url.scheme() == "https"
+            && matches!(url.host_str(), Some("instagram.com" | "www.instagram.com"))
+            && url.username().is_empty() && url.password().is_none()
+            && url.port().is_none() && url.query().is_none() && url.fragment().is_none()
+            && { let segments: Vec<_> = url.path().trim_matches('/').split('/').collect();
+                segments.len() == 1 && !segments[0].is_empty() && segments[0].len() <= 30
+                && !["p", "reel", "stories", "explore", "accounts"].contains(&segments[0])
+                && segments[0].chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.') }
+    })
 }
 
 fn chips(values: &[String], limit: usize, label: &str) -> String {
@@ -644,6 +675,8 @@ mod tests {
             capacity_min: 0,
             capacity_max: 0,
             contact_phone: Some("0491 570 006".into()),
+            instagram_url: Some("https://www.instagram.com/demo_celebrant/".into()),
+            encourages_calls: true,
             contact_email: Some("hello@example.com".into()),
             strengths: vec![],
             ceremony_types: vec![],
@@ -693,9 +726,26 @@ mod tests {
         let mut vendor = celebrant_with_contacts();
         vendor.contact_phone = None;
         vendor.contact_email = None;
+        vendor.instagram_url = None;
         let html = direct_contact_actions(&vendor);
         assert!(html.contains("has not published"));
         assert!(!html.contains("Start an enquiry"));
+    }
+
+    #[test]
+    fn social_links_and_call_preference_are_bounded() {
+        let mut vendor = celebrant_with_contacts();
+        let html = direct_contact_actions(&vendor);
+        assert!(html.contains("Call for a consultation"));
+        assert!(html.contains("vendor-instagram-link"));
+        for bad in ["javascript:alert(1)", "https://instagram.com.evil.test/demo", "https://user@instagram.com/demo", "https://instagram.com/p/photo", "https://instagram.com/demo?redirect=evil"] {
+            assert!(!safe_instagram_url(bad));
+        }
+        vendor.encourages_calls = false;
+        vendor.instagram_url = Some("https://evil.test/instagram".into());
+        let html = direct_contact_actions(&vendor);
+        assert!(html.contains("Call directly"));
+        assert!(!html.contains("vendor-instagram-link"));
     }
 }
 
