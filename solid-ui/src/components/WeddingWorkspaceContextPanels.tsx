@@ -463,6 +463,8 @@ export function WeddingWorkspaceContextPanels(props: {
             onSaveWeddingDate={props.onSaveWeddingDate}
           />
         </div>
+      </Show>
+      <Show when={activeMenu() === "home"}>
         <Show when={props.onToggleSharePlan}>
           <section class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-sky-200 bg-sky-50/80 p-4 shadow-card sm:rounded-[28px]" aria-label="Partner sharing">
             <div>
