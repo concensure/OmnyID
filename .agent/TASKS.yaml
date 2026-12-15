@@ -17,12 +17,13 @@ lifecycle:
 tasks:
   - id: WED-472
     title: Seating interaction repairs photo wall curation and Places allowance guard
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-472
     worktree: C:/temp/wt/omnyid-wed472
-    frontend_frozen_sha: 30e41691e372adea573a24a5c53556892279c4c2
-    frontend_release_worktree: C:/temp/wt/wed472-ui-30e4
+    evidence: Documents/verification/WED-472/runtime.json
+    frontend_frozen_sha: 19d3237c32722b061a2d2f8924245832f76ede27
+    frontend_release_worktree: C:/temp/wt/wed472-ui-19d3
     backend_frozen_sha: b019fa50173972839caba9ab88544179e3f622a5
     release_worktree: C:/temp/wt/wed472-release-b019
     base_sha: e408c19943866cfdd08533948a5954276dc23384
