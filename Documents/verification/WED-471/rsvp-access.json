@@ -1,0 +1,20 @@
+{
+  "source_sha": "6b25f44c1eff4eb88dd3b6dc9edd550913381bfc",
+  "checks": [
+    "private photo endpoints reject anonymous and wrong accounts",
+    "anonymous and forwarded-link outsider cannot see private website",
+    "verified exact recipient can read invitation with no-store cache policy",
+    "forwarded RSVP capability cannot be opened or submitted by another account",
+    "unverified matching account cannot access invitation or RSVP",
+    "revocation removes recipient website and capability access",
+    "same owner different wedding cannot authorise website access",
+    "old unrestricted capability cannot bypass recipient-only website mode",
+    "unpublishing does not reopen formerly blocked bearer access",
+    "real scoped grant creation and verified guest open strip private profile fields",
+    "plaintext allergy answers rejected",
+    "guest RSVP appends to couple ledger exactly once across replay",
+    "regeneration preserves recipient restriction and invalidates old token",
+    "revocation blocks replacement token"
+  ],
+  "observed_at": "2026-12-15T12:58:56.622665+00:00"
+}

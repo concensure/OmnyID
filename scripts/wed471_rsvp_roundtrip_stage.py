@@ -1,14 +1,14 @@
 import runpy,json,datetime,pathlib
-c=runpy.run_path('rsvp-access.py');req,sql,uid=c['req'],c['sql'],c['uid'];owner,guest,other=c['owner'],c['guest'],c['other']
-req('/notes?limit=1',owner[1])
+c=runpy.run_path(str(pathlib.Path(__file__).with_name('wed471_rsvp_access_stage.py')));req,sql,uid=c['req'],c['sql'],c['uid'];owner,guest,other=c['owner'],c['guest'],c['other']
+req('/wedding/engagement/plan',owner[1])
 schema='user_'+owner[0].lower();plan='wedding_plan:roundtrip:'+uid();workspace='response_workspace:roundtrip:'+uid()
 sql(f"INSERT INTO wedding_plan_memberships(wedding_owner_user_id,wedding_plan_id,response_workspace_id,member_user_id,role,invited_by_user_id) VALUES('{owner[0]}','{plan}','{workspace}','{owner[0]}','owner','{owner[0]}')")
 meta={'weddingPlanId':plan,'responseWorkspaceId':workspace};person='guest:roundtrip';event='event:ceremony';invitation='invitation:roundtrip';household='household:roundtrip'
 def insert(kind,body):
  content=json.dumps(body).replace("'","''");metadata=json.dumps(meta)
  sql(f'''INSERT INTO "{schema}".messages(id,thread_id,from_agent,to_agents,timestamp,type,kind,subtype,content,signature,store_in_relational,metadata) VALUES('{uid()}','roundtrip','system://wedding-planning','[]',NOW(),'ledger','{kind}','{kind}','{content}','test',TRUE,'{metadata}')''')
-insert('wedding_rsvp_setup',{'setup_id':'setup:roundtrip','revision':1,'status':'draft','host_label':'Alex and Jamie — Demo','event_id':event,'event_label':'Traditional wedding','event_date':'2027-05-01','event_local_time':'14:00','event_time_zone':'Australia/Sydney','response_deadline':'2027-04-01','encryption_key_id':'key:roundtrip','encryption_public_key_hex':'11'*32,'questions':[{'id':'attendance','enabled':True,'required':True,'sensitive':False},{'id':'dietary_requirements','enabled':True,'required':False,'sensitive':True}]})
-insert('wedding_boundary_guest_profile',{'person_id':person,'display_name':'Jamie — Demo Guest','household_id':household,'contact_label':'private@example.invalid','dietary_note':'private sentinel'})
+insert('wedding_rsvp_setup',{'setup_id':'setup:roundtrip','revision':1,'status':'draft','host_label':'Alex and Jamie â€” Demo','event_id':event,'event_label':'Traditional wedding','event_date':'2027-05-01','event_local_time':'14:00','event_time_zone':'Australia/Sydney','response_deadline':'2027-04-01','encryption_key_id':'key:roundtrip','encryption_public_key_hex':'11'*32,'questions':[{'id':'attendance','enabled':True,'required':True,'sensitive':False},{'id':'dietary_requirements','enabled':True,'required':False,'sensitive':True}]})
+insert('wedding_boundary_guest_profile',{'person_id':person,'display_name':'Jamie â€” Demo Guest','household_id':household,'contact_label':'private@example.invalid','dietary_note':'private sentinel'})
 insert('wedding_boundary_event_invitation',{'invitation_id':invitation,'person_id':person,'event_id':event,'invitation_status':'invited','response_revision':1,'plus_one_allowed':False,'children_invited':False,'visible_to_guest':True})
 body={'wedding_plan_id':plan,'response_workspace_id':workspace,'household_id':household,'invitation_ids':[invitation],'expires_at':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=14)).isoformat(),'recipient_email':guest[2]}
 created,_=req('/wedding/rsvp/capabilities',owner[1],body);cap=created['token'];grant=created['grant']['grant_id'];assert created['grant']['recipient_email']==guest[2]

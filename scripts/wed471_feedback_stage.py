@@ -62,7 +62,9 @@ assert current['review_url']==settings['review_url']
 checks.append('disabled tools block new private feedback testimonial export approval and review tracking; public review remains neutral')
 now,_=request(path,token=ct)
 request(path,{**response,'expected_revision':now['revision'],'rating':None,'request_opt_in':False,'allow_testimonial':False,'allow_names':False,'display_name':'','channels':[]},ct)
-high,_=request(path,token=ct);assert high['review_url']==low['review_url'];request(base+'/'+id+'/export'+q,token=ot,expect=404)
+high,_=request(path,token=ct);assert high['review_url']==low['review_url']
+request(base+'/settings',{**settings,'testimonials_enabled':True},ot)
+request(base+'/'+id+'/export'+q,token=ot,expect=404)
 assert sql(f"SELECT count(*) FROM wedding_vendor_feedback_consents WHERE feedback_id='{id}'")=='2';checks.append('positive and negative feedback have identical public review access; withdrawal immediately blocks exports with consent history retained')
 rotated,_=request(base+'/'+id,{'vendor_slug':slug,'action':'rotate_link','expected_revision':high['revision']},ot)
 request(path,cap=cap,expect=404);request(path,cap=rotated['intake_url'].split('#token=')[1],expect=404);checks.append('neither replaced nor current link permits unauthenticated access')

@@ -7,7 +7,7 @@ Disabled tools reject new content/permissions server-side. Existing records rema
 Private feedback never controls access to public reviews. Google prohibits selective positive-review solicitation and incentives: https://support.google.com/contributionpolicy/answer/7400114 . Manual review notes/reply suggestions are available; automatic Google imports/replies still need provider API/OAuth. No new external messaging is triggered during verification.
 
 # Verification tasks
-- [ ] Check each switch on/off, account isolation, existing-consent withdrawal and export rejection.
-- [ ] Check neutral public-review access and automatic invitation opt-in/delay guards.
-- [ ] Check mobile and desktop contextual sections and build clean frozen candidate.
+- [x] Check each switch on/off, account isolation, existing-consent withdrawal and export rejection.
+- [x] Check neutral public-review access and automatic invitation opt-in/delay guards.
+- [x] Check mobile and desktop contextual sections and build clean frozen candidate.
 - [ ] Record staging evidence and Oracle rollout with rollback.

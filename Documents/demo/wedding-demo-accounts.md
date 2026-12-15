@@ -30,3 +30,9 @@ No password, bearer token, invitation capability or recovery code belongs in thi
 ## Demonstration boundaries
 
 Use only fictional guests and synthetic records. Do not invite real customers into these accounts. Do not publish private invitation URLs or turn a draft role into a permission claim. Partner sharing is limited to the exact wedding plan; the planner's seating projection excludes unrelated accounts and private planning content.
+
+## WED-471 RSVP demonstration
+
+The existing photo-wall couple owns the 1 May 2027 fictional traditional-wedding invitation. The partner demo account also acts as the verified household contact for Ava Bennett and three other fictional guests when demonstrating the guest-facing RSVP link. This does not create another membership or broaden the planner account's access.
+
+The guest submitted a clearly labelled fictional peanut-allergy example. The owner restored the recovery key in a fresh browser and opened the same encrypted answer in Private guest answers. No invitation was sent to real people. Published screenshots contain neither protected URLs nor tokens. The random RSVP recovery password is stored only in `%LOCALAPPDATA%/OmnyID/private/wed471-rsvp-recovery.credential.clixml`, protected by Windows DPAPI.

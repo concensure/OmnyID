@@ -1,0 +1,24 @@
+{
+  "source_sha": "6b25f44c1eff4eb88dd3b6dc9edd550913381bfc",
+  "observed_at": "2026-12-15T12:59:00.066453+00:00",
+  "checks": [
+    "another account cannot read vendor feedback",
+    "only bounded Google review links and neutral scheduling settings accepted",
+    "one intake per existing booked client; raw capability never stored",
+    "forwarded intake link cannot reveal private client records",
+    "vendor holding intake link cannot impersonate client consent",
+    "stale client revisions rejected; unapproved testimonials cannot be exported",
+    "approved export contains only client-authorised quote attribution and channels",
+    "older clients omitting optional settings cannot re-enable disabled tools",
+    "disabled tools block new private feedback testimonial export approval and review tracking; public review remains neutral",
+    "positive and negative feedback have identical public review access; withdrawal immediately blocks exports with consent history retained",
+    "neither replaced nor current link permits unauthenticated access",
+    "cancelled booking stops form access and future requests",
+    "manual review notes cannot pretend to be provider imports",
+    "decision review requires consent and fails closed when funded inference is disabled",
+    "an authorised second vendor cannot read mutate or create intake from another vendor session",
+    "viewer cannot read private feedback; enquiry manager cannot export; revocation removes access",
+    "authenticated staging health responds successfully"
+  ],
+  "provider_calls": "disabled in staging; no real clients contacted"
+}

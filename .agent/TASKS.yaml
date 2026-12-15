@@ -22,9 +22,9 @@ tasks:
     branch: agent/codex/WED-471
     worktree: C:/temp/wt/omnyid-wed471
     backend_frozen_sha: 6b25f44c1eff4eb88dd3b6dc9edd550913381bfc
-    frontend_frozen_sha: e1a7ea3a0c5502ae9d951f0c738a247967a546f6
+    frontend_frozen_sha: b80eb19a444d123fc5784ec6e4eeb2959d56c4d6
     backend_release_worktree: C:/temp/wt/wed471-backend-6b25f44c
-    frontend_release_worktree: C:/temp/wt/wed471-ui-e1a7ea3a
+    frontend_release_worktree: C:/temp/wt/wed471-ui-private
     base_sha: 058c36bfb816234b7fe1bde6aa471d65c423cca2
     depends_on: [WED-470]
     files: [src/server/wedding_rsvp*, src/server/wedding_vendor_portal_routes/feedback.rs, src/db/**, postgres/migrations/**, solid-ui/**, wedding/**, docs/sitemap.xml, scripts/**, Documents/**, .agent/**]
