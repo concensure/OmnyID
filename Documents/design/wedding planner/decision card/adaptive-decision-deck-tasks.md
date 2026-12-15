@@ -43,3 +43,14 @@ WED-465 release evidence: `Documents/verification/WED-465-release.json`; source 
 - [ ] Semantic AI/document-body extraction and vendor-event reconciliation (not title rules).
 
 WED-466 release: `Documents/verification/WED-466-release.json`; source `17f264f4b4dd44f54965959263f200f009ea046d`.
+
+
+## WED-467 continuation
+
+- [x] Reuse scoped wedding_vendor_quote_received events for weather, access and sound checks.
+- [x] Inspect structured inclusions/exclusions only; require verified extraction for attachments.
+- [x] Keep source identity, generic reasons, explicit Include and existing topic suppression.
+- [x] Test cross-plan rejection and unverified extraction; release with WED-467 evidence.
+- [ ] Semantic AI/document-body gap reconciliation remains separate from these rules.
+
+Release authority: `Documents/verification/WED-467-release.json`.

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "Documents/design/wedding planner/wedding venue pricing research.md",
+    "sha256": "2c4cd2b068e3a0a920f5ac814f77d2043a193758b8794d439ec35eadb1966062"
+  },
+  {
+    "path": "Documents/design/wedding planner/decision card/adaptive-decision-deck-spec.md",
+    "sha256": "64212d0bbbba66c6788da30594a3136d8e7ae5e7a29ba0b2516a1dac39f92cef"
+  },
+  {
+    "path": "Documents/design/wedding planner/decision card/adaptive-decision-deck-tasks.md",
+    "sha256": "61cda20cda9749768b6d8868b11606c603181bdfdfea9fbb72636fd30ad1978f"
+  },
+  {
+    "path": "Documents/design/wedding planner/venue-pricing/wed467-baselines.json",
+    "sha256": "01b85e78446351f3d86134b17dac539fbf904ec5dc5ec27f8d7f260dae899603"
+  }
+]

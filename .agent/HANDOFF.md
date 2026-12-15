@@ -1,3 +1,46 @@
+## WED-467 venue package pricing release — 15 December 2026
+
+Implementation `C:/temp/wt/omnyid-wed467`, branch `agent/codex/WED-467`.
+Frozen source `ac7ef3ec75c2bcaa464341edc712979336757969`, clean release worktree
+`C:/temp/wt/wed467-release-ac7ef3ec`. This follow-up records documentation only.
+Authority: `Documents/verification/WED-467-release.json`, not this prose.
+
+Reconciled seven Wedlockers package observations with existing venue IDs/address/official
+websites. Versioned package baselines use existing seasonal_price_list text attributes;
+operator/official/vendor prices take priority. Old Gunners/Sergeants $150 evidence is
+preserved. ISO date, weekday, guests and known minimum spend generate deliberately
+low-confidence ranges. No duplicated hire, cheapest lunch-as-evening assumption,
+invented quality rating, fixed quote or availability claim. Both ranking policies use
+the midpoint cost factor. Saved evidence snapshots reproject existing shortlists for
+current date/guests; old snapshots require a refreshed search. UI reveals assumptions
+and source on demand, with an Experimental badge at top right.
+
+Scoped existing structured vendor-quote inclusion/exclusion events now suggest weather,
+sound and access checks. Exact plan/workspace, extracted attachment checks, existing
+Include approval and suppression remain. No raw attachment/guest data is copied.
+Semantic AI/document-body gap analysis remains separate; these are deterministic rules.
+
+Files: pricing helpers, ranking/presentation/projection/card, source snapshots, quote
+suggestions, seven baseline records, enhanced research, guarded SQL generator and tests.
+Observed exact-source checks: 36 unit tests, typecheck, Vite build, two actual-component
+browser tests at 390/1280px, five isolated PostgreSQL16 safeguards. Runtime/frontend
+hashes, live sign-in/public regression and seven-row readback recorded in JSON.
+The initial badge browser assertion exposed a text/placement miss, fixed before final
+freeze. Existing Tailwind/chunk/Caddy-format warnings remain. GitHub queries returned
+no branch runs/deployment; no CI/PR upload under inherited Oracle-only workflow.
+
+Oracle candidate `/home/ubuntu/omnyid-candidates/wed467-ac7ef3ec` retains rollback:
+`rollback/workspace-assets-before.tgz`, `rollback/Caddyfile`, image reference and
+`rollback/vendor-attributes-before.sql` with checksums. Run candidate `rollback.sql`
+through production psql to remove only exact unchanged WED-467 rows; restore UI archive
+to `/var/lib/docker/volumes/omnyid_workspace-assets/_data` for WED-466 frontend.
+Backend remains `omnyid-homeserver:wed463-e3410e3f`; Caddy unchanged. No restarts or
+schema migration. Anonymous health is protected 401, not authenticated health proof.
+New authenticated feature interactions used fixtures rather than real couple accounts.
+
+Next: calibrate against comparable, consented venue quotes; broader venue coverage and
+holiday/package/session evidence. Semantic AI gap analysis remains a follow-up.
+
 ## WED-466 contextual decision release — 15 December 2026
 
 Implementation worktree `C:/temp/wt/omnyid-wed466`, branch `agent/codex/WED-466`.

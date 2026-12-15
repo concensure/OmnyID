@@ -125,3 +125,12 @@ and reason to the existing custom-decision note in AFP. No auto-restore, complet
 external request or replacement questionnaire. These are deterministic suggestions,
 not AI analysis or independently verified document gaps. Future semantic AI extraction
 and vendor-event reconciliation still require their own evidence and approval gates.
+
+
+### Structured quote evidence (WED-467)
+
+Existing quote-received AFP events can offer optional weather, sound or step-free-route
+checks from structured inclusions/exclusions. Exact plan/workspace matching and verified
+attachment extraction are required. Reasons do not copy raw terms or private guest data.
+This extends the existing suggestion/Include path, without automatic task activation or
+claims that excluded services are arranged. It is not semantic AI document analysis.

@@ -1,0 +1,102 @@
+{
+  "source_sha": "ac7ef3ec75c2bcaa464341edc712979336757969",
+  "local": {
+    "source_sha": "ac7ef3ec75c2bcaa464341edc712979336757969",
+    "release_worktree": "C:\\temp\\wt\\wed467-release-ac7ef3ec",
+    "observed_at": "2026-12-15T03:02:11.141851+00:00",
+    "checks": {
+      "typescript": {
+        "exit_code": 0
+      },
+      "build": {
+        "exit_code": 0,
+        "warnings": [
+          "existing Tailwind screens warning",
+          "existing large chunks"
+        ]
+      },
+      "focused_tests": {
+        "passed": 36,
+        "failed": 0
+      },
+      "browser_tests": {
+        "passed": 2,
+        "failed": 0,
+        "widths": [
+          390,
+          1280
+        ]
+      },
+      "database_stage": {
+        "source_sha": "ac7ef3ec75c2bcaa464341edc712979336757969",
+        "observed_at": "2026-12-15T03:01:32.436633+00:00",
+        "database": "isolated local PostgreSQL16 wed467_verify",
+        "assertions": {
+          "seed_seven": true,
+          "idempotent": true,
+          "rollback_empty": true,
+          "preserves_operator_evidence": true,
+          "identity_mismatch_aborts": true
+        }
+      }
+    },
+    "artifact_sha256": "6d9f6405f2562ef001fe54cfd06878caca86fa8f92ff81f42d84764e73edb205"
+  },
+  "runtime": {
+    "source_sha": "ac7ef3ec75c2bcaa464341edc712979336757969",
+    "backend_source_sha": "e3410e3fe315de010bdbf301fc5c72d7f462dc44",
+    "image_tag": "omnyid-homeserver:wed463-e3410e3f",
+    "running": true,
+    "restart_count": 0,
+    "verified_frontend_files": 308,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-15T03:03:06.921908+00:00"
+  },
+  "live_browser": {
+    "source_sha": "ac7ef3ec75c2bcaa464341edc712979336757969",
+    "observed_at": "2026-12-15T03:03:25.848Z",
+    "routes": {
+      "/wedding/": 200,
+      "/wedding/vendors.html": 200,
+      "/wedding/engagement/": 200,
+      "/wedding/blog/ask-sprout-for-wedding-vendors.html": 200,
+      "/workspace/": 200,
+      "/workspace/engagement.html": 200,
+      "/workspace/vendor-conversations.html": 200,
+      "/docs/": 200,
+      "/healthz": 401
+    },
+    "checks": [
+      "exact source marker and new frontend entry points",
+      "mobile sign-in form remains reachable",
+      "anonymous mobile engagement draft persists without login",
+      "announcement requires account",
+      "public vendor directory and inline vendor assistant available"
+    ],
+    "vendor_page": "https://omnyid.com/wedding/directory/omnyid-demo-venue",
+    "page_errors": []
+  },
+  "database_readback": [
+    {
+      "baseline_count": 7,
+      "all_estimated": true,
+      "all_text": true,
+      "all_model_v2": true
+    },
+    {
+      "preserved_old_per_head": 2
+    }
+  ],
+  "rollback_directory": "/home/ubuntu/omnyid-candidates/wed467-ac7ef3ec/rollback",
+  "database_rollback": "/home/ubuntu/omnyid-candidates/wed467-ac7ef3ec/rollback.sql",
+  "github_query": {
+    "branch_runs": [],
+    "deployment": null,
+    "pr": "not created under inherited Oracle-only delivery"
+  },
+  "limitations": [
+    "Authenticated new-feature interaction used isolated fixtures; production asset hashes and database were verified separately.",
+    "Semantic AI/document-body gap analysis remains a separately scoped follow-up; this release uses structured quote terms.",
+    "Legacy saved comparisons without a pricing snapshot require refreshed search."
+  ]
+}

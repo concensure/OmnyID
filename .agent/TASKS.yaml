@@ -17,10 +17,13 @@ lifecycle:
 tasks:
   - id: WED-467
     title: Reconciled venue pricing baselines and date-aware comparison estimates
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-467
     worktree: C:/temp/wt/omnyid-wed467
+    frozen_sha: ac7ef3ec75c2bcaa464341edc712979336757969
+    release_worktree: C:/temp/wt/wed467-release-ac7ef3ec
+    evidence: Documents/verification/WED-467-release.json
     base_sha: 2fe38b93718bf1a1ea11c2fb3fa8344a66da1f0a
     depends_on: [WED-466]
     files: [solid-ui/src/**, solid-ui/tests/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-467*, .agent/**]

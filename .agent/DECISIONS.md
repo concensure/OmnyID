@@ -5794,3 +5794,14 @@ category cards take precedence. Exclusion matches explicit category/causal metad
 never fuzzy title guesses; restoration preserves independent exclusions and all
 commitments. Onboarding and existing primary card actions remain the interaction
 authorities. Advanced inference remains outside this bounded extension.
+
+
+## 2026-12-15: Package-specific venue ranges use existing evidence attributes
+
+WED-467 stores versioned JSON text in existing seasonal_price_list, preserving authoritative
+prices and avoiding a schema/forked pricing system. Public package conditions anchor
+low-confidence date/guest ranges; no quote or availability is fabricated. Package models
+exclude an assumed hire add-on. Ranking consumes midpoint utility; current context
+reprojects only the saved shortlist. Structured scoped quote terms can suggest known
+decision topics, but explicit acceptance remains necessary. Research and exact release
+evidence: Documents/verification/WED-467-release.json.
