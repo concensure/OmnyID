@@ -3,8 +3,8 @@ import { test, expect } from "@playwright/test";
 test("private RSVP decrypts only in its workspace and invitation, including recovered keys", async ({ page }) => {
   await page.goto("/workspace/");
   const result = await page.evaluate(async () => {
-    const keys = await import("/src/lib/weddingRsvpCoupleKeys.ts");
-    const crypto = await import("/src/lib/vendorAgentKeys.ts");
+    const keys = await import("/workspace/src/lib/weddingRsvpCoupleKeys.ts");
+    const crypto = await import("/workspace/src/lib/vendorAgentKeys.ts");
     const workspace = "response_workspace:crypto-test";
     const { key, recovery } = await keys.createRecoverableWeddingRsvpCoupleKey(workspace, "test-only-recovery-password-123");
     const scope = { contract_version: 1, capability_id: "cap", invitation_id: "invite", person_id: "guest", event_id: "ceremony" };
