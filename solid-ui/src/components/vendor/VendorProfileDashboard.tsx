@@ -121,8 +121,8 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
           </div>
         </section>
 
-        <nav class="overflow-x-auto rounded-xl border border-wedding-muted bg-white p-2 shadow-sm lg:fixed lg:left-4 lg:top-24 lg:z-20 lg:w-52 lg:overflow-visible" aria-label="Vendor management">
-          <div class="flex min-w-max gap-1 lg:min-w-0 lg:flex-col" role="tablist" aria-label="Vendor portal sections">
+        <nav class="overflow-x-auto rounded-xl border border-wedding-muted bg-white p-2 shadow-sm" aria-label="Vendor management">
+          <div class="flex min-w-max gap-1" role="tablist" aria-label="Vendor portal sections">
             <For each={navigation}>{(item) => <button type="button" role="tab" aria-selected={section() === item.id} class={`min-h-11 rounded-lg px-4 text-sm font-bold ${section() === item.id ? "bg-wedding-accent text-white" : "text-wedding-text hover:bg-wedding-surface"}`} onClick={() => changeSection(item.id)}><Show when={item.id === "workflows"}><span class="mr-2" aria-hidden="true">↝</span></Show>{item.label}</button>}</For>
           </div>
         </nav>

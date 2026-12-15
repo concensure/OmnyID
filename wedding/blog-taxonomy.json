@@ -99,5 +99,13 @@
   "vow-renewal-celebrant-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["belonging", "clarity"]},
   "wedding-celebrant-cancels-backup-plan": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["urgency", "peace of mind"]},
   "wedding-celebrant-cost-sydney": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["cost anxiety", "clarity"]},
-  "wedding-celebrant-paperwork-who-does-what": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "confidence"]}
+  "wedding-celebrant-paperwork-who-does-what": {"stakeholders": ["couples", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Sydney", "NSW"], "emotions": ["uncertainty", "confidence"]} ,
+  "plan-together-wedding-workspace": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-decision-cards-without-overwhelm": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-budget-slider-guide": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "visual-wedding-seating-plan-guide": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "import-wedding-guest-list-joy-canva": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "private-wedding-planning-diary": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "celebrant-portal-profile-guide": {"stakeholders": ["vendors", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-vendor-portal-guide": {"stakeholders": ["vendors", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["clarity", "confidence"]}
 }

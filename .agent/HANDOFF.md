@@ -1,7 +1,7 @@
 ## WED-469 implementation in progress
 
 Worktree C:/temp/wt/omnyid-wed469; branch agent/codex/WED-469; base bfdeb41cf13cded2e46a34d881e1d61a9fb3081a.
-Own task isolates released WED-468 dependencies and historical active WED-456 scope; no other checkout edited. Live browser inspection reproduced binder undefined URL fallback, absent deployed blog assets, and seating canvas default-off build. Demo credentials used only in memory; existing fictional guest account is available. Initial code extends existing auth, profile and photo authorities. Verification, screenshot-led articles and deployment remain pending. Google provider follow-up WED-468 stays blocked separately. GitHub recent checks concern other SHAs and are not candidate evidence.
+Own task isolates released WED-468 dependencies and historical active WED-456 scope; no other checkout edited. Live browser inspection reproduced binder undefined URL fallback, absent deployed blog assets, and seating canvas default-off build. Demo credentials used only in memory; existing fictional guest account is available. Initial code extends existing auth, profile and photo authorities. Initial clean checks at 773eebc6 passed TypeScript, Vite and cargo check; nine focused tests passed. Isolated Oracle native build is in progress. Eight screenshot-led articles are authored; WhatsApp draft stays outside public paths. Additional preview checks found and repaired Today partner sharing entry, stale helper-role presentation and overlapping desktop vendor navigation. Final verification and promotion remain pending. Google provider follow-up WED-468 stays blocked separately. GitHub recent checks concern other SHAs and are not candidate evidence.
 
 ## WED-468 core release and Google follow-up — 15 December 2026
 
