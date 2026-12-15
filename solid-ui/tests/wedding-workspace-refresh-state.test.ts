@@ -281,3 +281,20 @@ test("shared task responsibilities enter only the exact wedding refresh scope", 
   assert.equal(result.status, "loaded");
   assert.deepEqual(result.messages.map(message => message.id), ["shared"]);
 });
+
+
+test("the latest shared assignment wins when partners save the same deterministic record ID", async () => {
+  const scope = { weddingPlanId: "wedding_plan:refresh", responseWorkspaceId: "response_workspace:refresh" };
+  const make = (owner: string, timestamp: string): AfpMessage => ({ ...contextMessage, id: "same-task-assignment",
+    timestamp, kind: "wedding_helper_responsibility", content: { task_id: "venue", owner_label: owner },
+    metadata: { wedding_plan_id: scope.weddingPlanId, response_workspace_id: scope.responseWorkspaceId },
+  });
+  const old = make("Alex", "2026-12-14T00:00:00Z");
+  const recent = make("Riley", "2026-12-15T00:00:00Z");
+  const result = await loadWeddingWorkspaceRefreshState({ signedIn: true, ...scope,
+    loadMessages: async () => ({ tags: [], match: "all", count: 1, messages: [old] }),
+    loadResponsibilities: async () => ({ tags: [], match: "all", count: 2, messages: [old, recent] }),
+  });
+  assert.equal(result.status, "loaded");
+  assert.deepEqual(result.messages, [recent]);
+});

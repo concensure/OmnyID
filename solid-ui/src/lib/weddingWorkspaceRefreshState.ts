@@ -209,10 +209,10 @@ export async function loadWeddingWorkspaceRefreshState(input: {
       loadResponsibilities(scope),
     ]);
     const messages = distinctMessages([
-      ...result.messages.filter((message) => !isBudgetProjectionMessage(message) && !isWeddingSeatingProjection(message)),
+      ...result.messages.filter((message) => !isBudgetProjectionMessage(message) && !isWeddingSeatingProjection(message) && message.kind !== "wedding_helper_responsibility"),
       ...budgetResult.messages,
       ...seatingResult.messages,
-      ...responsibilities.messages,
+      ...responsibilities.messages.toSorted((a, b) => (Date.parse(b.timestamp ?? "") || 0) - (Date.parse(a.timestamp ?? "") || 0)),
     ]).filter((message) => weddingWorkspaceMessageMatchesScope(message, scope));
     const persisted = buildWeddingPersistedWorkspaceState({
       messages,
