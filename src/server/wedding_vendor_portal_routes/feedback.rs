@@ -39,12 +39,22 @@ fn missing() -> Error {
 struct VendorQuery {
     vendor_slug: String,
 }
+fn default_on() -> bool { true }
 #[derive(Deserialize)]
 struct Settings {
     vendor_slug: String,
     review_url: String,
     delay_days: i32,
     enabled: bool,
+    #[serde(default = "default_on")]
+    consent_enabled: bool,
+    #[serde(default = "default_on")]
+    private_feedback_enabled: bool,
+    #[serde(default = "default_on")]
+    testimonials_enabled: bool,
+    #[serde(default = "default_on")]
+    review_tracking_enabled: bool,
+
 }
 #[derive(Deserialize)]
 struct Booking {
@@ -144,7 +154,7 @@ async fn settings(
             "Use a direct HTTPS Google review link and a delay from 2 to 30 days.",
         ));
     }
-    sqlx::query("INSERT INTO wedding_vendor_feedback_settings(vendor_id,review_url,delay_days,enabled) VALUES($1,$2,$3,$4) ON CONFLICT(vendor_id) DO UPDATE SET review_url=$2,delay_days=$3,enabled=$4").bind(v.vendor_id).bind(b.review_url).bind(b.delay_days).bind(b.enabled).execute(&s.db.pool).await.map_err(database_failure)?;
+    sqlx::query("INSERT INTO wedding_vendor_feedback_settings(vendor_id,review_url,delay_days,enabled,consent_enabled,private_feedback_enabled,testimonials_enabled,review_tracking_enabled) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(vendor_id) DO UPDATE SET review_url=$2,delay_days=$3,enabled=$4,consent_enabled=$5,private_feedback_enabled=$6,testimonials_enabled=$7,review_tracking_enabled=$8").bind(v.vendor_id).bind(b.review_url).bind(b.delay_days).bind(b.enabled).bind(b.consent_enabled).bind(b.private_feedback_enabled).bind(b.testimonials_enabled).bind(b.review_tracking_enabled).execute(&s.db.pool).await.map_err(database_failure)?;
     Ok(Json(json!({"saved":true})))
 }
 async fn dashboard(
@@ -153,14 +163,22 @@ async fn dashboard(
     Query(q): Query<VendorQuery>,
 ) -> Result<Json<Value>, Error> {
     let (_, v) = require_vendor_access(&s, &h, &q.vendor_slug, VendorPermission::Enquiries).await?;
-    let settings:Option<Value>=sqlx::query_scalar("SELECT json_build_object('review_url',review_url,'delay_days',delay_days,'enabled',enabled) FROM wedding_vendor_feedback_settings WHERE vendor_id=$1").bind(&v.vendor_id).fetch_optional(&s.db.pool).await.map_err(database_failure)?;
+    let settings:Option<Value>=sqlx::query_scalar("SELECT json_build_object('review_url',review_url,'delay_days',delay_days,'enabled',enabled,'consent_enabled',consent_enabled,'private_feedback_enabled',private_feedback_enabled,'testimonials_enabled',testimonials_enabled,'review_tracking_enabled',review_tracking_enabled) FROM wedding_vendor_feedback_settings WHERE vendor_id=$1").bind(&v.vendor_id).fetch_optional(&s.db.pool).await.map_err(database_failure)?;
     let items:Vec<Value>=sqlx::query_scalar("SELECT to_jsonb(f)-'token_digest' FROM wedding_vendor_feedback f WHERE vendor_id=$1 ORDER BY created_at DESC LIMIT 200").bind(&v.vendor_id).fetch_all(&s.db.pool).await.map_err(database_failure)?;
     // Metadata only; does not bypass the paid conversation-body boundary.
     let eligible:Vec<Value>=sqlx::query_scalar("SELECT json_build_object('session_id',a.session_id,'created_at',a.created_at) FROM wedding_vendor_assistant_sessions a JOIN wedding_vendor_sales_journeys j ON j.vendor_id=a.vendor_id AND j.enquiry_thread_id=a.session_id WHERE a.vendor_id=$1 AND a.shared_at IS NOT NULL AND a.owner_user_id IS NOT NULL AND j.current_stage='booked' ORDER BY a.created_at DESC LIMIT 100").bind(&v.vendor_id).fetch_all(&s.db.pool).await.map_err(database_failure)?;
     let reviews:Vec<Value>=sqlx::query_scalar("SELECT to_jsonb(r) FROM wedding_vendor_review_notes r WHERE vendor_id=$1 ORDER BY created_at DESC LIMIT 100").bind(&v.vendor_id).fetch_all(&s.db.pool).await.map_err(database_failure)?;
     Ok(Json(
-        json!({"settings":settings.unwrap_or(json!({"review_url":"","delay_days":3,"enabled":false})),"items":items,"eligible":eligible,"reviews":reviews,"google_connected":false}),
+        json!({"settings":settings.unwrap_or(json!({"review_url":"","delay_days":3,"enabled":false,"consent_enabled":true,"private_feedback_enabled":true,"testimonials_enabled":true,"review_tracking_enabled":true})),"items":items,"eligible":eligible,"reviews":reviews,"google_connected":false}),
     ))
+}
+async fn feature_enabled(s: &AppState, vendor_id: &str, feature: &str) -> Result<bool, Error> {
+    let settings: Option<Value> = sqlx::query_scalar("SELECT to_jsonb(t) FROM wedding_vendor_feedback_settings t WHERE vendor_id=$1")
+        .bind(vendor_id).fetch_optional(&s.db.pool).await.map_err(database_failure)?;
+    Ok(settings.as_ref().and_then(|v| v.get(feature)).and_then(Value::as_bool).unwrap_or(feature != "enabled"))
+}
+async fn require_feature(s: &AppState, vendor_id: &str, feature: &str) -> Result<(), Error> {
+    if !feature_enabled(s,vendor_id,feature).await? { return Err(bad("This tool is switched off. Enable it in feedback settings first.")) } Ok(())
 }
 async fn booking(
     State(s): State<Arc<AppState>>,
@@ -168,6 +186,9 @@ async fn booking(
     Json(b): Json<Booking>,
 ) -> Result<Json<Value>, Error> {
     let (_, v) = require_vendor_access(&s, &h, &b.vendor_slug, VendorPermission::Enquiries).await?;
+    if !feature_enabled(&s,&v.vendor_id,"consent_enabled").await? && !feature_enabled(&s,&v.vendor_id,"private_feedback_enabled").await? && !feature_enabled(&s,&v.vendor_id,"testimonials_enabled").await? && !feature_enabled(&s,&v.vendor_id,"enabled").await? {
+        return Err(bad("Enable at least one client feedback tool before creating an intake form."));
+    }
     let date = NaiveDate::parse_from_str(&b.event_date, "%Y-%m-%d")
         .map_err(|_| bad("Choose the wedding date."))?;
     if date < Utc::now().date_naive() - chrono::Duration::days(90)
@@ -199,6 +220,7 @@ async fn action(
         VendorPermission::Enquiries
     };
     let (_, v) = require_vendor_access(&s, &h, &b.vendor_slug, permission).await?;
+    if b.action == "approve_testimonial" { require_feature(&s,&v.vendor_id,"testimonials_enabled").await?; }
     let secret = token();
     let mut tx = s.db.pool.begin().await.map_err(database_failure)?;
     let row = sqlx::query(
@@ -265,14 +287,7 @@ async fn authorised(
         },
     )
     .await?;
-    let row=sqlx::query("SELECT f.*,v.vendor_name,a.owner_user_id,COALESCE(t.review_url,'') AS review_url,COALESCE(t.delay_days,3) AS delay_days FROM wedding_vendor_feedback f JOIN wedding_vendors v ON v.vendor_id=f.vendor_id JOIN wedding_vendor_assistant_sessions a ON a.session_id=f.session_id AND a.vendor_id=f.vendor_id LEFT JOIN wedding_vendor_feedback_settings t ON t.vendor_id=f.vendor_id WHERE f.id=$1 AND f.active AND v.claim_status='verified' AND v.status='active'").bind(id).fetch_optional(&s.db.pool).await.map_err(database_failure)?.ok_or_else(missing)?;
-    let capability = h
-        .get("x-feedback-token")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("");
-    if capability.len() == 64 && digest(capability) == row.get::<String, _>("token_digest") {
-        return Ok((row, false));
-    }
+    let row=sqlx::query("SELECT f.*,v.vendor_name,a.owner_user_id,COALESCE(t.review_url,'') AS review_url,COALESCE(t.delay_days,3) AS delay_days, COALESCE(to_jsonb(t),'{}'::jsonb) AS tool_settings FROM wedding_vendor_feedback f JOIN wedding_vendors v ON v.vendor_id=f.vendor_id JOIN wedding_vendor_assistant_sessions a ON a.session_id=f.session_id AND a.vendor_id=f.vendor_id LEFT JOIN wedding_vendor_feedback_settings t ON t.vendor_id=f.vendor_id WHERE f.id=$1 AND f.active AND v.claim_status='verified' AND v.status='active'").bind(id).fetch_optional(&s.db.pool).await.map_err(database_failure)?.ok_or_else(missing)?;
     let user = authenticated_user(&s.db, h).await.map_err(|_| missing())?;
     if row.get::<Option<String>, _>("owner_user_id").as_deref() != Some(user.id.as_str()) {
         return Err(missing());
@@ -292,7 +307,7 @@ async fn form(
         + chrono::Duration::days(r.get::<i32, _>("delay_days") as i64)
         <= Utc::now().date_naive();
     Ok(Json(
-        json!({"id":id,"can_submit":can_submit,"vendor_name":r.get::<String,_>("vendor_name"),"event_date":r.get::<NaiveDate,_>("event_date").to_string(),"revision":r.get::<i64,_>("revision"),"due":due,"review_url":if due{r.get::<String,_>("review_url")}else{String::new()},"request_opt_in":r.get::<bool,_>("request_opt_in"),"allow_testimonial":r.get::<bool,_>("allow_testimonial"),"allow_names":r.get::<bool,_>("allow_names"),"allow_photos":r.get::<bool,_>("allow_photos"),"channels":r.get::<Value,_>("channels"),"display_name":r.get::<String,_>("display_name"),"feedback":r.get::<String,_>("feedback"),"rating":r.get::<Option<i32>,_>("rating"),"testimonial":r.get::<String,_>("testimonial"),"consent_at":r.get::<Option<chrono::DateTime<Utc>>,_>("consent_at")}),
+        json!({"id":id,"can_submit":can_submit,"tools":r.get::<Value,_>("tool_settings"),"vendor_name":r.get::<String,_>("vendor_name"),"event_date":r.get::<NaiveDate,_>("event_date").to_string(),"revision":r.get::<i64,_>("revision"),"due":due,"review_url":if due{r.get::<String,_>("review_url")}else{String::new()},"request_opt_in":r.get::<bool,_>("request_opt_in"),"allow_testimonial":r.get::<bool,_>("allow_testimonial"),"allow_names":r.get::<bool,_>("allow_names"),"allow_photos":r.get::<bool,_>("allow_photos"),"channels":r.get::<Value,_>("channels"),"display_name":r.get::<String,_>("display_name"),"feedback":r.get::<String,_>("feedback"),"rating":r.get::<Option<i32>,_>("rating"),"testimonial":r.get::<String,_>("testimonial"),"consent_at":r.get::<Option<chrono::DateTime<Utc>>,_>("consent_at")}),
     ))
 }
 async fn respond(
@@ -309,6 +324,16 @@ async fn respond(
         != Some(client.id.as_str())
     {
         return Err(missing());
+    }
+    // Disabled tools retain existing records and always permit withdrawal, but cannot accept new content/permission.
+    let settings = authorised_row.get::<Value,_>("tool_settings");
+    let on = |key: &str| settings.get(key).and_then(Value::as_bool).unwrap_or(key != "enabled");
+    let new_permission = |key: &str, value: bool| value && !authorised_row.get::<bool,_>(key);
+    if (!on("consent_enabled") && (new_permission("allow_testimonial",b.allow_testimonial) || new_permission("allow_names",b.allow_names) || new_permission("allow_photos",b.allow_photos) || b.channels.iter().any(|c| !authorised_row.get::<Value,_>("channels").as_array().is_some_and(|a| a.contains(&json!(c))))))
+        || (!on("enabled") && new_permission("request_opt_in",b.request_opt_in))
+        || (!on("private_feedback_enabled") && ((!b.feedback.is_empty() && b.feedback != authorised_row.get::<String,_>("feedback")) || (b.rating.is_some() && b.rating != authorised_row.get::<Option<i32>,_>("rating"))))
+        || (!on("testimonials_enabled") && ((!b.testimonial.is_empty() && b.testimonial != authorised_row.get::<String,_>("testimonial")) || new_permission("allow_testimonial",b.allow_testimonial))) {
+        return Err(bad("A selected tool has been switched off. Reload the form; you can still withdraw existing permissions."));
     }
     let account = true;
     if (b.allow_names && b.display_name.trim().is_empty())
@@ -368,6 +393,7 @@ async fn export(
     Query(q): Query<VendorQuery>,
 ) -> Result<Json<Value>, Error> {
     let (_, v) = require_vendor_access(&s, &h, &q.vendor_slug, VendorPermission::Publish).await?;
+    require_feature(&s,&v.vendor_id,"testimonials_enabled").await?;
     let r=sqlx::query("SELECT testimonial,allow_names,display_name,channels,consent_at FROM wedding_vendor_feedback WHERE id=$1 AND vendor_id=$2 AND active AND allow_testimonial AND testimonial_approved AND testimonial<>''").bind(id).bind(v.vendor_id).fetch_optional(&s.db.pool).await.map_err(database_failure)?.ok_or_else(missing)?;
     Ok(Json(
         json!({"quote":r.get::<String,_>("testimonial"),"attribution":if r.get::<bool,_>("allow_names"){r.get::<String,_>("display_name")}else{"A couple".into()},"channels":r.get::<Value,_>("channels"),"consent_at":r.get::<Option<chrono::DateTime<Utc>>,_>("consent_at"),"notice":"Check current consent before publishing. Photos need separate approval and photographer rights. Downloaded copies cannot be recalled automatically after withdrawal."}),
@@ -379,6 +405,7 @@ async fn review_note(
     Json(b): Json<ReviewNote>,
 ) -> Result<Json<Value>, Error> {
     let (_, v) = require_vendor_access(&s, &h, &b.vendor_slug, VendorPermission::Enquiries).await?;
+    require_feature(&s,&v.vendor_id,"review_tracking_enabled").await?;
     if b.review_url.is_empty()
         || !google_url(&b.review_url)
         || b.review_text.trim().is_empty()

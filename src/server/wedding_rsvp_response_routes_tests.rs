@@ -428,6 +428,7 @@ async fn disposable_postgres_proves_public_capability_submission_and_revoke_race
             expires_at: Utc::now() + ChronoDuration::days(2),
             request_contact_details: true,
             loom_video_url: None,
+                recipient_email: None,
         },
     )
     .await

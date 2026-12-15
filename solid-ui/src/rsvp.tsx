@@ -134,7 +134,7 @@ function WeddingRsvpPage() {
     const siteId = rsvpInvitationSiteId();
     if (siteId) {
       try {
-        const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(siteId)}`, { credentials: "omit", headers: { Accept: "application/json" } });
+        const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(siteId)}`, { credentials: "include", headers: { Accept: "application/json" } });
         if (response.ok) { const site = await response.json(); setInvitationTheme({ ...(site.theme ?? {}), templateId: site.templateId }); }
       } catch { /* The protected RSVP still works without optional visual continuity. */ }
     }
@@ -347,7 +347,7 @@ function WeddingRsvpPage() {
       <p class="text-sm font-semibold text-teal-800" style={{ "font-family": invitationTheme()?.displayFont }}>OmnyID Wedding</p>
       <Switch>
         <Match when={phase() === "loading"}><div class="mt-4 rounded-2xl border border-teal-100 bg-white p-5" role="status">Opening your private RSVP…</div></Match>
-        <Match when={phase() === "error"}><section class="mt-4 rounded-2xl border border-rose-200 bg-white p-5"><h1 class="text-2xl font-bold">RSVP unavailable</h1><p class="mt-2 text-sm leading-6 text-teal-900/75">{error()}</p></section></Match>
+        <Match when={phase() === "error"}><section class="mt-4 rounded-2xl border border-rose-200 bg-white p-5"><h1 class="text-2xl font-bold">RSVP unavailable</h1><p class="mt-2 text-sm leading-6 text-teal-900/75">{error()}</p><a class="mt-3 inline-flex min-h-11 items-center underline" href="/workspace/?auth=signin&source=wedding" target="_blank" rel="noopener noreferrer">Sign in, then reopen the original invitation</a></section></Match>
         <Match when={testExperience()}>{(experience) => <section aria-label="Test RSVP view">
           <WeddingRsvpExperienceHeader experience={experience()} />
           <div class="mt-4 rounded-2xl border border-sky-200 bg-white p-5"><h2 class="text-xl font-bold">Test view only</h2><p class="mt-2 text-sm leading-6 text-teal-900/75">This short-lived view cannot submit an RSVP, open a production invitation or change household lifecycle evidence. Return to RSVP setup to make changes.</p><p class="mt-2 text-xs text-teal-800">Test expires {new Date(experience().expiresAt ?? "").toLocaleString()}.</p></div>

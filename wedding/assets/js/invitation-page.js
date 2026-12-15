@@ -17,7 +17,14 @@ import { renderInvitation } from "./invitation-render-core.js";
   async function load() {
     if (!/^[a-z0-9_-]{24,128}$/i.test(publicId)) { unavailable("Check the link or ask the couple for a fresh invitation."); return; }
     try {
-      const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(publicId)}`, { credentials: "omit", headers: { Accept: "application/json" } });
+      const response = await fetch(`/wedding/rsvp/sites/public/${encodeURIComponent(publicId)}`, { credentials: "include", headers: { Accept: "application/json" } });
+      if (response.status === 403) {
+        unavailable("This invitation is private. Sign in with the verified email address invited by the couple, then reopen the original invitation link.");
+        const signIn = element("a", "button", "Sign in to your invited account");
+        signIn.href = "/workspace/?auth=signin&source=wedding";
+        signIn.target = "_blank"; signIn.rel = "noopener noreferrer";
+        root.querySelector("section").append(signIn); return;
+      }
       if (!response.ok) throw new Error("not available");
       const site = await response.json();
       dispose();

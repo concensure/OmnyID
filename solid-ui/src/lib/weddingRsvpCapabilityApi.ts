@@ -107,6 +107,7 @@ export function createWeddingRsvpCapability(input: {
   expiresAt: string;
   requestContactDetails?: boolean;
   loomVideoUrl?: string | null;
+  recipientEmail?: string;
 }) {
   return apiFetch<{ grant: WeddingRsvpCapabilityGrant; token: string }>("/wedding/rsvp/capabilities", {
     method: "POST",
@@ -116,6 +117,7 @@ export function createWeddingRsvpCapability(input: {
       household_id: input.householdId,
       invitation_ids: input.invitationIds,
       expires_at: input.expiresAt,
+      recipient_email: input.recipientEmail?.trim() || null,
       request_contact_details: input.requestContactDetails === true,
       loom_video_url: input.loomVideoUrl?.trim() || null,
     },
@@ -135,7 +137,7 @@ export function revokeWeddingRsvpCapability(input: { grantId: string; weddingPla
 async function publicRsvpFetch<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(apiUrlForPath(path), {
     method: "POST",
-    credentials: "omit",
+    credentials: "include",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(body),
   });

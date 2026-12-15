@@ -155,6 +155,7 @@ export type WeddingRsvpInvitationSiteState = {
   publicId: string | null;
   theme: WeddingRsvpInvitationTheme;
   motion: "calm" | "lively";
+  accessMode?: "link" | "recipient_only";
   rsvpCollectionEnabled: boolean;
   blocks: Array<WeddingRsvpInvitationBlock | WeddingRsvpInvitationUnsupportedBlock>;
   publicationReceiptId: string | null;
@@ -533,6 +534,7 @@ export function normalizeWeddingRsvpInvitationSite(value: unknown): WeddingRsvpI
   const site: WeddingRsvpInvitationSiteState = {
     siteId, contractVersion: 1, weddingPlanId, responseWorkspaceId, templateId, status, revision,
     publishedRevision, publicId, theme: normalizedTheme, motion, rsvpCollectionEnabled,
+    accessMode: source.accessMode === "recipient_only" ? "recipient_only" : "link",
     blocks: blocks.map((entry) => entry.block),
     publicationReceiptId: nullable(source.publicationReceiptId ?? source.publication_receipt_id, 180),
     priorPublishedRevision: integer(source.priorPublishedRevision ?? source.prior_published_revision),

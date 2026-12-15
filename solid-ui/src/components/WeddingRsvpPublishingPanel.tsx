@@ -53,6 +53,7 @@ export function WeddingRsvpPublishingPanel(props: {
   const [selectedHousehold, setSelectedHousehold] = createSignal<string | null>(null);
   const [previewHousehold, setPreviewHousehold] = createSignal<string | null>(null);
   const [expiry, setExpiry] = createSignal(futureExpiry());
+  const [recipientEmail, setRecipientEmail] = createSignal("");
   const [confirmed, setConfirmed] = createSignal(false);
   const [requestContactDetails, setRequestContactDetails] = createSignal(false);
   const [loomUrl, setLoomUrl] = createSignal("");
@@ -149,6 +150,7 @@ export function WeddingRsvpPublishingPanel(props: {
         expiresAt: expiryIso(expiry()),
         requestContactDetails: requestContactDetails(),
         loomVideoUrl: loomUrl(),
+        recipientEmail: recipientEmail(),
       });
       const invitationSite = await loadWeddingRsvpInvitationSite(metadata.weddingPlanId, metadata.responseWorkspaceId).catch(() => null);
       const publicId = invitationSite?.publication_status === "published" ? invitationSite.public_id : publishedSiteId();
@@ -264,6 +266,7 @@ export function WeddingRsvpPublishingPanel(props: {
         <label class="mt-3 flex min-h-11 items-start gap-2 rounded-lg border border-teal-100 bg-white px-3 py-2 text-xs font-semibold text-teal-950"><input type="checkbox" class="mt-0.5 h-5 w-5 accent-teal-800" checked={requestContactDetails()} onChange={(event) => setRequestContactDetails(event.currentTarget.checked)} /><span>Ask each named guest to confirm their name, email, phone and relationship to us in the same protected RSVP.</span></label>
         <label class="mt-3 block text-xs font-semibold text-teal-950/75">Optional Loom video<input type="url" list="wedding-rsvp-loom-history" placeholder="https://www.loom.com/share/…" value={loomUrl()} onInput={(event) => setLoomUrl(event.currentTarget.value)} class="mt-1 min-h-11 w-full rounded-lg border border-teal-200 bg-white px-3 text-sm font-normal" /><span class="mt-1 block font-normal leading-5">Paste a public Loom share link. <a class="font-semibold underline" href="https://www.loom.com/record" target="_blank" rel="noreferrer">Create a video in Loom</a>.</span></label>
         <datalist id="wedding-rsvp-loom-history"><For each={priorLoomUrls()}>{(url) => <option value={url} />}</For></datalist>
+        <label class="mt-3 block text-xs font-semibold">Restrict to this household contact's verified email (optional)<input type="email" maxlength={254} class="mt-1 min-h-11 w-full rounded-lg border p-3" value={recipientEmail()} onInput={e=>setRecipientEmail(e.currentTarget.value)}/></label><p class="mt-1 text-xs leading-5">Required for a recipient-only website. The contact must sign in using this verified email. Leave empty only when you intend anyone holding this household link to use it.</p>
         <label class="mt-3 flex min-h-11 items-start gap-2 text-xs font-semibold text-teal-950"><input type="checkbox" class="mt-0.5 h-5 w-5 accent-teal-800" checked={confirmed()} onChange={(event) => setConfirmed(event.currentTarget.checked)} />I checked the named recipients, event and expiry. I understand this only creates a link.</label>
         <div class="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" class="min-h-11 rounded-lg border border-teal-200 bg-white font-semibold text-teal-950" onClick={() => { setSelectedHousehold(null); setConfirmed(false); setRequestContactDetails(false); }}>Cancel</button><button type="button" disabled={!confirmed() || busy()} class="min-h-11 rounded-lg bg-teal-800 font-semibold text-white disabled:bg-teal-300" onClick={() => void createLink()}>{busy() ? "Creating…" : "Confirm and create link"}</button></div>
       </div>

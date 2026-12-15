@@ -338,6 +338,9 @@ fn validate_site(site: &Value, plan: &str, workspace: &str) -> Result<(), (Statu
     if !matches!(site.get("motion").and_then(Value::as_str).unwrap_or("calm"), "calm" | "lively") {
         return Err(bad("Choose a supported invitation motion setting."));
     }
+    if !matches!(site.get("accessMode").and_then(Value::as_str).unwrap_or("link"), "link" | "recipient_only") {
+        return Err(bad("Choose a supported invitation access setting."));
+    }
     let blocks = site
         .get("blocks")
         .and_then(Value::as_array)
@@ -415,6 +418,7 @@ fn public_projection(site: &Value, public_id: &str, revision: i64) -> Result<Val
     };
     Ok(json!({
         "contractVersion": 1, "publicId": public_id, "revision": revision,
+        "accessMode": if site.get("accessMode").and_then(Value::as_str) == Some("recipient_only") { "recipient_only" } else { "link" },
         "templateId": template_id, "motion": if site.get("motion").and_then(Value::as_str) == Some("lively") { "lively" } else { "calm" },
         "theme": theme_tokens(site.get("theme").unwrap_or(&Value::Null)).ok_or_else(|| bad("Choose a supported invitation style."))?,
         "blocks": blocks,
@@ -668,6 +672,19 @@ async fn unpublish_http(
     Ok(Json(reply))
 }
 
+async fn require_site_recipient(state: &AppState, headers: &HeaderMap, public_id: &str) -> Result<(), (StatusCode, String)> {
+    let private: bool = sqlx::query_scalar("SELECT COALESCE(published_projection->>'accessMode','link')='recipient_only' FROM wedding_rsvp_invitation_sites WHERE public_id=$1 AND publication_status='published'")
+        .bind(public_id).fetch_optional(&state.db.pool).await.map_err(store_error)?.ok_or_else(unavailable)?;
+    if !private { return Ok(()) }
+    let denied = || (StatusCode::FORBIDDEN, "Sign in with the verified email account invited by the couple, then reopen this invitation.".to_string());
+    let user = authenticated_user(&state.db, headers).await.map_err(|_| denied())?;
+    if !state.db.is_user_email_verified(&user.id).await.map_err(store_error)? { return Err(denied()) }
+    let allowed: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM wedding_rsvp_capability_grants g JOIN wedding_rsvp_invitation_sites s ON s.owner_user_id=g.owner_user_id AND s.wedding_plan_id=g.wedding_plan_id AND s.response_workspace_id=g.response_workspace_id WHERE s.public_id=$1 AND lower(g.recipient_email)=lower($2) AND g.revoked_at IS NULL AND g.expires_at>NOW())")
+        .bind(public_id).bind(&user.email).fetch_one(&state.db.pool).await.map_err(store_error)?;
+    if !allowed { return Err(denied()) }
+    Ok(())
+}
+
 async fn public_http(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -675,11 +692,12 @@ async fn public_http(
 ) -> Result<impl IntoResponse, (StatusCode, String)> {
     enforce_rate_limit(&state, public_rate_limit_key("wedding_rsvp_site_public", &headers), RateLimitPolicy { max_requests: 120, window: Duration::from_secs(3600) }).await?;
     if !valid_public_id(&public_id) { return Err(unavailable()) }
+    require_site_recipient(&state, &headers, &public_id).await?;
     let row = sqlx::query_as::<_, (Value, String)>("SELECT published_projection,owner_user_id FROM wedding_rsvp_invitation_sites WHERE public_id=$1 AND publication_status='published'")
         .bind(&public_id).fetch_optional(&state.db.pool).await.map_err(store_error)?.ok_or_else(unavailable)?;
     if !owner_enabled(&row.1) { return Err(unavailable()) }
     Ok(([
-        (CACHE_CONTROL, "public, max-age=60, stale-while-revalidate=300"),
+        (CACHE_CONTROL, "private, no-store"),
         (HeaderName::from_static("x-robots-tag"), "noindex, nofollow"),
     ], Json(row.0)))
 }
@@ -754,14 +772,15 @@ async fn public_asset_http(
 ) -> Result<Response, (StatusCode, String)> {
     enforce_rate_limit(&state, public_rate_limit_key("wedding_rsvp_site_public_asset", &headers), RateLimitPolicy { max_requests: 240, window: Duration::from_secs(3600) }).await?;
     if Ulid::from_string(&asset_id).is_err() { return Err(unavailable()) }
-    let asset = sqlx::query_as::<_, (String, String)>(
-        "SELECT a.object_key,a.owner_user_id FROM wedding_rsvp_invitation_site_assets a JOIN wedding_rsvp_invitation_sites s ON s.owner_user_id=a.owner_user_id AND s.wedding_plan_id=a.wedding_plan_id AND s.response_workspace_id=a.response_workspace_id WHERE a.asset_id=$1 AND a.status='live' AND s.publication_status='published' AND s.published_projection::text LIKE '%' || $2 || '%'"
+    let asset = sqlx::query_as::<_, (String, String, String)>(
+        "SELECT a.object_key,a.owner_user_id,s.public_id FROM wedding_rsvp_invitation_site_assets a JOIN wedding_rsvp_invitation_sites s ON s.owner_user_id=a.owner_user_id AND s.wedding_plan_id=a.wedding_plan_id AND s.response_workspace_id=a.response_workspace_id WHERE a.asset_id=$1 AND a.status='live' AND s.publication_status='published' AND s.published_projection::text LIKE '%' || $2 || '%'"
     ).bind(&asset_id).bind(format!("public_wedding_asset:{asset_id}")).fetch_optional(&state.db.pool).await.map_err(store_error)?.ok_or_else(unavailable)?;
     if !owner_enabled(&asset.1) { return Err(unavailable()) }
+    require_site_recipient(&state, &headers, &asset.2).await?;
     let client = seaweedfs_client().ok_or_else(unavailable)?;
     let bytes = download_object_payload(&client, &asset.0).await.map_err(|_| unavailable())?;
     Response::builder().status(StatusCode::OK)
-        .header(CONTENT_TYPE, "image/webp").header(CACHE_CONTROL, "public, max-age=86400, immutable")
+        .header(CONTENT_TYPE, "image/webp").header(CACHE_CONTROL, "private, no-store")
         .header("x-content-type-options", "nosniff").body(Body::from(bytes))
         .map_err(|_| unavailable())
 }
@@ -778,6 +797,15 @@ mod tests {
             "rsvpCollectionEnabled":true, "motion":"calm",
             "blocks":[{"id":"hero-1","type":"hero","enabled":true,"content":{"heading":"Alex & Sam","introduction":"Join us","assetRef":null,"altText":null,"decorative":false,"rsvpJumpLabel":"RSVP"},"bindings":[],"presentation":{"align":"center","tone":"soft"}},{"id":"rsvp-1","type":"rsvp","enabled":true,"content":{"heading":"Can you join us?","deadlineText":"1 October","helpText":"Use your private link."},"bindings":[],"presentation":{"align":"center","tone":"accent"}}]
         })
+    }
+
+    #[test]
+    fn private_access_survives_public_projection() {
+        let mut site = valid_site();
+        site["accessMode"] = json!("recipient_only");
+        assert_eq!(public_projection(&site,"abcdefghijklmnopqrstuvwx",1).unwrap()["accessMode"],"recipient_only");
+        site["accessMode"] = json!("unknown");
+        assert!(validate_site(&site,"plan-1","workspace-1").is_err());
     }
 
     #[test]

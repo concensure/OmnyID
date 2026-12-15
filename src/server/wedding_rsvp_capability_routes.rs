@@ -318,6 +318,7 @@ pub(crate) struct CreateRequest {
     #[serde(default)]
     pub(crate) request_contact_details: bool,
     pub(crate) loom_video_url: Option<String>,
+    pub(crate) recipient_email: Option<String>,
 }
 
 pub(crate) fn validated_loom_url(
@@ -360,6 +361,7 @@ pub(crate) fn validate_create(
             "Choose one household and its valid Wedding invitations.",
         ));
     }
+    normalized_recipient(request.recipient_email.as_deref())?;
     parse_expiry(&request.expires_at, now)
 }
 
@@ -391,6 +393,10 @@ async fn create_http(
     let expires_at = validate_create(&request, Utc::now())?;
     let loom_video_url = validated_loom_url(request.loom_video_url.as_deref())?;
     let (token, token_digest) = new_token();
+    let recipient_email = normalized_recipient(request.recipient_email.as_deref())?;
+    let private_site: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM wedding_rsvp_invitation_sites WHERE owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND publication_status='published' AND published_projection->>'accessMode'='recipient_only')")
+        .bind(&scope.owner_user_id).bind(&scope.wedding_plan_id).bind(&scope.response_workspace_id).fetch_one(&state.db.pool).await.map_err(store_error)?;
+    if private_site && recipient_email.is_none() { return Err(bad_request("A recipient-only website requires the invited contact's email address.")); }
     let input = WeddingRsvpCapabilityGrantCreate {
         actor_user_id: user.id,
         grant_id: format!("rsvp-capability-{}", Ulid::new()),
@@ -402,6 +408,7 @@ async fn create_http(
         expires_at,
         request_contact_details: request.request_contact_details,
         loom_video_url,
+        recipient_email,
     };
     let grant = state
         .db
@@ -502,6 +509,25 @@ async fn regenerate_http(
     Ok(Json(CreateResponse { grant, token }))
 }
 
+fn normalized_recipient(value: Option<&str>) -> Result<Option<String>, (StatusCode, String)> {
+    let Some(email) = value.map(str::trim).filter(|s| !s.is_empty()) else { return Ok(None) };
+    if email.len() > 254 || email.chars().any(char::is_whitespace) || email.split('@').count() != 2 || email.starts_with('@') || !email.split('@').nth(1).unwrap_or("").contains('.') {
+        return Err(bad_request("Enter the invited household contact's email address."));
+    }
+    Ok(Some(email.to_lowercase()))
+}
+
+async fn require_recipient(state: &AppState, headers: &HeaderMap, digest: &str) -> Result<(), (StatusCode, String)> {
+    let row = sqlx::query_as::<_, (Option<String>, bool)>("SELECT g.recipient_email, EXISTS(SELECT 1 FROM wedding_rsvp_invitation_sites s WHERE s.owner_user_id=g.owner_user_id AND s.wedding_plan_id=g.wedding_plan_id AND s.response_workspace_id=g.response_workspace_id AND s.publication_status='published' AND s.published_projection->>'accessMode'='recipient_only') FROM wedding_rsvp_capability_grants g WHERE g.token_digest=$1 AND g.revoked_at IS NULL AND g.expires_at>NOW()")
+        .bind(digest).fetch_optional(&state.db.pool).await.map_err(store_error)?.ok_or_else(unavailable)?;
+    if let Some(email) = row.0 {
+        let denied = || (StatusCode::FORBIDDEN, "Sign in with the verified email account invited by the couple, then reopen your invitation link.".to_string());
+        let user = authenticated_user(&state.db, headers).await.map_err(|_| denied())?;
+        if !user.email.eq_ignore_ascii_case(&email) || !state.db.is_user_email_verified(&user.id).await.map_err(store_error)? { return Err(denied()) }
+    } else if row.1 { return Err(unavailable()) }
+    Ok(())
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct TokenRequest {
@@ -526,6 +552,7 @@ async fn open_http(
         return Err(unavailable());
     }
     let digest = token_digest(&request.token).ok_or_else(unavailable)?;
+    require_recipient(&state, &headers, &digest).await?;
     let owner_user_id = state
         .db
         .wedding_rsvp_capability_owner(&digest)
@@ -598,6 +625,7 @@ async fn respond_http(
         return Err(unavailable());
     }
     let digest = token_digest(&request.token).ok_or_else(unavailable)?;
+    require_recipient(&state, &headers, &digest).await?;
     let authority = state
         .db
         .wedding_rsvp_submission_authority(&digest, &request.invitation_id)
@@ -655,7 +683,13 @@ async fn respond_http(
 
 #[cfg(test)]
 mod tests {
-    use super::{pilot_user_allowed_for, seat_assignment_for_person};
+    use super::{pilot_user_allowed_for, seat_assignment_for_person, normalized_recipient};
+    #[test]
+    fn recipient_email_is_explicit_normalized_and_bounded() {
+        assert_eq!(normalized_recipient(Some(" Guest@Example.com ")).unwrap(),Some("guest@example.com".into()));
+        assert_eq!(normalized_recipient(None).unwrap(),None);
+        for email in ["@example.com","a b@example.com","guest@example", "guest@@example.com"] { assert!(normalized_recipient(Some(email)).is_err()); }
+    }
     use serde_json::json;
 
     #[test]

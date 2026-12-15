@@ -15,6 +15,22 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-471
+    title: Private RSVP invitations illustrated guide and optional vendor consent tools
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-471
+    worktree: C:/temp/wt/omnyid-wed471
+    base_sha: 058c36bfb816234b7fe1bde6aa471d65c423cca2
+    depends_on: [WED-470]
+    files: [src/server/wedding_rsvp*, src/server/wedding_vendor_portal_routes/feedback.rs, src/db/**, postgres/migrations/**, solid-ui/**, wedding/**, docs/sitemap.xml, scripts/**, Documents/**, .agent/**]
+    acceptance:
+      - invitation details and allergy RSVPs use existing exact household scope with optional recipient access verification
+      - private website details and assets reject unauthorised forwarded-link access
+      - real demo screenshot guide accurately explains controls and limitations with publication metadata
+      - vendors select consent feedback testimonial and review tools independently with server enforcement and withdrawal preserved
+      - clean frozen builds security checks and authorised Oracle release record rollback evidence
+
   - id: WED-470
     title: NSW celebrant reconciliation shared demo evidence and ten distinct research guides
     status: done

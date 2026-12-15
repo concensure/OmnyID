@@ -41,6 +41,7 @@ fn create_request(expires_at: String) -> CreateRequest {
         expires_at,
         request_contact_details: false,
         loom_video_url: None,
+                recipient_email: None,
     }
 }
 
@@ -263,6 +264,7 @@ async fn disposable_postgres_proves_capability_isolation_rotation_and_revocation
                 expires_at,
                 request_contact_details: false,
                 loom_video_url: None,
+                recipient_email: None,
             },
         )
         .await
@@ -287,6 +289,7 @@ async fn disposable_postgres_proves_capability_isolation_rotation_and_revocation
                 expires_at,
                 request_contact_details: false,
                 loom_video_url: None,
+                recipient_email: None,
             },
         )
         .await
@@ -359,6 +362,7 @@ async fn disposable_postgres_proves_capability_isolation_rotation_and_revocation
                 expires_at,
                 request_contact_details: false,
                 loom_video_url: None,
+                recipient_email: None,
             },
         )
         .await;
@@ -419,6 +423,7 @@ async fn disposable_postgres_proves_capability_isolation_rotation_and_revocation
             expires_at,
             request_contact_details: false,
             loom_video_url: None,
+                recipient_email: None,
         },
     )
     .await

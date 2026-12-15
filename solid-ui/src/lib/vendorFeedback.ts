@@ -1,7 +1,7 @@
 import { apiFetch } from "./api";
 export type FeedbackRecord={id:string;revision:number;event_date:string;active:boolean;session_id:string;request_state:string;request_opt_in:boolean;allow_testimonial:boolean;allow_names:boolean;allow_photos:boolean;channels:string[];display_name:string;feedback:string;rating:number|null;testimonial:string;testimonial_approved:boolean;consent_at:string|null};
 export type ReviewNote={id:string;rating:number;review_text:string;review_url:string;reviewed_at:string|null;created_at:string;source:"vendor_recorded"};
-export type FeedbackSettings={review_url:string;delay_days:number;enabled:boolean};
+export type FeedbackSettings={review_url:string;delay_days:number;enabled:boolean;consent_enabled:boolean;private_feedback_enabled:boolean;testimonials_enabled:boolean;review_tracking_enabled:boolean};
 export type FeedbackDashboard={settings:FeedbackSettings;items:FeedbackRecord[];eligible:{session_id:string;created_at:string}[];reviews:ReviewNote[];google_connected:boolean};
 export const feedbackBase="/api/wedding/vendor/portal/feedback";
 export const feedbackDashboard=(slug:string)=>apiFetch<FeedbackDashboard>(`${feedbackBase}?vendor_slug=${encodeURIComponent(slug)}`);

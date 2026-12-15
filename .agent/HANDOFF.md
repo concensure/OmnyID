@@ -1,3 +1,7 @@
+## WED-471 implementation in progress
+
+Worktree C:/temp/wt/omnyid-wed471; branch agent/codex/WED-471; base 058c36bfb816234b7fe1bde6aa471d65c423cca2. Extends existing RSVP grants/sites and vendor feedback. Recipient-only mode requires verified invited email login, including website assets; bearer invitations remain an explicit option. Consent tools gain independent switches and token-only form reads are removed. Screenshot article, validation and rollout are pending. No deployment has occurred. Primary checkout remains untouched.
+
 ## WED-470 release record — 15 December 2026
 
 Implementation: C:/temp/wt/omnyid-wed470, branch agent/codex/WED-470.
