@@ -1,11 +1,11 @@
 import {createEffect,createResource,createSignal,For,Show,onMount,onCleanup} from "solid-js";
 import QRCode from "qrcode";
-import {apiFetch} from "@/lib/api";
+import {apiFetch,SESSION_CHANGED_EVENT,SESSION_STORAGE_KEY} from "@/lib/api";
 import {feedbackBase,feedbackDashboard,reviewReplyTemplate,testimonialExportText,type FeedbackRecord,type FeedbackSettings} from "@/lib/vendorFeedback";
 const input="mt-1 min-h-11 w-full rounded-lg border p-3",button="min-h-11 rounded-lg border px-4 py-2 text-sm";
 export function VendorFeedbackPanel(props:{vendorSlug:string}){
  const [data,{refetch}]=createResource(()=>props.vendorSlug,feedbackDashboard);
- onMount(()=>{const refresh=()=>{if(document.visibilityState==="visible"){setExported("");void refetch();}};const timer=setInterval(refresh,30000);document.addEventListener("visibilitychange",refresh);onCleanup(()=>{clearInterval(timer);document.removeEventListener("visibilitychange",refresh);});});
+ onMount(()=>{const refresh=()=>{if(document.visibilityState==="visible"){setExported("");void refetch();}};const timer=setInterval(refresh,30000);const identity=()=>{setLink("");setExported("");void refetch();};const storage=(event:StorageEvent)=>{if(event.key===null||event.key===SESSION_STORAGE_KEY)identity();};window.addEventListener(SESSION_CHANGED_EVENT,identity);window.addEventListener("storage",storage);document.addEventListener("visibilitychange",refresh);onCleanup(()=>{clearInterval(timer);document.removeEventListener("visibilitychange",refresh);window.removeEventListener(SESSION_CHANGED_EVENT,identity);window.removeEventListener("storage",storage);});});
  const [settings,setSettings]=createSignal<FeedbackSettings>({review_url:"",delay_days:3,enabled:false});
  const [session,setSession]=createSignal(""),[date,setDate]=createSignal(""),[notice,setNotice]=createSignal(""),[busy,setBusy]=createSignal(false),[link,setLink]=createSignal(""),[exported,setExported]=createSignal(""),[qr,setQr]=createSignal("");
  const [reviewUrl,setReviewUrl]=createSignal(""),[reviewText,setReviewText]=createSignal(""),[rating,setRating]=createSignal(5);let generation=0;
