@@ -5704,7 +5704,7 @@ function AuthModal(props: {
   return (
     <DialogShell
       labelledBy="auth-modal-title" focusableSelector="button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
-      overlayClass="fixed inset-0 z-[200] flex items-center justify-center bg-on-surface/30 backdrop-blur-sm animate-fade-in" dialogClass="relative max-h-[calc(100dvh-1rem)] w-full max-w-sm overflow-y-auto rounded-3xl border border-white/45 bg-white/96 p-6 shadow-panel backdrop-blur-xl"
+      overlayClass="fixed inset-0 z-[200] flex items-center justify-center bg-on-surface/30 backdrop-blur-sm animate-fade-in" dialogClass="relative h-[100dvh] max-h-[100dvh] w-full overflow-y-auto border border-white/45 bg-white/96 p-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-3xl sm:p-10 shadow-panel backdrop-blur-xl"
       onClose={props.onClose}
     >
         <button
@@ -5730,8 +5730,6 @@ function AuthModal(props: {
           <aside class="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 px-3 py-3 text-xs leading-5 text-amber-950" aria-label="OmnyID Beta access notice">
             <p class="font-semibold">OmnyID is currently in Beta</p>
             <ul class="mt-1 list-disc space-y-1 pl-4">
-              <li>Google sign-in works only for Google accounts approved as Beta testers. Use email and password if your Google account is not approved.</li>
-              <li>Gmail and Google Calendar connections may remain unavailable until that Google account has Beta access.</li>
               <li>Vendor and guest contact actions still require your approval, and some providers may offer a draft or manual step instead of sending automatically.</li>
             </ul>
           </aside>
@@ -5922,6 +5920,12 @@ function AuthModal(props: {
             </button>
           </Show>
         </form>
+        </Show>
+        <Show when={!props.resetToken && !forgotMode()}>
+          <div class="mt-5 border-t border-black/10 pt-4">
+            <button type="button" onClick={props.onClose} class="min-h-11 w-full rounded-xl border border-primary/30 px-4 py-3 font-semibold text-primary" aria-describedby="guest-records-notice">Continue as guest</button>
+            <p id="guest-records-notice" class="mt-2 text-center text-sm text-on-surface-variant">Explore without an account. Guest records are temporary and will not last. Sign in to keep your wedding plan.</p>
+          </div>
         </Show>
         <p class="mt-4 text-center text-[11px] text-on-surface-variant/50">
           Your account data stays private.

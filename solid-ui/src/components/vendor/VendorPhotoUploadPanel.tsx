@@ -19,6 +19,7 @@ import {
 
 export function VendorPhotoUploadPanel(props: {
   vendorSlug: string;
+  celebrant?: boolean;
   onPublished?: (url: string) => void;
 }) {
   const [receiptId, setReceiptId] = createSignal<string | null>(null);
@@ -82,6 +83,7 @@ export function VendorPhotoUploadPanel(props: {
 
   return (
     <section class="space-y-4" aria-label="Publish vendor photos">
+      <p class="text-sm text-wedding-muted">{props.celebrant ? "Add a profile photo and six photos of your ceremonies. Choose the cover option for your profile photo." : "Show couples your work with a cover photo and gallery."} Every new photo is optimised to less than 1 MB and stripped of embedded metadata before publication.</p>
       <Show when={!receiptId()}>
         <VendorPhotoLicenceConsent disabled={busy()} onAccepted={() => void accept()} />
       </Show>
@@ -156,7 +158,7 @@ export function VendorPhotoUploadPanel(props: {
               disabled={busy()}
               onChange={(event) => setIsCover(event.currentTarget.checked)}
             />
-            Make this the cover photo
+            {props.celebrant ? "Use as my profile photo" : "Make this the cover photo"}
           </label>
           <button
             class="mt-4 min-h-11 w-full rounded-lg bg-wedding-accent px-4 font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"

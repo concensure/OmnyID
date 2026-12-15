@@ -80,7 +80,8 @@ test("signed-out mobile users see the bounded Beta notice without a clipped form
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/workspace/?open_auth=1", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("OmnyID is currently in Beta")).toBeVisible();
-  await expect(page.getByText(/Google sign-in works only for Google accounts approved as Beta testers/)).toBeVisible();
+  await expect(page.getByRole("button", {name: "Continue as guest"})).toBeVisible();
+  await expect(page.getByText(/Guest records are temporary/)).toBeVisible();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((element) => element.scrollHeight <= element.clientHeight || getComputedStyle(element).overflowY === "auto")).toBe(true);

@@ -56,6 +56,8 @@ pub(super) fn validate_service_details(value: Value) -> Result<Value, Error> {
         .as_object()
         .ok_or_else(|| bad("Service information must be an object."))?;
     let allowed = [
+        "services",
+        "specialisms",
         "packages",
         "languages",
         "travel_areas",
@@ -176,6 +178,8 @@ fn facts(v: &Value) -> Vec<String> {
         }
     }
     for (k, label) in [
+        ("services", "Services offered"),
+        ("specialisms", "Specialisms"),
         ("packages", "Packages and prices"),
         ("languages", "Languages"),
         ("travel_areas", "Travel areas"),

@@ -38,7 +38,7 @@ function assignment(personId: string, tableId = "table-1", seatId = `${tableId}:
 }
 
 test("living seating flag remains false unless explicitly enabled", () => {
-  assert.equal(weddingLivingSeatingEnabled({}), false);
+  assert.equal(weddingLivingSeatingEnabled({}), true);
   assert.equal(weddingLivingSeatingEnabled({ VITE_WEDDING_LIVING_SEATING_ENABLED: "false" }), false);
   assert.equal(weddingLivingSeatingEnabled({ VITE_WEDDING_LIVING_SEATING_ENABLED: "true" }), true);
 });

@@ -111,10 +111,21 @@ async fn vendor_page_http(
             "vendor listing not found".to_string(),
         ));
     }
-    let row = vendor_row(&state, &slug).await?;
+    let mut row = vendor_row(&state, &slug).await?;
+    let photos = sqlx::query("SELECT a.asset_id, a.alt_text, a.is_cover FROM wedding_vendor_owner_assets a JOIN wedding_vendors v ON v.vendor_id=a.vendor_id LEFT JOIN wedding_vendor_owner_profile p ON p.vendor_id=v.vendor_id WHERE a.vendor_id=$1 AND a.status='live' AND v.status='active' AND v.claim_status='verified' AND COALESCE((p.publication_visibility->>'photos')::boolean,TRUE) ORDER BY a.is_cover DESC, a.position LIMIT 7")
+        .bind(&row.vendor_id).fetch_all(&state.db.pool).await.map_err(database_failure)?;
+    let mut gallery = String::new();
+    for (index, photo) in photos.iter().enumerate() {
+        let id: String = photo.get("asset_id");
+        let alt: Option<String> = photo.get("alt_text");
+        let url = format!("/api/public/wedding/vendor/photos/{id}/medium");
+        if index == 0 { row.photo_url = Some(url.clone()); row.photo_alt = alt.clone(); }
+        else { gallery.push_str(&format!("<img src=\"{}\" alt=\"{}\" loading=\"lazy\" decoding=\"async\" style=\"width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px\">",escape_html(&url),escape_html(alt.as_deref().unwrap_or("Vendor gallery photo")))); }
+    }
+
     let details: Option<serde_json::Value> = sqlx::query_scalar("SELECT published_service_details FROM wedding_vendor_owner_profile WHERE vendor_id=$1").bind(&row.vendor_id).fetch_optional(&state.db.pool).await.map_err(database_failure)?;
-    let mut services=String::new();
-    if let Some(d)=details {for (key,label) in [("packages","Packages and prices"),("languages","Languages"),("travel_areas","Travel areas"),("faqs","Frequently asked questions"),("availability","Public availability")] {if let Some(value)=d[key].as_str().filter(|v|!v.is_empty()){services.push_str(&format!("<details><summary>{label}</summary><p style=\"white-space:pre-wrap\">{}</p></details>",escape_html(value)));}}}
+    let mut services=format!("<div aria-label=\"Photo gallery\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px\">{gallery}</div>");
+    if let Some(d)=details {for (key,label) in [("services","Services offered"),("specialisms","Specialisms"),("packages","Packages and prices"),("languages","Languages"),("travel_areas","Travel areas"),("faqs","Frequently asked questions"),("availability","Public availability")] {if let Some(value)=d[key].as_str().filter(|v|!v.is_empty()){services.push_str(&format!("<details><summary>{label}</summary><p style=\"white-space:pre-wrap\">{}</p></details>",escape_html(value)));}}}
     let html=render_vendor_page(&row).replace("<section id=\"ask-sprout\"",&format!("<section class=\"vendor-assistant\" aria-label=\"Published service information\">{services}</section><section id=\"ask-sprout\""));
     Ok(Html(html))
 }
@@ -514,7 +525,7 @@ fn profile_media(vendor: &PublicVendorPageRow) -> String {
     match vendor
         .photo_url
         .as_deref()
-        .filter(|value| safe_public_url(value))
+        .filter(|value| safe_public_url(value) || value.starts_with("/api/public/wedding/vendor/photos/"))
     {
         Some(url) => {
             let fallback_alt = format!("{} profile", vendor.name);

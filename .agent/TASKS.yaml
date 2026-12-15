@@ -15,6 +15,23 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-469
+    title: Wedding entry repairs celebrant profiles and illustrated feature guides
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-469
+    worktree: C:/temp/wt/omnyid-wed469
+    base_sha: bfdeb41cf13cded2e46a34d881e1d61a9fb3081a
+    depends_on: [WED-468]
+    files: [solid-ui/**, src/server/wedding_vendor*, wedding/**, docs/**, scripts/**, Documents/marketing/**, Documents/verification/WED-469*, .agent/**]
+    acceptance:
+      - pricing branding removed from public presentation
+      - celebrant service and niche checkboxes profile photo and six optimised gallery images reuse existing profile permissions
+      - binder and blog links and images work on production
+      - responsive sign-in provides existing guest mode with temporary-record notice
+      - eight screenshot-led feature articles published with metadata tags and FAQ and WhatsApp article stays unpublished
+      - demo credentials remain private and isolated verification precedes frozen Oracle release
+
   - id: WED-468
     title: Decision evidence review and vendor consent feedback tools
     status: blocked

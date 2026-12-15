@@ -483,10 +483,16 @@ pub(super) fn decode_upload(
 }
 
 pub(super) fn encode_webp(image: &DynamicImage, edge: u32) -> Result<Vec<u8>, image::ImageError> {
-    let resized = image.resize(edge, edge, FilterType::Lanczos3);
-    let mut output = Cursor::new(Vec::new());
-    resized.write_to(&mut output, ImageFormat::WebP)?;
-    Ok(output.into_inner())
+    // Bound every served variant, including noisy/high-detail source images.
+    let mut target = edge;
+    loop {
+        let resized = image.resize(target, target, FilterType::Lanczos3);
+        let mut output = Cursor::new(Vec::new());
+        resized.write_to(&mut output, ImageFormat::WebP)?;
+        let bytes = output.into_inner();
+        if bytes.len() < 1_000_000 { return Ok(bytes); }
+        target = (target * 3 / 4).max(1);
+    }
 }
 
 fn valid_slug(raw: &str) -> Result<String, (StatusCode, String)> {
@@ -541,6 +547,7 @@ mod tests {
 
         for variant in [full, medium, thumb] {
             assert_eq!(image::guess_format(&variant).unwrap(), ImageFormat::WebP);
+            assert!(variant.len() < 1_000_000);
         }
     }
 

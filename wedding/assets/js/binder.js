@@ -42,6 +42,7 @@
   }
 
   function safePublicUrl(value, fallbackPath) {
+    if (typeof value !== "string" || !value.trim()) return fallbackPath;
     try {
       var parsed = new URL(value, window.location.origin);
       if (parsed.origin !== window.location.origin) return fallbackPath;
