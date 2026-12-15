@@ -15,6 +15,24 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-467
+    title: Reconciled venue pricing baselines and date-aware comparison estimates
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-467
+    worktree: C:/temp/wt/omnyid-wed467
+    base_sha: 2fe38b93718bf1a1ea11c2fb3fa8344a66da1f0a
+    depends_on: [WED-466]
+    files: [solid-ui/src/**, solid-ui/tests/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-467*, .agent/**]
+    acceptance:
+      - reconcile published Wedlockers per-person baselines to existing venue IDs with provenance and package conditions
+      - separate advertised floors from date-aware estimates and authoritative quotes; no double-counting venue hire or invented quality ratings
+      - store reversible evidence-backed price ranges in existing vendor attributes and use selected wedding date and guests in comparison ranking
+      - extend source-backed decision checks using scoped vendor evidence without automatic activation
+      - frozen-source verification and staged database update precede authorised Oracle release with rollback
+    progress:
+      - latest released WED-466 consumed; no active overlap with blocked billing or historical worktrees
+
   - id: WED-466
     title: Source-backed contextual decision coverage suggestions
     status: done
