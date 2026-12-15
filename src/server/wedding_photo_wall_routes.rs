@@ -899,7 +899,7 @@ async fn set_sharing(State(state): State<Arc<AppState>>, headers: HeaderMap, Jso
 }
 async fn shared_wall(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(request): Json<SharedWallRequest>) -> Result<(HeaderMap, Json<Value>), (StatusCode, String)> {
     use sqlx::Row;
-    super::auth::enforce_rate_limit(&state, super::auth::public_rate_limit_key("photo_wall_shared", &headers), super::auth::RateLimitPolicy { max_requests: 30, window: std::time::Duration::from_secs(60) }).await?;
+    super::auth::enforce_rate_limit(&state, super::auth::public_rate_limit_key("photo_wall_shared", &headers), super::RateLimitPolicy { max_requests: 30, window: std::time::Duration::from_secs(60) }).await?;
     let features = photo_wall_features();
     if !features.wall || !features.public_sharing || request.token.len()!=52 || !request.token.bytes().all(|c| c.is_ascii_alphanumeric()) {
         return Err((StatusCode::NOT_FOUND, "This Photo Wall link is unavailable".into()));

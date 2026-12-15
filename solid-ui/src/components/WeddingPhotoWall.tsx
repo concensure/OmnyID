@@ -504,7 +504,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       return;
     }
     const epoch = ++importEpoch;
-    const incoming = Array.from(fileList);
+    const incoming = Array.from(fileList).map(file => !file.type && photoWallSourceCapability(file)?.mimeTypes[0] ? new File([file], file.name, {type: photoWallSourceCapability(file)!.mimeTypes[0], lastModified: file.lastModified}) : file);
     const inspected = await Promise.all(incoming.map(async (file) => ({ file, error: conversionUnavailableError(file) || await photoWallSourcePreflightError(file) })));
     if (epoch !== importEpoch) return;
     const unsupported = inspected.filter((entry) => entry.error !== null);

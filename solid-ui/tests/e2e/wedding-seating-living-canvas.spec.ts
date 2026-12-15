@@ -66,7 +66,7 @@ test("canvas tools visibly support discovery, safe table controls and touch-safe
   await page.getByRole("button", { name: /Round.*10 seats/ }).click();
   const table = page.getByRole("group", { name: /Round table 1, 0 of 10 seats filled/ });
   await expect(table.getByRole("button", { name: "Duplicate Round table 1" })).toBeHidden();
-  await table.locator("[data-table-body]").click();
+  await table.getByRole("textbox", { name: "Table name for Round table 1" }).focus();
   await expect(table.getByRole("button", { name: "Duplicate Round table 1" })).toBeVisible();
   await table.getByRole("button", { name: "Duplicate Round table 1" }).click();
   await expect(page.getByRole("group", { name: /Round table 1 copy, 0 of 10 seats filled/ })).toBeVisible();

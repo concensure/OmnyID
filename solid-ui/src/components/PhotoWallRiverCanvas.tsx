@@ -157,7 +157,7 @@ export function PhotoWallRiverCanvas(props: { photos: readonly PhotoWallRiverPho
     if (hoveredId && pointer && now - hoveredAt >= 300 && now - pointerMovedAt >= 250 && !focusedId) dwellId = hoveredId;
     if (!hoveredId || focusedId) dwellId = null;
     const activeDwell = dwellId && !focusedId ? dwellId : null;
-    const motionScale = props.paused || reducedMotion() ? 0 : Math.max(0, Math.min(1, props.speed ?? 0.5));
+    const motionScale = (props.paused ?? reducedMotion()) ? 0 : Math.max(0, Math.min(1, props.speed ?? 0.5));
     // The dwell preview deliberately paints after every river tile. Otherwise
     // the next tile in reading order can cover its enlarged lower/right edge.
     let dwellPreview: { photo: PhotoWallRiverPhoto; rect: Rect; brightness: number } | null = null;

@@ -883,6 +883,8 @@ export function WeddingSeatingCanvas(props: {
                   <WeddingSeatingCanvasIcon id={WEDDING_SEATING_TABLE_ICON[table().shape]} class="mx-auto h-7 w-7 text-wedding-primary/70" />
                   <input
                     aria-label={`Table name for ${table().label}`}
+                    style={{ "pointer-events": selectedPersonIds().length ? "none" : "auto" }}
+                    onFocus={() => setSelectedTableId(table().id)}
                     value={table().label}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => event.stopPropagation()}
