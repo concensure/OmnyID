@@ -441,15 +441,19 @@ pub(crate) async fn delivery_loop(s: Arc<AppState>) {
 }
 async fn deliver_one(s: &AppState) -> Result<(), Error> {
     let mut tx = s.db.pool.begin().await.map_err(database_failure)?;
-    let row=sqlx::query("SELECT f.id,f.session_id,v.vendor_name,u.email FROM wedding_vendor_feedback f JOIN wedding_vendor_feedback_settings t ON t.vendor_id=f.vendor_id JOIN wedding_vendors v ON v.vendor_id=f.vendor_id JOIN wedding_vendor_assistant_sessions a ON a.session_id=f.session_id AND a.vendor_id=f.vendor_id JOIN users u ON u.id=a.owner_user_id WHERE f.active AND f.request_opt_in AND f.request_state='pending' AND f.submitted_at IS NULL AND t.enabled AND f.event_date+t.delay_days<=CURRENT_DATE AND f.event_date>=CURRENT_DATE-90 AND v.claim_status='verified' AND v.status='active' ORDER BY f.event_date LIMIT 1 FOR UPDATE OF f SKIP LOCKED").fetch_optional(&mut *tx).await.map_err(database_failure)?;
+    let row=sqlx::query("SELECT f.id,f.session_id,v.vendor_name,u.email,t.review_url FROM wedding_vendor_feedback f JOIN wedding_vendor_feedback_settings t ON t.vendor_id=f.vendor_id JOIN wedding_vendors v ON v.vendor_id=f.vendor_id JOIN wedding_vendor_assistant_sessions a ON a.session_id=f.session_id AND a.vendor_id=f.vendor_id JOIN users u ON u.id=a.owner_user_id WHERE f.active AND f.request_opt_in AND f.request_state='pending' AND f.submitted_at IS NULL AND t.enabled AND f.event_date+t.delay_days<=CURRENT_DATE AND f.event_date>=CURRENT_DATE-90 AND v.claim_status='verified' AND v.status='active' ORDER BY f.event_date LIMIT 1 FOR UPDATE OF f SKIP LOCKED").fetch_optional(&mut *tx).await.map_err(database_failure)?;
     let Some(r) = row else { return Ok(()) };
     let id: String = r.get("id");
     let session: String = r.get("session_id");
-    let body = format!(
+    let mut body = format!(
         "Thank you for choosing {} for your wedding. If you would like, share private feedback or an honest public review. Both are optional, and all feedback is welcome. No incentive is offered. Your sharing permissions remain your choice. Sign in to open your private form: https://omnyid.com/workspace/vendor-feedback.html?id={}",
         r.get::<String, _>("vendor_name"),
         id
     );
+    let review_url: String = r.get("review_url");
+    if !review_url.is_empty() && google_url(&review_url) {
+        body.push_str(&format!("\n\nOr write an honest review directly on Google: {review_url}\nNo private feedback or testimonial is required."));
+    }
     sqlx::query(
         "UPDATE wedding_vendor_feedback SET request_state='sending',requested_at=NOW() WHERE id=$1",
     )

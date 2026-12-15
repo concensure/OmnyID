@@ -61,5 +61,21 @@ request('/wedding/decision-coverage/review',{'sources':[],'topics':[],'consent':
 request('/wedding/decision-coverage/review',{'sources':[{'id':'s','text':'Outdoor ceremony without shelter'}],'topics':[{'id':'coverage-topic:weather-backup','prompt':'Weather backup'}],'consent':True},ct,expect=503);checks.append('decision review requires consent and fails closed when funded inference is disabled')
 # Worker remains disabled on staging: no real email/provider calls are permitted.
 assert sql(f"SELECT request_state FROM wedding_vendor_feedback WHERE id='{id}'")=='pending'
+v2=uid();slug2='wed468-other-'+v2.lower()
+sql(f"INSERT INTO wedding_vendors(vendor_id,vendor_slug,vendor_name,category,service_area,claim_status,claimed_by_user_id,status) VALUES('{v2}','{slug2}','Other synthetic vendor','photographer','Sydney','verified','{other}','active')")
+request(base+'/'+id+'/export?vendor_slug='+slug2,token=xt,expect=404)
+request(base+'/'+id,{'vendor_slug':slug2,'action':'rotate_link','expected_revision':1},xt,expect=404)
+request(base+'/bookings',{'vendor_slug':slug2,'session_id':sid,'event_date':date},xt,expect=400)
+member=uid()
+sql(f"INSERT INTO wedding_vendor_memberships(membership_id,vendor_id,member_email,user_id,role,status,invited_by_user_id) SELECT '{member}','{vid}',email,id,'viewer','active','{owner}' FROM users WHERE id='{viewer}'")
+request(base+q,token=vt,expect=403)
+sql(f"UPDATE wedding_vendor_memberships SET role='enquiry_manager' WHERE membership_id='{member}'")
+request(base+q,token=vt)
+request(base+'/'+id+'/export'+q,token=vt,expect=403)
+sql(f"UPDATE wedding_vendor_memberships SET status='revoked' WHERE membership_id='{member}'")
+request(base+q,token=vt,expect=403)
+checks.extend(['an authorised second vendor cannot read mutate or create intake from another vendor session','viewer cannot read private feedback; enquiry manager cannot export; revocation removes access'])
+request('/healthz',token=ct);checks.append('authenticated staging health responds successfully')
+
 evidence={'source_sha':SHA,'observed_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':checks,'provider_calls':'disabled in staging; no real clients contacted'}
 pathlib.Path('staging-evidence.json').write_text(json.dumps(evidence,indent=2));print(json.dumps(evidence,indent=2))
