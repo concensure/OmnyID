@@ -50,3 +50,12 @@ test("phone HEIC converts locally before upload", async ({page}) => {
  await page.getByLabel("Choose photo previews").setInputFiles({name:"phone.heic",mimeType:"image/heic",buffer:await (await import("node:fs/promises")).readFile("tests/fixtures/wed472-phone.heic")});
  await expect(page.getByText(/1 preview prepared/)).toBeVisible({timeout:45000});
 });
+
+test("revoked memory links show an accessible unavailable state", async ({page}) => {
+ const errors: string[] = [];
+ page.on("pageerror", error => errors.push(error.message));
+ await page.route("**/wedding/photo-wall/shared", route => route.fulfill({status:404,contentType:"application/json",body:"{}"}));
+ await page.goto("/workspace/photo-wall-share.html#invalid");
+ await expect(page.getByRole("alert")).toHaveText("This link is unavailable. Ask the couple for a new one.");
+ expect(errors).toEqual([]);
+});
