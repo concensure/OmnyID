@@ -19,6 +19,8 @@ Rollback: /home/ubuntu/omnyid-candidates/wed471-6b25f44c/rollback retains databa
 
 Primary checkout and unrelated worktrees were not used to build or deploy. Next maintenance: address the inherited site smoke expectations separately and improve missing-static-asset routing so HTML fallbacks cannot be cached under future module URLs. Final live demo verification confirms the invited contact can edit and submit an encrypted RSVP on a phone, the owner can recover the key and read the same answer, and an anonymous forwarded website requires invited-account sign-in. Landing-page sign-in and guest-mode entry passed at 390/1280px. See guest-live.txt, couple-live.txt and entry-live.json. Review PR uses a frozen WED-470 base branch to keep unrelated historical development outside this diff.
 
+Review boundary: https://github.com/concensure/OmnyID/pull/2 (draft, frozen WED-470 base).
+
 ## WED-470 release record — 15 December 2026
 
 Implementation: C:/temp/wt/omnyid-wed470, branch agent/codex/WED-470.
