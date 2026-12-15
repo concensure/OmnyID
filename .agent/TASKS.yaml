@@ -21,6 +21,8 @@ tasks:
     owner: codex
     branch: agent/codex/WED-472
     worktree: C:/temp/wt/omnyid-wed472
+    backend_frozen_sha: b019fa50173972839caba9ab88544179e3f622a5
+    release_worktree: C:/temp/wt/wed472-release-b019
     base_sha: e408c19943866cfdd08533948a5954276dc23384
     depends_on: [WED-471]
     files: [solid-ui/**, src/**, postgres/migrations/**, scripts/**, Documents/verification/WED-472/**, .agent/**]
