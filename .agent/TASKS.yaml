@@ -17,10 +17,15 @@ lifecycle:
 tasks:
   - id: WED-470
     title: NSW celebrant reconciliation shared demo evidence and ten distinct research guides
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-470
     worktree: C:/temp/wt/omnyid-wed470
+    frozen_sha: 0814b8f9e05d2cff9afcbe6377eb1e78a9fe344f
+    frontend_frozen_sha: 98358799b576f0d5fefd851fd2e28e7662d050e9
+    backend_frozen_sha: aa387963c3ba97aaa9964eda2fbcd410b9397096
+    release_worktree: C:/temp/wt/wed470-release-0814b8f9
+    evidence: Documents/verification/WED-470-release.json
     base_sha: b7e6d5fd889bd87807c7909f4df39c01c4badc2a
     depends_on: [WED-469]
     files: [src/server/wedding_vendor*, src/server/wedding_partner_sharing_routes.rs, solid-ui/**, scripts/**, wedding/**, Documents/demo/**, Documents/marketing/**, Documents/verification/WED-470*, .agent/**]

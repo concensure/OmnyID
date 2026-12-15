@@ -1,0 +1,162 @@
+{
+  "task": "WED-470",
+  "observed_at": "2026-12-15T10:56:00.848055+00:00",
+  "static_source_sha": "0814b8f9e05d2cff9afcbe6377eb1e78a9fe344f",
+  "frontend_source_sha": "98358799b576f0d5fefd851fd2e28e7662d050e9",
+  "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+  "data_source_sha": "9ac847f2e828b94961f7f7bd9d381ff852565839",
+  "worktrees": {
+    "implementation": "C:/temp/wt/omnyid-wed470",
+    "static": "C:/temp/wt/wed470-release-0814b8f9",
+    "frontend": "C:/temp/wt/wed470-ui-98358799",
+    "backend": "C:/temp/wt/wed470-check-aa387963"
+  },
+  "checks": {
+    "typescript_exit": 0,
+    "vite_exit": 0,
+    "cargo_check_exit": 0,
+    "rust_module_tests_passed": 9,
+    "frontend_tests_passed": 11,
+    "metadata_pages": 142,
+    "catalogue_articles": 119,
+    "backend_diff_after_frozen_source": [],
+    "frontend_diff_after_frozen_source": []
+  },
+  "import": {
+    "matched_rows": 2251,
+    "call_enabled": 133,
+    "instagram": 353,
+    "container": "omnyid-postgres-1"
+  },
+  "spreadsheet_summary": {
+    "rows": 2251,
+    "new": 324,
+    "matched": 1927,
+    "call_requested": 133,
+    "instagram": 352
+  },
+  "directory": {
+    "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+    "base": "https://api.omnyid.com",
+    "profile_pages_checked": 404,
+    "call_rows": 133,
+    "instagram_rows": 352,
+    "failures": []
+  },
+  "sharing_security": {
+    "source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+    "observed_at": "2026-12-15T10:39:49.709083+00:00",
+    "checks": [
+      "anonymous, seating-only and unrelated accounts denied",
+      "both partners read minimal exact-plan task fields; other plans, private kind, contacts and attachments excluded",
+      "workspace substitution denied",
+      "private notes endpoint remains account-local",
+      "revocation immediately removes access and revoked contributor records"
+    ],
+    "synthetic_sessions_revoked": true
+  },
+  "vendor_publication_privacy": {
+    "checks": [
+      "claimed vendor opt-outs hide phone and Instagram even with imported evidence",
+      "only explicitly published contacts reappear after opt-in"
+    ],
+    "fixture_inactivated": true
+  },
+  "local_articles": {
+    "source_sha": "0814b8f9e05d2cff9afcbe6377eb1e78a9fe344f",
+    "observed_at": "2026-12-15T10:51:49.005Z",
+    "checks": [
+      "11 guides: images, FAQs, topic tags, local links and contained layout at 390px",
+      "11 guides: images, FAQs, topic tags, local links and contained layout at 1280px"
+    ],
+    "page_errors": []
+  },
+  "live_articles": {
+    "source_sha": "0814b8f9e05d2cff9afcbe6377eb1e78a9fe344f",
+    "observed_at": "2026-12-15T10:53:17.369Z",
+    "checks": [
+      "11 guides: images, FAQs, topic tags, local links and contained layout at 390px",
+      "11 guides: images, FAQs, topic tags, local links and contained layout at 1280px"
+    ],
+    "page_errors": []
+  },
+  "entry_smoke": {
+    "frontend_source_sha": "98358799b576f0d5fefd851fd2e28e7662d050e9",
+    "observed_at": "2026-12-15T10:55:07.668Z",
+    "checks": [
+      "Wedding sign-in opens login and guest option at 390px",
+      "Wedding sign-in opens login and guest option at 1280px",
+      "/healthz HTTP 401",
+      "/readyz HTTP 401",
+      "/docs/ HTTP 200"
+    ]
+  },
+  "demo_assignment": {
+    "frontend_source_sha": "98358799b576f0d5fefd851fd2e28e7662d050e9",
+    "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+    "layoutChecks": [
+      {
+        "width": 390,
+        "taskCard": "not displayed in this responsive Today view"
+      },
+      {
+        "width": 768,
+        "taskCard": "not displayed in this responsive Today view"
+      },
+      {
+        "width": 1000,
+        "title": 141.859375,
+        "card": 660.78125,
+        "viewport": 1000
+      },
+      {
+        "width": 1280,
+        "title": 141.859375,
+        "card": 649.59375,
+        "viewport": 1280
+      },
+      {
+        "width": 1440,
+        "title": 141.859375,
+        "card": 769.59375,
+        "viewport": 1440
+      }
+    ],
+    "plan": "wedding_plan:omnyid-photo-wall-demo-v1",
+    "task": "Search for venue",
+    "assignee": "Riley - Demo Wedding Planner",
+    "owner_visible": true,
+    "partner_visible": true,
+    "observed_at": "2026-12-15T10:50:10.520Z"
+  },
+  "runtime": {
+    "frontend_source_sha": "98358799b576f0d5fefd851fd2e28e7662d050e9",
+    "backend_source_sha": "aa387963c3ba97aaa9964eda2fbcd410b9397096",
+    "static_source_sha": "0814b8f9e05d2cff9afcbe6377eb1e78a9fe344f",
+    "observed_at": "2026-12-15T10:53:28.241501+00:00",
+    "frontend_files_matched": 311,
+    "public_files_matched": 19,
+    "image": "omnyid-homeserver:wed470-aa387963",
+    "image_id": "sha256:17a647f1d0a8a8b4e36145baf4b175c82ac3d26283a2e45b83e631b248dd571e",
+    "restarts": 0,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "rollback_directory": "/home/ubuntu/omnyid-candidates/wed470-aa387963/rollback"
+  },
+  "ci_runs_for_task_branch": [],
+  "rollback_checksums": [
+    "f22b9e912ed7a8163a3647efacb2a8f0f9024c712a7b15e099deef75f62d1aaa  rollback/database-before.dump",
+    "0a05e410bcbcfc78185dca5506a47658051f7da88afb4e8c02a1f848d181c215  rollback/workspace-assets-before.tgz",
+    "a457fe9b3fbb627d714cee2f71392f291b446f64212a40965b4b61dc12f249e2  rollback/workspace-assets-before-983.tgz",
+    "823a826fa7ce322d48729469cd4ea231ba135035b8f5fb3ab560eb2e00a7d891  rollback/public-before.tgz",
+    "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0  rollback/Caddyfile"
+  ],
+  "notes": [
+    "No GitHub CI run or PR publication is claimed for these local Oracle release commits.",
+    "The first static promotion rolled back after its Python default HTTP client received 403. A normal browser User-Agent passed, then real mobile/desktop browser checks passed after publication.",
+    "Unused superseded images and 2.187 GB of regular Docker build cache were pruned with prior approval; active services, volumes, rollback images and worktrees were retained. Dependency cache mounts remain.",
+    "A checkout switch encountered a pre-existing broken WED-394 ref; its test results were discarded. Final verification used newly created clean SHA checkouts.",
+    "General planner/contributor/viewer selections remain private drafts. The illustrated planner account has an accepted seating-editor grant only.",
+    "Raw crawler cache retained outside release at C:/temp/wed470-celebrant-contact-checks.",
+    "No passwords, tokens or private invitation links are included in public artifacts."
+  ]
+}
