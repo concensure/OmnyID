@@ -6,27 +6,29 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
   test(`a full Photo Wall remains accessible and bounded at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/workspace/e2e/wedding-photo-wall.html", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
     await expect(page.getByRole("heading", { name: "Photo Wall" })).toBeVisible();
-    await expect(page.getByText("1000 kB of 1 MB previews")).toBeVisible();
-    await expect(page.getByText("0 photo slots remain")).toBeVisible();
+    await expect(page.getByText("1.0 MB of 1 MB previews")).toBeVisible();
+    await expect(page.getByText("100 / 100 photos used")).toBeVisible();
     const river = page.getByRole("application", { name: /Interactive Photo Wall river with 100 private memories/ });
     await expect(river).toBeVisible();
-    await expect(page.getByRole("button", { name: "Add previews" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Add photos" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Import link" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Import link" })).toHaveAttribute("title", /already has 100 photos/i);
     await expect(page.getByText("Open Edit wall to replace or remove a saved photo before importing another.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Share Photo Wall (unavailable)" })).toBeDisabled();
-    await expect(page.getByRole("status", { name: "Photo Wall sharing status" })).toContainText("encrypted sharing is not available yet");
+    await expect(page.getByRole("button", { name: "Share Photo Wall" })).toBeEnabled();
+    await expect(page.getByRole("status", { name: "Photo Wall sharing status" })).toContainText("accepted wedding partner");
 
     if (viewport.width === 1280) {
       await page.getByRole("button", { name: "Edit wall" }).click();
       await expect(page.getByRole("list", { name: "Photo Wall previews" }).getByRole("listitem")).toHaveCount(100);
       await expect(page.getByLabel("New chapter title")).toBeVisible();
+      await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
       await expect(page.getByRole("button", { name: "Move Wedding memory 1 later" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Set cover" })).toHaveCount(100);
-      await expect(page.getByRole("button", { name: "Replace preview" })).toHaveCount(100);
-      await expect(page.getByRole("button", { name: "Add zoom quality" })).toHaveCount(100);
+      await expect(page.getByRole("button", { name: "Set cover" })).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Replace preview" })).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Add zoom quality" })).toHaveCount(1);
       await expect(page.getByRole("button", { name: "Add zoom quality" }).first()).toBeDisabled();
       await page.getByRole("button", { name: "Open Wedding memory 1", exact: true }).click();
       await expect(page.getByRole("dialog", { name: "Photo Wall viewer" })).toBeVisible();
@@ -34,8 +36,8 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 375, height: 812 }
       await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
       await page.getByRole("button", { name: "Close viewer" }).click();
       await page.getByRole("button", { name: "Remove" }).first().click();
-      await expect(page.getByText("Remove this preview from your private Photo Wall? It cannot be restored after removal.")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Remove rendition" })).toBeVisible();
+      await expect(page.getByText("Remove this preview from your private Photo Wall? You can undo this until you choose Done.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
     }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -51,6 +53,7 @@ test.describe("Photo Wall preference accessibility", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/workspace/e2e/wedding-photo-wall.html", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
     await page.addStyleTag({ content: "html { font-size: 200%; }" });
 
     const editWall = page.getByRole("button", { name: "Edit wall" });
@@ -71,6 +74,7 @@ test.describe("Photo Wall preference accessibility", () => {
 test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?recovery=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await expect(page.getByRole("status", { name: "Photo Wall recovery" })).toContainText("Nothing will be deleted or recompressed automatically.");
   await page.getByRole("button", { name: "Edit wall" }).click();
@@ -78,12 +82,13 @@ test("a downgraded Photo Wall preserves zoom media for recovery", async ({ page 
   await expect(page.getByRole("dialog", { name: "Photo Wall viewer" }).getByRole("link", { name: "Download rendition" })).toBeVisible();
   await page.getByRole("button", { name: "Close viewer" }).click();
   await page.getByRole("button", { name: "Remove" }).first().click();
-  await expect(page.getByText("Remove this zoom rendition from your private Photo Wall? It cannot be restored after removal.")).toBeVisible();
+  await expect(page.getByText("Remove this zoom rendition from your private Photo Wall? You can undo this until you choose Done.")).toBeVisible();
 });
 
 test("a conventional TIFF becomes a private prepared preview through the worker", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   const tiff = UTIF.encodeImage(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]), 2, 1);
   await page.getByLabel("Choose photo previews").setInputFiles({
@@ -99,6 +104,7 @@ test("a conventional TIFF becomes a private prepared preview through the worker"
 test("a direct HTTPS image uses the local private preparation path", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await page.getByLabel("Add from a direct HTTPS image link").fill("https://images.example.test/wedding-memory.tiff");
   await page.getByRole("button", { name: "Import link" }).click();
@@ -110,6 +116,7 @@ test("a direct HTTPS image uses the local private preparation path", async ({ pa
 test("a Dropbox individual-image share is normalised before the local private preparation path", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await page.getByLabel("Add from a direct HTTPS image link").fill("https://www.dropbox.com/scl/fi/file-token/wedding-memory.tiff?rlkey=share-token&dl=0");
   await page.getByRole("button", { name: "Import link" }).click();
@@ -120,6 +127,7 @@ test("a Dropbox individual-image share is normalised before the local private pr
 test("disabled conversion and link import stay unavailable in the client", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1&conversion=0&link=0", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await expect(page.getByLabel("Add from a direct HTTPS image link")).toHaveCount(0);
   await expect(page.getByLabel("Choose photo previews")).toHaveAttribute("accept", /image\/jpeg/);
@@ -129,6 +137,7 @@ test("disabled conversion and link import stay unavailable in the client", async
 test("a malformed TIFF is rejected by the worker before private upload", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await page.getByLabel("Choose photo previews").setInputFiles({
     name: "truncated-memory.tiff",
@@ -146,6 +155,7 @@ test("a malformed TIFF is rejected by the worker before private upload", async (
 test("a DNG renamed as TIFF is rejected by the worker before private upload", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1", { waitUntil: "networkidle" });
+    if (await page.getByText("More import options", {exact:true}).count()) await page.getByText("More import options", {exact:true}).click();
 
   await page.getByLabel("Choose photo previews").setInputFiles({
     name: "renamed-camera.tiff",

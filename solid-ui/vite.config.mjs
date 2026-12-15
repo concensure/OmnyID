@@ -64,7 +64,8 @@ export default defineConfig({
   },
   preview: { proxy: apiProxy },
   optimizeDeps: {
-    exclude: ["@electric-sql/pglite"],
+    exclude: ["@electric-sql/pglite", "libheif-js"],
+    include: ["utif"],
   },
   build: {
     target: "es2022",

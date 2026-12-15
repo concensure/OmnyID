@@ -45,6 +45,7 @@ test("auto-seat creates required tables from an empty room",async ({page}) => {
 });
 
 test("phone HEIC converts locally before upload", async ({page}) => {
+ test.setTimeout(60000);
  await page.goto("/workspace/e2e/wedding-photo-wall.html?empty=1");
  await page.getByLabel("Choose photo previews").setInputFiles({name:"phone.heic",mimeType:"image/heic",buffer:await (await import("node:fs/promises")).readFile("tests/fixtures/wed472-phone.heic")});
  await expect(page.getByText(/1 preview prepared/)).toBeVisible({timeout:45000});

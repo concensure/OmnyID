@@ -117,6 +117,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [response, setResponse] = createSignal<PhotoWallResponse | null>(null);
   const [loading, setLoading] = createSignal(true);
   const [notice, setNotice] = createSignal<string | null>(null);
+  const [preparing, setPreparing] = createSignal(false);
   const [jobs, setJobs] = createSignal<ImportJob[]>([]);
   const [pendingImports, setPendingImports] = createSignal<PendingImport[]>([]);
   const [selectedPendingImportIds, setSelectedPendingImportIds] = createSignal<Set<string>>(new Set());
@@ -522,6 +523,8 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       setNotice(`This selection has ${accepted.length} supported photos but only ${admissibleCount} can be prepared with current slots and private storage. Choose the previews to continue; final admission uses their actual encoded bytes.`);
       return;
     }
+    setPreparing(true);
+    setNotice("Preparing photos privately on your device…");
     try {
       await ensureWall();
       const targetBytes = Math.floor(remainingBytes() / accepted.length);
@@ -540,7 +543,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       setNotice(`${prepared.length} preview${prepared.length === 1 ? "" : "s"} prepared. ${unsupported.length ? `${unsupported.length} unsupported file${unsupported.length === 1 ? " was" : "s were"} skipped. ${unsupportedNotice}` : ""}`);
     } catch (error) {
       if (epoch === importEpoch) setNotice(error instanceof Error ? error.message : "Photo import could not start.");
-    }
+    } finally { setPreparing(false); }
   }
 
   function togglePendingImport(id: string) {
@@ -610,20 +613,20 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
           <p class="mt-1 max-w-2xl text-sm leading-6 text-rose-950/70">Keep up to 100 private memories. A preview is a small copy for browsing. Your original stays on your phone or computer unchanged. With the Photo Wall upgrade, choose that original again to add a sharper copy for zooming. Keep your originals backed up; this wall does not store the original files.</p><p class="mt-1 max-w-2xl text-xs leading-5 text-rose-950/65">{PHOTO_WALL_SOURCE_SUPPORT_TEXT}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add photos</button>
+          <button type="button" class="min-h-11 rounded-xl bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={loading() || preparing() || remainingSlots() === 0 || remainingBytes() < 1_500} onClick={() => input?.click()}>Add photos</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50" disabled={!hasPhotos() || savingRemovals()} title={hasPhotos() ? "Rearrange and edit saved memories" : "Add a photo before editing the wall"} onClick={() => { if (editing()) void finishEditing(); else setEditing(true); }}>{editing() ? "Done" : "Edit wall"}</button>
           <button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => setShowSharing(value => !value)} aria-describedby="photo-wall-sharing-status">Share Photo Wall</button>
-          <Show when={jobs().some(job => job.status === "preparing")}><button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button></Show>
+          <Show when={preparing()}><button type="button" class="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-950 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" onClick={() => { importEpoch += 1; setNotice("Current preparation cancelled. Saved previews remain on the wall."); }}>Cancel</button></Show>
         </div>
       </div>
-      <Show when={showSharing()}><section class="mt-3 rounded-xl border bg-white p-4 text-sm" aria-label="Photo Wall link sharing"><p class="font-semibold">Link sharing: {response()?.link_sharing_enabled ? "on" : "off"}</p><p>Link sharing is off by default. Anyone you give the link to can view and copy all photos and captions for 30 days. Forwarded links also work; share only with people you trust. This does not grant editing or access to your wedding plan. Turning it off prevents new wall access; already loaded photos and downloaded copies cannot be recalled.</p><div class="mt-2 flex flex-wrap gap-2"><button type="button" disabled={sharingBusy() || !response()?.link_sharing_available} class="min-h-11 rounded border px-3 disabled:opacity-50" onClick={() => void changeSharing(true)}>Create or replace viewing link</button><button type="button" disabled={sharingBusy()} class="min-h-11 rounded border px-3" onClick={() => void changeSharing(false)}>Turn link sharing off</button></div><Show when={shareLink()}><label class="mt-2 block">Private viewing link<input class="mt-1 min-h-11 w-full rounded border px-2" readonly value={shareLink()} onFocus={event => event.currentTarget.select()} /></label></Show></section></Show>
+      <Show when={showSharing()}><section class="mt-3 rounded-xl border bg-white p-4 text-sm" aria-label="Photo Wall link sharing"><span class="float-right rounded bg-amber-100 px-2 py-1 text-xs font-semibold">Experimental</span><p class="font-semibold">Link sharing: {response()?.link_sharing_enabled ? "on" : "off"}</p><p>Link sharing is off by default. Anyone you give the link to can view and copy all photos and captions for 30 days. Forwarded links also work; share only with people you trust. This does not grant editing or access to your wedding plan. Turning it off prevents new wall access; already loaded photos and downloaded copies cannot be recalled.</p><div class="mt-2 flex flex-wrap gap-2"><button type="button" disabled={sharingBusy() || !response()?.link_sharing_available} class="min-h-11 rounded border px-3 disabled:opacity-50" onClick={() => void changeSharing(true)}>Create or replace viewing link</button><button type="button" disabled={sharingBusy()} class="min-h-11 rounded border px-3" onClick={() => void changeSharing(false)}>Turn link sharing off</button></div><Show when={shareLink()}><label class="mt-2 block">Private viewing link<input class="mt-1 min-h-11 w-full rounded border px-2" readonly value={shareLink()} onFocus={event => event.currentTarget.select()} /></label></Show></section></Show>
       <input ref={input} class="sr-only" type="file" aria-label="Choose photo previews" accept={sourceImageAccept()} multiple onChange={(event) => { if (event.currentTarget.files) void importFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
       <input ref={replacementInput} class="sr-only" type="file" aria-label="Choose replacement preview" accept={sourceImageAccept()} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replacePreview(file); event.currentTarget.value = ""; }} />
       <input ref={zoomInput} class="sr-only" type="file" aria-label="Choose zoom-quality source" accept={sourceImageAccept()} onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void addZoomQuality(file); event.currentTarget.value = ""; }} />
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{wall()?.photos.length ?? 0} / {MAX_PHOTOS}</span> photos used</p>
-        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · sharing unavailable</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · Link sharing {response()?.link_sharing_enabled ? "on" : "off"}</p>
       </div>
       <aside id="photo-wall-sharing-status" class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status" aria-label="Photo Wall sharing status">
         <p class="font-semibold">Private to you and your accepted wedding partner.</p>
