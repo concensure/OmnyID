@@ -1,5 +1,10 @@
 # Current Project State
 
+Latest release record: WED-469, static source `e72b4be3e37e847593d64dc265aa507c87d8c383`; compiled frontend `0b01508140808b7da9eca7289edcf3bc9ad23a20`; backend `773eebc6f363f89c1ff06ca7e8421a6ed841ae82`.
+Machine-observed checks and deployment identity: `Documents/verification/WED-469-release.json`.
+Task branch `agent/codex/WED-469`; clean static release `C:/temp/wt/wed469-release-e72b4be3`.
+Eight illustrated guides are public; WhatsApp guide remains editorial-only. The following older release notes retain external-provider blockers and historical context.
+
 Latest frontend release record: WED-468 core, source `eec2d2871ee5a0ac10c4dafdd19436c60eb88aff`.
 Backend source: `14605c08f3e1b1e9ffefd22493b299e4f022bbf5`, image `omnyid-homeserver:wed468-14605c08`.
 Machine-observed release/runtime/browser evidence: `Documents/verification/WED-468-release.json`.

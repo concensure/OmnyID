@@ -1,0 +1,158 @@
+{
+  "task": "WED-469",
+  "recorded_at": "2026-12-15T07:49:37.528578+00:00",
+  "static_source_sha": "e72b4be3e37e847593d64dc265aa507c87d8c383",
+  "frontend_source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+  "backend_source_sha": "773eebc6f363f89c1ff06ca7e8421a6ed841ae82",
+  "worktrees": {
+    "implementation": "C:\\temp\\wt\\omnyid-wed469",
+    "frontend": "C:/temp/wt/wed469-release-0b015081",
+    "backend": "C:/temp/wt/wed469-check-773eebc6",
+    "static": "C:/temp/wt/wed469-release-e72b4be3"
+  },
+  "local": {
+    "source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+    "backend_source_sha": "773eebc6f363f89c1ff06ca7e8421a6ed841ae82",
+    "observed_at": "2026-12-15T07:34:03.655509+00:00",
+    "checks": {
+      "typescript_exit": 0,
+      "vite_exit": 0,
+      "focused_tests_passed": 9,
+      "focused_tests_failed": 0,
+      "metadata_pages": 132,
+      "cargo_check_exit": 0,
+      "backend_diff_files": []
+    },
+    "browser": {
+      "source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+      "observed_at": "2026-12-15T07:32:47.712Z",
+      "checks": [
+        "responsive sign-in and existing guest mode at 390px",
+        "both binder buttons download PDFs at 390px",
+        "eight guides have images FAQs and contained layout at 390px",
+        "responsive sign-in and existing guest mode at 1280px",
+        "both binder buttons download PDFs at 1280px",
+        "eight guides have images FAQs and contained layout at 1280px",
+        "214 blog index article/image targets exist; WhatsApp draft excluded"
+      ],
+      "page_errors": []
+    }
+  },
+  "staging_feedback": {
+    "source_sha": "773eebc6f363f89c1ff06ca7e8421a6ed841ae82",
+    "observed_at": "2026-12-15T07:34:51.261624+00:00",
+    "checks": [
+      "another account cannot read vendor feedback",
+      "only bounded Google review links and neutral scheduling settings accepted",
+      "one intake per existing booked client; raw capability never stored",
+      "private link read and wrong-account access remain scoped and non-cacheable",
+      "vendor holding intake link cannot impersonate client consent",
+      "stale client revisions rejected; unapproved testimonials cannot be exported",
+      "approved export contains only client-authorised quote attribution and channels",
+      "positive and negative feedback have identical public review access; withdrawal immediately blocks exports with consent history retained",
+      "replaced intake capability is revoked",
+      "cancelled booking stops form access and future requests",
+      "manual review notes cannot pretend to be provider imports",
+      "decision review requires consent and fails closed when funded inference is disabled",
+      "an authorised second vendor cannot read mutate or create intake from another vendor session",
+      "viewer cannot read private feedback; enquiry manager cannot export; revocation removes access",
+      "authenticated staging health responds successfully"
+    ],
+    "provider_calls": "disabled in staging; no real clients contacted"
+  },
+  "staging_profile": {
+    "source_sha": "773eebc6f363f89c1ff06ca7e8421a6ed841ae82",
+    "observed_at": "2026-12-15T07:37:24.661443+00:00",
+    "checks": [
+      "profile rejects anonymous and unrelated accounts",
+      "service checkbox values round-trip; HTML unknown fields and cross-owner edits rejected",
+      "draft service details remain private until approved published fields are updated",
+      "licensed noisy photo produces three WebP variants below one million bytes; public profile uses owner image",
+      "photo publication opt-out removes both public delivery and gallery references",
+      "withdrawn owner photo is immediately unavailable",
+      "authenticated staging health responds"
+    ],
+    "image_variant_bytes": {
+      "full": 681680,
+      "medium": 988538,
+      "thumb": 467932
+    }
+  },
+  "runtime": {
+    "frontend_source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+    "backend_source_sha": "773eebc6f363f89c1ff06ca7e8421a6ed841ae82",
+    "observed_at": "2026-12-15T07:43:36.864599+00:00",
+    "frontend_files_matched": 311,
+    "public_files_matched": 55,
+    "image": "omnyid-homeserver:wed469-773eebc6",
+    "image_id": "sha256:e2cff25b255af5b9f9bab221267697a0c60fc20e47e583a19cb5ba261f679fef",
+    "restarts": 0,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "rollback_directory": "/home/ubuntu/omnyid-candidates/wed469-773eebc6/rollback"
+  },
+  "live_browser": {
+    "source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+    "observed_at": "2026-12-15T07:48:50.975Z",
+    "checks": [
+      "responsive sign-in and existing guest mode at 390px",
+      "both binder buttons download PDFs at 390px",
+      "eight guides have images FAQs and contained layout at 390px",
+      "responsive sign-in and existing guest mode at 1280px",
+      "both binder buttons download PDFs at 1280px",
+      "eight guides have images FAQs and contained layout at 1280px",
+      "214 blog index article/image targets exist; WhatsApp draft excluded"
+    ],
+    "page_errors": []
+  },
+  "live_demo": {
+    "source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+    "observed_at": "2026-12-15T07:43:43.100Z",
+    "checks": [
+      "real demo sign-in",
+      "partner sharing entry visible",
+      "visual seating enabled",
+      "table placement and 3D preview open under live CSP"
+    ],
+    "page_errors": []
+  },
+  "live_links": {
+    "source_sha": "0b01508140808b7da9eca7289edcf3bc9ad23a20",
+    "observed_at": "2026-12-15T07:43:34.395Z",
+    "public_targets_checked": 172,
+    "failures": [],
+    "whatsapp_draft_status": 404
+  },
+  "static_followup": {
+    "reason": "Live browser exposed Cloudflare HIT for unchanged binder script query; versioned index reference bypasses stale cache.",
+    "file": "wedding/index.html",
+    "sha256": "1b48596997cb456b10e18b56cee695aebbe69b1a4b769d668408295365eb7cbd",
+    "origin_hash_matches": true,
+    "metadata_pages": 132,
+    "rollback": "/home/ubuntu/omnyid-candidates/wed469-e72b4be3/index-before.html",
+    "note": "Only static HTML changed; compiled frontend and backend retain their separately frozen SHAs. Final browser pass ran after this static promotion."
+  },
+  "http_smoke": {
+    "/wedding/": 200,
+    "/docs/": 200,
+    "/workspace/?auth=signin&source=wedding": 200,
+    "/healthz": 401
+  },
+  "rollback": {
+    "directory": "/home/ubuntu/omnyid-candidates/wed469-773eebc6/rollback",
+    "previous_image": "omnyid-homeserver:wed468-14605c08",
+    "checksums": "e16b7f5d51614e58b5fab976e7b44c2069f8a39581cec2557bfba6754b77c889  rollback/database-before.dump\n929cf3f46dabf6fd3e23d7ee1cb3bef486709d6b507f9bd990a6170c889c4f46  rollback/workspace-assets-before.tgz\n7c4cd1e08a022c636367ad1c3d6b0a5ebcb35a8769ff3a7b4d8f89cb9af91f3b  rollback/public-before.tgz\n51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0  rollback/Caddyfile\n",
+    "procedure": "Restore workspace and public archives and previous image via retained compose override; preserve newer database writes/additive schema. Database snapshot is not part of routine rollback."
+  },
+  "operations": [
+    "Fresh ARM64 backend application build completed; no build from live host source.",
+    "Initial promotion stopped at disk gate before swap after rollback backup raised usage to 95%. Authorised unused build-cache pruning freed 2.753 GB; promotion resumed at 89%. Running volumes, rollback images and worktrees retained.",
+    "Caddy configuration unchanged and validated. No site outage observed; no rollback required.",
+    "Temporary isolated staging object storage and synthetic capture session removed. Real demo password used only in memory; never copied to artifacts.",
+    "Oracle-only delivery retained; no GitHub PR/push or candidate CI result claimed."
+  ],
+  "limitations": [
+    "WhatsApp guide remains an unpublished editorial draft pending provider activation.",
+    "Automatic Google review integration and paid vendor activation retain separately tracked external prerequisites.",
+    "Existing Tailwind/chunk/Caddy formatting warnings remain."
+  ]
+}

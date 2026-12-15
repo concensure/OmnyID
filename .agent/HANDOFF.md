@@ -1,7 +1,24 @@
-## WED-469 implementation in progress
+## WED-469 release record — 15 December 2026
 
-Worktree C:/temp/wt/omnyid-wed469; branch agent/codex/WED-469; base bfdeb41cf13cded2e46a34d881e1d61a9fb3081a.
-Own task isolates released WED-468 dependencies and historical active WED-456 scope; no other checkout edited. Live browser inspection reproduced binder undefined URL fallback, absent deployed blog assets, and seating canvas default-off build. Demo credentials used only in memory; existing fictional guest account is available. Initial code extends existing auth, profile and photo authorities. Initial clean checks at 773eebc6 passed TypeScript, Vite and cargo check; nine focused tests passed. Isolated Oracle native build is in progress. Eight screenshot-led articles are authored; WhatsApp draft stays outside public paths. Additional preview checks found and repaired Today partner sharing entry, stale helper-role presentation and overlapping desktop vendor navigation. Final verification and promotion remain pending. Google provider follow-up WED-468 stays blocked separately. GitHub recent checks concern other SHAs and are not candidate evidence.
+Implementation: C:/temp/wt/omnyid-wed469, branch agent/codex/WED-469.
+Static source: e72b4be3e37e847593d64dc265aa507c87d8c383, clean checkout C:/temp/wt/wed469-release-e72b4be3.
+Compiled UI: 0b01508140808b7da9eca7289edcf3bc9ad23a20, clean checkout C:/temp/wt/wed469-release-0b015081.
+Backend: 773eebc6f363f89c1ff06ca7e8421a6ed841ae82, clean checkout C:/temp/wt/wed469-check-773eebc6; image omnyid-homeserver:wed469-773eebc6.
+Authority: Documents/verification/WED-469-release.json. This follow-up commit records evidence only.
+
+Changes extend existing auth, vendor-profile/photo permissions, seating and partner-sharing components. Celebrants can select services/specialisms, publish a profile photo and six gallery images; encoded variants stay below one million bytes. Removed remaining public pricing-source brand text. Sign-in has temporary guest mode, revised copy and responsive sizing. Today exposes partner sharing and clarifies that helper-role drafts do not grant access. Existing visual seating defaults on, retaining the explicit kill switch.
+
+Eight screenshot-led guides have tags, FAQs, metadata and actual reserved-demo screenshots. Public blog links/missing assets are repaired. WhatsApp remains Documents/marketing/wedding planning/posts/blog/drafts/whatsapp-rsvp-guide.md only. No real couple/vendor data or credentials were published. Vendor screenshots use a synthetic staging owner; couple screenshots use the authorised fictional demo. Temporary staging storage and capture session were removed; SSH tunnel stopped.
+
+Binder diagnosis: undefined URL values overwrote direct PDF anchors. Fixed fallback validation. Final live browser found Cloudflare still serving the old versioned script URL; a separate static-only index release changes the query revision. No compiled code differs in that follow-up, so UI/backend retain their separately frozen build identities. Both actual downloads were rechecked after the static repair.
+
+Observed verification is embedded in the evidence JSON: TypeScript, Vite, cargo check, nine focused unit tests, 132-page metadata checks, mobile/desktop guide/auth/download checks, 15 feedback and seven profile/security staging checks, real-demo seating/3D/partner entry, 172 live article/image targets, 311 UI and 55 public origin file hashes. Photo samples were 681680/988538/467932 bytes. Anonymous health remains intentionally 401; authenticated staging health responds. Existing formatting/chunk warnings remain. GitHub checks were for unrelated SHAs; no candidate CI/PR publication claimed under inherited Oracle-only delivery.
+
+Operational events: first promotion stopped before swap at the disk gate after the rollback dump raised usage to 95%. Previously authorised unused build-cache pruning freed 2.753 GB and promotion resumed at 89%. No running volume, rollback image or worktree was removed. Future backend builds need a cold dependency cache. Caddy unchanged/validated; no outage observed.
+
+Rollback: /home/ubuntu/omnyid-candidates/wed469-773eebc6/rollback retains previous image omnyid-homeserver:wed468-14605c08, workspace archive, public archive/path list, Caddyfile and 0600 database snapshot. Restore assets and image with retained compose override; preserve newer database writes/additive schema. Do not routinely restore the database dump. Static index rollback: /home/ubuntu/omnyid-candidates/wed469-e72b4be3/index-before.html. Checksums and exact image ID are in evidence.
+
+Remaining separate prerequisites: Google automatic imports/replies need provider API/OAuth work; paid vendor activation awaits existing Stripe permissions; WhatsApp remains inactive. No unrelated primary-checkout work was included. Next work can start from this task branch/release lineage rather than stale worktrees.
 
 ## WED-468 core release and Google follow-up — 15 December 2026
 

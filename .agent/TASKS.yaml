@@ -17,12 +17,16 @@ lifecycle:
 tasks:
   - id: WED-469
     title: Wedding entry repairs celebrant profiles and illustrated feature guides
-    status: in_progress
+    status: done
     owner: codex
     branch: agent/codex/WED-469
     worktree: C:/temp/wt/omnyid-wed469
     base_sha: bfdeb41cf13cded2e46a34d881e1d61a9fb3081a
     backend_frozen_sha: 773eebc6f363f89c1ff06ca7e8421a6ed841ae82
+    frozen_sha: e72b4be3e37e847593d64dc265aa507c87d8c383
+    frontend_frozen_sha: 0b01508140808b7da9eca7289edcf3bc9ad23a20
+    release_worktree: C:/temp/wt/wed469-release-e72b4be3
+    evidence: Documents/verification/WED-469-release.json
     depends_on: [WED-468]
     files: [solid-ui/**, src/server/wedding_vendor*, wedding/**, docs/**, scripts/**, Documents/marketing/**, Documents/verification/WED-469*, .agent/**]
     acceptance:
