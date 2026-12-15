@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "sydney-wedding-budget-50-guests-worked-example",
+    "title": "A wedding for 50 guests in Sydney: build the budget from the room up",
+    "words": 615,
+    "distinct_angle": "A transparent 50-guest wedding budget with three illustrative scenarios, fixed costs, guest-count sensitivity and a quote replacement worksheet.",
+    "related": [
+      "sydney-wedding-venue-cost-per-head",
+      "wedding-venue-minimum-spend-calculator",
+      "wedding-budget-slider-guide"
+    ]
+  },
+  {
+    "slug": "wedding-under-20000-guest-count-ceiling",
+    "title": "A wedding under $20,000: calculate your guest ceiling before cutting the flowers",
+    "words": 692,
+    "distinct_angle": "Work backwards from a $20,000 cap to a realistic guest ceiling, with minimum-spend checks, scope trade-offs and a written decision rule.",
+    "related": [
+      "sydney-wedding-budget-50-guests-worked-example",
+      "wedding-guest-list-etiquette-australia",
+      "wedding-venue-minimum-spend-calculator"
+    ]
+  },
+  {
+    "slug": "wedding-venue-minimum-spend-calculator",
+    "title": "Wedding venue minimum spend: the calculation that changes your real price per head",
+    "words": 676,
+    "distinct_angle": "Calculate minimum-spend top-ups, effective per-head cost and the effect of a smaller guest list without counting room hire twice.",
+    "related": [
+      "micro-wedding-nsw-venue-minimums",
+      "venue-hire-vs-package-break-even",
+      "sydney-wedding-budget-50-guests-worked-example"
+    ]
+  },
+  {
+    "slug": "venue-hire-vs-package-break-even",
+    "title": "Venue hire or an inclusive package? Find the break-even guest count",
+    "words": 656,
+    "distinct_angle": "A worked comparison of dry hire and inclusive wedding packages, with a break-even calculation and a responsibility checklist.",
+    "related": [
+      "unconventional-wedding-venue-hidden-costs",
+      "wedding-venue-minimum-spend-calculator",
+      "venue-tour-questions-australian-couples"
+    ]
+  },
+  {
+    "slug": "wedding-vendor-booking-order-dependencies",
+    "title": "When to book wedding vendors: follow dependencies, not a universal countdown",
+    "words": 672,
+    "distinct_angle": "A dependency-first booking sequence for Australian weddings, separating date anchors, legal notice, design decisions and final counts.",
+    "related": [
+      "how-early-to-book-a-sydney-wedding-venue",
+      "when-to-book-a-wedding-celebrant-and-find-the-right-vibe",
+      "wedding-decision-cards-without-overwhelm"
+    ]
+  },
+  {
+    "slug": "wedding-seating-room-size-working-layout",
+    "title": "How much room does a wedding seating plan need? Test the usable floor, not the brochure capacity",
+    "words": 662,
+    "distinct_angle": "A practical room-layout worksheet covering table footprints, chair space, circulation, stage and dance floor, without inventing an occupancy approval.",
+    "related": [
+      "visual-wedding-seating-plan-guide",
+      "nsw-wedding-venue-capacity-catering-and-wet-weather",
+      "wedding-day-run-sheet-handover"
+    ]
+  },
+  {
+    "slug": "wedding-rsvp-dietary-handover-workflow",
+    "title": "From RSVP to the right meal: a wedding dietary handover that stays private",
+    "words": 701,
+    "distinct_angle": "Turn guest responses into a controlled catering handover with clarification, version checks and a clear owner for late changes.",
+    "related": [
+      "wedding-rsvp-etiquette-australia",
+      "import-wedding-guest-list-joy-canva",
+      "visual-wedding-seating-plan-guide"
+    ]
+  },
+  {
+    "slug": "wedding-day-run-sheet-handover",
+    "title": "A wedding run sheet suppliers can actually use: owners, cues and fallback decisions",
+    "words": 708,
+    "distinct_angle": "Build a wedding-day run sheet with exact locations, accountable owners, dependencies and a controlled update process.",
+    "related": [
+      "wedding-day-etiquette-australia",
+      "wedding-rain-plan-checklist",
+      "wedding-vendor-booking-order-dependencies"
+    ]
+  },
+  {
+    "slug": "wedding-deposit-payment-calendar",
+    "title": "Your wedding can fit the budget and still miss a payment: build a cash calendar",
+    "words": 684,
+    "distinct_angle": "Separate wedding totals from payment timing with a worked deposit calendar, running balances and a process for verifying changed bank details.",
+    "related": [
+      "wedding-deposit-refund-cancellation-rights-australia",
+      "wedding-vendor-contract-checklist-australia",
+      "wedding-budget-slider-guide"
+    ]
+  },
+  {
+    "slug": "negotiate-wedding-quote-change-scope",
+    "title": "How to negotiate a wedding quote by changing scope, not asking for the same work for less",
+    "words": 766,
+    "distinct_angle": "A practical negotiation worksheet with three scope alternatives, a sample enquiry and a record of what changes in a revised quote.",
+    "related": [
+      "before-you-accept-that-wedding-quote",
+      "choosing-the-vendor-that-actually-fits",
+      "wedding-decision-cards-without-overwhelm"
+    ]
+  }
+]

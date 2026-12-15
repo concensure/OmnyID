@@ -107,5 +107,15 @@
   "import-wedding-guest-list-joy-canva": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
   "private-wedding-planning-diary": {"stakeholders": ["couples"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
   "celebrant-portal-profile-guide": {"stakeholders": ["vendors", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
-  "wedding-vendor-portal-guide": {"stakeholders": ["vendors", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["clarity", "confidence"]}
+  "wedding-vendor-portal-guide": {"stakeholders": ["vendors", "celebrants"], "stage": "Celebrant & suppliers", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "sydney-wedding-budget-50-guests-worked-example": {"stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": ["Sydney", "NSW"], "emotions": ["clarity", "confidence"]},
+  "wedding-under-20000-guest-count-ceiling": {"stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-venue-minimum-spend-calculator": {"stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "venue-hire-vs-package-break-even": {"stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-vendor-booking-order-dependencies": {"stakeholders": ["couples", "partners"], "stage": "Planning", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-seating-room-size-working-layout": {"stakeholders": ["couples", "partners"], "stage": "Planning", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-rsvp-dietary-handover-workflow": {"stakeholders": ["couples", "partners"], "stage": "Planning", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-day-run-sheet-handover": {"stakeholders": ["couples", "partners"], "stage": "Wedding & after", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "wedding-deposit-payment-calendar": {"stakeholders": ["couples", "partners"], "stage": "Plan & budget", "locations": ["Australia"], "emotions": ["clarity", "confidence"]},
+  "negotiate-wedding-quote-change-scope": {"stakeholders": ["couples", "partners"], "stage": "Planning", "locations": ["Australia"], "emotions": ["clarity", "confidence"]}
 }
