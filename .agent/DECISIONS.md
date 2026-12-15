@@ -1,3 +1,13 @@
+# WED-471: recipient restriction and optional consent tools
+
+Recipient-only invitation sites reuse existing household capabilities and verified account email. Site, image, capability-open and submit routes check the restriction server-side; another account holding the URL cannot acquire authority. Rotation preserves the recipient. Old unrestricted capabilities stay blocked for a private site, including after unpublishing. This does not prevent screenshots or voluntary credential sharing. Public/bearer mode remains an explicit alternative. Privacy applies before first publication; already public/downloaded copies cannot be recalled.
+
+This adds no new guest store. Existing encrypted answers and canonical response/impact transactions remain authoritative. Public RSVP activation requires staged scope, response, replay and revocation evidence and a guest browser check. WhatsApp transport remains disabled.
+
+Feedback switches extend existing settings and verified vendor/booked-client authorities. Omitted fields preserve existing settings for older clients. Disabled tools reject new content/permissions and exports; existing consent withdrawal remains available. Intake-link possession alone can no longer disclose client records. Public review access is independent of sentiment; no incentives or selective positive-review funnel. Automatic Google monitoring still needs provider integration.
+
+Rollback compatibility: older servers ignore accessMode and recipient_email. Before restoring WED-470, unpublish recipient-only site projections, disable public RSVP submissions and restore the previous environment. Preserve drafts and new responses. If private-site unpublishing fails, disable invitation sites in the rollback override rather than exposing them. Never restore the database dump over newer user writes as routine rollback.
+
 # WED-470: exact-scope task responsibilities
 
 The shared screenshot exercise exposed an assignment refresh gap. A new read-only projection exposes only task ID, title and assignee label from active owner/co-owner ledgers with both the exact wedding plan and response workspace. It reuses membership resolution, rejects seating-only roles and strips contact fields, private notes and attachments. The existing private-notes endpoint remains account-local.

@@ -49,6 +49,10 @@ export,_=request(base+'/'+id+'/export'+q,token=ot);assert export['quote']==respo
 request(base+'/'+id+'/export'+q,token=xt,expect=403);checks.append('approved export contains only client-authorised quote attribution and channels')
 off={**settings,'enabled':False,'consent_enabled':False,'private_feedback_enabled':False,'testimonials_enabled':False,'review_tracking_enabled':False}
 request(base+'/settings',off,ot)
+request(base+'/settings',{**settings,'enabled':False},ot)
+configured,_=request(base+q,token=ot)
+assert all(configured['settings'][key] is False for key in ['consent_enabled','private_feedback_enabled','testimonials_enabled','review_tracking_enabled'])
+checks.append('older clients omitting optional settings cannot re-enable disabled tools')
 request(base+'/'+id+'/export'+q,token=ot,expect=400)
 current,_=request(path,token=ct)
 request(base+'/'+id,{'vendor_slug':slug,'action':'approve_testimonial','expected_revision':current['revision']},ot,expect=400)
