@@ -1,4 +1,5 @@
 import { WeddingRsvpWhatsappPanel } from "./WeddingRsvpWhatsappPanel";
+import { WeddingRsvpPrivateAnswers } from "./WeddingRsvpPrivateAnswers";
 // @locs-version: 1.0
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 
@@ -200,6 +201,7 @@ export function WeddingRsvpOperationsPanel(props: {
   return (
     <section class="mt-3 min-w-0 rounded-[24px] border border-sky-100 bg-white p-3 shadow-card sm:rounded-[28px] sm:p-4" aria-labelledby="rsvp-operations-title">
       <WeddingRsvpWhatsappPanel />
+      <WeddingRsvpPrivateAnswers metadata={props.metadata} messages={props.afpMessages} guests={props.guestTracking} eventId={props.setup.eventId} />
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
           <h3 id="rsvp-operations-title" class="text-base font-semibold text-sky-950">RSVP updates</h3>

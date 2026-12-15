@@ -21,6 +21,36 @@ export type WeddingRsvpKeyRecoveryRecord = WeddingRsvpCoupleKey & {
 };
 
 type StoredWeddingRsvpCoupleKey = WeddingRsvpCoupleKey & { privateKey: CryptoKey };
+/** Open only an authenticated response belonging to this exact invitation. Never persist plaintext. */
+export async function decryptWeddingRsvpResponse(workspace: string, response: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const encoded = response.encrypted_response_envelope;
+  if (typeof encoded !== "string" || !encoded.startsWith("encrypted:v1:") || encoded.length > 100000) throw new Error("This response has no supported encrypted answer.");
+  const raw = encoded.slice(13).replaceAll("-", "+").replaceAll("_", "/");
+  const envelope = JSON.parse(new TextDecoder().decode(base64ToBytes(raw)));
+  if (envelope.scheme !== "omnyid-envelope-v1" || envelope.algorithm !== "xchacha20poly1305-ietf" || envelope.mode) throw new Error("Unsupported RSVP encryption.");
+  const aadBytes = base64ToBytes(envelope.aad);
+  const aad = JSON.parse(new TextDecoder().decode(aadBytes));
+  const fields = ["capability_id", "invitation_id", "person_id", "event_id"] as const;
+  if (aad.contract_version !== 1 || fields.some(field => typeof response[field] !== "string" || aad[field] !== response[field])) throw new Error("The encrypted answer does not match this invitation.");
+  const database = await openDatabase();
+  let keys: StoredWeddingRsvpCoupleKey[];
+  try { keys = (await requestValue(database.transaction(KEY_STORE, "readonly").objectStore(KEY_STORE).getAll()) as StoredWeddingRsvpCoupleKey[]).filter(key => key.responseWorkspaceId === workspace); }
+  finally { database.close(); }
+  const peer = await requireCrypto().importKey("raw", arrayBuffer(base64ToBytes(envelope.ephemeral_public_key)), { name: "X25519" }, false, []);
+  const sodium = (await import("libsodium-wrappers")).default; await sodium.ready;
+  for (const key of keys) {
+    const shared = new Uint8Array(await requireCrypto().deriveBits({ name: "X25519", public: peer }, key.privateKey, 256));
+    let plain: Uint8Array | undefined;
+    try {
+      plain = sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(null, base64ToBytes(envelope.ciphertext), aadBytes, base64ToBytes(envelope.nonce), shared);
+      const value = JSON.parse(new TextDecoder().decode(plain));
+      if (value.contract_version !== 1 || fields.some(field => value[field] !== response[field])) throw new Error("Invalid response scope.");
+      return value;
+    } catch { /* Try retained key versions belonging to this workspace only. */ }
+    finally { shared.fill(0); plain?.fill(0); }
+  }
+  throw new Error("Restore this wedding’s RSVP key under Recovery before publishing, then try again.");
+}
 const DATABASE = "omnyid-wedding-rsvp-keys-v2";
 const KEY_STORE = "key-versions";
 const ACTIVE_STORE = "active-keys";
