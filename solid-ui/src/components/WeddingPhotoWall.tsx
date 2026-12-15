@@ -138,9 +138,11 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const [shareLink, setShareLink] = createSignal("");
   const [sharingBusy, setSharingBusy] = createSignal(false);
   async function changeSharing(enabled: boolean) {
+    const operationScope = scope();
     setSharingBusy(true);
     try {
-      const result = await apiFetch<{token?: string}>("/wedding/photo-wall/sharing", {method: "POST", bodyJson: {wedding_plan_id: props.weddingPlanId, response_workspace_id: props.responseWorkspaceId, enabled}});
+      const result = await apiFetch<{token?: string}>("/wedding/photo-wall/sharing", {method: "POST", bodyJson: {wedding_plan_id: operationScope.weddingPlanId, response_workspace_id: operationScope.responseWorkspaceId, enabled}});
+      if (operationScope.weddingPlanId !== props.weddingPlanId || operationScope.responseWorkspaceId !== props.responseWorkspaceId) return;
       setResponse(current => current ? {...current, link_sharing_enabled: enabled} : current);
       setShareLink(result.token ? `${location.origin}${import.meta.env.BASE_URL}photo-wall-share.html#${result.token}` : "");
       setNotice(enabled ? "New private viewing link created. Older links no longer open the wall." : "Link sharing turned off. Previously downloaded copies cannot be recalled.");
@@ -159,9 +161,11 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     setNotice("Photos hidden from this edit. Undo restores them; Done permanently removes them from the wall.");
   }
   async function finishEditing() {
+    const operationScope = scope();
     setSavingRemovals(true);
     try {
       for (const id of [...pendingRemovalIds()]) {
+        if (operationScope.weddingPlanId !== props.weddingPlanId || operationScope.responseWorkspaceId !== props.responseWorkspaceId) return;
         const current = wall(); if (!current) break;
         setResponse(await appendPhotoWallEvent(scope(), { expectedRevision: current.revision, idempotencyKey: randomId("photo-remove"), kind: { kind: "photo_removed", photo_id: id } }));
         setPendingRemovalIds(ids => ids.filter(value => value !== id));
@@ -207,9 +211,12 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     : null;
 
   async function refresh() {
+    const operationScope = scope();
     setLoading(true);
     try {
-      setResponse(await getPhotoWall(scope()));
+      const next = await getPhotoWall(operationScope);
+      if (operationScope.weddingPlanId !== props.weddingPlanId || operationScope.responseWorkspaceId !== props.responseWorkspaceId) return;
+      setResponse(next);
       void getBillingStatus().then((status) => {
         setAccountRemainingBytes(status.storage_remaining_bytes ?? null);
         setPhotoWallCheckoutAvailable(status.photo_wall_checkout_available === true);
@@ -309,6 +316,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   }
 
   async function commitJob(id: string) {
+    const operationScope = scope();
     const job = jobs().find((entry) => entry.id === id);
     const currentWall = wall();
     if (!job || !currentWall) return;
@@ -316,7 +324,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       let attachmentId = job.attachmentId;
       if (!attachmentId) {
         updateJob(id, { status: "uploading", error: undefined });
-        const uploaded = await uploadPhotoWallPreview(job.preview, scope());
+        const uploaded = await uploadPhotoWallPreview(job.preview, operationScope);
         attachmentId = uploaded.attachmentId;
         setAccountRemainingBytes(uploaded.accountRemainingBytes);
         updateJob(id, { attachmentId, status: "saving" });
@@ -325,7 +333,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       }
       const chapterId = wall()?.chapters[0]?.chapter_id;
       if (!chapterId) throw new Error("The Photo Wall needs a refresh before this preview can be saved.");
-      const saved = await appendPhotoWallEvent(scope(), {
+      const saved = await appendPhotoWallEvent(operationScope, {
         expectedRevision: wall()?.revision ?? currentWall.revision,
         idempotencyKey: `photo:${id}`,
         kind: {
@@ -420,6 +428,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   }
 
   async function replacePreview(file: File) {
+    const operationScope = scope();
     const photoId = replacementPhotoId();
     const current = wall();
     const photo = current?.photos.find((item) => item.photo_id === photoId);
@@ -433,10 +442,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     try {
       const prepared = await workerPreview(file, Math.min(PREVIEW_BYTES, remainingBytes() + photo.active_variant.charged_bytes));
       if (epoch !== importEpoch) return;
-      const uploaded = await uploadPhotoWallPreview(prepared.preview, scope());
+      const uploaded = await uploadPhotoWallPreview(prepared.preview, operationScope);
       if (epoch !== importEpoch) return;
       setAccountRemainingBytes(uploaded.accountRemainingBytes);
-      setResponse(await appendPhotoWallEvent(scope(), {
+      setResponse(await appendPhotoWallEvent(operationScope, {
         expectedRevision: wall()?.revision ?? current.revision,
         idempotencyKey: randomId("photo-replace"),
         kind: {
@@ -460,6 +469,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   }
 
   async function addZoomQuality(file: File) {
+    const operationScope = scope();
     const photoId = zoomPhotoId();
     const current = wall();
     const photo = current?.photos.find((item) => item.photo_id === photoId);
@@ -486,10 +496,10 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     try {
       const prepared = await workerZoom(file, targetBytes);
       if (epoch !== importEpoch) return;
-      const uploaded = await uploadPhotoWallRendition(prepared.zoom, "zoom", scope());
+      const uploaded = await uploadPhotoWallRendition(prepared.zoom, "zoom", operationScope);
       if (epoch !== importEpoch) return;
       setAccountRemainingBytes(uploaded.accountRemainingBytes);
-      setResponse(await appendPhotoWallEvent(scope(), {
+      setResponse(await appendPhotoWallEvent(operationScope, {
         expectedRevision: wall()?.revision ?? current.revision,
         idempotencyKey: randomId("photo-zoom"),
         kind: {
