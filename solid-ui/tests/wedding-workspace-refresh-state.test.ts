@@ -263,3 +263,21 @@ test("loadWeddingWorkspaceRefreshState falls back to bootstrap messages on refre
   assert.equal(state.persisted.hasPersistedData, true);
   assert.match(state.detail, /Could not refresh/);
 });
+
+
+test("shared task responsibilities enter only the exact wedding refresh scope", async () => {
+  const scope = { weddingPlanId: "wedding_plan:refresh", responseWorkspaceId: "response_workspace:refresh" };
+  const make = (id: string, workspace: string): AfpMessage => ({ ...contextMessage, id,
+    kind: "wedding_helper_responsibility", content: { task_id: "venue", owner_label: "Riley" },
+    metadata: { wedding_plan_id: scope.weddingPlanId, response_workspace_id: workspace },
+  });
+  const result = await loadWeddingWorkspaceRefreshState({ signedIn: true, ...scope,
+    loadMessages: async () => ({ tags: [], match: "all", count: 0, messages: [] }),
+    loadResponsibilities: async (requested) => {
+      assert.deepEqual(requested, scope);
+      return { tags: [], match: "all", count: 2, messages: [make("shared", scope.responseWorkspaceId), make("other", "response_workspace:other")] };
+    },
+  });
+  assert.equal(result.status, "loaded");
+  assert.deepEqual(result.messages.map(message => message.id), ["shared"]);
+});

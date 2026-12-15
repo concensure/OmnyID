@@ -23,7 +23,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed470
     base_sha: b7e6d5fd889bd87807c7909f4df39c01c4badc2a
     depends_on: [WED-469]
-    files: [src/server/wedding_vendor*, solid-ui/**, scripts/**, wedding/**, Documents/demo/**, Documents/marketing/**, Documents/verification/WED-470*, .agent/**]
+    files: [src/server/wedding_vendor*, src/server/wedding_partner_sharing_routes.rs, solid-ui/**, scripts/**, wedding/**, Documents/demo/**, Documents/marketing/**, Documents/verification/WED-470*, .agent/**]
     acceptance:
       - all spreadsheet celebrants reconciled without duplicate records and eligible call buttons and Instagram links verified
       - real related demo accounts illustrate shared changes and accurately scoped helper access without exposing passwords

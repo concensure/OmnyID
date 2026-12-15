@@ -23,9 +23,9 @@ export function WeddingTaskOwnerControl(props: {
   saveProjection?: ((input: SendAfpMessageInput) => Promise<unknown> | unknown) | null;
   onRefreshWorkspace?: (() => void) | null;
 }) {
-  const savedOwner = () => loadWeddingHelperLocalState(props.responseWorkspaceId).taskAssignees[props.task.id]
-    ?? props.task.assignee?.trim()
-    ?? "You";
+  const savedOwner = () => props.task.assignee?.trim()
+    || loadWeddingHelperLocalState(props.responseWorkspaceId).taskAssignees[props.task.id]
+    || "You";
   const [draft, setDraft] = createSignal(savedOwner());
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal<string | null>(null);

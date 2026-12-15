@@ -34,6 +34,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
     Router::new()
         .route("/wedding/partners", get(list_members_http))
         .route("/wedding/partners/activity", get(list_shared_activity_http))
+        .route("/wedding/partners/task-responsibilities", get(list_task_responsibilities_http))
         .route("/wedding/partners/invites", post(create_invite_http))
         .route("/wedding/partners/invites/accept", post(accept_invite_http))
         .route("/wedding/partners/leave", delete(leave_plan_http))
@@ -53,6 +54,49 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
 
 fn clean(value: &str, max: usize) -> String {
     value.trim().chars().take(max).collect()
+}
+
+// This projection does not widen the private notes endpoint. Only explicit
+// task-owner fields cross the exact active couple membership boundary.
+fn task_responsibility_projection(message: crate::message::AFPMessage, plan: &str, workspace: &str) -> Option<Value> {
+    let meta = message.metadata.as_ref()?;
+    let scoped = |snake: &str, camel: &str| meta.get(snake).or_else(|| meta.get(camel)).and_then(Value::as_str);
+    if message.kind.as_deref() != Some("wedding_helper_responsibility")
+        || scoped("wedding_plan_id", "weddingPlanId") != Some(plan)
+        || scoped("response_workspace_id", "responseWorkspaceId") != Some(workspace) { return None; }
+    let content = &message.content;
+    let field = |key: &str, max: usize| content.get(key).and_then(Value::as_str).map(|s| clean(s,max)).filter(|s| !s.is_empty());
+    let task_id = field("task_id", 300)?;
+    let owner_label = field("owner_label", 200)?;
+    Some(json!({
+        "id":message.id,"thread_id":message.thread_id,"timestamp":message.timestamp,"type":"ledger",
+        "kind":"wedding_helper_responsibility","subtype":"wedding_helper_responsibility_update",
+        "supertags":["template:wedding_planning","event:wedding","wedding_helper_responsibility"],
+        "content":{"kind":"wedding_helper_responsibility","task_id":task_id,"task_title":field("task_title",300),"owner_label":owner_label},
+        "metadata":{"wedding_plan_id":plan,"response_workspace_id":workspace},
+        "views":[],"attachments":[],"references":[]
+    }))
+}
+
+async fn list_task_responsibilities_http(
+    State(state): State<Arc<AppState>>, headers: HeaderMap, Query(query): Query<ScopeQuery>,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    let user = authenticated_user(&state.db, &headers).await?;
+    let scope = resolve_wedding_scope(&state.db,&user.id,&query.wedding_plan_id,&query.response_workspace_id).await?;
+    let participants: Vec<String> = sqlx::query_scalar("SELECT member_user_id FROM wedding_plan_memberships WHERE wedding_owner_user_id=$1 AND wedding_plan_id=$2 AND response_workspace_id=$3 AND status='active' AND role IN ('owner','co_owner')")
+        .bind(&scope.owner_user_id).bind(&scope.wedding_plan_id).bind(&scope.response_workspace_id)
+        .fetch_all(&state.db.pool).await.map_err(db_error)?;
+    let mut messages = Vec::new();
+    let mut has_more = false;
+    for participant in participants {
+        state.db.ensure_user_private_schema(&participant).await.map_err(db_error)?;
+        let records = state.db.list_private_messages_by_supertags(&participant,&["wedding_helper_responsibility".to_string()],None,true,1001,0)
+            .await.map_err(db_error)?;
+        has_more |= records.len()>1000;
+        messages.extend(records.into_iter().take(1000).map(super::proto_to_app)
+            .filter_map(|m|task_responsibility_projection(m,&scope.wedding_plan_id,&scope.response_workspace_id)));
+    }
+    Ok(Json(json!({"count":messages.len(),"messages":messages,"has_more":has_more,"limit":2000,"offset":0,"tags":["wedding_helper_responsibility"],"match":"all"})))
 }
 
 fn hash(value: &str) -> String {
@@ -716,6 +760,28 @@ async fn revoke_shared_contact_http(
 mod tests {
     use super::collaborator_role;
     use chrono::{TimeZone, Utc};
+
+    #[test]
+    fn task_projection_requires_exact_scope_and_discards_private_fields() {
+        let value = serde_json::json!({
+            "id":"task-event", "thread_id":"thread", "from":"private-author", "type":"ledger",
+            "kind":"wedding_helper_responsibility",
+            "content":{"task_id":"venue", "owner_label":"Riley", "private_note":"secret"},
+            "metadata":{"wedding_plan_id":"plan", "response_workspace_id":"space", "email":"private@example.com"},
+            "attachments":[{"url":"private"}], "views":[{"secret":true}]
+        });
+        let parse = |v| serde_json::from_value(v).unwrap();
+        assert!(super::task_responsibility_projection(parse(value.clone()), "other", "space").is_none());
+        assert!(super::task_responsibility_projection(parse(value.clone()), "plan", "other").is_none());
+        let projection = super::task_responsibility_projection(parse(value.clone()), "plan", "space").unwrap();
+        assert_eq!(projection["content"]["owner_label"], "Riley");
+        assert_eq!(projection["attachments"], serde_json::json!([]));
+        assert!(!projection.to_string().contains("private"));
+        let mut wrong_kind = value.clone(); wrong_kind["kind"] = serde_json::json!("private_diary");
+        assert!(super::task_responsibility_projection(parse(wrong_kind), "plan", "space").is_none());
+        let mut no_scope = value; no_scope["metadata"] = serde_json::json!({});
+        assert!(super::task_responsibility_projection(parse(no_scope), "plan", "space").is_none());
+    }
 
     #[test]
     fn membership_does_not_grant_general_account_or_contact_access() {

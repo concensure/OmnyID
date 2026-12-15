@@ -1,8 +1,10 @@
 // @locs-version: 2.0
 import {
+  apiFetch,
   fetchMessagesBySupertags,
   type AfpMessage,
 } from "@/lib/api";
+import { normalizeSupertagMessagesResponse } from "@/lib/api";
 import {
   buildWeddingPersistedWorkspaceState,
   type WeddingPersistedWorkspaceState,
@@ -158,6 +160,7 @@ export async function loadWeddingWorkspaceRefreshState(input: {
   loadMessages?: LoadMessages;
   loadBudgetMessages?: LoadBudgetMessages;
   loadSeatingMessages?: LoadSeatingMessages;
+  loadResponsibilities?: LoadSeatingMessages;
 }): Promise<WeddingWorkspaceRefreshState> {
   const scope = {
     weddingPlanId: input.weddingPlanId,
@@ -189,8 +192,11 @@ export async function loadWeddingWorkspaceRefreshState(input: {
     ?? (input.loadMessages ? emptyBudgetMessages : fetchWeddingBudgetProjectionMessages);
   const loadSeatingMessages = input.loadSeatingMessages
     ?? (input.loadMessages ? emptySeatingMessages : fetchWeddingSeatingProjectionMessages);
+  const loadResponsibilities = input.loadResponsibilities ?? (input.loadMessages ? emptySeatingMessages : () => apiFetch<unknown>(
+    `/wedding/partners/task-responsibilities?${new URLSearchParams({ wedding_plan_id: input.weddingPlanId, response_workspace_id: input.responseWorkspaceId })}`,
+  ).then(normalizeSupertagMessagesResponse));
   try {
-    const [result, budgetResult, seatingResult] = await Promise.all([
+    const [result, budgetResult, seatingResult, responsibilities] = await Promise.all([
       loadAllWeddingWorkspaceMessages(loadMessages),
       loadBudgetMessages({
         weddingPlanId: input.weddingPlanId,
@@ -200,11 +206,13 @@ export async function loadWeddingWorkspaceRefreshState(input: {
         weddingPlanId: input.weddingPlanId,
         responseWorkspaceId: input.responseWorkspaceId,
       }),
+      loadResponsibilities(scope),
     ]);
     const messages = distinctMessages([
       ...result.messages.filter((message) => !isBudgetProjectionMessage(message) && !isWeddingSeatingProjection(message)),
       ...budgetResult.messages,
       ...seatingResult.messages,
+      ...responsibilities.messages,
     ]).filter((message) => weddingWorkspaceMessageMatchesScope(message, scope));
     const persisted = buildWeddingPersistedWorkspaceState({
       messages,
@@ -217,7 +225,7 @@ export async function loadWeddingWorkspaceRefreshState(input: {
       responseLimit: result.responseLimit,
       responseOffset: result.responseOffset,
       loadedCount: messages.length,
-      hasMore: result.hasMore || budgetResult.has_more || seatingResult.has_more,
+      hasMore: result.hasMore || budgetResult.has_more || seatingResult.has_more || responsibilities.has_more,
       nextOffset: result.nextOffset,
     });
     return {
