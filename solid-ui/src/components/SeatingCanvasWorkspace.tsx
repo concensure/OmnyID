@@ -2,7 +2,7 @@ import { seatingDecorCatalog } from "@/lib/weddingSeatingDecorCatalog";
 import { startSeatingGuestTouchDrag } from "@/lib/weddingSeatingGuestTouchDrag";
 import { WeddingSeatingRecoveryControls } from "@/components/WeddingSeatingRecoveryControls";
 import { WeddingSeatingLayoutTools } from "@/components/WeddingSeatingLayoutTools";
-import { seatingPixelsPerMeter, seatingTablePixels } from "@/lib/weddingSeatingMetricGeometry";
+import { arrangeSeatingTables, seatingPixelsPerMeter, seatingTablePixels } from "@/lib/weddingSeatingMetricGeometry";
 import { WeddingSeatingFloorObjects } from "@/components/WeddingSeatingFloorObjects";
 import { seatingAssistantCommand } from "@/lib/weddingSeatingAssistantCommand";
 import { WeddingSeatingGuestTray } from "@/components/WeddingSeatingGuestTray";
@@ -309,6 +309,7 @@ export function WeddingSeatingCanvas(props: {
     return uuid ? `${prefix}-${uuid}` : `${prefix}-${Date.now()}-${Math.floor(randomUnit() * 0x1_0000_0000).toString(36)}`;
   }
   function addFloorFeature(kind: WeddingSeatingFloorFeature["kind"], label: string, width = 18, height = 12): void {
+    if (floorFeatures().length >= 8) { setCanvasNotice("This room supports eight areas or decor objects. Remove an unused object before adding another."); return; }
     if (kind === "dance_floor" && floorFeatures().some((floor) => floor.kind === "dance_floor")) {
       setCanvasNotice("A dance floor is already on the plan. Drag it to reposition it.");
       return;
@@ -607,12 +608,13 @@ export function WeddingSeatingCanvas(props: {
   function autoSeatEveryone(): void {
     recordCanvasEdit();
     const count = tablesNeeded();
+    if (tables().length + count > 80) { setCanvasNotice("This room supports up to 80 tables. Increase seats on suitable existing tables before drafting this guest list."); return; }
     const next = [...tables()];
     for (let index = 0; index < count; index++) {
       const id = canvasEntityId("canvas-table");
       next.push({ id, tableId: id, label: `Round table ${next.length + 1}`, shape: "round", capacity: 10, rotation: 0, ...findWeddingSeatingCanvasOpenPosition(next) });
     }
-    setTables(next);
+    setTables(tables().length === 0 ? arrangeSeatingTables(next, "grid") : next);
     setShowAutoSeatSetup(false);
     autoSeatOpenChairs(false);
   }
@@ -749,6 +751,7 @@ export function WeddingSeatingCanvas(props: {
         ]} />
         <details class="relative"><summary class="min-h-10 cursor-pointer rounded-lg border bg-white px-3 py-2 text-xs font-semibold">+ Add decor icons</summary><div class="absolute left-0 top-full z-[70] grid max-h-80 w-64 gap-2 overflow-auto rounded-xl border bg-white p-3 shadow-lg">
           <For each={seatingDecorCatalog.filter(item => item.category !== "tables")}>{item => <button type="button" class="flex min-h-11 items-center gap-2 rounded border px-3 text-sm" onClick={() => {
+            if (floorFeatures().length >= 8) { setCanvasNotice("This room supports eight areas or decor objects. Remove an unused object before adding another."); return; }
             recordCanvasEdit();
             setFloorFeatures(current => [...current, { id: canvasEntityId("decor"), kind: "custom", iconId: item.id, label: item.label, width: 14, height: 14, widthMeters: 1.5, depthMeters: 1.5, rotation: 0, ...findWeddingSeatingCanvasOpenPosition(tables()) }]);
             setCanvasNotice(`${item.label} added. Position it in your room before saving.`);
@@ -998,9 +1001,9 @@ export function WeddingSeatingCanvas(props: {
       <button type="button" class="ml-2 min-h-11 rounded border px-3" onClick={() => setShowAutoSeatSetup(false)}>Cancel</button>
     </div></Show></div>
     <details class="mt-3"><summary class="min-h-11 cursor-pointer text-sm font-semibold">Auto-seat and seat locks</summary>
-      <label class="mr-4 inline-flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={fillOpenOnly()} onChange={(event) => setFillOpenOnly(event.currentTarget.checked)} />Fill open seats only</label>
+      <div class="flex flex-wrap items-center gap-3"><label class="mr-4 inline-flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={fillOpenOnly()} onChange={(event) => setFillOpenOnly(event.currentTarget.checked)} />Fill open seats only</label>
       <label class="inline-flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={includePending()} onChange={(event) => setIncludePending(event.currentTarget.checked)} />Include awaiting RSVP</label>
-      <button type="button" disabled={!tables().length} class="ml-4 min-h-11 rounded-lg border px-3 text-sm disabled:opacity-50" onClick={() => autoSeatOpenChairs()}>Draft open seats</button>
+      <button type="button" disabled={!tables().length} class="ml-auto min-h-11 rounded-lg border px-3 text-sm disabled:opacity-50" onClick={() => autoSeatOpenChairs()}>Draft open seats</button></div>
       <Show when={selectedPersonIds().some((id) => assignedIds().has(id))}><For each={[true, false]}>{(locked) => <button type="button" class="min-h-11 rounded-lg border px-3 text-xs" onClick={() => {
         recordCanvasEdit(); setAssignments((current) => current.map((assignment) => selectedPersonIds().includes(assignment.personId) ? { ...assignment, preservePlacement: locked } : assignment));
         setCanvasNotice(locked ? "Selected seats will stay fixed during auto-seat." : "Selected seats may move when Fill open seats only is off.");
