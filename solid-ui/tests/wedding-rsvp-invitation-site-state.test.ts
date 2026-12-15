@@ -311,3 +311,10 @@ test("fingerprint is stable across object key order and changes with material co
   assert.equal(weddingRsvpInvitationSiteFingerprint(site), weddingRsvpInvitationSiteFingerprint(reordered));
   assert.notEqual(weddingRsvpInvitationSiteFingerprint(site), weddingRsvpInvitationSiteFingerprint({ ...site, revision: 2 }));
 });
+
+
+test("recipient-only access persists through site normalization", () => {
+  const draft = createWeddingRsvpInvitationSiteDraft("eucalyptus", metadata, facts, "2027-01-01T00:00:00.000Z");
+  const result = normalizeWeddingRsvpInvitationSite({...draft,accessMode:"recipient_only"});
+  assert.equal(result.site?.accessMode,"recipient_only");
+});

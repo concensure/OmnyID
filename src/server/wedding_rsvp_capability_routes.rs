@@ -518,7 +518,7 @@ fn normalized_recipient(value: Option<&str>) -> Result<Option<String>, (StatusCo
 }
 
 async fn require_recipient(state: &AppState, headers: &HeaderMap, digest: &str) -> Result<(), (StatusCode, String)> {
-    let row = sqlx::query_as::<_, (Option<String>, bool)>("SELECT g.recipient_email, EXISTS(SELECT 1 FROM wedding_rsvp_invitation_sites s WHERE s.owner_user_id=g.owner_user_id AND s.wedding_plan_id=g.wedding_plan_id AND s.response_workspace_id=g.response_workspace_id AND s.publication_status='published' AND s.published_projection->>'accessMode'='recipient_only') FROM wedding_rsvp_capability_grants g WHERE g.token_digest=$1 AND g.revoked_at IS NULL AND g.expires_at>NOW()")
+    let row = sqlx::query_as::<_, (Option<String>, bool)>("SELECT g.recipient_email, EXISTS(SELECT 1 FROM wedding_rsvp_invitation_sites s WHERE s.owner_user_id=g.owner_user_id AND s.wedding_plan_id=g.wedding_plan_id AND s.response_workspace_id=g.response_workspace_id AND s.published_projection->>'accessMode'='recipient_only') FROM wedding_rsvp_capability_grants g WHERE g.token_digest=$1 AND g.revoked_at IS NULL AND g.expires_at>NOW()")
         .bind(digest).fetch_optional(&state.db.pool).await.map_err(store_error)?.ok_or_else(unavailable)?;
     if let Some(email) = row.0 {
         let denied = || (StatusCode::FORBIDDEN, "Sign in with the verified email account invited by the couple, then reopen your invitation link.".to_string());

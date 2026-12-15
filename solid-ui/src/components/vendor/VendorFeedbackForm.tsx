@@ -8,7 +8,7 @@ export function VendorFeedbackForm(props:{id:string;token?:string}){
  const headers=()=>capability()?{"x-feedback-token":capability()!}:undefined;
  const [data,{refetch}]=createResource(()=>props.id,id=>apiFetch<Form>(`/wedding/vendor-feedback/${encodeURIComponent(id)}`,{headers:headers()}));
  const [draft,setDraft]=createSignal<Form|null>(null),[rights,setRights]=createSignal(false),[busy,setBusy]=createSignal(false),[notice,setNotice]=createSignal("");
- createEffect(()=>{if(!data.loading&&!data.error&&data()){setDraft({...data()!});setRights(false);}});
+ createEffect(()=>{if(!data.loading&&!data.error&&data()){setDraft({...data()!,tools:data()!.tools??{}});setRights(false);}});
  onFeedbackIdentityRefresh(identityChanged=>{if(identityChanged){setCapability(undefined);sessionStorage.removeItem(`feedback:${props.id}`);}setDraft(null);setNotice("");setRights(false);void refetch();});
  const edit=(key:keyof Form,value:unknown)=>setDraft(d=>d?{...d,[key]:value}:d);
  async function save(){const d=draft();if(!d||busy())return;setBusy(true);setNotice("");try{await apiFetch(`/wedding/vendor-feedback/${encodeURIComponent(props.id)}`,{method:"POST",headers:headers(),bodyJson:{expected_revision:d.revision,request_opt_in:d.request_opt_in,allow_testimonial:d.allow_testimonial,allow_names:d.allow_names,allow_photos:d.allow_photos,channels:d.channels,display_name:d.display_name,rights_confirmed:rights(),feedback:d.feedback,rating:d.rating,testimonial:d.testimonial}});await refetch();setNotice("Your choices are saved. You can change or withdraw permission here later. Publication requires the business to approve your submitted testimonial.");}catch(e){setNotice(e instanceof Error?e.message:"Could not save. Please try again.");}finally{setBusy(false);}}
