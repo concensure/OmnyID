@@ -1,3 +1,7 @@
+## WED-472 started — 16 December 2026
+
+Worktree C:/temp/wt/omnyid-wed472; branch agent/codex/WED-472; base e408c19943866cfdd08533948a5954276dc23384. Continues released WED-471. Older WED-456 seating ownership records belong to the superseded WED-429 lineage; consume its descendants here, without editing that worktree or unrelated primary changes. No newer task worktree was found. PR 2 is open with no configured checks. Seating, photo wall and Places guards are pending implementation and verification; no deployment yet.
+
 ## WED-471 release record — 16 December 2026
 
 Implementation: C:/temp/wt/omnyid-wed471, branch agent/codex/WED-471, based on WED-470 release record 058c36bfb816234b7fe1bde6aa471d65c423cca2. Component provenance is recorded by Documents/verification/WED-471/runtime.json:

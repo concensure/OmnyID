@@ -2,8 +2,8 @@ import { createSignal, For, Show } from "solid-js";
 import type { WeddingSeatingCanvasTable } from "@/lib/weddingSeatingCanvasLayoutState";
 import { arrangeSeatingTables, seatingMetricWarnings, seatingTableMeters, type SeatingArrangement, type SeatingRoomSize } from "@/lib/weddingSeatingMetricGeometry";
 
-export function WeddingSeatingLayoutTools(props: { tables: WeddingSeatingCanvasTable[]; room: SeatingRoomSize | null; onChange: (tables: WeddingSeatingCanvasTable[]) => void }) {
-  const [selected, setSelected] = createSignal("");
+export function WeddingSeatingLayoutTools(props: { selectedId: string | null; onSelect: (id: string) => void; tables: WeddingSeatingCanvasTable[]; room: SeatingRoomSize | null; onChange: (tables: WeddingSeatingCanvasTable[]) => void }) {
+  const selected = () => props.selectedId;
   const [unit, setUnit] = createSignal<"m" | "ft">("m");
   const table = () => props.tables.find(t => t.id === selected());
   const changeSize = (dimension: "widthMeters" | "depthMeters", value: number) => {
@@ -18,7 +18,7 @@ export function WeddingSeatingLayoutTools(props: { tables: WeddingSeatingCanvasT
       <label>Arrangement<select class="ml-2 min-h-11 rounded border p-2" value="" onChange={e => { if (e.currentTarget.value) props.onChange(arrangeSeatingTables(props.tables, e.currentTarget.value as SeatingArrangement)); e.currentTarget.value = ""; }}>
         <option value="">Choose a pattern…</option><option value="grid">Spaced grid</option><option value="head_top">Head table at front</option><option value="head_centre">Head table at centre</option><option value="ceremony">Ceremony with central aisle</option>
       </select></label>
-      <label>Furniture<select aria-label="Furniture" class="ml-2 min-h-11 max-w-56 rounded border p-2" value={selected()} onChange={e => setSelected(e.currentTarget.value)}><option value="">Choose a table or row…</option><For each={props.tables}>{t => <option value={t.id}>{t.label}</option>}</For></select></label>
+      <label>Furniture<select aria-label="Furniture" class="ml-2 min-h-11 max-w-56 rounded border p-2" value={selected() ?? ""} onChange={e => props.onSelect(e.currentTarget.value)}><option value="">Choose a table or row…</option><For each={props.tables}>{t => <option value={t.id}>{t.label}</option>}</For></select></label>
       <label>Units<select class="ml-2 min-h-11 rounded border p-2" value={unit()} onChange={e => setUnit(e.currentTarget.value as "m" | "ft")}><option value="m">Metres</option><option value="ft">Feet</option></select></label>
     </div>
     <Show when={table()}>{t => <div class="mt-2 flex flex-wrap items-center gap-2">

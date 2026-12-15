@@ -7,6 +7,7 @@ export function WeddingSeatingGuestTray(props: {
   selectedPersonIds: readonly string[];
   fullscreen: boolean;
   onSelect: (ids: string[]) => void;
+  onHouseholdDrag: (event: DragEvent, ids: string[]) => void;
   onNotice: (message: string) => void;
   guestButton: (person: WeddingSeatingPersonNode) => JSX.Element;
 }) {
@@ -22,7 +23,7 @@ export function WeddingSeatingGuestTray(props: {
       if (!householdId) continue;
       groups.set(householdId, [...(groups.get(householdId) ?? []), person]);
     }
-    return Array.from(groups.values()).filter((members) => members.length > 1).slice(0, 8);
+    return Array.from(groups.values()).filter((members) => members.length > 1);
   });
   const socialGroups = createMemo(() => {
     const groups = new Map<string, WeddingSeatingPersonNode[]>();
@@ -65,7 +66,10 @@ export function WeddingSeatingGuestTray(props: {
                 {(members) => (
                   <button
                     type="button"
-                    class="min-h-10 rounded-lg border border-wedding-border bg-white px-3 text-left text-xs font-semibold"
+                    draggable
+                    onDragStart={(event) => props.onHouseholdDrag(event, members.map((person) => person.id))}
+                    aria-pressed={members.every((person) => props.selectedPersonIds.includes(person.id))}
+                    class={`min-h-10 rounded-lg border-2 px-3 text-left text-xs font-semibold ${members.every((person) => props.selectedPersonIds.includes(person.id)) ? "border-wedding-primary bg-wedding-primary text-white" : "border-wedding-border bg-white"}`}
                     onClick={() => {
                       props.onSelect(members.map((person) => person.id));
                       props.onNotice(`${members.length} members of ${members[0]!.label}'s saved household selected. Choose a table to preview its available chairs.`);

@@ -15,6 +15,21 @@ lifecycle:
   file_rule: "Agents should treat another active task's files as owned unless they coordinate in HANDOFF.md."
 
 tasks:
+  - id: WED-472
+    title: Seating interaction repairs photo wall curation and Places allowance guard
+    status: in_progress
+    owner: codex
+    branch: agent/codex/WED-472
+    worktree: C:/temp/wt/omnyid-wed472
+    base_sha: e408c19943866cfdd08533948a5954276dc23384
+    depends_on: [WED-471]
+    files: [solid-ui/**, src/**, postgres/migrations/**, scripts/**, Documents/verification/WED-472/**, .agent/**]
+    acceptance:
+      - seating capacity household placement selection layering toolbars icons and whole-plan auto seating work on desktop and mobile
+      - photo wall supports contextual multi-select removal undo accessible motion metadata phone images and protected partner sharing
+      - Places requests stop before configured free allowances with near-limit admin alerts and email
+      - clean frozen verification and Oracle release preserve rollback evidence
+
   - id: WED-471
     title: Private RSVP invitations illustrated guide and optional vendor consent tools
     status: done

@@ -358,7 +358,8 @@ export function buildWeddingSeatingOptimizationResult(input: {
     for (const person of members) {
       const candidates = (groupTable ? [groupTable] : tables).map((table, index) =>
         evaluateCandidate(person, table, occupancy.get(table.id)?.people ?? [], index));
-      if (candidates.length) place(person, bestCandidate(candidates));
+      const available = candidates.filter((candidate) => !candidate.violations.some((violation) => violation.type === "table_capacity"));
+      if (available.length) place(person, bestCandidate(available));
       else householdIssues.push(`${person.label} needs a table with available capacity.`);
     }
   }

@@ -423,3 +423,12 @@ test("a saved blank room is a canonical seating revision with every guest unseat
   assert.deepEqual(restored?.assignments, []);
   assert.deepEqual(restored?.tableLayout, []);
 });
+
+
+test("draft leaves guests unassigned instead of overfilling available tables", () => {
+  const people: WeddingSeatingPersonNode[] = Array.from({ length: 5 }, (_, index) => ({ id: `capacity-${index}`, label: `Guest ${index}`, rsvpStatus: "Attending" }));
+  const result = buildWeddingSeatingOptimizationResult({ people, tables: [{ id: "small", label: "Small", capacity: 2 }] });
+  assert.equal(result.assignments.length, 2);
+  assert.equal(result.hardViolations.some(item => item.type === "table_capacity"), false);
+  assert.ok(result.proactiveIssueLabels.some(label => label.includes("available capacity")));
+});

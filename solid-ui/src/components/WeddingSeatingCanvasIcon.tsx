@@ -6,11 +6,13 @@ import type { JSX } from "solid-js";
  * seating-icon library; it must not be used to infer or expand saved kinds.
  */
 export type WeddingSeatingCanvasIconId =
+  | "light_chandelier" | "floral_chandelier"
   | "table_round" | "table_square" | "table_banquet" | "table_head" | "table_sweetheart"
   | "dance_floor" | "dj_booth" | "band_stage" | "bar" | "buffet" | "table_cake"
   | "table_gift" | "photo_booth" | "lounge_setting" | "entrance" | "custom_area";
 
 const ICON_CATEGORY: Record<WeddingSeatingCanvasIconId, string> = {
+  light_chandelier: "lighting", floral_chandelier: "florals_feature",
   table_round: "tables", table_square: "tables", table_banquet: "tables", table_head: "tables", table_sweetheart: "tables",
   dance_floor: "entertainment", dj_booth: "entertainment", band_stage: "entertainment", bar: "food_drink", buffet: "food_drink",
   table_cake: "tables", table_gift: "tables", photo_booth: "signage_extras", lounge_setting: "seating",
