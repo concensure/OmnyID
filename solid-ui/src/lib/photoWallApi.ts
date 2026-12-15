@@ -18,6 +18,7 @@ export type PhotoWallPhoto = {
   active_variant: PhotoWallVariant;
 };
 export type PhotoWallProjection = {
+  scope?: {wedding_plan_id: string; response_workspace_id: string};
   wall_id: string;
   title: string;
   revision: number;

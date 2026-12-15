@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show, untrack } from "solid-js";
 
 import {
   appendPhotoWallEvent,
@@ -114,7 +114,15 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   let replacementInput: HTMLInputElement | undefined;
   let zoomInput: HTMLInputElement | undefined;
   let importEpoch = 0;
-  const [response, setResponse] = createSignal<PhotoWallResponse | null>(null);
+  const [response, setResponseValue] = createSignal<PhotoWallResponse | null>(null);
+  function setResponse(value: PhotoWallResponse | null | ((current: PhotoWallResponse | null) => PhotoWallResponse | null)) {
+    return setResponseValue(current => {
+      const next = typeof value === "function" ? value(current) : value;
+      const receivedScope = next?.wall?.scope;
+      if (receivedScope && (receivedScope.wedding_plan_id !== props.weddingPlanId || receivedScope.response_workspace_id !== props.responseWorkspaceId)) return current;
+      return next;
+    });
+  }
   const [loading, setLoading] = createSignal(true);
   const [notice, setNotice] = createSignal<string | null>(null);
   const [preparing, setPreparing] = createSignal(false);
@@ -184,14 +192,12 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
   const conversionAvailable = () => response()?.conversion_available === true;
   const linkImportAvailable = () => response()?.link_import_available === true;
   const sourceImageAccept = () => conversionAvailable() ? PHOTO_WALL_SOURCE_IMAGE_ACCEPT : PHOTO_WALL_DIRECT_IMAGE_ACCEPT;
-  const sharingDisclosure = () => response()?.storage_disclosure || "Private storage — encrypted sharing is not available yet.";
   const wallOverAllowance = () => usedBytes() > wallAllowanceBytes();
   const hasDowngradedZoom = () => !zoomAvailable() && (wall()?.photos.some((photo) => photo.active_variant.quality === "zoom") ?? false);
   const admissiblePreviewCount = () => Math.max(0, Math.min(remainingSlots(), Math.floor(remainingBytes() / 1_500)));
   const zoomSlots = () => {
     if (!zoomAvailable() || accountRemainingBytes() === null) return null;
     return Math.max(0, Math.min(
-      remainingSlots(),
       Math.floor(remainingBytes() / MAX_ZOOM_BYTES),
       Math.floor((accountRemainingBytes() ?? 0) / MAX_ZOOM_BYTES),
     ));
@@ -219,8 +225,15 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
     }
   }
 
+  createEffect(() => {
+    const key = `${props.weddingPlanId}:${props.responseWorkspaceId}`;
+    untrack(() => {
+      importEpoch += 1; setResponseValue(null); setShareLink(""); setViewerPhotoId(null); setActivePhotoId(null);
+      setPendingRemovalIds([]); setSelectedPhotoIds([]); setJobs([]); setPendingImports([]); setEditing(false); setNotice(null);
+      void refresh();
+    });
+  });
   onMount(() => {
-    void refresh();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible" && !editing() && !jobs().some(job => ["preparing", "uploading", "saving"].includes(job.status))) {
         void getPhotoWall(scope()).then(setResponse).catch(() => {});
@@ -626,7 +639,7 @@ export function WeddingPhotoWall(props: { weddingPlanId: string; responseWorkspa
       <div class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Photo Wall storage">
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{readableBytes(usedBytes())}</span> of {zoomAvailable() ? "1 GB Photo Wall" : "1 MB previews"}</p>
         <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950"><span class="font-semibold">{wall()?.photos.length ?? 0} / {MAX_PHOTOS}</span> photos used</p>
-        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom slots fit now`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · Link sharing {response()?.link_sharing_enabled ? "on" : "off"}</p>
+        <p class="rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm text-rose-950">{zoomAvailable() ? (zoomSlots() === null ? "Refresh account storage to calculate zoom capacity" : `${zoomSlots()} max-size zoom copies fit in storage`) : "Photo Wall upgrade required for zoom quality"} · {accountRemainingBytes() === null ? "Private storage" : `${readableBytes(accountRemainingBytes() ?? 0)} account storage remains`} · Link sharing {response()?.link_sharing_enabled ? "on" : "off"}</p>
       </div>
       <aside id="photo-wall-sharing-status" class="mt-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 text-sm leading-6 text-rose-950" role="status" aria-label="Photo Wall sharing status">
         <p class="font-semibold">Private to you and your accepted wedding partner.</p>
