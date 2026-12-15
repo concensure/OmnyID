@@ -5816,3 +5816,12 @@ Vendor booking permissions reuse verified claimed-vendor membership roles and ex
 Private feedback is optional. Google links are identical across ratings and do not depend on private-survey completion or publicity consent. Fixed invitation/reply templates offer no incentives. Requests require vendor enablement and client opt-in, write one deterministic conversation message, and expose transport failures without automatic duplicate retries. Public Google links appear directly in invitations when configured.
 
 Google Business Profile monitoring/posting requires separate approved API access and OAuth authorisation. No connection exists in this source lineage; vendor-entered notes are labelled manual and never represented as imported reviews. External testimonial publishing is manual and restricted by current client permissions; already published copies require vendor removal after withdrawal.
+
+
+## WED-469 — publication, entry flows and celebrant profile extensions
+
+Celebrant services and specialisms are plain-text selections in the existing service_details/published_service_details contract, with existing ownership and approval checks. Public vendor pages now use licensed live owner photos and honour the same publication visibility as image delivery. Every newly encoded photo variant is bounded below 1,000,000 bytes by reducing dimensions as needed; source metadata is discarded by re-encoding. Existing photo capacity permits a profile image plus six gallery images without a new storage system.
+
+Guest access closes the existing sign-in gate over the existing guest workspace; it creates no alternate account or persistence contract. The seating canvas is enabled by default with its explicit operational kill switch retained. The Today partner invitation entry is visible independently of the old overview; other helper roles remain private drafts and are labelled accordingly. Pricing-source branding is removed from public presentation while internal source evidence stays intact.
+
+Feature guides use actual demo-account screens, including an isolated staging celebrant account. They distinguish active partner sharing, limited seating sharing, unavailable general helper roles, and externally gated vendor billing/Google/WhatsApp capabilities. WhatsApp copy stays in a non-public drafts directory. No demo credential or private invitation link is included in published assets. Publication reconciles article metadata, catalogue, index and sitemap together.
