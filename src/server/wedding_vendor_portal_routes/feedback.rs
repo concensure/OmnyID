@@ -285,11 +285,14 @@ async fn form(
     Path(id): Path<String>,
 ) -> Result<Json<Value>, Error> {
     let (r, _) = authorised(&s, &h, &id).await?;
+    let can_submit = authenticated_user(&s.db, &h).await.ok().is_some_and(|u| {
+        r.get::<Option<String>, _>("owner_user_id").as_deref() == Some(u.id.as_str())
+    });
     let due = r.get::<NaiveDate, _>("event_date")
         + chrono::Duration::days(r.get::<i32, _>("delay_days") as i64)
         <= Utc::now().date_naive();
     Ok(Json(
-        json!({"id":id,"vendor_name":r.get::<String,_>("vendor_name"),"event_date":r.get::<NaiveDate,_>("event_date").to_string(),"revision":r.get::<i64,_>("revision"),"due":due,"review_url":if due{r.get::<String,_>("review_url")}else{String::new()},"request_opt_in":r.get::<bool,_>("request_opt_in"),"allow_testimonial":r.get::<bool,_>("allow_testimonial"),"allow_names":r.get::<bool,_>("allow_names"),"allow_photos":r.get::<bool,_>("allow_photos"),"channels":r.get::<Value,_>("channels"),"display_name":r.get::<String,_>("display_name"),"feedback":r.get::<String,_>("feedback"),"rating":r.get::<Option<i32>,_>("rating"),"testimonial":r.get::<String,_>("testimonial"),"consent_at":r.get::<Option<chrono::DateTime<Utc>>,_>("consent_at")}),
+        json!({"id":id,"can_submit":can_submit,"vendor_name":r.get::<String,_>("vendor_name"),"event_date":r.get::<NaiveDate,_>("event_date").to_string(),"revision":r.get::<i64,_>("revision"),"due":due,"review_url":if due{r.get::<String,_>("review_url")}else{String::new()},"request_opt_in":r.get::<bool,_>("request_opt_in"),"allow_testimonial":r.get::<bool,_>("allow_testimonial"),"allow_names":r.get::<bool,_>("allow_names"),"allow_photos":r.get::<bool,_>("allow_photos"),"channels":r.get::<Value,_>("channels"),"display_name":r.get::<String,_>("display_name"),"feedback":r.get::<String,_>("feedback"),"rating":r.get::<Option<i32>,_>("rating"),"testimonial":r.get::<String,_>("testimonial"),"consent_at":r.get::<Option<chrono::DateTime<Utc>>,_>("consent_at")}),
     ))
 }
 async fn respond(
@@ -298,7 +301,16 @@ async fn respond(
     Path(id): Path<String>,
     Json(b): Json<Response>,
 ) -> Result<Json<Value>, Error> {
-    let (_, account) = authorised(&s, &h, &id).await?;
+    let (authorised_row, _) = authorised(&s, &h, &id).await?;
+    let client = authenticated_user(&s.db, &h).await?;
+    if authorised_row
+        .get::<Option<String>, _>("owner_user_id")
+        .as_deref()
+        != Some(client.id.as_str())
+    {
+        return Err(missing());
+    }
+    let account = true;
     if (b.allow_names && b.display_name.trim().is_empty())
         || b.feedback.len() > 4000
         || b.testimonial.len() > 2000

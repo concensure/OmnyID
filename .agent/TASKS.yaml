@@ -23,7 +23,7 @@ tasks:
     worktree: C:/temp/wt/omnyid-wed468
     base_sha: 234d531232c56e6fcfb80fea5c9108e773b5ebd9
     depends_on: [WED-467]
-    files: [solid-ui/**, src/server/**, postgres/migrations/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-468*, .agent/**]
+    files: [solid-ui/**, src/server/**, src/db/migration_catalog.rs, postgres/migrations/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-468*, .agent/**]
     acceptance:
       - pricing-source brand and link are absent from couple UI while internal provenance remains
       - remaining decision evidence review extends scoped suggestions with explicit acceptance

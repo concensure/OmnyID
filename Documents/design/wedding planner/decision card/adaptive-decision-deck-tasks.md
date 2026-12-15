@@ -54,3 +54,13 @@ WED-466 release: `Documents/verification/WED-466-release.json`; source `17f264f4
 - [ ] Semantic AI/document-body gap reconciliation remains separate from these rules.
 
 Release authority: `Documents/verification/WED-467-release.json`.
+
+## WED-468 continuation
+
+- [x] Explicit selection of scoped planning excerpts with preview and consent.
+- [x] Funded, bounded inference returns only supported source/topic IDs and check kinds.
+- [x] Reuse existing suggestion review and Include action; never auto-create decisions.
+- [x] Hide pricing-source brand and link from the vendor comparison UI, retaining internal provenance.
+- [ ] Complete final clean-candidate browser/backend verification and release.
+
+This completes the implemented AI gap-review slice for supplied searchable excerpts. Full document extraction remains in the existing artifact ingestion pipeline; this feature does not fetch private files or invent missing document content. Structured vendor-event reconciliation was implemented in WED-467.
