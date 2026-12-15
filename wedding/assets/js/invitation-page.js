@@ -1,4 +1,4 @@
-import { renderInvitation } from "./invitation-render-core.js";
+import { renderInvitation } from "./invitation-render-core.js?v=wed471-private";
 (() => {
   "use strict";
   const root = document.getElementById("invitation");
