@@ -1,0 +1,168 @@
+{
+  "task": "WED-468",
+  "source_sha": "eec2d2871ee5a0ac10c4dafdd19436c60eb88aff",
+  "backend_source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+  "observed_at": "2026-12-15T04:31:18.031879+00:00",
+  "frontend": {
+    "source_sha": "eec2d2871ee5a0ac10c4dafdd19436c60eb88aff",
+    "backend_source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+    "release_worktree": "C:\\temp\\wt\\wed468-release-eec2d287",
+    "observed_at": "2026-12-15T04:28:40.815998+00:00",
+    "checks": {
+      "typescript": {
+        "exit_code": 0
+      },
+      "build": {
+        "exit_code": 0,
+        "warnings": [
+          "existing Tailwind screens warning",
+          "existing large chunks"
+        ]
+      },
+      "focused_tests": {
+        "passed": 6,
+        "failed": 0
+      },
+      "browser_tests": {
+        "passed": 15,
+        "failed": 0,
+        "widths": [
+          390,
+          1280
+        ]
+      },
+      "backend_diff": {
+        "changed_files": [],
+        "compared_with": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5"
+      }
+    },
+    "artifact_sha256": "ff64fa0b56e05b44b5632497a5a5fa9f49131cf801fda1742668e5ab84532dc6"
+  },
+  "backend_local": {
+    "source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+    "release_worktree": "C:/temp/wt/wed468-release-14605c08",
+    "observed_at": "2026-12-15T03:44:55.808043+00:00",
+    "checks": {
+      "typescript": {
+        "exit_code": 0
+      },
+      "build": {
+        "exit_code": 0,
+        "warnings": [
+          "existing Tailwind screens warning",
+          "existing large chunks"
+        ]
+      },
+      "focused_tests": {
+        "passed": 6,
+        "failed": 0
+      },
+      "browser_tests": {
+        "passed": 13,
+        "failed": 0,
+        "widths": [
+          390,
+          1280
+        ],
+        "source_worktree": "C:/temp/wt/wed468-release-14605c08"
+      },
+      "cargo_check": {
+        "exit_code": 0,
+        "command": "cargo check --bin omnyid-homeserver"
+      },
+      "vendor_mobile_qr": {
+        "exit_code": 0,
+        "width": 390
+      }
+    },
+    "ui_sha256": "1d3dcb9e620a20a556d00be88e9b0ba89af32713b6ee580d4f6f7e5ea1065006"
+  },
+  "staging": {
+    "source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+    "observed_at": "2026-12-15T04:14:31.134250+00:00",
+    "checks": [
+      "another account cannot read vendor feedback",
+      "only bounded Google review links and neutral scheduling settings accepted",
+      "one intake per existing booked client; raw capability never stored",
+      "private link read and wrong-account access remain scoped and non-cacheable",
+      "vendor holding intake link cannot impersonate client consent",
+      "stale client revisions rejected; unapproved testimonials cannot be exported",
+      "approved export contains only client-authorised quote attribution and channels",
+      "positive and negative feedback have identical public review access; withdrawal immediately blocks exports with consent history retained",
+      "replaced intake capability is revoked",
+      "cancelled booking stops form access and future requests",
+      "manual review notes cannot pretend to be provider imports",
+      "decision review requires consent and fails closed when funded inference is disabled",
+      "an authorised second vendor cannot read mutate or create intake from another vendor session",
+      "viewer cannot read private feedback; enquiry manager cannot export; revocation removes access",
+      "authenticated staging health responds successfully"
+    ],
+    "provider_calls": "disabled in staging; no real clients contacted"
+  },
+  "delivery_worker": {
+    "source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+    "checks": [
+      "only active opted-in due verified bookings without prior feedback are selected",
+      "future opt-out cancelled submitted disabled-vendor and unverified bookings stay pending",
+      "one neutral invitation is written to the existing client conversation",
+      "unavailable transport is recorded as failed without duplicate automatic retry",
+      "mail transport rejected configuration before any provider request"
+    ],
+    "observed_at": "2026-12-15T04:15:53.707780+00:00"
+  },
+  "runtime": {
+    "source_sha": "eec2d2871ee5a0ac10c4dafdd19436c60eb88aff",
+    "backend_source_sha": "14605c08f3e1b1e9ffefd22493b299e4f022bbf5",
+    "image_tag": "omnyid-homeserver:wed468-14605c08",
+    "running": true,
+    "restart_count": 0,
+    "verified_frontend_files": 311,
+    "caddy_sha256": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0",
+    "observed_at": "2026-12-15T04:29:48.625372+00:00"
+  },
+  "live_browser": {
+    "source_sha": "eec2d2871ee5a0ac10c4dafdd19436c60eb88aff",
+    "observed_at": "2026-12-15T04:29:47.624Z",
+    "routes": {
+      "/wedding/": 200,
+      "/wedding/vendors.html": 200,
+      "/wedding/engagement/": 200,
+      "/wedding/blog/ask-sprout-for-wedding-vendors.html": 200,
+      "/workspace/": 200,
+      "/workspace/engagement.html": 200,
+      "/workspace/vendor-conversations.html": 200,
+      "/workspace/vendor-feedback.html": 200,
+      "/docs/": 200,
+      "/healthz": 401
+    },
+    "checks": [
+      "exact source marker and new frontend entry points",
+      "mobile sign-in form remains reachable",
+      "anonymous mobile engagement draft persists without login",
+      "announcement requires account",
+      "public vendor directory and inline vendor assistant available",
+      "private feedback page renders and rejects unavailable form under production CSP"
+    ],
+    "vendor_page": "https://omnyid.com/wedding/directory/omnyid-demo-venue",
+    "page_errors": []
+  },
+  "backend_image_id": "sha256:b69918140b21bd37d0f840d4c42f1c50e0df78964177a2fa7decd9f4350d699a",
+  "rollback": {
+    "frontend_candidate": "/home/ubuntu/omnyid-candidates/wed468-eec2d287/rollback",
+    "frontend_checksums": "51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0  rollback/Caddyfile\n8b25fd8179321ba8fa497942674ad23d4adc126c2c301031c641040364145d86  rollback/workspace-assets-before.tgz\n",
+    "full_feature_candidate": "/home/ubuntu/omnyid-candidates/wed468-14605c08/rollback",
+    "previous_backend_image": "omnyid-homeserver:wed463-e3410e3f",
+    "previous_frontend_source": "ac7ef3ec75c2bcaa464341edc712979336757969",
+    "backend_checksums": "45bebbfb4102a8bd590db29e87fd289503d84cd118a7b6d5f6747492cadbee13  rollback/database-before.dump\n005f495efffc8d7b3c0c55722b0064d263604148dbe80557cf6b88af63dacb06  rollback/workspace-assets-before.tgz\n51fd894f5354b57d928694147cd49a052334234cd1f72dd83c1378040909efb0  rollback/Caddyfile\n",
+    "database_note": "Normal code rollback retains additive migration 0190 and newer user writes. Do not restore the database snapshot as part of routine image rollback."
+  },
+  "ci": {
+    "github_runs": [],
+    "publication": "No GitHub push/PR/CI publication under inherited Oracle-only delivery."
+  },
+  "remaining": [
+    "Google Business Profile automatic review import and reply posting require an approved API/OAuth setup and a provider integration; current review notes and reply drafts are manual.",
+    "Website/Instagram testimonial publication is manual and requires current client permission."
+  ],
+  "provider_test_scope": "Staging inference disabled; mail transport deliberately rejected before provider calls. No real clients contacted."
+}

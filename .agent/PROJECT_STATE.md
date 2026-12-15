@@ -1,9 +1,11 @@
 # Current Project State
 
-Latest frontend release record: WED-467, source `ac7ef3ec75c2bcaa464341edc712979336757969`.
-Backend remains WED-463, source `e3410e3fe315de010bdbf301fc5c72d7f462dc44`.
-Machine-observed release/runtime/browser evidence: `Documents/verification/WED-467-release.json`.
-Task branch: `agent/codex/WED-467`; release worktree: `C:/temp/wt/wed467-release-ac7ef3ec`.
+Latest frontend release record: WED-468 core, source `eec2d2871ee5a0ac10c4dafdd19436c60eb88aff`.
+Backend source: `14605c08f3e1b1e9ffefd22493b299e4f022bbf5`, image `omnyid-homeserver:wed468-14605c08`.
+Machine-observed release/runtime/browser evidence: `Documents/verification/WED-468-release.json`.
+Task branch: `agent/codex/WED-468`; frontend release worktree: `C:/temp/wt/wed468-release-eec2d287`.
+Backend release worktree: `C:/temp/wt/wed468-release-14605c08`.
+Google review import/reply integration is pending approved API/OAuth setup; manual tracking is available.
 Engagement tasks are complete; vendor paid activation still awaits Stripe portal permissions.
 WhatsApp provider activation and sending remain disabled and externally gated.
 The older implementation/release notes below are historical context.

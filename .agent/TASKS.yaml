@@ -17,11 +17,17 @@ lifecycle:
 tasks:
   - id: WED-468
     title: Decision evidence review and vendor consent feedback tools
-    status: in_progress
+    status: blocked
     owner: codex
     branch: agent/codex/WED-468
     worktree: C:/temp/wt/omnyid-wed468
     base_sha: 234d531232c56e6fcfb80fea5c9108e773b5ebd9
+    frozen_sha: eec2d2871ee5a0ac10c4dafdd19436c60eb88aff
+    backend_frozen_sha: 14605c08f3e1b1e9ffefd22493b299e4f022bbf5
+    release_worktree: C:/temp/wt/wed468-release-eec2d287
+    backend_release_worktree: C:/temp/wt/wed468-release-14605c08
+    evidence: Documents/verification/WED-468-release.json
+    blocker: Automatic Google review monitoring/replies await approved Business Profile API/OAuth configuration and the provider integration; core consent and manual tools are released.
     depends_on: [WED-467]
     files: [solid-ui/**, src/server/**, src/db/migration_catalog.rs, postgres/migrations/**, scripts/**, Documents/design/wedding planner/**, Documents/verification/WED-468*, .agent/**]
     acceptance:
@@ -33,6 +39,9 @@ tasks:
       - clean frozen verification and authorised Oracle promotion preserve rollback
     progress:
       - inherited WED-467 release and old task lineage; active historical tasks remain untouched
+      - released decision excerpt review and source-brand hiding; vendor consent requests private feedback testimonials and manual review tools
+      - final UI clears private state and intake capabilities across account changes and handles unavailable resources without browser exceptions
+      - observed verification and runtime hashes are in WED-468-release.json; Google automatic monitoring remains the only provider follow-up
 
   - id: WED-467
     title: Reconciled venue pricing baselines and date-aware comparison estimates

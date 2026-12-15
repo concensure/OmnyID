@@ -5805,3 +5805,14 @@ exclude an assumed hire add-on. Ranking consumes midpoint utility; current conte
 reprojects only the saved shortlist. Structured scoped quote terms can suggest known
 decision topics, but explicit acceptance remains necessary. Research and exact release
 evidence: Documents/verification/WED-467-release.json.
+
+
+## WED-468 — consent, external reviews and bounded decision evidence (2026-12-15)
+
+Decision AI review accepts only explicitly selected, previewed, same-plan searchable excerpts. The existing funded inference budget and authenticated rate limit apply. Model output is restricted to supplied source/topic IDs and fixed check kinds; existing coverage review and explicit Include remain the only write path. No backend document/account lookup or automatic decision creation is introduced. Pricing source URLs remain internal provenance, without a comparison-card source link or brand label.
+
+Vendor booking permissions reuse verified claimed-vendor membership roles and existing account-linked booked assistant sessions. A vendor-generated link may read the private form, but only the linked couple account may grant consent. Independent unchecked permissions, versioned consent receipts, optimistic revisions and revocation protect testimonial exports. Promotional quotes never affect independent OmnyID review aggregates or moderation. Enquiry permission is insufficient to publish/export; Publish permission is required.
+
+Private feedback is optional. Google links are identical across ratings and do not depend on private-survey completion or publicity consent. Fixed invitation/reply templates offer no incentives. Requests require vendor enablement and client opt-in, write one deterministic conversation message, and expose transport failures without automatic duplicate retries. Public Google links appear directly in invitations when configured.
+
+Google Business Profile monitoring/posting requires separate approved API access and OAuth authorisation. No connection exists in this source lineage; vendor-entered notes are labelled manual and never represented as imported reviews. External testimonial publishing is manual and restricted by current client permissions; already published copies require vendor removal after withdrawal.

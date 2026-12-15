@@ -134,3 +134,8 @@ checks from structured inclusions/exclusions. Exact plan/workspace matching and 
 attachment extraction are required. Reasons do not copy raw terms or private guest data.
 This extends the existing suggestion/Include path, without automatic task activation or
 claims that excluded services are arranged. It is not semantic AI document analysis.
+
+
+## WED-468 selected-excerpt semantic review
+
+Extends the existing coverage suggestions. Couples select up to four eligible scoped planning excerpts, can preview the exact text, and explicitly consent to analysis. The bounded existing funded AI service returns at most six source/topic checks; unexpected identifiers and model prose are discarded. Suggestions explain uncertainty and require the existing Review/Include action. They do not change exclusions, completed topics or onboarding. Changing plan/source context discards old results. This reviews searchable excerpts already supplied by the artifact pipeline; it does not fetch original private documents, guest lists or health records. Provider failure preserves the plan and presents a retry message.

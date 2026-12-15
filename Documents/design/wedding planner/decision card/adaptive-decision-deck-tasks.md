@@ -27,8 +27,8 @@ Release evidence: `Documents/verification/WED-464-release.json`; source `cdd7e93
 - [x] Verify scoped replay, mobile/desktop interaction, required notes and deduplication.
 - [x] Freeze, build and release with rollback and observed evidence.
 - [x] Intake-informed applicability review (curated scoped rules; WED-466).
-- [ ] Evidence-linked AI gap reconciliation with explicit acceptance.
-- [ ] Document/vendor-event suggestions using existing scoped approval contracts.
+- [x] Evidence-linked AI gap reconciliation with explicit acceptance (selected excerpts, WED-468).
+- [x] Document/vendor-event suggestions using existing scoped approval contracts (WED-467/468).
 
 WED-465 release evidence: `Documents/verification/WED-465-release.json`; source `7aa7be234c372d7aff2ac79055f22e1a362fd33a`.
 
@@ -40,7 +40,7 @@ WED-465 release evidence: `Documents/verification/WED-465-release.json`; source 
 - [x] Excluded, completed and included topics remain suppressed; retain accepted source in AFP.
 - [x] Verify scope, stale-source, adversarial-title and mobile acceptance/reload behaviour.
 - [x] Build and release frozen source with rollback evidence.
-- [ ] Semantic AI/document-body extraction and vendor-event reconciliation (not title rules).
+- [x] Semantic review of selected document excerpts and structured vendor-event reconciliation (WED-467/468).
 
 WED-466 release: `Documents/verification/WED-466-release.json`; source `17f264f4b4dd44f54965959263f200f009ea046d`.
 
@@ -51,7 +51,7 @@ WED-466 release: `Documents/verification/WED-466-release.json`; source `17f264f4
 - [x] Inspect structured inclusions/exclusions only; require verified extraction for attachments.
 - [x] Keep source identity, generic reasons, explicit Include and existing topic suppression.
 - [x] Test cross-plan rejection and unverified extraction; release with WED-467 evidence.
-- [ ] Semantic AI/document-body gap reconciliation remains separate from these rules.
+- [x] Semantic gap review is available separately as an opt-in selected-excerpt flow (WED-468).
 
 Release authority: `Documents/verification/WED-467-release.json`.
 
@@ -61,6 +61,8 @@ Release authority: `Documents/verification/WED-467-release.json`.
 - [x] Funded, bounded inference returns only supported source/topic IDs and check kinds.
 - [x] Reuse existing suggestion review and Include action; never auto-create decisions.
 - [x] Hide pricing-source brand and link from the vendor comparison UI, retaining internal provenance.
-- [ ] Complete final clean-candidate browser/backend verification and release.
+- [x] Complete final clean-candidate browser/backend verification and release.
 
 This completes the implemented AI gap-review slice for supplied searchable excerpts. Full document extraction remains in the existing artifact ingestion pipeline; this feature does not fetch private files or invent missing document content. Structured vendor-event reconciliation was implemented in WED-467.
+
+WED-468 release authority: `Documents/verification/WED-468-release.json`.

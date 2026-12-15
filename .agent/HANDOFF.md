@@ -1,3 +1,24 @@
+## WED-468 core release and Google follow-up — 15 December 2026
+
+Implementation: C:/temp/wt/omnyid-wed468, branch agent/codex/WED-468.
+Final frontend source: eec2d2871ee5a0ac10c4dafdd19436c60eb88aff; clean release C:/temp/wt/wed468-release-eec2d287.
+Backend source: 14605c08f3e1b1e9ffefd22493b299e4f022bbf5; clean release C:/temp/wt/wed468-release-14605c08.
+Authority: Documents/verification/WED-468-release.json. This follow-up commit is documentation only.
+
+The comparison card hides pricing-source branding/link while preserving internal provenance. Decision coverage now offers explicitly selected, previewed and consented AI excerpt checks through the existing funded service and explicit Include workflow. No automatic task creation or private document lookup is introduced.
+
+The claimed vendor portal now has Experimental consent, private feedback, neutral delayed invitations, Google link/QR, testimonial approval/export and manual review follow-up tools for all categories. Existing verified vendor roles and account-linked booked enquiries remain authoritative. Only the linked couple account may grant consent, even if a vendor holds the intake link. Dated receipts, revision conflicts, approval reset and withdrawal protect exports. Private feedback never gates public review access. Promotional testimonials remain separate from independent OmnyID ratings. External website/Instagram publication is manual.
+
+Files cover the existing decision components/helpers, vendor dashboard and feedback components, client feedback entry, feedback route module, decision-review route, auth CORS header, additive migration 0190 and catalog registration, and focused tests/spec/tasks. Frontend-only follow-ups clear private content/read capabilities on account changes and handle unavailable resources without uncaught exceptions. No backend changes exist between the backend source and final frontend source; they are intentionally recorded separately.
+
+Observed checks: six focused unit tests; 15 final browser scenarios at 390/1280px; TypeScript and Vite build; backend cargo check and fresh Oracle application build; 15 staging HTTP/security checks; five real-worker eligibility/idempotency/transport-failure checks. Staging deliberately disabled external inference and rejected mail transport before any provider request. No real clients were contacted. Production smoke verifies mobile sign-in, engagement draft persistence, account-required announcements, vendor directory/inline assistant and handled private-form rejection. All 311 final frontend files match the manifest. Public business pages returned 200; anonymous health remains protected 401. Authenticated health was checked in staging. Runtime records image identity and zero restarts. Existing Tailwind/chunk/Caddy-format warnings remain. GitHub run query returned []; no push/PR/CI publication under inherited Oracle-only delivery.
+
+The superseded f1978180 candidate was never deployed. The final backend was freshly compiled; later frontend follow-ups were independently rebuilt from clean commits. A live unavailable-link smoke exposed an unhandled resource exception; eec2d287 fixes it and the final live smoke has no page errors. Unused build cache/intermediate layers were safely pruned; no worktrees, running services, database volumes or rollback images were deleted.
+
+Rollback: /home/ubuntu/omnyid-candidates/wed468-eec2d287/rollback retains the immediately prior frontend archive, Caddyfile and homeserver image record. For a full WED-468 rollback, /home/ubuntu/omnyid-candidates/wed468-14605c08/rollback retains production-image.yml pointing to omnyid-homeserver:wed463-e3410e3f, the previous WED-467 frontend archive, Caddyfile and a 0600 database snapshot. Checksums are embedded in release evidence. Restore the frontend archive and previous image using the retained compose override; retain additive tables/newer writes. Do not restore the database snapshot during routine code rollback. Caddy was compared/validated unchanged. No rollback was required.
+
+Remaining: automatic Google Business Profile imports/replies need approved API/OAuth configuration and a provider adapter. The user has been asked for the configuration location without secrets. WED-468 remains blocked only for that follow-up; the core/manual release is live. Do not pretend that google_connected=false is a completed integration or flip it without implementing and validating the provider boundary. Preserve unrelated primary-checkout work and retained worktrees.
+
 ## WED-467 venue package pricing release — 15 December 2026
 
 Implementation `C:/temp/wt/omnyid-wed467`, branch `agent/codex/WED-467`.
