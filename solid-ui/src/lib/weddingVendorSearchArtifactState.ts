@@ -672,6 +672,11 @@ export function buildWeddingVendorComparisonArtifactState(
       topChoiceLabels: choices.map((choice) => choice.title),
       topChoiceActionRows,
       topChoiceCards,
+      venuePricingSnapshot: {
+        sources: rankingSourcesFor(input).filter(source => choices.some(choice => choice.id === source.id)),
+        requirements: { guestCount: input.guestCount, budgetComfort: input.budgetComfort, dateOrSeason: input.dateOrSeason, location: input.location, preferences: input.preferences, topPriorities: input.topPriorities, atmosphereDescription: input.atmosphereDescription, vendorCategories: input.vendorCategories },
+        policy: weddingVendorRankingPolicyV2Enabled(import.meta.env) ? "2" : "1",
+      },
       profile_ref: null,
       vocabulary_version: WEDDING_FACET_VOCABULARY_VERSION,
       topChoiceContactDetails: choices.map((choice) => vendorChoiceContactDetails(choice)),

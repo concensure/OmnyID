@@ -37,6 +37,18 @@ export function weddingDecisionSuggestions(input: { scope: DecisionPlanScope; me
     if (/\b(access|accessibility|inclusive|inclusion)\b/.test(priorities)) suggest("step-free-route", "Your priorities mention access or inclusion. Confirm the actual arrival route with the venue.");
     if (text(content.vow_preference) && !/^(none|no|undecided|not.sure)$/i.test(text(content.vow_preference))) suggest("ceremony-vows", "Your intake includes a vow preference. Check whether personal vows need their own decision.");
   }
+  // Existing structured quote events are already authorised by the caller. Never analyse raw attachments here.
+  for (const message of [...input.messages].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))) {
+    const metadata = record(message.metadata), content = record(message.content), quote = record(content.quote);
+    if (message.subtype !== "wedding_vendor_quote_received" || content.ledger_kind !== "wedding_vendor_quote_received"
+      || !sameScope(metadata.weddingPlanId, metadata.responseWorkspaceId) || !Number.isFinite(Date.parse(message.timestamp))) continue;
+    if (quote.attachmentUrl && quote.attachmentTextStatus !== "extracted") continue;
+    const terms = [quote.inclusions, quote.exclusions].flatMap(value => Array.isArray(value) ? value.filter(item => typeof item === "string") : []).join(" ").toLowerCase();
+    const suggest = (key: string, reason: string) => add(key, reason, "Vendor quote terms", message.id, message.timestamp);
+    if (/\b(weather|rain|outdoor)\b/.test(terms)) suggest("weather-backup", "A vendor quote mentions weather or outdoor arrangements. Review inclusions and exclusions before relying on a backup.");
+    if (/\b(sound|speaker|microphone|playlist|dj)\b/.test(terms)) suggest("music-playback", "A vendor quote mentions sound equipment or music. Review what is included and who operates it.");
+    if (/\b(wheelchair|step.free|accessibility)\b/.test(terms)) suggest("step-free-route", "A vendor quote mentions access arrangements. Check the actual route and any limitations with the venue.");
+  }
   const artifacts = input.artifacts.filter(artifact => sameScope(artifact.metadata.weddingPlanId, artifact.metadata.responseWorkspaceId) && artifact.approvalState !== "archived")
     .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
   for (const artifact of artifacts) {

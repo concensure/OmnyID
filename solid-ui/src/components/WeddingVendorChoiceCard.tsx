@@ -164,6 +164,11 @@ export function WeddingVendorChoiceCard(props: {
     : "No preference matches confirmed yet";
   return (
     <article data-wedding-surface="vendor-choice" class={`w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-wedding-border bg-wedding-card ${card.rank === 1 ? "border-l-4 border-l-wedding-primary" : ""}`}>
+      <Show when={card.venuePriceLabel}><div class="border-b border-wedding-border bg-amber-50 p-3">
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-amber-900">Estimated package price · Experimental</p>
+        <p class="mt-1 text-sm font-semibold text-wedding-ink">{card.venuePriceLabel}</p>
+        <details class="mt-2 text-xs leading-5 text-wedding-ink/75"><summary class="min-h-10 cursor-pointer">Price assumptions & source</summary><p>{card.seasonalNote}</p><Show when={card.venuePriceSource}><a class="mt-2 inline-block min-h-10 underline" href={card.venuePriceSource!} target="_blank" rel="noopener noreferrer">Published pricing reference</a></Show></details>
+      </div></Show>
       <div class="relative">
         <Show
           when={resolvedImageUrl() && !imageFailed()}

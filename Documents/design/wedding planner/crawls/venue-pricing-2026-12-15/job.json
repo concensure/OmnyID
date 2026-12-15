@@ -1,0 +1,4 @@
+{
+ "listing_url": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+ "link_regex": "^https?://www\\.wedlockers\\.com\\.au/b/(doltone-house-jones-bay-wharf|athol-hall|doltone-house-darling-island|doltone-house-western-sydney|doltone-house-sylvania-waters|sergeants-mess|gunners-barracks|ottimo-house)/?$"
+}

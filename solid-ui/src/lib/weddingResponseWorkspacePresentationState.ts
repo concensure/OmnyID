@@ -1,3 +1,4 @@
+import { repriceVenueComparison } from "./weddingVenueComparisonPricing";
 // @locs-version: 1.0
 import {
   a2uiContentForArtifact,
@@ -536,6 +537,7 @@ function inputMetadataForArtifact(artifact: WeddingArtifactSummary, inputs: read
 function persistedSelectedVendorChoicesForArtifact(
   artifact: WeddingArtifactSummary,
   decisionRecords?: readonly WeddingPersistedDecisionRecord[] | null,
+  pricingContext?: { eventDate: unknown; guestCount: unknown },
 ): WeddingWorkspaceArtifactPreview["persistedSelectedVendorChoices"] {
   return (decisionRecords ?? [])
     .filter((record) => record.artifactId === artifact.id)
@@ -646,6 +648,7 @@ export function previewForArtifact(
   artifact: WeddingArtifactSummary | null,
   inputs: readonly WeddingArtifactInput[],
   decisionRecords?: readonly WeddingPersistedDecisionRecord[] | null,
+  pricingContext?: { eventDate: unknown; guestCount: unknown },
 ): WeddingWorkspaceArtifactPreview | null {
   if (!artifact) return null;
   const exportManifest = buildWeddingArtifactExportManifest(artifact);
@@ -663,7 +666,7 @@ export function previewForArtifact(
     sourceLabels: sourceLabelsForDisplay(artifact),
     sourceLinks: sourceLinksForDisplay(artifact),
     vendorComparisonHandoff: vendorComparisonHandoffForArtifact(inputMetadata),
-    vendorComparisonCards: vendorComparisonCardsForArtifact(inputMetadata),
+    vendorComparisonCards: vendorComparisonCardsForArtifact(repriceVenueComparison(inputMetadata, pricingContext)),
     persistedSelectedVendorChoices: persistedSelectedVendorChoicesForArtifact(artifact, decisionRecords),
     a2uiContent: a2uiContentForArtifact(inputMetadata),
     evidenceSummary: evidenceSummaryForArtifact(artifact),

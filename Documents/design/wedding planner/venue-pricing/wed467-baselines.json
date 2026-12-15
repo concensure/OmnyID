@@ -1,0 +1,121 @@
+[
+  {
+    "vendor_id": "venue-doltone-house-jones-bay-wharf",
+    "expected_name": "Doltone House - Jones Bay Wharf",
+    "expected_website": "https://doltonehouse.com.au/venue/jones-bay-wharf/",
+    "matched_address": "Level 3, 26-32 Pirrama Road, Pyrmont NSW 2009",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 130,
+      "high": 210,
+      "anchor": "range_unknown",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Package range; date and inclusions require confirmation."
+    }
+  },
+  {
+    "vendor_id": "venue-athol-hall",
+    "expected_name": "Athol Hall",
+    "expected_website": "https://thevenuesco.au/atholhall/",
+    "matched_address": "2 Athol Wharf Road, Ashton Park, Mosman NSW 2088",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 180,
+      "high": 210,
+      "anchor": "peak_saturday",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Index lists $210 for peak-season Saturday; detail advertises from $180 with unspecified conditions. Ceremony fee ($760) separate."
+    }
+  },
+  {
+    "vendor_id": "venue-doltone-house-darling-island",
+    "expected_name": "Doltone House Darling Island",
+    "expected_website": "https://doltonehouse.com.au/venues/darling-island/",
+    "matched_address": "48 Pirrama Rd, Pyrmont NSW 2009",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 120,
+      "high": null,
+      "anchor": "from_sunday",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Advertised floor applies to Sunday weddings; Saturday pricing unconfirmed."
+    }
+  },
+  {
+    "vendor_id": "venue-import-20261015-doltone-house-western-sydney",
+    "expected_name": "Doltone House Western Sydney",
+    "expected_website": "https://www.doltonehouse.com.au/venues/western-sydney",
+    "matched_address": "121-133 Prairie Vale Road, Bossley Park NSW 2176",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 130,
+      "high": null,
+      "anchor": "from_sunday",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Advertised floor applies to Sunday weddings; Saturday pricing unconfirmed."
+    }
+  },
+  {
+    "vendor_id": "venue-import-20261015-doltone-house-sylvania-waters",
+    "expected_name": "Doltone House Sylvania Waters",
+    "expected_website": "https://www.doltonehouse.com.au/venues/sylvania-waters",
+    "matched_address": "223 Belgrave Esplanade, Sylvania Waters NSW 2224",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 99,
+      "high": null,
+      "anchor": "from_unknown",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Advertised from-price includes exclusive venue hire; date and package conditions require confirmation."
+    }
+  },
+  {
+    "vendor_id": "venue-gunners-barracks",
+    "expected_name": "Gunners' Barracks",
+    "expected_website": "https://gunnersbarracks.com.au/",
+    "matched_address": "End of Suakin Drive, Mosman NSW 2088",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 160,
+      "high": 220,
+      "anchor": "seasonal_range",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Seasonal package range. Older $150 directory evidence retained separately; confirm inclusions."
+    }
+  },
+  {
+    "vendor_id": "venue-sergeants-mess",
+    "expected_name": "Sergeants' Mess",
+    "expected_website": "https://sergeantsmess.com.au/",
+    "matched_address": "Building 20, Chowder Bay Road, Chowder Bay NSW 2088",
+    "baseline": {
+      "model": "sydney-package-2",
+      "currency": "AUD",
+      "region": "greater_sydney",
+      "low": 150,
+      "high": 220,
+      "anchor": "seasonal_range",
+      "observedOn": "2026-12-15",
+      "sourceUrl": "https://www.wedlockers.com.au/wedding-venues/sydney/",
+      "conditions": "Evening packages only; cheaper lunch packages excluded. Ceremony hire ($2,000) separate."
+    }
+  }
+]

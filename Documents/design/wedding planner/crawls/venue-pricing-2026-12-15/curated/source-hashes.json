@@ -1,0 +1,38 @@
+[
+  {
+    "path": "listing/page-1.html.gz",
+    "sha256": "eb7e83123ad075df127ea678c9e3a6f71c817878c88bc0292fc599cc51d7e559"
+  },
+  {
+    "path": "listing/page-2.html.gz",
+    "sha256": "ce31847373091286055bd723a2b4d71372392341a133367753eaf23f406ad54e"
+  },
+  {
+    "path": "raw/athol-hall.html.gz",
+    "sha256": "4f49db21376e7706094628e0dee5509b53372aa0c37943a51a14862811bf3a64"
+  },
+  {
+    "path": "raw/doltone-house-darling-island.html.gz",
+    "sha256": "63c1ea1e797c1a5af176b29a5fb88ee0f21a54151004b473eeb09e6f80a5532a"
+  },
+  {
+    "path": "raw/doltone-house-jones-bay-wharf.html.gz",
+    "sha256": "f7caf0199dc8a7eceaebb57d13707ceab360f6dabdccc58eeed92014f7ba8d7f"
+  },
+  {
+    "path": "raw/doltone-house-sylvania-waters.html.gz",
+    "sha256": "9ffaa0291497bb3186744f7cfa7254c068469a73024838882381657387680094"
+  },
+  {
+    "path": "raw/doltone-house-western-sydney.html.gz",
+    "sha256": "dda262ea58b0fe47a3dc29f2d4feb37b2df6be055729f66264c90cafb69694a5"
+  },
+  {
+    "path": "raw/gunners-barracks.html.gz",
+    "sha256": "1d7994a7797d2a429aa9cf4b17c19cef2141149b5304aca50f7102047197ffad"
+  },
+  {
+    "path": "raw/sergeants-mess.html.gz",
+    "sha256": "e020a6cfc1509dfd5d1a64b7d56af032543b61bf3addad14d0132f8b2f047440"
+  }
+]

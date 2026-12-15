@@ -646,9 +646,9 @@ export function buildWeddingResponseWorkspaceViewState(input: WeddingResponseWor
     eventDate: firstWeddingPlanningContextValue(input.contextItems, "dateOrSeason"),
     guestCount: firstWeddingPlanningContextValue(input.contextItems, "guestCount"),
   };
-  const activePreview = bindWeddingQuoteContext(previewForArtifact(workspace.activeArtifact, artifacts, input.decisionRecords), quoteContext);
+  const activePreview = bindWeddingQuoteContext(previewForArtifact(workspace.activeArtifact, artifacts, input.decisionRecords, quoteContext), quoteContext);
   const artifactPreviews = workspace.results
-    .map((artifact) => previewForArtifact(artifact, artifacts, input.decisionRecords))
+    .map((artifact) => previewForArtifact(artifact, artifacts, input.decisionRecords, quoteContext))
     .map((item) => bindWeddingQuoteContext(item, quoteContext))
     .filter((preview): preview is WeddingWorkspaceArtifactPreview => preview !== null);
   const vendorQuoteReplyFlows = vendorQuoteReplyFlowsFromPreviews({

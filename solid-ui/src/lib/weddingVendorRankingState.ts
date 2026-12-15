@@ -1,3 +1,4 @@
+import { readVenuePriceBaseline, estimateVenuePriceRange, parseVenuePricingDate, type VenuePriceRange } from "./weddingVenuePriceRange";
 // @locs-version: 2.0
 // Wedding vendor ranking funnel: Eligibility -> Availability -> Personal Utility -> Evidence
 // Confidence -> Actionability. Pure: no DOM, no API access.
@@ -141,6 +142,7 @@ export type WeddingVendorUtilityComponent = {
 };
 
 export type WeddingVendorRankedCandidate = {
+  venuePriceRange?: VenuePriceRange | null;
   id: string;
   rank: number;
   title: string;
@@ -222,6 +224,8 @@ export type WeddingVendorRankingCardFields = {
   sentimentScoreLabel: string | null;
   valueScoreLabel: string | null;
   seasonalNote: string | null;
+  venuePriceLabel?: string | null;
+  venuePriceSource?: string | null;
   rooms: WeddingVendorRoomCardRow[];
 };
 
@@ -351,6 +355,8 @@ export function weddingVendorRankingCardFieldsFromRecord(record: Record<string, 
     sentimentScoreLabel: clean(record.sentiment_score_label) || null,
     valueScoreLabel: clean(record.value_score_label) || null,
     seasonalNote: clean(record.seasonal_note) || null,
+    venuePriceLabel: clean(record.venue_price_label) || null,
+    venuePriceSource: /^https:\/\/www\.wedlockers\.com\.au\//.test(clean(record.venue_price_source)) ? clean(record.venue_price_source) : null,
     rooms: weddingVendorRoomCardRowsFromRecord(record.rooms),
   };
 }
@@ -517,6 +523,8 @@ type RankingContext = {
 const MONTHS: Record<string, number> = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
 
 function weddingMonth(value: string | null | undefined): number | null {
+  const exact = parseVenuePricingDate(value);
+  if (exact) return exact.getUTCMonth() + 1;
   const text = clean(value).toLowerCase();
   const entry = Object.entries(MONTHS).find(([name]) => new RegExp(`\\b${name.slice(0, 3)}`).test(text));
   return entry ? entry[1] : null;
@@ -814,7 +822,17 @@ function rankCandidate(
     }
     applyPriorityWeightShift(v2Components, preferenceProfile);
   }
+  const baseline = venue ? readVenuePriceBaseline(attributeOf(source, "seasonal_price_list").value) : null;
+  const hasAuthoritativePrice = ["price_estimate_total_aud", "price_per_head_aud"].some(key => {
+    const price = attributeOf(source, key);
+    return price.present && price.status === "known" && ["operator", "vendor_reply", "primary_official"].includes(price.authority ?? "");
+  });
+  const venuePriceRange = baseline && !hasAuthoritativePrice ? estimateVenuePriceRange(baseline, context.requirements.dateOrSeason, context.guests, finiteNumber(attributeOf(source, "minimum_spend_aud").value) ?? 0, context.now) : null;
   const components = rankingPolicy === "2" ? v2Components : v1.components;
+  if (venuePriceRange && venuePriceRange.totalLow !== null && venuePriceRange.totalHigh !== null && context.budget !== null) {
+    const cost = components.find(component => component.id === "cost");
+    if (cost) Object.assign(cost, { value: weddingBudgetUtility((venuePriceRange.totalLow + venuePriceRange.totalHigh) / 2, context.budget), confidence: venuePriceRange.confidence, known: true, authority: "inferred", retrievedAt: baseline!.observedOn });
+  }
   const matchedPreferenceTokens = rankingPolicy === "2"
     ? weddingVendorStyleUtility({ preferences: context.preferenceTokens, styleTags, editorialSummary: typeof attributeOf(source, "editorial_summary").value === "string" ? attributeOf(source, "editorial_summary").value as string : null }).matched
     : v1.matchedPreferenceTokens;
@@ -845,6 +863,7 @@ function rankCandidate(
   const fitText = fit === null ? "Fit not yet assessable" : `${fit} fit`;
   const evoi = group === "verify" ? weddingVendorEvoi(fit, availability.state, verifyCost(source)) : null;
   const candidate: WeddingVendorRankedCandidate = {
+    venuePriceRange,
     id: source.id,
     rank: 0,
     title: source.title,
