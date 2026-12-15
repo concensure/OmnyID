@@ -1,3 +1,4 @@
+import { VendorFeedbackPanel } from "./VendorFeedbackPanel";
 // @module-id: wedding.vendor-profile-dashboard
 // @primary-capability: verified-vendor-profile-quick-actions-and-preview
 // @locs-version: 1.0
@@ -31,7 +32,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
   const [error, setError] = createSignal<string | null>(null);
   const [saved, setSaved] = createSignal(false);
   const initialSection = new URLSearchParams(window.location.search).get("section");
-  const allowedSections = ["overview", "workflows", "sales", "availability", "enquiries", "profile", "settings"] as const;
+  const allowedSections = ["overview", "workflows", "sales", "availability", "enquiries", "profile", "feedback", "settings"] as const;
   type Section = typeof allowedSections[number];
   const [section, setSection] = createSignal<Section>(allowedSections.includes(initialSection as Section) ? initialSection as Section : "overview");
   const navigation = [
@@ -41,6 +42,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
     { id: "availability" as const, label: "Availability" },
     { id: "enquiries" as const, label: "Enquiries" },
     { id: "profile" as const, label: "Public profile" },
+    { id: "feedback" as const, label: "Feedback & testimonials" },
     { id: "settings" as const, label: "Settings" },
   ];
 
@@ -169,6 +171,7 @@ export function VendorProfileDashboard(props: { vendorSlug: string }) {
         <section><h2 class="mb-3 text-lg font-semibold">Gallery photos</h2><VendorPhotoUploadPanel vendorSlug={props.vendorSlug} onPublished={() => void refetch()} /></section></Show>
         <Show when={section() === "availability"}><section class="rounded-xl border border-wedding-muted bg-wedding-surface p-4"><h2 class="text-xl font-semibold">Availability</h2><p class="mt-1 text-sm leading-6 text-wedding-muted">Manage indicative dates here or create a scoped staff link. Calendar-open, vendor-confirmed, temporary hold and confirmed booking remain different evidence states.</p></section><VendorResourcesPanel vendorSlug={props.vendorSlug} /><VendorSpecialOffersPanel vendorSlug={props.vendorSlug} /><Show when={current().category.toLowerCase().includes("celebrant")}><VendorCelebrantConsultationsPanel vendorSlug={props.vendorSlug} /></Show></Show>
         <Show when={section() === "enquiries"}><VendorAssistantInbox vendorSlug={props.vendorSlug} /><section class="rounded-xl border border-wedding-muted bg-wedding-surface p-4"><h2 class="text-xl font-semibold">Enquiries and quotes</h2><p class="mt-1 text-sm leading-6 text-wedding-muted">Review authorised couple context, respond in the existing conversation and prepare an itemised quote. A draft is never sent without your approval.</p></section><VendorProposalOpportunitiesPanel vendorSlug={props.vendorSlug} /><VendorQuotationResponsePanel /></Show>
+        <Show when={section() === "feedback"}><VendorFeedbackPanel vendorSlug={props.vendorSlug}/></Show>
         <Show when={section() === "settings"}><VendorPortalSettingsPanel vendorSlug={props.vendorSlug} /></Show>
       </>}</Show>
     </div>

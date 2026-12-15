@@ -1565,6 +1565,9 @@ pub async fn run() {
         wedding_vendor_production::wedding_quote_reconciliation_loop(wedding_quote_state).await;
     });
 
+    let feedback_state = app_state.clone();
+    tokio::spawn(async move { wedding_vendor_portal_routes::feedback::delivery_loop(feedback_state).await; });
+
     let vendor_photo_purge_state = app_state.clone();
     tokio::spawn(async move {
         wedding_vendor_photo_routes::owner_photo_purge_loop(vendor_photo_purge_state).await;

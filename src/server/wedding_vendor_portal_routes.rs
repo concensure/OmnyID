@@ -21,6 +21,7 @@ use super::{
 };
 
 mod operations;
+pub(super) mod feedback;
 mod publication;
 mod resources;
 mod settings;
@@ -50,6 +51,7 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
         .merge(resources::routes())
         .merge(settings::routes())
         .merge(operations::routes())
+        .merge(feedback::routes())
 }
 
 pub(super) async fn require_vendor_access(

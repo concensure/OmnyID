@@ -74,6 +74,7 @@ export default defineConfig({
         dashboard: resolve(import.meta.dirname, "dashboard.html"),
         vendor: resolve(import.meta.dirname, "vendor.html"),
         vendorConversations: resolve(import.meta.dirname, "vendor-conversations.html"),
+        vendorFeedback: resolve(import.meta.dirname, "vendor-feedback.html"),
         engagement: resolve(import.meta.dirname, "engagement.html"),
         practice: resolve(import.meta.dirname, "practice.html"),
         quotationResponse: resolve(import.meta.dirname, "quotation-response.html"),
