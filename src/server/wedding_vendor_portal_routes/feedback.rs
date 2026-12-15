@@ -39,21 +39,20 @@ fn missing() -> Error {
 struct VendorQuery {
     vendor_slug: String,
 }
-fn default_on() -> bool { true }
 #[derive(Deserialize)]
 struct Settings {
     vendor_slug: String,
     review_url: String,
     delay_days: i32,
     enabled: bool,
-    #[serde(default = "default_on")]
-    consent_enabled: bool,
-    #[serde(default = "default_on")]
-    private_feedback_enabled: bool,
-    #[serde(default = "default_on")]
-    testimonials_enabled: bool,
-    #[serde(default = "default_on")]
-    review_tracking_enabled: bool,
+    #[serde(default)]
+    consent_enabled: Option<bool>,
+    #[serde(default)]
+    private_feedback_enabled: Option<bool>,
+    #[serde(default)]
+    testimonials_enabled: Option<bool>,
+    #[serde(default)]
+    review_tracking_enabled: Option<bool>,
 
 }
 #[derive(Deserialize)]
@@ -154,7 +153,7 @@ async fn settings(
             "Use a direct HTTPS Google review link and a delay from 2 to 30 days.",
         ));
     }
-    sqlx::query("INSERT INTO wedding_vendor_feedback_settings(vendor_id,review_url,delay_days,enabled,consent_enabled,private_feedback_enabled,testimonials_enabled,review_tracking_enabled) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(vendor_id) DO UPDATE SET review_url=$2,delay_days=$3,enabled=$4,consent_enabled=$5,private_feedback_enabled=$6,testimonials_enabled=$7,review_tracking_enabled=$8").bind(v.vendor_id).bind(b.review_url).bind(b.delay_days).bind(b.enabled).bind(b.consent_enabled).bind(b.private_feedback_enabled).bind(b.testimonials_enabled).bind(b.review_tracking_enabled).execute(&s.db.pool).await.map_err(database_failure)?;
+    sqlx::query("INSERT INTO wedding_vendor_feedback_settings(vendor_id,review_url,delay_days,enabled,consent_enabled,private_feedback_enabled,testimonials_enabled,review_tracking_enabled) VALUES($1,$2,$3,$4,COALESCE($5,true),COALESCE($6,true),COALESCE($7,true),COALESCE($8,true)) ON CONFLICT(vendor_id) DO UPDATE SET review_url=$2,delay_days=$3,enabled=$4,consent_enabled=COALESCE($5,wedding_vendor_feedback_settings.consent_enabled),private_feedback_enabled=COALESCE($6,wedding_vendor_feedback_settings.private_feedback_enabled),testimonials_enabled=COALESCE($7,wedding_vendor_feedback_settings.testimonials_enabled),review_tracking_enabled=COALESCE($8,wedding_vendor_feedback_settings.review_tracking_enabled)").bind(v.vendor_id).bind(b.review_url).bind(b.delay_days).bind(b.enabled).bind(b.consent_enabled).bind(b.private_feedback_enabled).bind(b.testimonials_enabled).bind(b.review_tracking_enabled).execute(&s.db.pool).await.map_err(database_failure)?;
     Ok(Json(json!({"saved":true})))
 }
 async fn dashboard(
