@@ -232,12 +232,12 @@ export function WeddingRsvpPublishingPanel(props: {
             const grant = () => activeGrant(preview.householdId);
             return <article class="rounded-xl border border-teal-100 p-3">
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0"><p class="break-words text-sm font-semibold text-teal-950">{preview.householdLabel}</p><p class="mt-0.5 break-words text-xs text-teal-950/65">{preview.recipients.map((recipient) => recipient.displayName).join(" · ")}</p></div>
+                <div class="min-w-0"><p class="break-words text-sm font-semibold text-teal-950">{preview.householdLabel.startsWith("wedding_household:") ? `${preview.recipients[0]?.displayName ?? "Guest"} household` : preview.householdLabel}</p><p class="mt-0.5 break-words text-xs text-teal-950/65">{preview.recipients.map((recipient) => recipient.displayName).join(" · ")}</p></div>
                 <div class="grid gap-2 sm:grid-cols-2">
                   <button type="button" class="min-h-11 rounded-lg border border-teal-300 px-3 text-sm font-semibold text-teal-950" onClick={() => { setPreviewHousehold(preview.householdLabel); setSelectedHousehold(null); }}>Preview as this household</button>
                   <Show when={enabled()}>
                     <Show when={preview.householdId} fallback={<span class="flex min-h-11 items-center text-xs font-semibold text-amber-800">Save this household before publishing</span>}>
-                      <Show when={grant()} fallback={<button type="button" class="min-h-11 rounded-lg border border-teal-300 px-3 text-sm font-semibold text-teal-950" onClick={() => { setSelectedHousehold(preview.householdId); setPreviewHousehold(null); setCreatedLink(""); setCreatedRecipients([]); setCreatedContactRequest(false); setNotice(""); }}>Create link</button>}>
+                      <Show when={grant()} fallback={<button type="button" class="min-h-11 rounded-lg border border-teal-300 px-3 text-sm font-semibold text-teal-950" onClick={() => { setSelectedHousehold(preview.householdId); setRecipientEmail(""); setConfirmed(false); setPreviewHousehold(null); setCreatedLink(""); setCreatedRecipients([]); setCreatedContactRequest(false); setNotice(""); }}>Create link</button>}>
                         {(current) => <button type="button" disabled={busy()} class="min-h-11 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-900" onClick={() => void revoke(current().grant_id)}>Revoke link</button>}
                       </Show>
                     </Show>
